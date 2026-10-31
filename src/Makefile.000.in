@@ -82,14 +82,17 @@ INC= -I$(DOCTYPE_DIR) -I../src
 
 RM= rm -f
 
-all: $(OBJ) $(LIB) Iindex.o Isearch.o Iutil.o Iget.o zsearch.o \
+all: $(OBJ) $(LIB) Iindex.o iindex_prompt.o Isearch.o Iutil.o Iget.o zsearch.o \
 	zpresent.o Iindex Isearch Iutil Iget zsearch zpresent
 
 #gdt-sys.h:
 #	/bin/sh ./configure $(CC)
 
-Iindex.o:$(H) Iindex.cxx
+Iindex.o:$(H) Iindex.cxx iindex_prompt.hxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c Iindex.cxx
+
+iindex_prompt.o:iindex_prompt.hxx iindex_prompt.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c iindex_prompt.cxx
 
 Isearch.o:$(H) Isearch.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c Isearch.cxx
@@ -322,9 +325,9 @@ $(BIN_DIR)/$(LIB):$(OBJ)
 Iindex:$(BIN_DIR)/Iindex
 	@true
 
-$(BIN_DIR)/Iindex:$(BIN_DIR)/$(LIB) Iindex.o
+$(BIN_DIR)/Iindex:$(BIN_DIR)/$(LIB) Iindex.o iindex_prompt.o
 	$(RM) $@
-	$(CC) $(LDFLAGS) -o $@ Iindex.o -L$(BIN_DIR) \
+	$(CC) $(LDFLAGS) -o $@ Iindex.o iindex_prompt.o -L$(BIN_DIR) \
 			$(LIBS) $(DOCLIB) $(EXTRA_LIBS)
 
 Isearch:$(BIN_DIR)/Isearch

@@ -75,6 +75,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #ifndef NO_MMAP
 #include <sys/types.h>
+#include <sys/stat.h>
 #include <sys/mman.h>
 #endif
 
@@ -89,6 +90,11 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "registry.hxx"
 #include "idb.hxx"
 #include "thesaurus.hxx"
+#include "iindex_prompt.hxx"
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <strings.h>
 
 class IDBC : public IDB {
 public:
@@ -345,14 +351,26 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
 
 
 
-/// Parses indexing flags (-d/-t/-s/-r/-f/-m/-meta/-gils/-merge/-syn/...),
-/// builds or appends to the named database from the given files (or
-/// file list / recursive glob), then indexes and flushes it.
-int
-main(int argc, char** argv) {
-  fprintf(stderr,"Iindex v%s\n", IsearchVersion);
-  if (argc < 2) {
+/// Returns true for every flag Iindex understands.
+static bool
+IsKnownFlag(const STRING& Flag) {
+  static const char *known[] = {
+    "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
+    "-r", "-V", "-debug", "-erase", "-syn", "-h", "--help", NULL
+  };
+  for (int i = 0; known[i]; i++) {
+    if (Flag.Equals(known[i])) return true;
+  }
+  return false;
+}
+
+/// Prints the option summary and the list of registered document types.
+static void
+PrintUsage() {
     fprintf(stderr,"Copyright (c) 1995-2001 MCNC/CNIDR and A/WWW Enterprises\n");
+    fprintf(stderr,"Run with no arguments on a terminal to be prompted for missing\n");
+    fprintf(stderr,"values (database, document type, files).\n");
+    fprintf(stderr,"-h      # Show this help.\n");
     fprintf(stderr,"-d (X)  # Use (X) as the root name for database files.\n");
     //cout << "       [-a]     // Add to existing database, instead of replacing it." << endl;
     fprintf(stderr,"-V  # Print the version number.\n");
@@ -385,6 +403,35 @@ main(int argc, char** argv) {
       s.Print(stderr);
     }
     fprintf(stderr,"\n");
+}
+
+/// Collects the registered document type names.
+static void
+GetDocTypeNames(std::vector<std::string>& Names) {
+  DTREG dtreg(0);
+  STRLIST DocTypeList;
+  dtreg.GetDocTypeList(&DocTypeList);
+  STRING s;
+  INT y = DocTypeList.GetTotalEntries();
+  for (INT x=1; x<=y; x++) {
+    DocTypeList.GetEntry(x, &s);
+    Names.push_back(std::string((const char *)s));
+  }
+  std::sort(Names.begin(), Names.end(),
+	    [](const std::string& a, const std::string& b) {
+	      return strcasecmp(a.c_str(), b.c_str()) < 0;
+	    });
+}
+
+/// Parses indexing flags (-d/-t/-s/-r/-f/-m/-meta/-gils/-merge/-syn/...),
+/// builds or appends to the named database from the given files (or
+/// file list / recursive glob), then indexes and flushes it.
+int
+main(int argc, char** argv) {
+  fprintf(stderr,"Iindex v%s\n", IsearchVersion);
+  const bool Interactive = iindex_prompt::IsInteractive();
+  if (argc < 2 && !Interactive) {
+    PrintUsage();
     return 0;
   }
 
@@ -415,6 +462,14 @@ main(int argc, char** argv) {
   while (x < argc) {
     if (argv[x][0] == '-') {
       Flag = argv[x];
+      if (Flag.Equals("-h") || Flag.Equals("--help")) {
+	PrintUsage();
+	return 0;
+      }
+      if (!IsKnownFlag(Flag)) {
+	fprintf(stderr,"ERROR: Unknown option %s (use -h for help).\n", argv[x]);
+	return 1;
+      }
       if (Flag.Equals("-o")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No option specified after -o.\n\n");
@@ -443,7 +498,7 @@ main(int argc, char** argv) {
       }
       if (Flag.Equals("-t")) {
 	if (++x >= argc) {
-	  fprintf(stderr,"ERROR: No document type name specified after -dt.\n\n");
+	  fprintf(stderr,"ERROR: No document type name specified after -t.\n\n");
 	  RETURN_ZERO;
 	}
 	DocumentType = argv[x];
@@ -519,15 +574,153 @@ main(int argc, char** argv) {
     x++;
   }
   
-  if (DBName.Equals("")) {
-    DBName = IsearchDefaultDbName;
-    //		fprintf(stderr, "ERROR: No database name specified!\n");
-    //		RETURN_ZERO;
-  }
-  
   x = LastUsed + 1;
   
   INT NumFiles = argc - x;
+
+  // Interactive mode: ask for whatever required item is still missing.
+  // Only when stdin/stderr are terminals; scripts keep the old behavior.
+  std::vector<char*> PromptedArgv;
+  std::vector<std::string> PromptedFiles;
+  std::vector<std::string> ExpandedFiles;
+  const bool NeedDb = DBName.Equals("");
+  const bool NeedType = (DocumentType.GetLength() == 0);
+  const bool NeedFiles = FileList.Equals("") && (NumFiles <= 0);
+  if (Interactive && (NeedDb || NeedType || NeedFiles)) {
+    using namespace iindex_prompt;
+    FILE *in = stdin, *out = stderr;
+    bool Cancelled = false;
+
+    if (NeedType) {
+      std::vector<std::string> Names;
+      GetDocTypeNames(Names);
+      std::string Answer;
+      if (!PromptChoice(in, out, "Document types:", Names, "", Answer) ||
+	  Answer.empty()) {
+	Cancelled = true;
+      } else {
+	DocumentType = Answer.c_str();
+      }
+    }
+    if (!Cancelled && NeedDb) {
+      std::string Answer;
+      if (!PromptLine(in, out, "Database name (root path for index files)",
+		      IsearchDefaultDbName, Answer)) {
+	Cancelled = true;
+      } else {
+	DBName = Answer.c_str();
+      }
+    }
+    if (!Cancelled && NeedFiles) {
+      std::string Answer;
+      if (!PromptLine(in, out,
+	    "Files, directories or wildcards to index (separate with spaces)",
+	    "", Answer) || Answer.empty()) {
+	Cancelled = true;
+      } else {
+	bool AnyDir = false;
+	size_t pos = 0;
+	while (pos < Answer.size()) {
+	  while (pos < Answer.size() && isspace((unsigned char)Answer[pos])) pos++;
+	  size_t e = pos;
+	  while (e < Answer.size() && !isspace((unsigned char)Answer[e])) e++;
+	  if (e > pos) PromptedFiles.push_back(Answer.substr(pos, e - pos));
+	  pos = e;
+	}
+	for (size_t i = 0; i < PromptedFiles.size(); i++) {
+	  struct stat sb;
+	  if (stat(PromptedFiles[i].c_str(), &sb) == 0 && S_ISDIR(sb.st_mode)) {
+	    AnyDir = true;
+	  }
+	}
+	if (AnyDir) {
+	  bool Rec = true;
+	  if (!PromptYesNo(in, out, "Descend into subdirectories?", true, Rec)) {
+	    Cancelled = true;
+	  } else if (Rec) {
+	    Recursive = 1;
+	  } else {
+	    // Without -r a bare directory is skipped; index its immediate files.
+	    for (size_t i = 0; i < PromptedFiles.size(); i++) {
+	      struct stat sb;
+	      if (stat(PromptedFiles[i].c_str(), &sb) == 0 && S_ISDIR(sb.st_mode)) {
+		PromptedFiles[i] += "/*";
+	      }
+	    }
+	  }
+	}
+      }
+    }
+    if (!Cancelled) {
+      STRING Db = DBName;
+      std::string DbStr((const char *)Db);
+      std::string Existing = DbStr + ".mdt";
+      if (!AppendDb && access(Existing.c_str(), F_OK) == 0) {
+	std::string Answer;
+	if (!PromptChoice(in, out,
+	      "Database " + DbStr + " already exists.",
+	      std::vector<std::string>{"Replace", "Append", "Cancel"},
+	      "Replace", Answer) || Answer == "Cancel") {
+	  Cancelled = true;
+	} else if (Answer == "Append") {
+	  AppendDb = 1;
+	}
+      }
+    }
+    if (!Cancelled) {
+      std::vector<std::string> Shown = PromptedFiles;
+      if (!NeedFiles) {
+	for (INT i = 0; i < NumFiles; i++) Shown.push_back(argv[x + i]);
+      }
+      if (!FileList.Equals("")) {
+	Shown.clear();
+      }
+      std::string Cmd = BuildCommandLine((const char *)DBName,
+					 (const char *)DocumentType,
+					 AppendDb != 0, Recursive != 0, Shown);
+      if (!FileList.Equals("")) {
+	Cmd += " -f " + std::string((const char *)FileList);
+      }
+      fprintf(out, "\nAbout to run:\n  %s\n", Cmd.c_str());
+      bool Go = true;
+      if (!PromptYesNo(in, out, "Proceed?", true, Go) || !Go) {
+	Cancelled = true;
+      }
+    }
+    if (Cancelled) {
+      fprintf(stderr, "Cancelled.\n");
+      return 1;
+    }
+    if (NeedFiles) {
+      // Expand wildcards here, as the shell would have for command-line args.
+      for (size_t i = 0; i < PromptedFiles.size(); i++) {
+	glob_t g;
+	if (glob(PromptedFiles[i].c_str(), GLOB_NOCHECK | GLOB_TILDE, NULL, &g) == 0) {
+	  for (size_t j = 0; j < g.gl_pathc; j++) {
+	    struct stat sb;
+	    bool IsDir = (stat(g.gl_pathv[j], &sb) == 0 && S_ISDIR(sb.st_mode));
+	    // A directory only survives when it was typed bare (recursive case).
+	    if (IsDir && !Recursive) continue;
+	    ExpandedFiles.push_back(g.gl_pathv[j]);
+	  }
+	}
+	globfree(&g);
+      }
+      PromptedArgv.push_back(argv[0]);
+      for (size_t i = 0; i < ExpandedFiles.size(); i++) {
+	PromptedArgv.push_back((char *)ExpandedFiles[i].c_str());
+      }
+      argv = &PromptedArgv[0];
+      argc = (int)PromptedArgv.size();
+      x = 1;
+      NumFiles = argc - x;
+    }
+  }
+
+  if (DBName.Equals("")) {
+    DBName = IsearchDefaultDbName;
+  }
+
   INT z = x;
   
   if ( (FileList.Equals("")) && (NumFiles == 0) ) {
