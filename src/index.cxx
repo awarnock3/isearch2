@@ -1645,11 +1645,6 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 }
 
 
-int 
-gpcomp(const void* x, const void* y) {
-  return(*((GPTYPE *)x)-*((GPTYPE *)y));
-}
-
 
 PIRSET 
 INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName, 
@@ -1885,7 +1880,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   fclose(fpi);
   
   // sort gplist
-  qsort(gplist, (last-first)+1,sizeof(GPTYPE),gpcomp);
+  qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpCompare);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   

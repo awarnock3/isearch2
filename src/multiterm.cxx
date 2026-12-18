@@ -101,10 +101,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #endif
 #define CACHELIMIT 50000	// 50,000 entries, at 8 bytes each
 
-static int gpcomp(const void* x, const void* y) {
-  return(*((GPTYPE *)x)-*((GPTYPE *)y));
-}
-
 
 PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm, 
 	const STRING& FieldName, INT4 Relation) 
@@ -394,7 +390,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       fclose(fpi);
     
       // sort gplist
-      qsort(gplist, (last-first)+1,sizeof(GPTYPE),gpcomp);
+      qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpCompare);
 
 #ifdef VERBOSE
       printf("Got %i entries in pass %i\n", x, kk);

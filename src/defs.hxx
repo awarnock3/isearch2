@@ -71,6 +71,15 @@ extern const CHR* IsearchVersion;
 typedef UINT4 GPTYPE;
 typedef GPTYPE* PGPTYPE;
 
+// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
+// of subtracting: the difference of two unsigned offsets narrowed to int
+// gets the wrong sign once they are more than 2^31 apart.
+inline int GpCompare(const void* x, const void* y) {
+  const GPTYPE a = *(const GPTYPE*)x;
+  const GPTYPE b = *(const GPTYPE*)y;
+  return (a < b) ? -1 : ((a > b) ? 1 : 0);
+}
+
 extern const CHR* Bib1AttributeSet;
 extern const CHR* GilsAttributeSet;
 extern const CHR* GeoAttributeSet;
