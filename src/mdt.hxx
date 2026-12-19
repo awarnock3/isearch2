@@ -76,9 +76,9 @@ public:
 
 	// Open the document table for the database whose files start with
 	// DbFileStem. An existing <stem>.mdb is opened as SQLite, otherwise an
-	// existing <stem>.mdt as the flat table. For a database with neither,
-	// the flat table is created unless the environment variable
-	// ISEARCH_MDT is "sqlite".
+	// existing <stem>.mdt as the flat table, so existing databases keep
+	// the table they have. A database with neither gets the SQLite table,
+	// unless the environment variable ISEARCH_MDT is "flat".
 	static MDT* Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian);
 
 	virtual void AddEntry(const MDTREC& MdtRecord) = 0;

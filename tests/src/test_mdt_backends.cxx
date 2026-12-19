@@ -128,26 +128,35 @@ TEST_CASE("document table behaves the same in both implementations", "[mdtb]") {
 	RemoveFiles(Stem);
 }
 
-TEST_CASE("MDT::Open picks the SQLite table when ISEARCH_MDT=sqlite", "[mdtb]") {
+TEST_CASE("MDT::Open creates SQLite tables by default and flat ones on request", "[mdtb]") {
 	STRING Stem = NewStem();
-	setenv("ISEARCH_MDT", "sqlite", 1);
+	unsetenv("ISEARCH_MDT");
 	{
+		// A new database gets the SQLite table.
 		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
 		REQUIRE(dynamic_cast<MdtSqlite*>(m.get()) != nullptr);
 		m->AddEntry(Rec("k", 0, 0, 9));
 	}
-	unsetenv("ISEARCH_MDT");
 	{
-		// Existing .mdb wins over the default, so no environment is needed
-		// to reopen it.
+		// An existing .mdb is reopened as SQLite whatever the environment says.
+		setenv("ISEARCH_MDT", "flat", 1);
 		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
 		REQUIRE(dynamic_cast<MdtSqlite*>(m.get()) != nullptr);
 		REQUIRE(m->GetTotalEntries() == 1);
 	}
 	RemoveFiles(Stem);
 	{
+		// ISEARCH_MDT=flat keeps the original table for a new database, and
+		// an existing flat table is reopened as flat without the variable.
 		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
 		REQUIRE(dynamic_cast<MdtFlat*>(m.get()) != nullptr);
+		m->AddEntry(Rec("k", 0, 0, 9));
+	}
+	unsetenv("ISEARCH_MDT");
+	{
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(dynamic_cast<MdtFlat*>(m.get()) != nullptr);
+		REQUIRE(m->GetTotalEntries() == 1);
 	}
 	RemoveFiles(Stem);
 }

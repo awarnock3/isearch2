@@ -602,8 +602,8 @@ MDT* MDT::Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) {
     return new MdtFlat(DbFileStem, WrongEndian);
   }
   const char* Kind = getenv("ISEARCH_MDT");
-  if (Kind && strcmp(Kind, "sqlite") == 0) {
-    return new MdtSqlite(DbFileStem);
+  if (Kind && strcmp(Kind, "flat") == 0) {
+    return new MdtFlat(DbFileStem, WrongEndian);
   }
-  return new MdtFlat(DbFileStem, WrongEndian);
+  return new MdtSqlite(DbFileStem);
 }
