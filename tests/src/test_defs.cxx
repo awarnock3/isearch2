@@ -8,11 +8,29 @@
 
 #include <sstream>
 
-TEST_CASE("GPTYPE/PGPTYPE alias UINT4 as documented", "[defs]") {
-	static_assert(sizeof(GPTYPE) == sizeof(UINT4), "GPTYPE should alias UINT4");
+TEST_CASE("GPTYPE is 64-bit on 64-bit platforms and 32-bit otherwise", "[defs]") {
+	static_assert(sizeof(GPTYPE) == (sizeof(void*) >= 8 ? 8 : 4),
+	              "GPTYPE width follows the architecture");
+	static_assert(GPTYPE(0) - 1 > 0, "GPTYPE is unsigned");
 	GPTYPE g = 42;
 	PGPTYPE pg = &g;
 	REQUIRE(*pg == 42);
+}
+
+TEST_CASE("GPTYPE holds offsets beyond 4 GiB on 64-bit platforms", "[defs]") {
+	if (sizeof(GPTYPE) == 8) {
+		GPTYPE g = (GPTYPE)5000000000ull;
+		REQUIRE(g == 5000000000ull);
+		REQUIRE(g + 1 == 5000000001ull);
+		GPSIGNED s = (GPSIGNED)g;
+		REQUIRE(s == 5000000000ll);
+	}
+}
+
+TEST_CASE("index format number records the GPTYPE width", "[defs]") {
+	// A database written with one offset width must be refused by a build
+	// with the other, so the magic number differs.
+	REQUIRE(IsearchMagicNumber == (sizeof(GPTYPE) == 8 ? 8 : 7));
 }
 
 TEST_CASE("extern string constants match their defs.cxx values", "[defs]") {

@@ -113,10 +113,10 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
   CHR buf[256];
   STRING TmpIndexFileName;
   GPTYPE gp;
-  INT ip, oip, maxip, low, high;
+  GPSIGNED ip, oip, maxip, low, high;
   INT x, z, TermLength, OrigTermLength;
-  INT first, last;
-  INT match, nomatch;
+  GPSIGNED first, last;
+  GPSIGNED match, nomatch;
   CHR OrigTerm[StringCompLength+1], *Term;
   INT done;
   PIRSET pirset = new IRSET(Parent);
@@ -390,7 +390,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       fclose(fpi);
     
       // sort gplist
-      qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpCompare);
+      qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
 
 #ifdef VERBOSE
       printf("Got %i entries in pass %i\n", x, kk);
@@ -407,7 +407,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     
       Pfct = new FCT();
       INT CheckField;
-      INT Total=0;
+      GPSIGNED Total=0;
       INT Disk=0;
       INT CacheSize=0;
       GPTYPE *Cache=nullptr;

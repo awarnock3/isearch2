@@ -178,8 +178,8 @@ void RECORD::Write(PFILE fp) const {
 	// platform (it does on this one -- see the Read() comment below,
 	// and the identical case already found and fixed in
 	// src/fc.cxx's Write()/Read()). %u matches the actual type.
-	fprintf(fp, "%u\n", RecordStart);
-	fprintf(fp, "%u\n", RecordEnd);
+	fprintf(fp, GPFMT "\n", GPARG(RecordStart));
+	fprintf(fp, GPFMT "\n", GPARG(RecordEnd));
 	DocumentType.Print(fp);
 	fprintf(fp, "\n");
 	Dft.Write(fp);

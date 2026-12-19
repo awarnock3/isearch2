@@ -96,15 +96,15 @@ private:
 		       IntBlock FindBlock, INT4 *Index);
   SearchState  DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, 
 			IntBlock FindBlock, INT4 *Index);
-  SearchState  MemFind(INT4 Key, INT4 Relation, 
+  SearchState  MemFind(GPTYPE Key, INT4 Relation, 
 		       IntBlock FindBlock, INT4 *Index);
-  SearchState  DiskFind(STRING Fn, INT4 Key, INT4 Relation, 
+  SearchState  DiskFind(STRING Fn, GPTYPE Key, INT4 Relation, 
 			IntBlock FindBlock, INT4 *Index);
   SearchState  IntervalMatcher(DOUBLE Key, DOUBLE LowerBound, 
 			       DOUBLE Mid, DOUBLE UpperBound,
 			       INT4 Relation, IntType Type);
-  SearchState  IntervalMatcher(INT4 Key, INT4 LowerBound, 
-			       INT4 Mid, INT4 UpperBound,
+  SearchState  IntervalMatcher(GPTYPE Key, GPTYPE LowerBound, 
+			       GPTYPE Mid, GPTYPE UpperBound,
 			       INT4 Relation, IntType Type);
 
 public:
@@ -131,7 +131,7 @@ public:
   INT4   LoadTable(INT4 Start, INT4 End, IntBlock Offset);
   void   WriteTable();
   void   WriteTable(INT Offset);
-  INT4   GetGlobalStart(INT4 i) { return(table[i].GetGlobalStart()); }
+  GPTYPE GetGlobalStart(INT4 i) { return(table[i].GetGlobalStart()); }
   DOUBLE GetStartValue(INT i)   { return(table[i].GetStartValue()); }
   DOUBLE GetEndValue(INT i)     { return(table[i].GetEndValue()); }
   void   SetCoords(INT n)       { Ncoords = n; }
@@ -151,12 +151,12 @@ public:
   // This calls the old DiskFind and, now, MemFind
   SearchState  Find(STRING Fn, DOUBLE Key, INT4 Relation, 
 		    IntBlock FindBlock, INT4 *Index);
-  SearchState  Find(STRING Fn, INT4 Key, INT4 Relation, 
+  SearchState  Find(STRING Fn, GPTYPE Key, INT4 Relation, 
 		    IntBlock FindBlock, INT4 *Index);
 
   SearchState  Find(DOUBLE Key, INT4 Relation, IntBlock FindBlock, 
 		    INT4 *Index);
-  SearchState  Find(INT4 Key, INT4 Relation, IntBlock FindBlock, 
+  SearchState  Find(GPTYPE Key, INT4 Relation, IntBlock FindBlock, 
 		    INT4 *Index);
 
   void         Dump();                     // dump numeric field data

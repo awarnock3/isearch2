@@ -115,7 +115,7 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End)
   // Return the number of items read
 {
   FILE  *fp;
-  INT4   high;
+  GPTYPE   high;
   INT4   x, i;
   DOUBLE value;
   INT4   nRecs=0;
@@ -132,11 +132,11 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End)
   
   fp = fopen(FileName,"rb");
   if (fp) {
-    Fseek64(fp, (FOFF)( Start * (sizeof(INT4) + sizeof(DOUBLE)) ), SEEK_SET);
+    Fseek64(fp, (FOFF)( Start * (sizeof(GPTYPE) + sizeof(DOUBLE)) ), SEEK_SET);
 
     nRecs = 0;
     for (i=Start; i<=End; i++) {
-      x = fread((char*)&high, 1, sizeof(INT4), fp); // explicit cast
+      x = fread((char*)&high, 1, sizeof(GPTYPE), fp); // explicit cast
       if(x == 0)
 	break;
       table[Count].SetGlobalStart(high);
@@ -166,7 +166,7 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End, IntBlock Offset)
   // Return the actual number of items read in this load
 
   FILE  *fp;
-  INT4   high;
+  GPTYPE   high;
   INT4   x, i;
   DOUBLE fStart, fEnd;
   INT4   nCount, nRecs=0;
@@ -193,13 +193,13 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End, IntBlock Offset)
     if (x != 0) {
       if (Offset == START_BLOCK) {
 	MoveTo = sizeof(INT4)
-	  + (Start) * ( sizeof(INT4) + (2*sizeof(DOUBLE)) );
+	  + (Start) * ( sizeof(GPTYPE) + (2*sizeof(DOUBLE)) );
       } else if (Offset == END_BLOCK) {
 	MoveTo = sizeof(INT4)
-	  + (nCount+Start) * ( sizeof(INT4) + (2*sizeof(DOUBLE)) );
+	  + (nCount+Start) * ( sizeof(GPTYPE) + (2*sizeof(DOUBLE)) );
       } else {
 	MoveTo = sizeof(INT4)
-	  + ((2*nCount)+Start) * ( sizeof(INT4) + (2*sizeof(DOUBLE)) );
+	  + ((2*nCount)+Start) * ( sizeof(GPTYPE) + (2*sizeof(DOUBLE)) );
       }
 
 #ifdef DEBUG
@@ -212,7 +212,7 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End, IntBlock Offset)
 
       nRecs = 0;
       for (i=Start; i<=End; i++) {
-	x = fread((char*)&high, 1, sizeof(INT4), fp);     // explicit cast
+	x = fread((char*)&high, 1, sizeof(GPTYPE), fp);     // explicit cast
 	table[Count].SetGlobalStart(high);
 	if (x == 0)
 	  break;
@@ -244,7 +244,7 @@ INTERVALLIST::WriteTable()
 {
   FILE  *fp;
   INT4   x;
-  INT4   Val;
+  GPTYPE   Val;
   DOUBLE fStart, fEnd;
   
   if (!(FileName.GetLength())) {
@@ -258,7 +258,7 @@ INTERVALLIST::WriteTable()
       Val    = table[x].GetGlobalStart();
       fStart = table[x].GetStartValue();
       fEnd   = table[x].GetEndValue();
-      fwrite((char*)&Val,    1, sizeof(INT4),   fp); // explicit cast
+      fwrite((char*)&Val,    1, sizeof(GPTYPE),   fp); // explicit cast
       fwrite((char*)&fStart, 1, sizeof(DOUBLE), fp); // explicit cast
       fwrite((char*)&fEnd,   1, sizeof(DOUBLE), fp); // explicit cast
     }
@@ -272,7 +272,7 @@ INTERVALLIST::WriteTable(INT Offset)
 {
   FILE  *fp;
   INT4   x;
-  INT4   Val;
+  GPTYPE   Val;
   DOUBLE fStart, fEnd;
   LONG   MoveTo, nBytes;
   
@@ -289,7 +289,7 @@ INTERVALLIST::WriteTable(INT Offset)
     }
 
     // Now, go to the specified offset and write the table
-    nBytes = sizeof(INT4) + (2 * sizeof(DOUBLE));
+    nBytes = sizeof(GPTYPE) + (2 * sizeof(DOUBLE));
     MoveTo = (LONG)((Offset*nBytes) + sizeof(INT4));
 
     //    cout << "Offsetting " << MoveTo << " bytes into the file." << endl;
@@ -299,7 +299,7 @@ INTERVALLIST::WriteTable(INT Offset)
 	Val    = table[x].GetGlobalStart();
 	fStart = table[x].GetStartValue();
 	fEnd   = table[x].GetEndValue();
-	fwrite((char*)&Val,    1, sizeof(INT4),   fp);
+	fwrite((char*)&Val,    1, sizeof(GPTYPE),   fp);
 	fwrite((char*)&fStart, 1, sizeof(DOUBLE), fp);
 	fwrite((char*)&fEnd,   1, sizeof(DOUBLE), fp);
 	//	cout << "Wrote " << nBytes << " bytes." << endl;
@@ -423,12 +423,11 @@ SortEndCmp(const void* x, const void* y)
 static INT 
 SortGPCmp(const void* x, const void* y) 
 {
-  INT4 a;
-  a=((*((PINTERVALFLD)x)).GetGlobalStart()) -
-    ((*((PINTERVALFLD)y)).GetGlobalStart()) ;
-  if (a<0)
+  GPTYPE a = (*((PINTERVALFLD)x)).GetGlobalStart();
+  GPTYPE b = (*((PINTERVALFLD)y)).GetGlobalStart();
+  if (a<b)
     return(-1);
-  if (a>0)
+  if (a>b)
     return(1);
   return(0);
 }
@@ -488,8 +487,8 @@ INTERVALLIST::IntervalMatcher(DOUBLE Key, DOUBLE LowerBound, DOUBLE Mid,
 
 
 SearchState
-INTERVALLIST::IntervalMatcher(INT4 Key, INT4 LowerBound, INT4 Mid, 
-			      INT4 UpperBound, INT4 Relation, IntType Type)
+INTERVALLIST::IntervalMatcher(GPTYPE Key, GPTYPE LowerBound, GPTYPE Mid, 
+			      GPTYPE UpperBound, INT4 Relation, IntType Type)
   // Return TOO_LOW if the key value is less than the lower bound
   // Return TOO_HIGH if the key value is greater than the upper bound
   // Return MATCH if the key value is between the bounds
@@ -558,7 +557,7 @@ INTERVALLIST::Find(STRING Fn, DOUBLE Key, INT4 Relation,
 
 
 SearchState 
-INTERVALLIST::Find(STRING Fn, INT4 Key, INT4 Relation, 
+INTERVALLIST::Find(STRING Fn, GPTYPE Key, INT4 Relation, 
 		   IntBlock FindBlock, INT4 *Index)
 {
   SearchState Status;
@@ -584,7 +583,7 @@ INTERVALLIST::Find(DOUBLE Key, INT4 Relation,
 
 
 SearchState 
-INTERVALLIST::Find(INT4 Key, INT4 Relation, 
+INTERVALLIST::Find(GPTYPE Key, INT4 Relation, 
 		   IntBlock FindBlock, INT4 *Index)
 {
   SearchState Status;
@@ -604,7 +603,7 @@ INTERVALLIST::MemFind(DOUBLE Key, INT4 Relation,
 
 
 SearchState 
-INTERVALLIST::MemFind(INT4 Key, INT4 Relation, 
+INTERVALLIST::MemFind(GPTYPE Key, INT4 Relation, 
 		      IntBlock FindBlock, INT4 *Index)
 {
   return NO_MATCH;
@@ -628,7 +627,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
   
   SearchState State;
   IntType     Type=INSIDE;
-  INT4        GpS, Dummy;
+  GPTYPE        GpS, Dummy;
   DOUBLE      NumericValue;
   DOUBLE      Hold;         // This is the interval boundary - we don't use it
   INT4        Offset;       // Offset needed to read the element
@@ -646,7 +645,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
       *Index = -1;
       return NO_MATCH;
     }
-    ElementSize = sizeof(INT4) + 2*sizeof(DOUBLE);
+    ElementSize = sizeof(GPTYPE) + 2*sizeof(DOUBLE);
     High = Total - 1;
     X = High / 2;
 
@@ -657,7 +656,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
       // Get the starting value
       Offset = sizeof(INT4);
       Fseek64(Fp, (FOFF)Offset, SEEK_SET);
-      if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+      if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
           fread((char *)&StartValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
           fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
         fclose(Fp);
@@ -668,7 +667,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
       // Get the ending value
       Offset = sizeof(INT4) + High * ElementSize;
       Fseek64(Fp, (FOFF)Offset, SEEK_SET);
-      if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+      if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
           fread((char *)&EndValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
           fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
         fclose(Fp);
@@ -714,7 +713,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	}
 
 	if (Type != AT_START) {
-	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&LowerBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -723,7 +722,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	  }
 	}
 
-	if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	    fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
@@ -739,7 +738,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	  LowerBound = NumericValue;
 
 	if (Type != AT_END) {
-	  if (fread((char *)&Dummy, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&Dummy, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&UpperBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -770,15 +769,15 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	  cerr << "Got match at index " << X << endl;
 	  Offset = sizeof(INT4) + (X-2) * ElementSize;
 	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
-	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) break;
 	  cerr << "The previous value is " << (INT)NumericValue;
-	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) break;
 	  cerr << ", the matched value is " << (INT)NumericValue;
-	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) break;
 	  cerr << " and the next value is " << (INT)NumericValue;	  
@@ -865,7 +864,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	}
 
 	if (Type != AT_START) {
-	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&LowerBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -874,7 +873,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	  }
 	}
 
-	if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	    fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
@@ -890,7 +889,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	  LowerBound = NumericValue;
 
 	if (Type != AT_END) {
-	  if (fread((char *)&Dummy, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&Dummy, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&UpperBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -972,7 +971,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 
 
 SearchState 
-INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, 
+INTERVALLIST::DiskFind(STRING Fn, GPTYPE Key, INT4 Relation, 
 		       IntBlock FindBlock, INT4 *Index)
 {
 
@@ -981,8 +980,8 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
   INT         ElementSize;
   SearchState State;
   IntType     Type=INSIDE;
-  INT4        GpS;
-  INT4        LowerBound, UpperBound, NumericValue;
+  GPTYPE        GpS;
+  GPTYPE        LowerBound, UpperBound, NumericValue;
   DOUBLE      Dummy;
   DOUBLE      Hold;         // This is the interval boundary - we don't use it
   INT4        Offset;       // Offset needed to read the element
@@ -1005,7 +1004,7 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
       *Index = -1;
       return NO_MATCH;
     }
-    ElementSize = sizeof(INT4) + 2*sizeof(DOUBLE);
+    ElementSize = sizeof(GPTYPE) + 2*sizeof(DOUBLE);
     High = Total - 1;
     X = High / 2;
 
@@ -1041,7 +1040,7 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
 	}
 
 	if (Type != AT_START) {
-	  if (fread((char *)&LowerBound, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&LowerBound, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&Dummy, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -1050,7 +1049,7 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
 	  }
 	}
 
-	if (fread((char *)&NumericValue, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&NumericValue, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&Dummy, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	    fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
@@ -1066,7 +1065,7 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
 	  LowerBound = NumericValue;
 
 	if (Type != AT_END) {
-	  if (fread((char *)&UpperBound, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	  if (fread((char *)&UpperBound, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	      fread((char *)&Dummy, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	    fclose(Fp);
@@ -1147,14 +1146,14 @@ void
 INTERVALLIST::Dump()
 {
   INT4 x;
-  INT4 a;
+  GPTYPE a;
   DOUBLE b,c;
 
   for(x=0; x<Count; x++) {
     a = table[x].GetGlobalStart();
     b = table[x].GetStartValue();
     c = table[x].GetEndValue();
-    printf("ptr: %i [%f,%f]\n", a, b, c);
+    printf("ptr: %llu [%f,%f]\n", (unsigned long long)a, b, c);
   }
 }
 
@@ -1163,7 +1162,7 @@ void
 INTERVALLIST::Dump(INT4 start, INT4 end)
 {
   INT4 x;
-  INT4 a;
+  GPTYPE a;
   DOUBLE b,c;
 
   if (start < 0)
@@ -1175,7 +1174,7 @@ INTERVALLIST::Dump(INT4 start, INT4 end)
     a = table[x].GetGlobalStart();
     b = table[x].GetStartValue();
     c = table[x].GetEndValue();
-    printf("ptr: %i [%f,%f]\n", a, b, c);
+    printf("ptr: %llu [%f,%f]\n", (unsigned long long)a, b, c);
   }
 }
 
@@ -1223,7 +1222,7 @@ INTERVALLIST::~INTERVALLIST()
   }
 
 
-  INT4 
+  GPTYPE 
   INTERVALLIST::GetGlobalStart(INT4 i) {
   return(table[i].GetGlobalStart());
   }

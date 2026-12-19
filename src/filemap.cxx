@@ -143,13 +143,13 @@ GPTYPE FILEMAP::GetKeyByGlobal(GPTYPE gp)
     // signed/unsigned printf mismatch already cataloged for
     // src/fc.cxx/src/fct.cxx's Write() functions. A large gp would print
     // as negative.
-    printf("Lookup failed for %u\n", gp);
+    printf("Lookup failed for %llu\n", (unsigned long long)gp);
   }
 
   return(Start);
 }
 
-GPTYPE FILEMAP::GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, INT *LS)
+GPTYPE FILEMAP::GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, GPTYPE *LS)
 {
   GPTYPE Start;
   struct _table *t,key;
@@ -170,7 +170,7 @@ GPTYPE FILEMAP::GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, INT *LS)
   }else{
     Start=0;
     // BUGFIX #2: see GetKeyByGlobal() above.
-    printf("Lookup failed for %u\n", gp);
+    printf("Lookup failed for %llu\n", (unsigned long long)gp);
   }
 
   return(Start);

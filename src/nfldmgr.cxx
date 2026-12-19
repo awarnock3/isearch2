@@ -245,7 +245,7 @@ INT NUMERICFLDMGR::LocateFieldByAttribute(INT Attribute)
 void NUMERICFLDMGR::GetResult(INT use, PIRSET s, PIDBOBJ Parent)
 {
   INT i,w;
-  INT4 gp;
+  GPSIGNED gp;
   IRESULT iresult;
   MDT* ThisMdt;
 

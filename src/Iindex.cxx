@@ -838,6 +838,7 @@ main(int argc, char** argv) {
   } else {
     if (!pdb->IsDbCompatible()) {
       fprintf(stderr,"The specified database is not compatible with this version of Iindex.\n");
+      fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
       fprintf(stderr,"You cannot append to a database created with a different version.\n");
       delete pdb;
       RETURN_ZERO;

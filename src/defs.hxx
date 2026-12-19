@@ -69,13 +69,32 @@ Author:		Nassib Nassar, nrn@cnidr.org
 extern const CHR* IsearchDefaultDbName;
 extern const CHR* IsearchVersion;
 
+// Global pointer: a byte offset into the whole collection treated as one
+// string. Its width is fixed at compile time by the architecture: 64 bits
+// wherever the platform has 64-bit pointers (collections beyond 4 GiB),
+// 32 bits otherwise. The width is part of the on-disk index format, so
+// IsearchMagicNumber (below) differs between the two.
+#if UINTPTR_MAX > 0xffffffffUL
+typedef uint64_t GPTYPE;
+#else
 typedef UINT4 GPTYPE;
+#endif
 typedef GPTYPE* PGPTYPE;
+// printf helpers: use GPFMT in the format string and GPARG(x) for the argument.
+#define GPFMT "%llu"
+#define GPARG(x) ((unsigned long long)(x))
+
+// Signed counterpart of GPTYPE, for iterators that return -1 at the end.
+#if UINTPTR_MAX > 0xffffffffUL
+typedef int64_t GPSIGNED;
+#else
+typedef INT4 GPSIGNED;
+#endif
 
 // qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
 // of subtracting: the difference of two unsigned offsets narrowed to int
 // gets the wrong sign once they are more than 2^31 apart.
-inline int GpCompare(const void* x, const void* y) {
+inline int GpOffsetCompare(const void* x, const void* y) {
   const GPTYPE a = *(const GPTYPE*)x;
   const GPTYPE b = *(const GPTYPE*)y;
   return (a < b) ? -1 : ((a > b) ? 1 : 0);
@@ -123,7 +142,9 @@ extern const CHR* DbExtSparse;
 extern const CHR* DbExtCentroid;
 extern const CHR* DbExtDbState;
 
-const INT  IsearchMagicNumber  = 7;    // Updated for new numeric indexes
+// 7 = 32-bit GPTYPE (numeric indexes), 8 = 64-bit GPTYPE. An index written
+// with one width is refused by a build with the other: reindex it.
+const INT  IsearchMagicNumber  = (sizeof(GPTYPE) == 8) ? 8 : 7;
 const INT  IsearchFieldAttr    = 1;
 const INT  IsearchWeightAttr   = 7;
 const INT  IsearchTypeAttr     = 8;

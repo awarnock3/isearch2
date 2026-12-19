@@ -1033,7 +1033,8 @@ INDEX::DateSearch(const DOUBLE fKey, const STRING& FieldName,
   STRING       FieldType;
   PIRSET       pirset;
   SearchState  Status=NO_MATCH;
-  INT4         Start=0, End=-1, Pointer=0, ListCount, Value;
+  INT4         Start=0, End=-1, Pointer=0, ListCount;
+  GPTYPE       Value;
   INT4         w;
   IRESULT      iresult;
   STRING       Fn;

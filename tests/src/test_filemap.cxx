@@ -123,7 +123,8 @@ TEST_CASE("FILEMAP GetNameByGlobal returns the file's path, size, and local star
 	FILEMAP Map(&Idb);
 
 	STRING Path;
-	INT Size, LocalStart;
+	INT Size;
+	GPTYPE LocalStart;
 	GPTYPE Start = Map.GetNameByGlobal(120, &Path, &Size, &LocalStart);
 
 	REQUIRE(Start == 100);

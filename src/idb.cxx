@@ -283,11 +283,11 @@ IDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const {
       Done = 0;
       //     fseek(Fp, 0, 2);
       Fseek64(Fp, 0L, SEEK_END);
-      INT Total = Ftell64(Fp) / ( sizeof(GPTYPE) * 2 );
-      INT Low = 0;
-      INT High = Total - 1;
-      INT X = High / 2;
-      INT OX;
+      GPSIGNED Total = Ftell64(Fp) / ( sizeof(GPTYPE) * 2 );
+      GPSIGNED Low = 0;
+      GPSIGNED High = Total - 1;
+      GPSIGNED X = High / 2;
+      GPSIGNED OX;
       GPTYPE GpS, GpE;
       do {
 	OX = X;
@@ -585,9 +585,9 @@ IDB::GetFieldData(const RESULT& ResultRecord,
     MDTREC MdtRecord;
     ResultRecord.GetKey(&ResultKey);
     MainMdt->GetMdtRecord(ResultKey, &MdtRecord);
-    INT GpStart = MdtRecord.GetGlobalFileStart() 
+    GPTYPE GpStart = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordStart();
-    INT GpEnd = MdtRecord.GetGlobalFileStart() 
+    GPTYPE GpEnd = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordEnd();
     PFILE fpd;
     CHR *p;
@@ -708,7 +708,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING      DfFileName;
   STRING      ResultKey;
   MDTREC      MdtRecord;
-  INT4        GpStart, GpEnd;
+  GPTYPE      GpStart, GpEnd;
   SearchState Status;
   NUMERICLIST List;
   INT4        Start=-1, End=-1;
@@ -753,7 +753,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING       DfFileName;
   STRING       ResultKey;
   MDTREC       MdtRecord;
-  INT4         GpStart, GpEnd;
+  GPTYPE       GpStart, GpEnd;
   SearchState  Status;
   INTERVALLIST List;
   INT4         Start=-1, End=-1;
@@ -801,7 +801,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING       DfFileName;
   STRING       ResultKey;
   MDTREC       MdtRecord;
-  INT4         GpStart, GpEnd;
+  GPTYPE       GpStart, GpEnd;
   SearchState  Status;
   INTERVALLIST List;
   INT4         Start=-1, End=-1;
@@ -1374,7 +1374,7 @@ IDB::CleanupDb() {
   INT MdtTotalEntries = MainMdt->GetTotalEntries();
   PGPTYPE GpList;
   GpList = new GPTYPE[MdtTotalEntries];
-  INT Offset = 0;
+  GPTYPE Offset = 0;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {

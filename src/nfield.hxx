@@ -60,14 +60,14 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
 class NUMERICFLD {
 public:
   NUMERICFLD();
-  INT4   GetGlobalStart();
-  void   SetGlobalStart(INT4 x);
+  GPTYPE GetGlobalStart();
+  void   SetGlobalStart(GPTYPE x);
   DOUBLE GetNumericValue();
   void   SetNumericValue(DOUBLE x);
   ~NUMERICFLD();
 
 private:
-  INT4   GlobalStart;
+  GPTYPE GlobalStart;
   DOUBLE NumericValue;
 };
 

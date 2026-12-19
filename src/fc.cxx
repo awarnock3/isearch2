@@ -52,7 +52,7 @@ void FC::Write(PFILE fp) const {
 	// of whether it happens to round-trip correctly on any given
 	// platform (it does on this one -- see the Read() comment below).
 	// %u matches the actual type.
-	fprintf(fp, "%u\n%u\n", FieldStart, FieldEnd);
+	fprintf(fp, GPFMT "\n" GPFMT "\n", GPARG(FieldStart), GPARG(FieldEnd));
 }
 
 /**

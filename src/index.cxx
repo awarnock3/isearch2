@@ -484,7 +484,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   RECORD record;
   STRING s, DataFileName, OldDataFileName;
   MDTREC mdtrec;
-  UINT4 DataFileSize;
+  GPTYPE DataFileSize;
   INT GpListSize;
   INT Error;
   GPTYPE TrueGlobalStart = 0;
@@ -609,7 +609,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif
          
 	  Parent->ParseFields(&record);
-	  INT4 nRecordStart,nRecordEnd;
+	  GPTYPE nRecordStart,nRecordEnd;
 
 	  record.GetDocumentType(&s);
 	  mdtrec.SetDocumentType(s);
@@ -636,9 +636,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  // If record already contains a user-defined key,
 	  // we need to make sure that it is unique!
 	  if (s == "") {
-	    snprintf(TempBuffer, sizeof(TempBuffer), "%d",
-		    mdtrec.GetGlobalFileStart()
-		    + mdtrec.GetLocalRecordStart());
+	    snprintf(TempBuffer, sizeof(TempBuffer), GPFMT,
+		    GPARG(mdtrec.GetGlobalFileStart()
+		    + mdtrec.GetLocalRecordStart()));
 	    s = TempBuffer;
 	    Parent->GetMainMdt()->GetUniqueKey(&s);
 	  }
@@ -1028,13 +1028,13 @@ INDEX::BuildGpList(
 // of ValidateInField(), used when Disk mode is forced.
 GDT_BOOLEAN
 INDEX::DiskValidateInField(const GPTYPE HitGp,
-			   FILE *Fp, INT Total)
+			   FILE *Fp, GPSIGNED Total)
 {
   
-  INT Low = 0;
-  INT High = Total - 1;
-  INT X = High / 2;
-  INT OX;
+  GPSIGNED Low = 0;
+  GPSIGNED High = Total - 1;
+  GPSIGNED X = High / 2;
+  GPSIGNED OX;
   GPTYPE GpS, GpE;
   do {
     OX = X;
@@ -1075,18 +1075,18 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
 // the hit. Disk forces the no-cache path outright.
 GDT_BOOLEAN
 INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
-		       INT Total, INT Disk, 
+		       GPSIGNED Total, INT Disk, 
 		       GPTYPE *Cache, INT CacheSize, 
-		       INT CacheBase) 
+		       GPSIGNED CacheBase) 
 {
   
   // Hit Gps increase.  So, when are over 5% out of the cache  
   // in the upper direction, load a new cache
   
-  INT Low = 0;
-  INT High = Total - 1;
-  INT X = High / 2;
-  INT OX;
+  GPSIGNED Low = 0;
+  GPSIGNED High = Total - 1;
+  GPSIGNED X = High / 2;
+  GPSIGNED OX;
   GPTYPE GpS, GpE;
   INT Current=0,Pass=0;
   
@@ -1102,7 +1102,7 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
       Current=0;
       
     } else {
-      INT y=X*2;
+      GPSIGNED y=X*2;
       GpS=Cache[y-CacheBase];
       GpE=Cache[y+1-CacheBase];
       Current=1;
@@ -1475,7 +1475,7 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
     EXIT_ERROR;
   }
   GPTYPE gp;
-  INT ip, oip, maxip, low, high;
+  GPSIGNED ip, oip, maxip, low, high;
   INT x, z;
   CHR Buffer[StringCompLength+1];
   CHR Term[StringCompLength+1];
@@ -1533,8 +1533,8 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
   } while ( (!done) && (ip != oip) );
   
   // find beginning
-  INT first = ip;
-  INT match = 1;
+  GPSIGNED first = ip;
+  GPSIGNED match = 1;
   while ( (first > 0) && (match) ) {
     first--;
     //    fseek(fpi, first * sizeof(GPTYPE), 0);
@@ -1681,7 +1681,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
     EXIT_ERROR;
   }
   GPTYPE gp;
-  INT ip, oip, maxip, low, high;
+  GPSIGNED ip, oip, maxip, low, high;
   INT x, z, TermLength, OrigTermLength;
   CHR OrigTerm[StringCompLength+1], *Term;
   //  INT x, z;
@@ -1769,8 +1769,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   }
   
   // bracket hits
-  INT first, last;
-  INT match, nomatch;
+  GPSIGNED first, last;
+  GPSIGNED match, nomatch;
   
   // find first
   low = 0;
@@ -1880,7 +1880,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   fclose(fpi);
   
   // sort gplist
-  qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpCompare);
+  qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
@@ -1894,7 +1894,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   
   Pfct = new FCT();
   INT CheckField=1;
-  INT Total=0;
+  GPSIGNED Total=0;
   INT Disk=0;
   INT CacheSize=0;
   GPTYPE *Cache=nullptr;
@@ -2083,8 +2083,8 @@ INDEX::DumpIndex(INT DebugSkip) {
       memcpy(Term, Buffer, StringCompLength);
     
       FileName.Print();
-      printf(":%i:", gp);
-      printf("%i\n", gp - mdtrec.GetGlobalFileStart());
+      printf(":" GPFMT ":", GPARG(gp));
+      printf(GPFMT "\n", GPARG(gp - mdtrec.GetGlobalFileStart()));
       
       Buffer[x] = '\0';
       printf("-->%s<--\n\n", Buffer);

@@ -101,7 +101,7 @@ MERGEUNIT::MERGEUNIT()
   CachePosition=LoadLim=LIM;
 
   list = new GPTYPE[1];
-  Start = new INT[1];
+  Start = new GPTYPE[1];
   sistrings = new STRING[1];
   Tag = new CHR[1];
   CacheWritten=FlushWritten=CacheFlush=0;
@@ -194,10 +194,12 @@ GDT_BOOLEAN MERGEUNIT::CacheLoad()
 	 TotalLoaded - found, ItemsToMerge);
 #endif
 
-  INT size,offset,gp,tmpgp;
+  INT size,offset;
+  GPTYPE gp,tmpgp;
   CHR *p;
   STRING x;
-  INT q=LoadLim,count=0,ncount=0,LocalStart;
+  INT q=LoadLim,count=0,ncount=0;
+  GPTYPE LocalStart;
   struct stat sb;
 
   for(i=0; i<LoadLim; i++){
@@ -212,7 +214,7 @@ GDT_BOOLEAN MERGEUNIT::CacheLoad()
       size=fread(p,1,size, fq);
       p[size]='\0';
       fclose(fq);
-      LocalGetSistring(&sistrings[i],list[i]-gp,p);
+      LocalGetSistring(&sistrings[i],(INT)(list[i]-gp),p);
       Tag[i]=1;
       count++;
       for(j=i; j<LoadLim; j++){ // inside loop - find all later entries 
@@ -220,7 +222,7 @@ GDT_BOOLEAN MERGEUNIT::CacheLoad()
 	if(Tag[j]==0){ // not visited already
 	  tmpgp=Start[j];
 	  if(tmpgp==gp){		// same record
-	    LocalGetSistring(&sistrings[j],list[j]-gp,p);
+	    LocalGetSistring(&sistrings[j],(INT)(list[j]-gp),p);
 	    Tag[j]=1;
 	    count++;
 	    ncount++;
@@ -331,7 +333,7 @@ void MERGEUNIT::SetLoadLimit(INT v)
   delete [] Tag;
   
   list = new GPTYPE[LoadLim+1];
-  Start = new INT[LoadLim+1];
+  Start = new GPTYPE[LoadLim+1];
   sistrings = new STRING[LoadLim+1];
   Tag = new CHR[LoadLim+1];
 }

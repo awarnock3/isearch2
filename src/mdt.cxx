@@ -509,11 +509,11 @@ void MDT::Dump() const {
     printf("\t");
     Mdtrec.GetFileName(&s);
     s.Print();
-    printf("\tgs:%i\tge:%i\tls:%i\tle:%i\n",
-	   Mdtrec.GetGlobalFileStart(),
-	   Mdtrec.GetGlobalFileEnd(),
-	   Mdtrec.GetLocalRecordStart(),
-	   Mdtrec.GetLocalRecordEnd());
+    printf("\tgs:" GPFMT "\tge:" GPFMT "\tls:" GPFMT "\tle:" GPFMT "\n",
+	   GPARG(Mdtrec.GetGlobalFileStart()),
+	   GPARG(Mdtrec.GetGlobalFileEnd()),
+	   GPARG(Mdtrec.GetLocalRecordStart()),
+	   GPARG(Mdtrec.GetLocalRecordEnd()));
   }
 }
 

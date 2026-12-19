@@ -163,10 +163,10 @@ NUMERICLIST::ResetHitPosition()
  * from entries after EndIndex up to Count - 1 rather than from the
  * [StartIndex, EndIndex] window itself.
  */
-INT4
+GPSIGNED
 NUMERICLIST::GetNextHitPosition()
 {
-  INT4 Value;
+  GPSIGNED Value;
 
   if(StartIndex == -1)
     return(-1);
@@ -222,12 +222,11 @@ SortCmp(const void* x, const void* y)
 static INT
 SortCmpGP(const void* x, const void* y)
 {
-  DOUBLE a;
-  a=((*((PNUMERICFLD)x)).GetGlobalStart()) -
-    ((*((PNUMERICFLD)y)).GetGlobalStart()) ;
-  if (a<0)
+  GPTYPE a = (*((PNUMERICFLD)x)).GetGlobalStart();
+  GPTYPE b = (*((PNUMERICFLD)y)).GetGlobalStart();
+  if (a<b)
     return(-1);
-  if (a>0)
+  if (a>b)
     return(1);
   return(0);
 }
@@ -406,7 +405,7 @@ NUMERICLIST::Matcher(DOUBLE Key, DOUBLE A, DOUBLE B, DOUBLE C,
  * NO_MATCH if @p Relation isn't one of the four handled cases.
  */
 SearchState
-NUMERICLIST::Matcher(INT4 Key, INT4 A, INT4 B, INT4 C,
+NUMERICLIST::Matcher(GPTYPE Key, GPTYPE A, GPTYPE B, GPTYPE C,
 		     INT4 Relation, INT4 Type)
 {
 	
@@ -561,7 +560,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
     // truly dead code" convention.
     INT4        Offset;       // Offset needed to read the element
 
-    ElementSize = sizeof(INT4) + sizeof(DOUBLE);
+    ElementSize = sizeof(GPTYPE) + sizeof(DOUBLE);
     if (fread((char*)&Total,1,sizeof(INT4),Fp) != sizeof(INT4)) {
       fclose(Fp);
       *Index = -1;
@@ -572,7 +571,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
     High = Total - 1;
     X = High / 2;
 
-    INT4   GpS, Dummy;
+    GPTYPE   GpS, Dummy;
     DOUBLE NumericValue, LowerBound, UpperBound;
     do {
       OX = X;
@@ -594,7 +593,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
       }
 	
       if (Type != AT_START) {
-	if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&LowerBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
 	  *Index = -1;
@@ -602,7 +601,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
 	}
       }
 	
-      if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+      if (fread((char *)&GpS, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	  fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	fclose(Fp);
 	*Index = -1;
@@ -617,7 +616,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
 	LowerBound = NumericValue;
 	
       if(Type != AT_END) {
-	if (fread((char *)&Dummy, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&Dummy, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&UpperBound, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
 	  *Index = -1;
@@ -698,7 +697,7 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
  * @return The SearchState DiskFind() returned.
  */
 SearchState
-NUMERICLIST::Find(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
+NUMERICLIST::Find(STRING Fn, GPTYPE Key, INT4 Relation, INT4 *Index)
 {
   SearchState Status;
 
@@ -720,7 +719,7 @@ NUMERICLIST::Find(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
  * @return The SearchState DiskFind() returned.
  */
 SearchState
-NUMERICLIST::Find(INT4 Key, INT4 Relation, INT4 *Index)
+NUMERICLIST::Find(GPTYPE Key, INT4 Relation, INT4 *Index)
 {
   SearchState Status;
 
@@ -739,7 +738,7 @@ NUMERICLIST::Find(INT4 Key, INT4 Relation, INT4 *Index)
  * @return NO_MATCH, unconditionally.
  */
 SearchState
-NUMERICLIST::MemFind(INT4 Key, INT4 Relation, INT4 *Index)
+NUMERICLIST::MemFind(GPTYPE Key, INT4 Relation, INT4 *Index)
 {
   // BUGFIX #4 (continued): see the DOUBLE overload above.
   (void)Key;
@@ -767,7 +766,7 @@ NUMERICLIST::MemFind(INT4 Key, INT4 Relation, INT4 *Index)
  * float-keyed overload above, to land past the first block.
  */
 SearchState
-NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
+NUMERICLIST::DiskFind(STRING Fn, GPTYPE Key, INT4 Relation, INT4 *Index)
 {
   PFILE  Fp = fopen(Fn, "rb");
   INT    ElementSize;
@@ -789,7 +788,7 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
     // truly dead code" convention.
     INT4        Offset;       // Offset needed to read the element
 
-    ElementSize = sizeof(INT4) + sizeof(DOUBLE);
+    ElementSize = sizeof(GPTYPE) + sizeof(DOUBLE);
     if (fread((char*)&Total,1,sizeof(INT4),Fp) != sizeof(INT4)) {
       fclose(Fp);
       *Index = -1;
@@ -800,8 +799,8 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
     High = Total - 1;
     X = High / 2;
 
-    //    INT4 GpS, Dummy;
-    INT4   GpValue, GpLower, GpUpper;
+    //    GPTYPE GpS, Dummy;
+    GPTYPE   GpValue, GpLower, GpUpper;
     DOUBLE Dummy, NumericValue;
 
     do {
@@ -824,7 +823,7 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
       }
 	
       if (Type != AT_START) {
-	if (fread((char *)&GpLower, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&GpLower, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&Dummy, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
 	  *Index = -1;
@@ -832,7 +831,7 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
 	}
       }
 	
-      if (fread((char *)&GpValue, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+      if (fread((char *)&GpValue, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	  fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	fclose(Fp);
 	*Index = -1;
@@ -847,7 +846,7 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
 	GpLower = GpValue;
 	
       if(Type != AT_END) {
-	if (fread((char *)&GpUpper, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
+	if (fread((char *)&GpUpper, 1, sizeof(GPTYPE), Fp) != sizeof(GPTYPE) ||
 	    fread((char *)&Dummy, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
 	  fclose(Fp);
 	  *Index = -1;
@@ -922,7 +921,7 @@ NUMERICLIST::Dump()
   INT4 x;
 
   for(x=0; x<Count; x++) {
-    printf("start: %i", table[x].GetGlobalStart());
+    printf("start: %llu", (unsigned long long)table[x].GetGlobalStart());
     printf(" value: %.2f\n", table[x].GetNumericValue());
   }
 }
@@ -946,7 +945,7 @@ NUMERICLIST::Dump(INT4 start, INT4 end)
     end = Count;
 
   for(x=start; x<end; x++) {
-    printf("start: %i", table[x].GetGlobalStart());
+    printf("start: %llu", (unsigned long long)table[x].GetGlobalStart());
     printf(" value: %.2f\n", table[x].GetNumericValue());
   }
 }
@@ -1024,7 +1023,7 @@ NUMERICLIST::LoadTable(INT4 Start, INT4 End, NumBlock Offset)
   // Return the actual number of items read in this load
 
   FILE  *fp;
-  INT4   high;
+  GPTYPE   high;
   INT4   x, i;
   DOUBLE fValue;
   INT4   nCount, nRecs=0;
@@ -1051,10 +1050,10 @@ NUMERICLIST::LoadTable(INT4 Start, INT4 End, NumBlock Offset)
     if (x != 0) {
       if (Offset == VAL_BLOCK) {
 	MoveTo = sizeof(INT4)
-	  + (Start) * ( sizeof(INT4) + sizeof(DOUBLE) );
+	  + (Start) * ( sizeof(GPTYPE) + sizeof(DOUBLE) );
       } else if (Offset == GP_BLOCK) {
 	MoveTo = sizeof(INT4)
-	  + (nCount+Start) * ( sizeof(INT4) + sizeof(DOUBLE) );
+	  + (nCount+Start) * ( sizeof(GPTYPE) + sizeof(DOUBLE) );
       } else {
 	MoveTo = 0;
       }
@@ -1069,7 +1068,7 @@ NUMERICLIST::LoadTable(INT4 Start, INT4 End, NumBlock Offset)
 
       nRecs = 0;
       for (i=Start; i<=End; i++) {
-	x = fread((char*)&high, 1, sizeof(INT4), fp);     // explicit cast
+	x = fread((char*)&high, 1, sizeof(GPTYPE), fp);     // explicit cast
 	table[Count].SetGlobalStart(high);
 	if (x == 0)
 	  break;
@@ -1135,7 +1134,7 @@ NUMERICLIST::WriteTable(INT Offset)
 {
   FILE  *fp;
   INT4   x;
-  INT4   Val;
+  GPTYPE   Val;
   DOUBLE fValue;
   LONG   MoveTo, nBytes;
   
@@ -1152,7 +1151,7 @@ NUMERICLIST::WriteTable(INT Offset)
     }
 
     // Now, go to the specified offset and write the table
-    nBytes = sizeof(INT4) + sizeof(DOUBLE);
+    nBytes = sizeof(GPTYPE) + sizeof(DOUBLE);
     MoveTo = (LONG)((Offset*nBytes) + sizeof(INT4));
 
     //    cout << "Offsetting " << MoveTo << " bytes into the file." << endl;
@@ -1161,7 +1160,7 @@ NUMERICLIST::WriteTable(INT Offset)
       for (x=0; x<Count; x++) {
 	Val    = table[x].GetGlobalStart();
 	fValue = table[x].GetNumericValue();
-	fwrite((char*)&Val,    1, sizeof(INT4),   fp);
+	fwrite((char*)&Val,    1, sizeof(GPTYPE),   fp);
 	fwrite((char*)&fValue, 1, sizeof(DOUBLE), fp);
 	//	cout << "Wrote " << nBytes << " bytes." << endl;
 	//	cout << "gp=" << Val;
@@ -1201,7 +1200,7 @@ NUMERICLIST::TempLoad()
   
   for(x=0; x<100; x+=4){
     z=x;
-    fwrite((char*)&x,1,sizeof(INT4),fp);
+    fwrite((char*)&x,1,sizeof(GPTYPE),fp);
     x+=4;
     fwrite((char*)&z,1,sizeof(DOUBLE),fp);
     printf("Wrote %f\n",z);
@@ -1209,7 +1208,7 @@ NUMERICLIST::TempLoad()
   }
   fclose(fp);
   fp=fopen("test.62","r");
-  while((y=fread((char*)&x,1,sizeof(INT4),fp))!=0) {
+  while((y=fread((char*)&x,1,sizeof(GPTYPE),fp))!=0) {
     printf("x: %d\n",x);
     fread((char*)&z,1,sizeof(DOUBLE),fp);
     printf("z(double): %f\n",z);

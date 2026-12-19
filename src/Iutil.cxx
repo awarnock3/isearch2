@@ -485,6 +485,7 @@ main(int argc, char** argv) {
 
   if (!pdb->IsDbCompatible()) {
     fprintf(stderr,"The specified database is not compatible with this version of Iutil.\n");
+    fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
     fprintf(stderr,"Please use matching versions of Iindex, Isearch, and Iutil.\n");
     delete pdb;
     RETURN_ZERO;
@@ -660,8 +661,8 @@ main(int argc, char** argv) {
       Record.GetKey(&S);
       S.Print();
       printf("] ");
-      printf("(%i - %i) ", Record.GetRecordStart(),
-	     Record.GetRecordEnd());
+      printf("(" GPFMT " - " GPFMT ") ", GPARG(Record.GetRecordStart()),
+	     GPARG(Record.GetRecordEnd()));
       Record.GetFullFileName(&S);
       S.Print();
       if (pdb->GetDocumentDeleted(x)) {

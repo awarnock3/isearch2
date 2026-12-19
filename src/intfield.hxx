@@ -70,8 +70,8 @@ public:
   INTERVALFLD();
   INTERVALFLD(const INTERVALFLD& OtherField);
   INTERVALFLD operator=(INTERVALFLD& OtherField);
-  INT4   GetGlobalStart()        { return GlobalStart; }
-  void   SetGlobalStart(INT4 x)  { GlobalStart = x; }
+  GPTYPE GetGlobalStart()        { return GlobalStart; }
+  void   SetGlobalStart(GPTYPE x)  { GlobalStart = x; }
   DOUBLE GetStartValue()         { return StartValue; }
   void   SetStartValue(DOUBLE x) { StartValue = x; }
   DOUBLE GetEndValue()           { return EndValue; }
@@ -79,7 +79,7 @@ public:
   ~INTERVALFLD();
 
 private:
-  INT4   GlobalStart;
+  GPTYPE GlobalStart;
   DOUBLE StartValue;
   DOUBLE EndValue;
 };
