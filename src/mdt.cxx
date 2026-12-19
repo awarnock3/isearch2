@@ -187,7 +187,7 @@ void MDT::AddEntry(const MDTREC& MdtRecord) {
   GpIndex[TotalEntries].GpEnd = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordEnd();
   GpIndex[TotalEntries].Index = TotalEntries + 1;
   // Add to on-disk MDT
-  fseek(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
+  Fseek64(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
   if (MdtWrongEndian) {
     MDTREC TempMdtrec;
     TempMdtrec = MdtRecord;
@@ -250,7 +250,7 @@ SIZE_T MDT::RemoveDeleted() {
 	if (MdtWrongEndian) {
 	  Mdtrec.FlipBytes();
 	}
-	fseek(MdtFp, (n - 1) * sizeof(MDTREC), SEEK_SET);
+	Fseek64(MdtFp, (n - 1) * sizeof(MDTREC), SEEK_SET);
 	fwrite((char*)&Mdtrec, 1, sizeof(MDTREC), MdtFp);
 	KeyIndex[n-1] = KeyIndex[x-1];
 	KeyIndex[n-1].Index = n;
@@ -275,7 +275,7 @@ SIZE_T MDT::RemoveDeleted() {
 
 void MDT::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   if ( (Index > 0) && (Index <= TotalEntries) ) {
-    fseek(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
+    Fseek64(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
     const size_t mdtRead = fread((char*)MdtrecPtr, 1, sizeof(MDTREC), MdtFp);
     if (mdtRead != sizeof(MDTREC)) {
       // BUGFIX #4: was `memset(MdtrecPtr, 0, sizeof(MDTREC));` -- safe in
@@ -298,7 +298,7 @@ void MDT::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
   }
   if ( (Index > 0) && (Index <= TotalEntries) ) {
     // Save on-disk record
-    fseek(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
+    Fseek64(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
     if (MdtWrongEndian) {
       MDTREC TempMdtrec;
       TempMdtrec = MdtRecord;

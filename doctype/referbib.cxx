@@ -194,7 +194,7 @@ void REFERBIB::ParseRecords (const RECORD& FileRecord)
   Record.SetDocumentType ( s );
 #endif
   // Move to start if defined
-  if (Start > 0) fseek(Fp, Start, SEEK_SET);
+  if (Start > 0) Fseek64(Fp, Start, SEEK_SET);
 
   enum {HUNTING, CONTINUING, LOOKING} State = LOOKING; 
   int Ch;

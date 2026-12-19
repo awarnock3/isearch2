@@ -132,7 +132,7 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End)
   
   fp = fopen(FileName,"rb");
   if (fp) {
-    fseek(fp, (long)( Start * (sizeof(INT4) + sizeof(DOUBLE)) ), SEEK_SET);
+    Fseek64(fp, (FOFF)( Start * (sizeof(INT4) + sizeof(DOUBLE)) ), SEEK_SET);
 
     nRecs = 0;
     for (i=Start; i<=End; i++) {
@@ -208,7 +208,7 @@ INTERVALLIST::LoadTable(INT4 Start, INT4 End, IntBlock Offset)
 	   << endl;
 #endif
 
-      fseek(fp, MoveTo, SEEK_SET);
+      Fseek64(fp, MoveTo, SEEK_SET);
 
       nRecs = 0;
       for (i=Start; i<=End; i++) {
@@ -294,7 +294,7 @@ INTERVALLIST::WriteTable(INT Offset)
 
     //    cout << "Offsetting " << MoveTo << " bytes into the file." << endl;
 
-    if (fseek(fp, MoveTo, SEEK_SET) == 0) {
+    if (Fseek64(fp, MoveTo, SEEK_SET) == 0) {
       for (x=0; x<Count; x++) {
 	Val    = table[x].GetGlobalStart();
 	fStart = table[x].GetStartValue();
@@ -656,7 +656,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 
       // Get the starting value
       Offset = sizeof(INT4);
-      fseek(Fp, (long)Offset, SEEK_SET);
+      Fseek64(Fp, (FOFF)Offset, SEEK_SET);
       if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
           fread((char *)&StartValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
           fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
@@ -667,7 +667,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 
       // Get the ending value
       Offset = sizeof(INT4) + High * ElementSize;
-      fseek(Fp, (long)Offset, SEEK_SET);
+      Fseek64(Fp, (FOFF)Offset, SEEK_SET);
       if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
           fread((char *)&EndValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
           fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) {
@@ -699,17 +699,17 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	OX = X;
 	if ((X > 0) && (X < High)) {
 	  Offset = sizeof(INT4) + (X-1) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=INSIDE; // We're inside the interval
 
 	} else if (X <= 0) {
 	  Offset = sizeof(INT4);
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_START; // We're at the lower boundary
 
 	} else if (X >= High) {
 	  Offset = sizeof(INT4) + (High) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_END; // We're at the upper boundary
 	}
 
@@ -769,7 +769,7 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 #ifdef DEBUG
 	  cerr << "Got match at index " << X << endl;
 	  Offset = sizeof(INT4) + (X-2) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  if (fread((char *)&GpS, 1, sizeof(INT4), Fp) != sizeof(INT4) ||
 	      fread((char *)&NumericValue, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE) ||
 	      fread((char *)&Hold, 1, sizeof(DOUBLE), Fp) != sizeof(DOUBLE)) break;
@@ -850,17 +850,17 @@ INTERVALLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation,
 	OX = X;
 	if ((X > 0) && (X < High)) {
 	  Offset = sizeof(INT4) + (Total+X-1) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=INSIDE; // We're inside the interval
 
 	} else if (X <= 0) {
 	  Offset = sizeof(INT4) + (Total+X) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_START; // We're at the lower boundary
 
 	} else if (X >= High) {
 	  Offset = sizeof(INT4) + (Total+X-1) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_END; // We're at the upper boundary
 	}
 
@@ -1026,17 +1026,17 @@ INTERVALLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation,
 	OX = X;
 	if ((X > 0) && (X < High)) {
 	  Offset = sizeof(INT4) + ((2*Total)+(X-1)) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=INSIDE; // We're inside the interval
 
 	} else if (X <= 0) {
 	  Offset = sizeof(INT4) + ((2*Total)+X) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_START; // We're at the lower boundary
 
 	} else if (X >= High) {
 	  Offset = sizeof(INT4) + ((2*Total)+(X-1)) * ElementSize;
-	  fseek(Fp, (long)Offset, SEEK_SET);
+	  Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	  Type=AT_END; // We're at the upper boundary
 	}
 

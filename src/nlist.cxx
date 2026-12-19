@@ -579,17 +579,17 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
 
       if ((X > 0) && (X < High)) {
 	Offset = sizeof(INT4) + (X-1) * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=INSIDE;
 
       } else if (X <= 0) {
 	Offset = sizeof(INT4) + X * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=AT_START;
 
       } else if (X >= High) {
 	Offset = sizeof(INT4) + (X-1) * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=AT_END;
       }
 	
@@ -809,17 +809,17 @@ NUMERICLIST::DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index)
 
       if ((X > 0) && (X < High)) {
 	Offset = sizeof(INT4) + (Total+X-1) * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=INSIDE;
 
       } else if (X <= 0) {
 	Offset = sizeof(INT4) + (Total+X) * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=AT_START;
 
       } else if (X >= High) {
 	Offset = sizeof(INT4) + (Total+X-1) * ElementSize;
-	fseek(Fp, (long)Offset, SEEK_SET);
+	Fseek64(Fp, (FOFF)Offset, SEEK_SET);
 	Type=AT_END;
       }
 	
@@ -983,7 +983,7 @@ NUMERICLIST::LoadTable(INT4 Start, INT4 End)
   fp=fopen(FileName,"rb");
   if (fp) {
     nRecs = 0;
-    fseek(fp, (long)(Start*(sizeof(GPTYPE)+sizeof(DOUBLE))), SEEK_SET);
+    Fseek64(fp, (FOFF)(Start*(sizeof(GPTYPE)+sizeof(DOUBLE))), SEEK_SET);
     for (i=Start;i<=End;i++){
       x=fread((char*)&high,1,sizeof(GPTYPE),fp);
       if (x==0)
@@ -1065,7 +1065,7 @@ NUMERICLIST::LoadTable(INT4 Start, INT4 End, NumBlock Offset)
 	   << endl;
 #endif
 
-      fseek(fp, MoveTo, SEEK_SET);
+      Fseek64(fp, MoveTo, SEEK_SET);
 
       nRecs = 0;
       for (i=Start; i<=End; i++) {
@@ -1157,7 +1157,7 @@ NUMERICLIST::WriteTable(INT Offset)
 
     //    cout << "Offsetting " << MoveTo << " bytes into the file." << endl;
 
-    if (fseek(fp, MoveTo, SEEK_SET) == 0) {
+    if (Fseek64(fp, MoveTo, SEEK_SET) == 0) {
       for (x=0; x<Count; x++) {
 	Val    = table[x].GetGlobalStart();
 	fValue = table[x].GetNumericValue();

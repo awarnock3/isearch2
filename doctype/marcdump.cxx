@@ -94,7 +94,7 @@ MARCDUMP::ParseRecords (const RECORD& FileRecord)
 
   GPTYPE RS;
 
-  if (fseek(fp, 0L, SEEK_END) == -1) {
+  if (Fseek64(fp, 0L, SEEK_END) == -1) {
     cout << "MARCDUMP::ParseRecords(): Seek failed - ";
     cout << fn << "\n";
     fclose(fp);
@@ -103,14 +103,14 @@ MARCDUMP::ParseRecords (const RECORD& FileRecord)
 	
   GPTYPE FileStart, FileEnd, FileLength;
   FileStart = 0;
-  FileEnd = ftell(fp);
+  FileEnd = Ftell64(fp);
   if(FileEnd == 0) {
     cout << "MARCDUMP::ParseRecords(): Skipping ";
     cout << " zero-length record -" << fn << "...\n";
     fclose(fp);
     return;
   }
-  if(fseek(fp, (long)FileStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)FileStart, SEEK_SET) == -1) {
     cout << "MARCDUMP::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;	

@@ -161,11 +161,11 @@ void ANZLIC::LoadFieldTable() {
     cout << "    -o fieldtype=<filename>" << endl;
     return;
   }
-  fseek(fp, 0L, SEEK_END);
+  Fseek64(fp, 0L, SEEK_END);
   RecStart = 0;
-  RecEnd = ftell(fp);
+  RecEnd = Ftell64(fp);
 
-  fseek(fp, (long)RecStart, SEEK_SET);
+  Fseek64(fp, (FOFF)RecStart, SEEK_SET);
   len = RecEnd - RecStart;
   b = new CHR[len + 1];
   ActualLength = fread(b, 1, len, fp);

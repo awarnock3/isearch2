@@ -63,6 +63,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #endif
 
 #include "gdt.h"
+#include "largefile.hxx"
 #include <iostream> // BUGFIX #1 (see docs/BUG_CATALOG.md#srcdefshxx): needed for std::cout, below.
 
 extern const CHR* IsearchDefaultDbName;

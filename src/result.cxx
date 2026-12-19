@@ -260,7 +260,7 @@ RESULT::GetRecordData(STRING* StringBuffer) const {
     // narrowed.
     GPTYPE rs = GetRecordStart();
     LONG size = GetRecordSize();
-    fseek(fp, (long)rs, SEEK_SET);
+    Fseek64(fp, (FOFF)rs, SEEK_SET);
     PCHR p = new CHR[size+1];
     p[fread(p, 1, size, fp)] = '\0';
     fclose(fp);

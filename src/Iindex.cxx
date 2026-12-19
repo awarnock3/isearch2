@@ -329,7 +329,7 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
 	  // (thanks to Jae W. Chang for this fix)
 	  Position -= C;
 	  //	  fseek(Fp, Position, 0);
-	  fseek(Fp, Position, SEEK_SET);
+	  Fseek64(Fp, Position, SEEK_SET);
 	}
       }
     }

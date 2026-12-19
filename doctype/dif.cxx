@@ -180,10 +180,10 @@ void DIF::LoadFieldTable() {
     cout << "    -o fieldtype=<filename>" << endl;
     return;
   }
-  fseek(fp, 0, 2);
+  Fseek64(fp, 0, 2);
   RecStart = 0;
-  RecEnd = ftell(fp);
-  fseek(fp, RecStart, 0);
+  RecEnd = Ftell64(fp);
+  Fseek64(fp, RecStart, 0);
   len = RecEnd - RecStart;
   b = new CHR[len + 1];
   ActualLength = fread(b, 1, len, fp);

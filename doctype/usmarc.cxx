@@ -151,7 +151,7 @@ USMARC::ParseRecords(const RECORD& FileRecord)
 
   int RS = 0;          // we also know the first record will begin @ 0.
   
-  if(fseek(fp, 0, SEEK_SET) == -1) {
+  if(Fseek64(fp, 0, SEEK_SET) == -1) {
     cout << "USMARC::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;
@@ -176,7 +176,7 @@ USMARC::ParseRecords(const RECORD& FileRecord)
     }
 
     // else we must have a valid marcLength now, so lets burn some characters
-    if (fseek(fp, marcLength - 5, SEEK_CUR) < 0) {
+    if (Fseek64(fp, marcLength - 5, SEEK_CUR) < 0) {
       cout << "Something went awry trying to read MARC record"
 	   << fn << " \n";
       fclose(fp);
@@ -250,14 +250,14 @@ USMARC::readFileContents(PRECORD NewRecord)
   GPTYPE RecLength;
 
   if (RecEnd == 0) {
-    if(fseek(fp, 0L, SEEK_END) == -1) {
+    if(Fseek64(fp, 0L, SEEK_END) == -1) {
       cout << "USMARC::ParseRecords(): Seek failed - ";
       cout << fn << "\n";
       fclose(fp);
       return;
     }
     RecStart = 0;
-    RecEnd = ftell(fp);
+    RecEnd = Ftell64(fp);
     if(RecEnd == 0) {
       cout << "USMARC::ParseRecords(): Skipping ";
       cout << " zero-length record -" << fn << "...\n";
@@ -266,7 +266,7 @@ USMARC::readFileContents(PRECORD NewRecord)
     }
     //RecEnd -= 1;
   }
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "USMARC::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;

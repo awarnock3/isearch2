@@ -208,7 +208,7 @@ GDT_BOOLEAN MERGEUNIT::CacheLoad()
       p=new CHR[size+1];
       fq=Parent->ffopen(Fn,"rb");
       //      fseek(fq,LocalStart,0);
-      fseek(fq, (long)LocalStart, SEEK_SET);
+      Fseek64(fq, (FOFF)LocalStart, SEEK_SET);
       size=fread(p,1,size, fq);
       p[size]='\0';
       fclose(fq);

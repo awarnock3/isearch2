@@ -29,9 +29,9 @@ STOPWORD::STOPWORD(
 	FILE* Fp = fopen(FileName, "rb");
 	if (Fp) {
 		// Get file size
-		fseek(Fp, 0, SEEK_END);
-		TotalEntries = ftell(Fp) / MaxStopWordLength;
-		fseek(Fp, 0, SEEK_SET);
+		Fseek64(Fp, 0, SEEK_END);
+		TotalEntries = Ftell64(Fp) / MaxStopWordLength;
+		Fseek64(Fp, 0, SEEK_SET);
 		BlockPtr = new CHR[TotalEntries * MaxStopWordLength];
 		fread(BlockPtr, 1, TotalEntries * MaxStopWordLength, Fp);
 		fclose(Fp);

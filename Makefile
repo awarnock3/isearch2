@@ -45,7 +45,7 @@ DTCC=c++
 #
 # for Linux
 #
-CFLAGS=-O2 -std=c++17 -DUNIX
+CFLAGS=-O2 -std=c++17 -DUNIX -D_FILE_OFFSET_BITS=64
 #CFLAGS=-g -fwritable-strings -Wall -Wno-unused -DUNIX # -DVERBOSE -DDEBUG
 
 #
@@ -272,7 +272,7 @@ bindist:
 #
 CATCH2_DIR := tests/vendor/catch2
 TEST_SRCS  := $(shell find tests -name '*.cxx')
-TEST_CXXFLAGS      := -std=c++17 -Wall -Wextra -DUNIX -DVERS=\"$(VER)\" -Isrc -Idoctype -IIsearch-cgi -I$(CATCH2_DIR)
+TEST_CXXFLAGS      := -std=c++17 -Wall -Wextra -DUNIX -D_FILE_OFFSET_BITS=64 -DVERS=\"$(VER)\" -Isrc -Idoctype -IIsearch-cgi -I$(CATCH2_DIR)
 TEST_CXXFLAGS_ASAN := $(TEST_CXXFLAGS) -fsanitize=address,undefined -g
 
 # Real engine sources that processed files' tests link against directly,

@@ -183,8 +183,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 
     // Set up the searching variables
     done = 0;
-    fseek(fpi, 0L, SEEK_END);
-    maxip = (ftell(fpi) / sizeof(GPTYPE)) - 1;
+    Fseek64(fpi, 0L, SEEK_END);
+    maxip = (Ftell64(fpi) / sizeof(GPTYPE)) - 1;
     high = maxip;
     ip = high / 2;
     low = 0;
@@ -249,7 +249,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     do {
       hit = GDT_FALSE;
       oip = ip;
-      fseek(fpi, (long)(ip * sizeof(GPTYPE)), SEEK_SET);
+      Fseek64(fpi, (FOFF)(ip * sizeof(GPTYPE)), SEEK_SET);
       x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
       if (x) {
 	z = Match(Term, TermLength, gp);
@@ -292,7 +292,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       match = ip;
       nomatch = 0;
       do {
-	fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+	Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
 	x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
 	if (x) 
 	  z = Match(Term, TermLength, gp);
@@ -317,7 +317,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	if (first > 0) {
 	  first--;
 	}
-	fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+	Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
 	x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
 	if (x) 
 	  z = Match(Term, TermLength, gp);
@@ -336,7 +336,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       nomatch = maxip;
 
       do {
-	fseek(fpi, (long)(last * sizeof(GPTYPE)), SEEK_SET);
+	Fseek64(fpi, (FOFF)(last * sizeof(GPTYPE)), SEEK_SET);
 	x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
 	if (x) 
 	  z = Match(Term, TermLength, gp);
@@ -364,7 +364,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	  last++;
 	}
 
-	fseek(fpi, (long)(last * sizeof(GPTYPE)), SEEK_SET);
+	Fseek64(fpi, (FOFF)(last * sizeof(GPTYPE)), SEEK_SET);
 	x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
 	if (x) 
 	  z = Match(Term, TermLength, gp);
@@ -384,7 +384,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       PFCT Pfct;
       FC Fc;
 
-      fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+      Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
       x = Parent->GpFread(gplist, 1, (last-first+1) * sizeof(GPTYPE), 
 			  fpi) / sizeof(GPTYPE);
       fclose(fpi);
@@ -424,8 +424,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 
 	fpf = Parent->ffopen(Fn, "rb");
 	if (fpf) {
-	  fseek(fpf, 0L, SEEK_END);
-	  Total = ftell(fpf) / ( sizeof(GPTYPE) * 2 );
+	  Fseek64(fpf, 0L, SEEK_END);
+	  Total = Ftell64(fpf) / ( sizeof(GPTYPE) * 2 );
 	  rewind(fpf);
 	  CacheSize=CACHELIMIT;
 	  Cache=new GPTYPE[CacheSize*2];

@@ -168,10 +168,10 @@ GetFileSize(FILE* FilePointer)
 {
   /*
     LONG Position, Size;
-    Position = ftell(FilePointer);
-    fseek(FilePointer, 0L, SEEK_END);
-    Size = ftell(FilePointer);
-    fseek(FilePointer, Position, SEEK_SET);
+    Position = Ftell64(FilePointer);
+    Fseek64(FilePointer, 0L, SEEK_END);
+    Size = Ftell64(FilePointer);
+    Fseek64(FilePointer, Position, SEEK_SET);
     return Size;
   */
   struct stat status;
