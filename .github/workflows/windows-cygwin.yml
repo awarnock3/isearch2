@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-latest
     defaults:
       run:
-        shell: C:\cygwin\bin\bash.exe --login -eo pipefail '{0}'
+        shell: C:\cygwin\bin\bash.exe --login -eo pipefail -o igncr '{0}'
     env:
       CYGWIN_NOWINPATH: 1
     steps:
@@ -28,20 +28,20 @@ jobs:
 
       - name: Configure and build
         run: |
-          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
           ./configure
           (cd doctype && ./dtconf)
           make
 
       - name: Run tests
         run: |
-          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
           make tests </dev/null
           tests/run_tests </dev/null
 
       - name: Large-offset sanity check
         run: |
-          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
           # GPTYPE must be 64-bit and large file positions must work
           echo '#include "defs.hxx"
           #include <stdio.h>
@@ -50,7 +50,7 @@ jobs:
 
       - name: Collect binaries and runtime
         run: |
-          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
           mkdir -p dist
           cp bin/Iindex.exe bin/Isearch.exe bin/Iget.exe bin/Iutil.exe dist/
           cp /usr/bin/cygwin1.dll /usr/bin/cyggcc_s-seh-1.dll /usr/bin/cygstdc++-6.dll dist/
