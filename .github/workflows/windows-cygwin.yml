@@ -33,6 +33,9 @@ jobs:
       - name: Configure and build
         run: |
           cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
+          # Cygwin's strict -std=c++17 hides POSIX functions (strcasecmp, fseeko);
+          # GNU mode is what Linux g++ gives by default.
+          sed -i 's/-std=c++17/-std=gnu++17/g' Makefile src/Makefile.000.in
           ./configure
           (cd doctype && make dtconf && ./dtconf)
           make
