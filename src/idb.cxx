@@ -107,7 +107,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   ComposeDbFn(&MDTFN, DbExtMdt);
   STRING FileStem;
   GetDbFileStem(&FileStem);
-  MainMdt = new MDT(FileStem, IsWrongEndian());
+  MainMdt = MDT::Open(FileStem, IsWrongEndian());
   //	MainMdt->LoadTable(MDTFN);
   //	if (IsWrongEndian()) {
   //		MainMdt->FlipBytes();
@@ -1244,7 +1244,7 @@ IDB::KillAll() {
   ComposeDbFn(&MDTFN, DbExtMdt);
   STRING FileStem;
   GetDbFileStem(&FileStem);
-  MainMdt = new MDT(FileStem, GDT_FALSE);
+  MainMdt = MDT::Open(FileStem, GDT_FALSE);
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
   MainDfdt = new DFDT();

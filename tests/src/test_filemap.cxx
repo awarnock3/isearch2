@@ -62,7 +62,7 @@ struct TempMdt {
 		close(fd);
 		remove(tmpl);  // MDT creates its own <stem>.mdt/.mdg/.mdk instead
 		Stem = tmpl;
-		Mdt = new MDT(Stem, GDT_FALSE);
+		Mdt = new MdtFlat(Stem, GDT_FALSE);
 	}
 
 	void AddDoc(GPTYPE GpStart, GPTYPE LocalStart, GPTYPE LocalEnd,

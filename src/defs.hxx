@@ -134,6 +134,7 @@ extern const CHR* DbExtMdt;
 extern const CHR* DbExtMdtKeyIndex;
 extern const CHR* DbExtMdtGpIndex;
 extern const CHR* DbExtDfd;
+extern const CHR* DbExtMdtSqlite;
 extern const CHR* DbExtIndexQueue1;
 extern const CHR* DbExtIndexQueue2;
 extern const CHR* DbExtTemp;

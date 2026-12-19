@@ -39,7 +39,7 @@ struct TempMdt {
 		close(fd);
 		remove(tmpl);
 		Stem = tmpl;
-		Mdt = new MDT(Stem, GDT_FALSE);
+		Mdt = new MdtFlat(Stem, GDT_FALSE);
 	}
 
 	~TempMdt() {

@@ -86,6 +86,7 @@ const CHR* DbExtMdt = ".mdt";
 const CHR* DbExtMdtKeyIndex = ".mdk";
 const CHR* DbExtMdtGpIndex = ".mdg";
 const CHR* DbExtDfd = ".dfd";
+const CHR* DbExtMdtSqlite = ".mdb";
 const CHR* DbExtIndexQueue1 = ".iq1";
 const CHR* DbExtIndexQueue2 = ".iq2";
 const CHR* DbExtTemp = ".tmp";

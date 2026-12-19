@@ -29,7 +29,7 @@ struct TempMdt {
 		close(fd);
 		remove(tmpl);  // MDT creates its own <stem>.mdt/.mdg/.mdk instead
 		Stem = tmpl;
-		Mdt = new MDT(Stem, GDT_FALSE);
+		Mdt = new MdtFlat(Stem, GDT_FALSE);
 	}
 
 	SIZE_T AddDoc(const CHR* Key, GPTYPE GpStart, GPTYPE LocalStart,
@@ -59,8 +59,8 @@ TEST_CASE("MDT is not copyable", "[mdt]") {
 	// runtime assertion -- MDT(const MDT&) and operator= are both
 	// = delete, so std::is_copy_constructible / is_copy_assignable
 	// must report false.
-	STATIC_REQUIRE_FALSE(std::is_copy_constructible<MDT>::value);
-	STATIC_REQUIRE_FALSE(std::is_copy_assignable<MDT>::value);
+	STATIC_REQUIRE_FALSE(std::is_copy_constructible<MdtFlat>::value);
+	STATIC_REQUIRE_FALSE(std::is_copy_assignable<MdtFlat>::value);
 }
 
 TEST_CASE("MDT starts empty on a fresh file stem", "[mdt]") {
