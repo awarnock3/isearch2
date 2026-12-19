@@ -34,7 +34,7 @@ jobs:
         run: |
           cd "$(cygpath -u "$GITHUB_WORKSPACE" | tr -d '\r')"
           ./configure
-          (cd doctype && ./dtconf)
+          (cd doctype && make dtconf && ./dtconf)
           make
 
       - name: Run tests
