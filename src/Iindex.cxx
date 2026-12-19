@@ -695,6 +695,9 @@ main(int argc, char** argv) {
       // Expand wildcards here, as the shell would have for command-line args.
       for (size_t i = 0; i < PromptedFiles.size(); i++) {
 	glob_t g;
+#ifndef GLOB_TILDE
+#define GLOB_TILDE 0  // not available on Cygwin; the shell expands ~ anyway
+#endif
 	if (glob(PromptedFiles[i].c_str(), GLOB_NOCHECK | GLOB_TILDE, NULL, &g) == 0) {
 	  for (size_t j = 0; j < g.gl_pathc; j++) {
 	    struct stat sb;
