@@ -160,3 +160,15 @@ TEST_CASE("MDT::Open creates SQLite tables by default and flat ones on request",
 	}
 	RemoveFiles(Stem);
 }
+
+TEST_CASE("opening a table that does not exist leaves no file behind", "[mdtb]") {
+	STRING Stem = NewStem();
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		REQUIRE(m->GetTotalEntries() == 0);
+	}
+	STRING Fn;
+	Fn = Stem;
+	Fn.Cat(".mdb");
+	REQUIRE(access(Fn, F_OK) != 0);
+}

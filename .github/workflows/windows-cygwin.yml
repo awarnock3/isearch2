@@ -1,0 +1,62 @@
+# Builds Isearch under Cygwin and uploads the binaries with the Cygwin
+# runtime DLLs, so they can be unpacked and run on any Windows machine.
+# Manual trigger or pushes to dev / feature branches.
+name: windows-cygwin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev, 'feature/**']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: C:\cygwin\bin\bash.exe --login -eo pipefail '{0}'
+    env:
+      CYGWIN_NOWINPATH: 1
+    steps:
+      - name: Install Cygwin
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://cygwin.com/setup-x86_64.exe -OutFile setup.exe
+          .\setup.exe -qnNdO -R C:\cygwin -s https://mirrors.kernel.org/sourceware/cygwin/ `
+            -P gcc-g++,make,autoconf,automake,libtool,perl,python3 | Out-Null
+
+      - uses: actions/checkout@v4
+
+      - name: Configure and build
+        run: |
+          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          ./configure
+          (cd doctype && ./dtconf)
+          make
+
+      - name: Run tests
+        run: |
+          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          make tests </dev/null
+          tests/run_tests </dev/null
+
+      - name: Large-offset sanity check
+        run: |
+          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          # GPTYPE must be 64-bit and large file positions must work
+          echo '#include "defs.hxx"
+          #include <stdio.h>
+          int main(){printf("GPTYPE=%d bytes\n",(int)sizeof(GPTYPE));return sizeof(GPTYPE)==8?0:1;}' > /tmp/w.cxx
+          g++ -D_FILE_OFFSET_BITS=64 -Isrc -Idoctype -o /tmp/w /tmp/w.cxx && /tmp/w
+
+      - name: Collect binaries and runtime
+        run: |
+          cd "$(cygpath "$GITHUB_WORKSPACE")"
+          mkdir -p dist
+          cp bin/Iindex.exe bin/Isearch.exe bin/Iget.exe bin/Iutil.exe dist/
+          cp /usr/bin/cygwin1.dll /usr/bin/cyggcc_s-seh-1.dll /usr/bin/cygstdc++-6.dll dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isearch-windows-cygwin
+          path: dist/
+          retention-days: 14

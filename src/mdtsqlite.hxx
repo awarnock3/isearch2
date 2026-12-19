@@ -10,6 +10,7 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include "string.hxx"
 #include "mdtrec.hxx"
 #include "mdt.hxx"
+#include <string>
 
 struct sqlite3;
 struct sqlite3_stmt;
@@ -49,6 +50,8 @@ private:
 	SIZE_T TotalEntries;
 	GDT_BOOLEAN Changed;
 	GDT_BOOLEAN ReadOnly;
+	bool CreatedHere;      // the file did not exist when we opened it
+	std::string FilePath;
 	bool InTransaction;
 	long long LastPathId;
 	STRING LastPath;

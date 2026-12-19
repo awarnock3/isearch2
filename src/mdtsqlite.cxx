@@ -43,10 +43,15 @@ void MdtSqlite::Prepare(sqlite3_stmt** Stmt, const char* Sql) {
 MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   : Db(0), StmtAdd(0), StmtGet(0), StmtByKey(0), StmtByGp(0), StmtSet(0),
     StmtPathFind(0), StmtPathAdd(0), TotalEntries(0), Changed(GDT_FALSE),
-    ReadOnly(GDT_FALSE), InTransaction(false), LastPathId(0) {
+    ReadOnly(GDT_FALSE), CreatedHere(false), InTransaction(false), LastPathId(0) {
   STRING Fn;
   Fn = DbFileStem;
   Fn += DbExtMdtSqlite;
+  {
+    FILE* Probe = fopen(Fn, "rb");
+    if (Probe) fclose(Probe); else CreatedHere = true;
+    FilePath = (const char*)Fn;
+  }
   if (sqlite3_open_v2(Fn, &Db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, 0) != SQLITE_OK) {
     sqlite3_close(Db);
     Db = 0;
@@ -270,4 +275,11 @@ MdtSqlite::~MdtSqlite() {
   sqlite3_finalize(StmtPathFind);
   sqlite3_finalize(StmtPathAdd);
   sqlite3_close(Db);
+  // Opening a database that does not exist (a failed search, say) must not
+  // leave an empty table behind.
+  if (CreatedHere && TotalEntries == 0 && Changed == GDT_FALSE) {
+    remove(FilePath.c_str());
+    remove((FilePath + "-wal").c_str());
+    remove((FilePath + "-shm").c_str());
+  }
 }
