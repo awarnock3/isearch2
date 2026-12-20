@@ -194,8 +194,8 @@ RSET::SaveTable(const STRING& FileName) {
       Table[x].GetFileName(&Field);
       Field.Print(fp);
       fprintf(fp, "\n");
-      fprintf(fp, "%u\n", Table[x].GetRecordStart());
-      fprintf(fp, "%u\n", Table[x].GetRecordEnd());
+      fprintf(fp, GPFMT "\n", GPARG(Table[x].GetRecordStart()));
+      fprintf(fp, GPFMT "\n", GPARG(Table[x].GetRecordEnd()));
       fprintf(fp, "%.17g\n", Table[x].GetScore());
     }
     fclose(fp);

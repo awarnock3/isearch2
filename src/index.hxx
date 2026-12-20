@@ -93,10 +93,10 @@ public:
   void        CreateCentroid(void);
 #endif
   void        AddRecordList(PFILE RecordListFp);
-  GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, INT Entries,
+  GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
-			      INT CacheBase );
-  GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, INT Total);
+			      GPSIGNED CacheBase );
+  GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   PIRSET      Search(const SQUERY& SearchQuery);
   PIRSET      AndSearch(const SQUERY& SearchQuery);

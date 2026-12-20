@@ -432,6 +432,7 @@ int main(int argc, char** argv) {
   
   if (!pdb->IsDbCompatible()) {
     fprintf(stderr,"The specified database is not compatible with this version of Isearch.\n");
+    fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
     fprintf(stderr,"Please use matching versions of Iindex, Isearch, and Iutil.\n");
     delete [] WordList;
     delete pdb;
@@ -711,9 +712,9 @@ int main(int argc, char** argv) {
       }
       
       if (ByteRangeFlag) {
-	printf("              [ %i - %i ]\n",
-	       result.GetRecordStart(),
-	       result.GetRecordEnd());
+	printf("              [ " GPFMT " - " GPFMT " ]\n",
+	       GPARG(result.GetRecordStart()),
+	       GPARG(result.GetRecordEnd()));
 				
 	if (TerseFlag)
 	  printf(" | ");

@@ -90,15 +90,15 @@ private:
   SearchState  MemFind(DOUBLE Key, INT4 Relation, INT4 *Index);
 
   /// Binary-searches Fn's on-disk global-pointer-keyed table for the boundary matching Key under Relation.
-  SearchState  DiskFind(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index);
+  SearchState  DiskFind(STRING Fn, GPTYPE Key, INT4 Relation, INT4 *Index);
   /// Always returns NO_MATCH; the in-memory search path was never implemented.
-  SearchState  MemFind(INT4 Key, INT4 Relation, INT4 *Index);
+  SearchState  MemFind(GPTYPE Key, INT4 Relation, INT4 *Index);
 
   /// Classifies Key against the (A, B, C) neighborhood read from disk during DiskFind()'s binary search.
   SearchState  Matcher(DOUBLE Key, DOUBLE A, DOUBLE B, DOUBLE C,
 		       INT4 Relation, INT4 Type);
   /// Integer-keyed overload of Matcher(DOUBLE, ...); same classification logic.
-  SearchState  Matcher(INT4 Key, INT4 A, INT4 B, INT4 C,
+  SearchState  Matcher(GPTYPE Key, GPTYPE A, GPTYPE B, GPTYPE C,
 		       INT4 Relation, INT4 Type);
 
 public:
@@ -138,7 +138,7 @@ public:
   /// Shrinks the table's allocation down to exactly Count entries.
   void         Cleanup()               { Resize(Count); };
   /// Returns the global pointer (byte offset) stored at table index i.
-  INT4         GetGlobalStart(INT4 i)  { return(table[i].GetGlobalStart()); };
+  GPTYPE       GetGlobalStart(INT4 i)  { return(table[i].GetGlobalStart()); };
   /// Sets the on-disk file name this list loads/searches against (STRING overload).
   void         SetFileName(STRING s)   { FileName = s; };
   /// Sets the on-disk file name this list loads/searches against (C-string overload).
@@ -151,11 +151,11 @@ public:
   /// Sets FileName to Fn and searches it on disk for a DOUBLE Key under Relation.
   SearchState  Find(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index);
   /// Sets FileName to Fn and searches it on disk for an INT4 Key (a global pointer) under Relation.
-  SearchState  Find(STRING Fn, INT4 Key, INT4 Relation, INT4 *Index);
+  SearchState  Find(STRING Fn, GPTYPE Key, INT4 Relation, INT4 *Index);
   /// Searches the already-set FileName on disk for a DOUBLE Key under Relation.
   SearchState  Find(DOUBLE Key, INT4 Relation, INT4 *Index);
   /// Searches the already-set FileName on disk for an INT4 Key (a global pointer) under Relation.
-  SearchState  Find(INT4 Key, INT4 Relation, INT4 *Index);
+  SearchState  Find(GPTYPE Key, INT4 Relation, INT4 *Index);
   /// Sorts table entries in place by ascending numeric value.
   void         Sort();
   /// Sorts table entries in place by ascending global pointer.
@@ -179,7 +179,7 @@ public:
   /// Resets the hit-iteration cursor to the start of the current hit window.
   void         ResetHitPosition();
   /// Returns the next hit's global pointer from the current window, advancing the cursor, or -1 when exhausted.
-  INT4         GetNextHitPosition();
+  GPSIGNED     GetNextHitPosition();
   /// Destroys the list and frees its table.
   ~NUMERICLIST();
 };

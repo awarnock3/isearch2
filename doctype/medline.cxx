@@ -191,7 +191,7 @@ void MEDLINE::ParseRecords (const RECORD& FileRecord)
   int pos = 0;
 
   // Move to start if defined
-  if (Start > 0) fseek(Fp, Start, SEEK_SET);
+  if (Start > 0) Fseek64(Fp, Start, SEEK_SET);
 
   while ((Ch = getc (Fp)) != EOF)
     {

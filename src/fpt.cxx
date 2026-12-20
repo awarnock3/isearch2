@@ -205,7 +205,7 @@ FPT::ffopen(const STRING& FileName, const CHR *Type) {
       if (Om.SearchReverse("r")) {
 	Table[z-1].SetClosed(GDT_FALSE);
 				//	fseek(Fp, 0, 0);
-	fseek(Fp, 0L, SEEK_SET);
+	Fseek64(Fp, 0L, SEEK_SET);
 	HighPriority(z);
 	return Fp;
       }

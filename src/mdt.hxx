@@ -62,50 +62,68 @@ public:
 	GPTYPE Index;
 };
 
-// The Multiple Document Table: one entry per indexed document, backed
-// by an on-disk .mdt record file plus two in-memory sort indexes
-// (KeyIndex, GpIndex) mirrored to .mdk/.mdg on FlushMDTIndexes().
+// The Multiple Document Table: one entry per indexed document. MDT is the
+// interface the rest of the engine uses; implementations are MdtFlat (the
+// original fixed-width .mdt record file plus .mdk/.mdg sort indexes) and
+// MdtSqlite (one SQLite file, <stem>.mdb). MDT::Open() picks the one that
+// matches what is on disk for a database.
 class MDT {
 public:
-	MDT(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian);
-	// BUGFIX #1: MDT owns two heap-allocated arrays (KeyIndex, GpIndex)
-	// and a raw FILE* (MdtFp), but declared no copy constructor and no
-	// operator= at all -- not even a hand-written one -- so the
-	// compiler-generated ones did a member-wise shallow copy of all
-	// three. Confirmed to double-free GpIndex under ASan (one level
-	// inside FlushMDTIndexes() -> SortGpIndex() -> qsort()); the shared
-	// MdtFp would double-fclose() by the same mechanism. Made
-	// explicitly non-copyable rather than deep-copied: nothing in the
-	// tree copies an MDT by value today, and there's no well-defined
-	// answer for what a copy of an open file handle should mean. See
-	// docs/BUG_CATALOG.md.
+	virtual ~MDT() {}
+	MDT() {}
 	MDT(const MDT&) = delete;
 	MDT& operator=(const MDT&) = delete;
-//	void LoadTable(const STRING& FileName);	// This is now done automatically
-//	void SaveTable(const STRING& FileName);	// in the constructor and destructor.
-	void AddEntry(const MDTREC& MdtRecord);
-	void IndexSortByIndex();
-	SIZE_T RemoveDeleted();
-	void GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const;
-	void SetEntry(const SIZE_T Index, const MDTREC& MdtRecord);
-//	void Expand() { };
-//	void CleanUp() { };
-	void Resize(const SIZE_T Entries);
-	void SortKeyIndex();
-	SIZE_T LookupByKey(const STRING& Key);
+
+	// Open the document table for the database whose files start with
+	// DbFileStem. An existing <stem>.mdb is opened as SQLite, otherwise an
+	// existing <stem>.mdt as the flat table, so existing databases keep
+	// the table they have. A database with neither gets the SQLite table,
+	// unless the environment variable ISEARCH_MDT is "flat".
+	static MDT* Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian);
+
+	virtual void AddEntry(const MDTREC& MdtRecord) = 0;
+	virtual void IndexSortByIndex() = 0;
+	virtual SIZE_T RemoveDeleted() = 0;
+	virtual void GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const = 0;
+	virtual void SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) = 0;
+	virtual void Resize(const SIZE_T Entries) = 0;
+	virtual void SortKeyIndex() = 0;
+	virtual SIZE_T LookupByKey(const STRING& Key) = 0;
+	virtual void SortGpIndex() = 0;
+	virtual SIZE_T LookupByGp(const GPTYPE Gp) = 0;
+	virtual SIZE_T GetTotalEntries() const = 0;
+	virtual INT GetChanged() const = 0;
+	virtual void FlipIndexBytes() = 0;
+	virtual void FlushMDTIndexes() = 0;
+
+	// Implemented once, on top of the calls above.
 	SIZE_T GetMdtRecord(const STRING& Key, MDTREC* MdtrecPtr);
 	SIZE_T GetMdtRecord(const GPTYPE gp, MDTREC* MdtrecPtr);
-	void SortGpIndex();
-	SIZE_T LookupByGp(const GPTYPE Gp);
-//	INT GetMdtIndex(const GPTYPE gp);	// Use LookupByGp() instead
 	GPTYPE GetNextGlobal() const;
-	SIZE_T GetTotalEntries() const;
 	void GetUniqueKey(STRING* StringPtr);
 	void Dump() const;
-	INT GetChanged() const;
-	void FlipIndexBytes();
-	void FlushMDTIndexes();
-	~MDT();
+};
+
+// The original document table: a fixed-width record file with in-memory
+// key and global-pointer indexes.
+class MdtFlat : public MDT {
+public:
+	MdtFlat(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian);
+	void AddEntry(const MDTREC& MdtRecord) override;
+	void IndexSortByIndex() override;
+	SIZE_T RemoveDeleted() override;
+	void GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const override;
+	void SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) override;
+	void Resize(const SIZE_T Entries) override;
+	void SortKeyIndex() override;
+	SIZE_T LookupByKey(const STRING& Key) override;
+	void SortGpIndex() override;
+	SIZE_T LookupByGp(const GPTYPE Gp) override;
+	SIZE_T GetTotalEntries() const override;
+	INT GetChanged() const override;
+	void FlipIndexBytes() override;
+	void FlushMDTIndexes() override;
+	~MdtFlat() override;
 private:
 	STRING FileStem;
 	FILE* MdtFp;

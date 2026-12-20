@@ -56,7 +56,7 @@ SOIF::ParseRecords(const RECORD& FileRecord) {
 
 
 
-  if(fseek(fp, 0L, SEEK_END) == -1) {
+  if(Fseek64(fp, 0L, SEEK_END) == -1) {
     cout << "SOIF::ParseRecords(): Seek failed - ";
     cout << fn << "\n";
     fclose(fp);
@@ -64,7 +64,7 @@ SOIF::ParseRecords(const RECORD& FileRecord) {
   }
 
   RecStart = 0;
-  RecEnd = ftell(fp);
+  RecEnd = Ftell64(fp);
   if(RecEnd == 0) {
     cout << "SOIF::ParseRecords(): Skipping ";
     cout << " zero-length record -" << fn << "...\n";
@@ -73,7 +73,7 @@ SOIF::ParseRecords(const RECORD& FileRecord) {
   }
 
 
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "SOIF::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;	
@@ -162,14 +162,14 @@ SOIF::ParseFields(PRECORD NewRecord) {
   RecEnd = NewRecord->GetRecordEnd();
 
   if (RecEnd == 0) {
-    if(fseek(fp, 0L, SEEK_END) == -1) {
+    if(Fseek64(fp, 0L, SEEK_END) == -1) {
       cout << "SOIF::ParseRecords(): Seek failed - ";
       cout << fn << "\n";
       fclose(fp);
       return;	
     }
     RecStart = 0;
-    RecEnd = ftell(fp);
+    RecEnd = Ftell64(fp);
     if(RecEnd == 0) {
       cout << "SOIF::ParseRecords(): Skipping ";
       cout << " zero-length record -" << fn << "...\n";
@@ -180,7 +180,7 @@ SOIF::ParseFields(PRECORD NewRecord) {
   }
 
   // Make two copies of the record in memory
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "SOIF::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;	

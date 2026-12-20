@@ -107,7 +107,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   ComposeDbFn(&MDTFN, DbExtMdt);
   STRING FileStem;
   GetDbFileStem(&FileStem);
-  MainMdt = new MDT(FileStem, IsWrongEndian());
+  MainMdt = MDT::Open(FileStem, IsWrongEndian());
   //	MainMdt->LoadTable(MDTFN);
   //	if (IsWrongEndian()) {
   //		MainMdt->FlipBytes();
@@ -282,17 +282,17 @@ IDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const {
     else {
       Done = 0;
       //     fseek(Fp, 0, 2);
-      fseek(Fp, 0L, SEEK_END);
-      INT Total = ftell(Fp) / ( sizeof(GPTYPE) * 2 );
-      INT Low = 0;
-      INT High = Total - 1;
-      INT X = High / 2;
-      INT OX;
+      Fseek64(Fp, 0L, SEEK_END);
+      GPSIGNED Total = Ftell64(Fp) / ( sizeof(GPTYPE) * 2 );
+      GPSIGNED Low = 0;
+      GPSIGNED High = Total - 1;
+      GPSIGNED X = High / 2;
+      GPSIGNED OX;
       GPTYPE GpS, GpE;
       do {
 	OX = X;
 	//fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-	fseek(Fp, (long)(X * sizeof(GPTYPE) * 2), SEEK_SET);
+	Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
 	GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
 	GpFread(&GpE, 1, sizeof(GPTYPE), Fp);
 	if ( (MdtS <= GpS) && (MdtE >= GpE) ) {
@@ -475,7 +475,7 @@ IDB::DfdtGetFileName(const STRING& FieldName, STRING *StringBuffer) const
 
 static int 
 IdbCompareFcsOnDisk(const void* FcPtr1, const void* FcPtr2) {
-  fseek(GlobalFcFp, (((LONG)FcPtr2) - 1) * sizeof(FC), SEEK_SET);
+  Fseek64(GlobalFcFp, (((LONG)FcPtr2) - 1) * sizeof(FC), SEEK_SET);
   static FC Fc;
   if (fread((char*)&Fc, 1, sizeof(Fc), GlobalFcFp) != sizeof(Fc)) {
     return 0;
@@ -585,9 +585,9 @@ IDB::GetFieldData(const RESULT& ResultRecord,
     MDTREC MdtRecord;
     ResultRecord.GetKey(&ResultKey);
     MainMdt->GetMdtRecord(ResultKey, &MdtRecord);
-    INT GpStart = MdtRecord.GetGlobalFileStart() 
+    GPTYPE GpStart = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordStart();
-    INT GpEnd = MdtRecord.GetGlobalFileStart() 
+    GPTYPE GpEnd = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordEnd();
     PFILE fpd;
     CHR *p;
@@ -595,8 +595,8 @@ IDB::GetFieldData(const RESULT& ResultRecord,
     STRING Fn;
     // binary search to find matching FC pair
 	 //    fseek(fp, 0, 2);
-    fseek(fp, 0L, SEEK_END);
-    LONG Size = ftell(fp);
+    Fseek64(fp, 0L, SEEK_END);
+    LONG Size = Ftell64(fp);
     FC Fc;
     Fc.SetFieldStart(GpStart);
     Fc.SetFieldEnd(GpEnd);
@@ -620,7 +620,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 	    LONG Pos, InitPos;
 	    GPTYPE OldStart=0, OldEnd=0;
 	    Pos = (((LONG)FcPtr) - 1);
-	    fseek(fp, Pos * sizeof(FC), SEEK_SET);
+	    Fseek64(fp, Pos * sizeof(FC), SEEK_SET);
 	    GPTYPE GpPair[2];
 	    GpFread(GpPair, 1, sizeof(FC), fp);
 	    InitPos = Pos;
@@ -642,7 +642,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		     x = GpPair[1] - GpPair[0] + 1;
 		     p = new CHR[x+1];
 		     //	  fseek(fpd, (long)(GpPair[0] - MdtRecord.GetGlobalFileStart()), 0);
-		     fseek(fpd, (long)(GpPair[0] - MdtRecord.GetGlobalFileStart()), SEEK_SET);
+		     Fseek64(fpd, (FOFF)(GpPair[0] - MdtRecord.GetGlobalFileStart()), SEEK_SET);
 		     y = fread(p, 1, x, fpd);
 		     p[y] = '\0';
 		     StrlistBuffer->AddEntry(p);
@@ -651,7 +651,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   }
 		   
 		   Pos--;
-		   fseek(fp, Pos * sizeof(FC), SEEK_SET);
+		   Fseek64(fp, Pos * sizeof(FC), SEEK_SET);
 		   GpFread(GpPair, 1, sizeof(FC), fp);
 		 }
 	    StrlistBuffer->Reverse();
@@ -665,7 +665,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 	    while ( (BytesRead == sizeof(FC)) 
 		    && (GpPair[0] >= Fc.GetFieldStart()) 
 		    && (GpPair[1] <= Fc.GetFieldEnd()) ) {
-	      fseek(fp, Pos * sizeof(FC), SEEK_SET);
+	      Fseek64(fp, Pos * sizeof(FC), SEEK_SET);
 	      BytesRead = GpFread(GpPair, 1, sizeof(FC), fp);
 	      if ( (BytesRead == sizeof(FC)) 
 		   && (GpPair[0] >= Fc.GetFieldStart()) 
@@ -679,7 +679,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   } else {
 		     x = GpPair[1] - GpPair[0] + 1;
 		     p = new CHR[x+1];
-		     fseek(fpd, (long)(GpPair[0] - MdtRecord.GetGlobalFileStart()), 
+		     Fseek64(fpd, (FOFF)(GpPair[0] - MdtRecord.GetGlobalFileStart()), 
 			   SEEK_SET);
 		     y = fread(p, 1, x, fpd);
 		     p[y] = '\0';
@@ -708,7 +708,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING      DfFileName;
   STRING      ResultKey;
   MDTREC      MdtRecord;
-  INT4        GpStart, GpEnd;
+  GPTYPE      GpStart, GpEnd;
   SearchState Status;
   NUMERICLIST List;
   INT4        Start=-1, End=-1;
@@ -753,7 +753,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING       DfFileName;
   STRING       ResultKey;
   MDTREC       MdtRecord;
-  INT4         GpStart, GpEnd;
+  GPTYPE       GpStart, GpEnd;
   SearchState  Status;
   INTERVALLIST List;
   INT4         Start=-1, End=-1;
@@ -801,7 +801,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
   STRING       DfFileName;
   STRING       ResultKey;
   MDTREC       MdtRecord;
-  INT4         GpStart, GpEnd;
+  GPTYPE       GpStart, GpEnd;
   SearchState  Status;
   INTERVALLIST List;
   INT4         Start=-1, End=-1;
@@ -1244,7 +1244,7 @@ IDB::KillAll() {
   ComposeDbFn(&MDTFN, DbExtMdt);
   STRING FileStem;
   GetDbFileStem(&FileStem);
-  MainMdt = new MDT(FileStem, GDT_FALSE);
+  MainMdt = MDT::Open(FileStem, GDT_FALSE);
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
   MainDfdt = new DFDT();
@@ -1374,7 +1374,7 @@ IDB::CleanupDb() {
   INT MdtTotalEntries = MainMdt->GetTotalEntries();
   PGPTYPE GpList;
   GpList = new GPTYPE[MdtTotalEntries];
-  INT Offset = 0;
+  GPTYPE Offset = 0;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {

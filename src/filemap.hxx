@@ -52,7 +52,7 @@ class FILEMAP{
   // writes that file's path into *s, its length into *size, and its
   // local (within-file) start offset into *LS. Returns 0 (with a
   // "Lookup failed" diagnostic to stdout) if gp isn't in any file.
-  GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s,INT *size, INT *LS);
+  GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s,INT *size, GPTYPE *LS);
   // Like GetNameByGlobal, but only returns the global start offset.
   GPTYPE GetKeyByGlobal(GPTYPE gp);
   ~FILEMAP();

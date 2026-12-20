@@ -55,7 +55,7 @@ RANLIB_TEST = [ -f /usr/bin/ranlib -o -f /bin/ranlib ]
 OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
         opstack.o squery.o fprec.o fpt.o strlist.o dtreg.o idb.o \
         string.o common.o result.o rset.o iresult.o irset.o record.o \
-        reclist.o mdt.o mdtrec.o index.o attr.o attrlist.o dfd.o \
+        reclist.o mdt.o mdtsqlite.o mdtconvert.o sqlite3.o mdtrec.o index.o attr.o attrlist.o dfd.o \
         dfdt.o dft.o df.o fc.o fct.o tokengen.o strstack.o \
         infix2rpn.o glist.o gstack.o rcache.o merge.o multiterm.o \
         nfield.o nlist.o intfield.o intlist.o mergeunit.o vidb.o \
@@ -192,6 +192,16 @@ reclist.o:$(H) reclist.cxx
 
 mdt.o:$(H) mdt.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdt.cxx
+
+mdtsqlite.o:$(H) mdtsqlite.hxx mdtsqlite.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtsqlite.cxx
+mdtconvert.o:$(H) mdtconvert.hxx mdtconvert.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtconvert.cxx
+
+# SQLite amalgamation (public domain), compiled as C with no threads and no
+# extension loading, so nothing extra has to be linked.
+sqlite3.o:../vendor/sqlite/sqlite3.c ../vendor/sqlite/sqlite3.h
+	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -o $@ -c ../vendor/sqlite/sqlite3.c
 
 mdtrec.o:$(H) mdtrec.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtrec.cxx

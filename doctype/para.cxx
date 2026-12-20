@@ -59,7 +59,7 @@ void PARA::ParseRecords(const RECORD& FileRecord) {
   
   
 
-  if(fseek(fp, 0L, SEEK_END) == -1) {
+  if(Fseek64(fp, 0L, SEEK_END) == -1) {
     cout << "PARA::ParseRecords(): Seek failed - ";
     cout << fn << "\n";
     fclose(fp);
@@ -67,7 +67,7 @@ void PARA::ParseRecords(const RECORD& FileRecord) {
   }
 	
   RecStart = 0;
-  RecEnd = ftell(fp);
+  RecEnd = Ftell64(fp);
   if(RecEnd == 0) {
     cout << "PARA::ParseRecords(): Skipping ";
     cout << " zero-length record -" << fn << "...\n";
@@ -76,7 +76,7 @@ void PARA::ParseRecords(const RECORD& FileRecord) {
   }
 
 
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "PARA::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     return;	

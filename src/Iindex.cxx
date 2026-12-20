@@ -329,7 +329,7 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
 	  // (thanks to Jae W. Chang for this fix)
 	  Position -= C;
 	  //	  fseek(Fp, Position, 0);
-	  fseek(Fp, Position, SEEK_SET);
+	  Fseek64(Fp, Position, SEEK_SET);
 	}
       }
     }
@@ -695,6 +695,9 @@ main(int argc, char** argv) {
       // Expand wildcards here, as the shell would have for command-line args.
       for (size_t i = 0; i < PromptedFiles.size(); i++) {
 	glob_t g;
+#ifndef GLOB_TILDE
+#define GLOB_TILDE 0  // not available on Cygwin; the shell expands ~ anyway
+#endif
 	if (glob(PromptedFiles[i].c_str(), GLOB_NOCHECK | GLOB_TILDE, NULL, &g) == 0) {
 	  for (size_t j = 0; j < g.gl_pathc; j++) {
 	    struct stat sb;
@@ -838,6 +841,7 @@ main(int argc, char** argv) {
   } else {
     if (!pdb->IsDbCompatible()) {
       fprintf(stderr,"The specified database is not compatible with this version of Iindex.\n");
+      fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
       fprintf(stderr,"You cannot append to a database created with a different version.\n");
       delete pdb;
       RETURN_ZERO;

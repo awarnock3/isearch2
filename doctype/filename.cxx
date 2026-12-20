@@ -145,7 +145,7 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 
   
 
-  if(fseek(fp, 0L, SEEK_END) == -1) {
+  if(Fseek64(fp, 0L, SEEK_END) == -1) {
     cout << "FILENAME::Present(): Seek failed (I) - ";
     cout << hackedFN << "\n";
     fclose(fp);
@@ -153,7 +153,7 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   }
 	
   GPTYPE RecStart = 0;
-  GPTYPE RecEnd = ftell(fp);
+  GPTYPE RecEnd = Ftell64(fp);
   if(RecEnd == 0) {
     cout << "FILENAME::Present(): Skipping ";
     cout << " zero-length record -" << hackedFN << "...\n";
@@ -162,7 +162,7 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   }
 
 
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "FILENAME::Present(): Seek failed (II) - " << hackedFN << "\n";
     fclose(fp);
     return;	

@@ -209,21 +209,19 @@ TEST_CASE("IsBigEndian returns a stable value", "[common]") {
 	REQUIRE(a == b);
 }
 
-TEST_CASE("GpSwab reverses all four bytes in place", "[common]") {
+TEST_CASE("GpSwab reverses every byte of a GPTYPE in place", "[common]") {
+	const size_t n = sizeof(GPTYPE);
 	GPTYPE g = 0;
 	unsigned char* b = (unsigned char*)&g;
-	b[0] = 0x11; b[1] = 0x22; b[2] = 0x33; b[3] = 0x44;
+	for (size_t i = 0; i < n; i++) b[i] = (unsigned char)(0x11 * (i + 1));
 	GpSwab(&g);
-	REQUIRE(b[0] == 0x44);
-	REQUIRE(b[1] == 0x33);
-	REQUIRE(b[2] == 0x22);
-	REQUIRE(b[3] == 0x11);
+	for (size_t i = 0; i < n; i++) REQUIRE(b[i] == (unsigned char)(0x11 * (n - i)));
 }
 
 TEST_CASE("GpSwab is its own inverse", "[common]") {
 	// BUGFIX #2 (see docs/BUG_CATALOG.md#srccommoncxx): previously read
 	// an uninitialized local on every call in this build.
-	GPTYPE original = 0x12345678;
+	GPTYPE original = (GPTYPE)0x123456789abcdef0ull;
 	GPTYPE g = original;
 	GpSwab(&g);
 	REQUIRE(g != original);

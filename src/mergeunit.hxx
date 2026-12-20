@@ -104,7 +104,7 @@ private:
   INT         ItemsToMerge,TotalLoaded;
   
   GPTYPE     *list;
-  INT        *Start;
+  GPTYPE     *Start;
   
   STRING     *sistrings;
   // STRING *names;

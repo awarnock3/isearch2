@@ -76,6 +76,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "fpt.hxx"
 #include "registry.hxx"
 #include "idb.hxx"
+#include "mdtconvert.hxx"
 
 /// IDB with a silent IndexingStatus() override; Iutil doesn't index, so it has no progress to report.
 class IDBC : public IDB {
@@ -158,6 +159,7 @@ main(int argc, char** argv) {
     fprintf(stderr,"-replace (X) # Replace database (X) with the database specified by -d.\n");
     fprintf(stderr,"-state       # Print the state of the database.\n");
     fprintf(stderr,"-urn         # Generate a table of URNs.\n");
+    fprintf(stderr,"-convert-mdt (flat|sqlite) # Convert the document table to that kind.\n");
     fprintf(stderr,"-o (X)       # Document type specific option.\n");
     fprintf(stderr,"Example:  Iutil -d POETRY -erase\n");
     fprintf(stderr,"Document Types Supported:");
@@ -200,6 +202,7 @@ main(int argc, char** argv) {
   INT DictGen = 0;
   INT DoCentroid = 0;
 #endif
+  STRING ConvertMdtTo;
   INT EraseAll = 0;
   INT PathChange = 0;
   INT DeleteByKey = 0;
@@ -263,6 +266,14 @@ main(int argc, char** argv) {
 	  RETURN_ZERO;
 	}
 	Replace = argv[x];
+	LastUsed = x;
+      }
+      if (Flag.Equals("-convert-mdt")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: -convert-mdt needs flat or sqlite.\n");
+	  RETURN_ZERO;
+	}
+	ConvertMdtTo = argv[x];
 	LastUsed = x;
       }
       if (Flag.Equals("-gt")) {
@@ -386,6 +397,22 @@ main(int argc, char** argv) {
     RETURN_ZERO;
   }
 	
+  if (!ConvertMdtTo.Equals("")) {
+    // Done before the database is opened: it swaps the table's files.
+    MdtKind Target = MdtKindNone;
+    if (ConvertMdtTo.Equals("flat")) Target = MdtKindFlat;
+    if (ConvertMdtTo.Equals("sqlite")) Target = MdtKindSqlite;
+    if (Target == MdtKindNone) {
+      fprintf(stderr,"ERROR: -convert-mdt needs flat or sqlite.\n");
+      RETURN_ZERO;
+    }
+    STRING Msg;
+    const bool Ok = MdtConvert(DBName, Target, &Msg);
+    Msg.Print(Ok ? stdout : stderr);
+    printf("\n");
+    RETURN_ZERO;
+  }
+
   struct stat info;
   STRING IndexFile;
 	
@@ -485,6 +512,7 @@ main(int argc, char** argv) {
 
   if (!pdb->IsDbCompatible()) {
     fprintf(stderr,"The specified database is not compatible with this version of Iutil.\n");
+    fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
     fprintf(stderr,"Please use matching versions of Iindex, Isearch, and Iutil.\n");
     delete pdb;
     RETURN_ZERO;
@@ -660,8 +688,8 @@ main(int argc, char** argv) {
       Record.GetKey(&S);
       S.Print();
       printf("] ");
-      printf("(%i - %i) ", Record.GetRecordStart(),
-	     Record.GetRecordEnd());
+      printf("(" GPFMT " - " GPFMT ") ", GPARG(Record.GetRecordStart()),
+	     GPARG(Record.GetRecordEnd()));
       Record.GetFullFileName(&S);
       S.Print();
       if (pdb->GetDocumentDeleted(x)) {

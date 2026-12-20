@@ -1,0 +1,174 @@
+// The same behaviour checks run against both document-table
+// implementations (MdtFlat and MdtSqlite), so the two stay interchangeable.
+
+#include "catch_amalgamated.hpp"
+
+#include "mdt.hxx"
+#include "mdtsqlite.hxx"
+
+#include <cstdio>
+#include <memory>
+#include <cstdlib>
+#include <unistd.h>
+
+namespace {
+
+enum Kind { Flat, Sqlite };
+
+STRING NewStem() {
+	char tmpl[] = "/tmp/isearch2_test_mdtb_XXXXXX";
+	int fd = mkstemp(tmpl);
+	close(fd);
+	remove(tmpl);
+	return STRING(tmpl);
+}
+
+MDT* OpenKind(Kind k, const STRING& Stem) {
+	if (k == Sqlite) return new MdtSqlite(Stem);
+	return new MdtFlat(Stem, GDT_FALSE);
+}
+
+void RemoveFiles(const STRING& Stem) {
+	const char* exts[] = {".mdt", ".mdg", ".mdk", ".mdb", ".mdb-wal", ".mdb-shm"};
+	for (const char* e : exts) {
+		STRING Fn;
+		Fn = Stem;
+		Fn.Cat(e);
+		remove(Fn);
+	}
+}
+
+MDTREC Rec(const char* Key, GPTYPE Gfs, GPTYPE Ls, GPTYPE Le, const char* Path = "/data/",
+           const char* File = "a.txt") {
+	MDTREC r;
+	r.SetKey(STRING(Key));
+	r.SetDocumentType(STRING("USPAT"));
+	r.SetPathName(STRING(Path));
+	r.SetFileName(STRING(File));
+	r.SetGlobalFileStart(Gfs);
+	r.SetGlobalFileEnd(Gfs + Le);
+	r.SetLocalRecordStart(Ls);
+	r.SetLocalRecordEnd(Le);
+	return r;
+}
+
+}  // namespace
+
+TEST_CASE("document table behaves the same in both implementations", "[mdtb]") {
+	const Kind kind = GENERATE(Flat, Sqlite);
+	CAPTURE(kind == Sqlite ? "sqlite" : "flat");
+	STRING Stem = NewStem();
+	{
+		std::unique_ptr<MDT> m(OpenKind(kind, Stem));
+		REQUIRE(m->GetTotalEntries() == 0);
+		REQUIRE(m->LookupByKey(STRING("x")) == 0);
+		REQUIRE(m->LookupByGp(5) == 0);
+		REQUIRE(m->GetNextGlobal() == 0);
+
+		// Offsets beyond 4 GiB must survive on 64-bit builds.
+		const GPTYPE base = sizeof(GPTYPE) == 8 ? (GPTYPE)6000000000ull : (GPTYPE)1000000;
+		m->AddEntry(Rec("alpha", 0, 0, 99));
+		m->AddEntry(Rec("beta", 100, 0, 49, "/data/", "b.txt"));
+		m->AddEntry(Rec("gamma", base, 10, 59, "/other/", "c.txt"));
+		REQUIRE(m->GetTotalEntries() == 3);
+
+		REQUIRE(m->LookupByKey(STRING("beta")) == 2);
+		REQUIRE(m->LookupByKey(STRING("nope")) == 0);
+		REQUIRE(m->LookupByGp(0) == 1);
+		REQUIRE(m->LookupByGp(99) == 1);
+		REQUIRE(m->LookupByGp(120) == 2);
+		REQUIRE(m->LookupByGp(base + 10) == 3);
+		REQUIRE(m->LookupByGp(base + 59) == 3);
+		REQUIRE(m->LookupByGp(base + 60) == 0);
+		REQUIRE(m->LookupByGp(base - 1) == 0);
+
+		MDTREC out;
+		m->GetEntry(3, &out);
+		STRING s;
+		out.GetKey(&s);        REQUIRE(s == "gamma");
+		out.GetDocumentType(&s); REQUIRE(s == "USPAT");
+		out.GetPathName(&s);   REQUIRE(s == "/other/");
+		out.GetFileName(&s);   REQUIRE(s == "c.txt");
+		REQUIRE(out.GetGlobalFileStart() == base);
+		REQUIRE(out.GetLocalRecordStart() == 10);
+		REQUIRE(out.GetLocalRecordEnd() == 59);
+		REQUIRE(out.GetDeleted() == GDT_FALSE);
+
+		REQUIRE(m->GetMdtRecord(STRING("beta"), &out) == 2);
+		out.GetFileName(&s);   REQUIRE(s == "b.txt");
+		REQUIRE(m->GetMdtRecord(base + 20, &out) == 3);
+		REQUIRE(m->GetNextGlobal() == base + 60);
+
+		MDTREC changed = Rec("beta2", 100, 0, 49, "/data/", "b.txt");
+		changed.SetDeleted(GDT_TRUE);
+		m->SetEntry(2, changed);
+		REQUIRE(m->LookupByKey(STRING("beta2")) == 2);
+		REQUIRE(m->LookupByKey(STRING("beta")) == 0);
+		m->GetEntry(2, &out);
+		REQUIRE(out.GetDeleted() == GDT_TRUE);
+		m->FlushMDTIndexes();
+	}
+	{
+		// Reopen through the factory: it must find the same kind of table
+		// and see everything that was written.
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(m->GetTotalEntries() == 3);
+		REQUIRE(m->LookupByKey(STRING("gamma")) == 3);
+		REQUIRE(m->LookupByKey(STRING("beta2")) == 2);
+		REQUIRE(m->RemoveDeleted() == 1);
+		REQUIRE(m->GetTotalEntries() == 2);
+		REQUIRE(m->LookupByKey(STRING("gamma")) == 2);
+		REQUIRE(m->LookupByKey(STRING("beta2")) == 0);
+		MDTREC out;
+		STRING s;
+		m->GetEntry(2, &out);
+		out.GetKey(&s); REQUIRE(s == "gamma");
+		m->FlushMDTIndexes();
+	}
+	RemoveFiles(Stem);
+}
+
+TEST_CASE("MDT::Open creates SQLite tables by default and flat ones on request", "[mdtb]") {
+	STRING Stem = NewStem();
+	unsetenv("ISEARCH_MDT");
+	{
+		// A new database gets the SQLite table.
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(dynamic_cast<MdtSqlite*>(m.get()) != nullptr);
+		m->AddEntry(Rec("k", 0, 0, 9));
+	}
+	{
+		// An existing .mdb is reopened as SQLite whatever the environment says.
+		setenv("ISEARCH_MDT", "flat", 1);
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(dynamic_cast<MdtSqlite*>(m.get()) != nullptr);
+		REQUIRE(m->GetTotalEntries() == 1);
+	}
+	RemoveFiles(Stem);
+	{
+		// ISEARCH_MDT=flat keeps the original table for a new database, and
+		// an existing flat table is reopened as flat without the variable.
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(dynamic_cast<MdtFlat*>(m.get()) != nullptr);
+		m->AddEntry(Rec("k", 0, 0, 9));
+	}
+	unsetenv("ISEARCH_MDT");
+	{
+		std::unique_ptr<MDT> m(MDT::Open(Stem, GDT_FALSE));
+		REQUIRE(dynamic_cast<MdtFlat*>(m.get()) != nullptr);
+		REQUIRE(m->GetTotalEntries() == 1);
+	}
+	RemoveFiles(Stem);
+}
+
+TEST_CASE("opening a table that does not exist leaves no file behind", "[mdtb]") {
+	STRING Stem = NewStem();
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		REQUIRE(m->GetTotalEntries() == 0);
+	}
+	STRING Fn;
+	Fn = Stem;
+	Fn.Cat(".mdb");
+	REQUIRE(access(Fn, F_OK) != 0);
+}

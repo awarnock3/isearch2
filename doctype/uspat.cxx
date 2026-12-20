@@ -154,7 +154,7 @@ USPAT::ParseFields(PRECORD NewRecord)
   RecStart = NewRecord->GetRecordStart();
   RecEnd = NewRecord->GetRecordEnd();
   if (RecEnd == 0) {
-    fseek(fp, 0, 2);
+    Fseek64(fp, 0, 2);
     RecStart = 0;
     // BUGFIX #1 (docs/BUG_CATALOG.md#doctypeuspatcxx): this used to be
     // `ftell(fp) - 1`, the same off-by-one truncation already fixed in
@@ -165,9 +165,9 @@ USPAT::ParseFields(PRECORD NewRecord)
     // this fallback. RecEnd is also GPTYPE (unsigned UINT4,
     // src/defs.hxx), so for a genuinely empty file the old `- 1`
     // underflowed to UINT_MAX.
-    RecEnd = ftell(fp);
+    RecEnd = Ftell64(fp);
   }
-  fseek(fp, RecStart, 0);
+  Fseek64(fp, RecStart, 0);
   RecLength = RecEnd - RecStart;
 
   CHR *RecBuffer;

@@ -741,7 +741,7 @@ THESAURUS::GetIndirectString(PFILE fp, const INT4 ptr, STRING* term) {
   CHR buf[MAX_SYN_LENGTH+1],*b;
 
   // Offset into the synonym table and read the row
-  fseek(fp,ptr,SEEK_SET);
+  Fseek64(fp,ptr,SEEK_SET);
   if (!fgets(buf,MAX_SYN_LENGTH,fp)) {
     *term = "";
     return;
@@ -847,7 +847,7 @@ THESAURUS::GetChildren(const STRING& ParentTerm, STRLIST* Children) {
     fp = OpenSynonymFile("rb");
     if (!fp)
       return;
-    fseek(fp,ptr,SEEK_SET);
+    Fseek64(fp,ptr,SEEK_SET);
     if (!fgets(buf,MAX_SYN_LENGTH,fp)) {
       fclose(fp);
       return;

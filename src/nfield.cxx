@@ -65,7 +65,7 @@ NUMERICFLD::~NUMERICFLD() {
 
 
 void 
-NUMERICFLD::SetGlobalStart(INT4 x) {
+NUMERICFLD::SetGlobalStart(GPTYPE x) {
   GlobalStart=x;
 }
 
@@ -76,7 +76,7 @@ NUMERICFLD::SetNumericValue(DOUBLE x) {
 }
 
 
-INT4 
+GPTYPE 
 NUMERICFLD::GetGlobalStart() {
   return(GlobalStart);
 }

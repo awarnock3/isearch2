@@ -69,8 +69,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "dft.hxx"
 #include "record.hxx"
 #include "mdt.hxx"
+#include "mdtsqlite.hxx"
 
-MDT::MDT(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) 
+MdtFlat::MdtFlat(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) 
 {
   MdtWrongEndian = WrongEndian;
   FileStem = DbFileStem;
@@ -160,7 +161,7 @@ MDT::MDT(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian)
   }
 }
 
-void MDT::FlipIndexBytes() {
+void MdtFlat::FlipIndexBytes() {
   SIZE_T x;
   for (x=0; x<TotalEntries; x++) {
     GpSwab(&(GpIndex[x].GpStart));
@@ -170,7 +171,7 @@ void MDT::FlipIndexBytes() {
   }
 }
 
-void MDT::AddEntry(const MDTREC& MdtRecord) {
+void MdtFlat::AddEntry(const MDTREC& MdtRecord) {
   if (ReadOnly == GDT_TRUE) {
     return;
   }
@@ -187,7 +188,7 @@ void MDT::AddEntry(const MDTREC& MdtRecord) {
   GpIndex[TotalEntries].GpEnd = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordEnd();
   GpIndex[TotalEntries].Index = TotalEntries + 1;
   // Add to on-disk MDT
-  fseek(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
+  Fseek64(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
   if (MdtWrongEndian) {
     MDTREC TempMdtrec;
     TempMdtrec = MdtRecord;
@@ -227,7 +228,7 @@ static int MdtCompareGpByIndex(const void* GpRecPtr1, const void* GpRecPtr2) {
   return 0;
 }
 
-void MDT::IndexSortByIndex() {
+void MdtFlat::IndexSortByIndex() {
   qsort(KeyIndex, TotalEntries, sizeof(KEYREC), MdtCompareKeysByIndex);
   KeyIndexSorted = GDT_FALSE;
   qsort(GpIndex, TotalEntries, sizeof(GPREC), MdtCompareGpByIndex);
@@ -235,7 +236,7 @@ void MDT::IndexSortByIndex() {
   Changed = GDT_TRUE;
 }
 
-SIZE_T MDT::RemoveDeleted() {
+SIZE_T MdtFlat::RemoveDeleted() {
   if (ReadOnly == GDT_TRUE) {
     return 0;
   }
@@ -250,7 +251,7 @@ SIZE_T MDT::RemoveDeleted() {
 	if (MdtWrongEndian) {
 	  Mdtrec.FlipBytes();
 	}
-	fseek(MdtFp, (n - 1) * sizeof(MDTREC), SEEK_SET);
+	Fseek64(MdtFp, (n - 1) * sizeof(MDTREC), SEEK_SET);
 	fwrite((char*)&Mdtrec, 1, sizeof(MDTREC), MdtFp);
 	KeyIndex[n-1] = KeyIndex[x-1];
 	KeyIndex[n-1].Index = n;
@@ -273,9 +274,9 @@ SIZE_T MDT::RemoveDeleted() {
   return Count;
 }
 
-void MDT::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
+void MdtFlat::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   if ( (Index > 0) && (Index <= TotalEntries) ) {
-    fseek(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
+    Fseek64(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
     const size_t mdtRead = fread((char*)MdtrecPtr, 1, sizeof(MDTREC), MdtFp);
     if (mdtRead != sizeof(MDTREC)) {
       // BUGFIX #4: was `memset(MdtrecPtr, 0, sizeof(MDTREC));` -- safe in
@@ -292,13 +293,13 @@ void MDT::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   }
 }
 
-void MDT::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
+void MdtFlat::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
   if (ReadOnly == GDT_TRUE) {
     return;
   }
   if ( (Index > 0) && (Index <= TotalEntries) ) {
     // Save on-disk record
-    fseek(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
+    Fseek64(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
     if (MdtWrongEndian) {
       MDTREC TempMdtrec;
       TempMdtrec = MdtRecord;
@@ -338,13 +339,13 @@ static int MdtCompareKeys(const void* KeyRecPtr1, const void* KeyRecPtr2) {
 		(CHR*)(((KEYREC*)KeyRecPtr2)->Key));
 }
 
-void MDT::SortKeyIndex() {
+void MdtFlat::SortKeyIndex() {
   qsort(KeyIndex, TotalEntries, sizeof(KEYREC), MdtCompareKeys);
   KeyIndexSorted = GDT_TRUE;
   Changed = GDT_TRUE;
 }
 
-void MDT::Resize(const SIZE_T Entries) {
+void MdtFlat::Resize(const SIZE_T Entries) {
   if (Entries < TotalEntries) {
     return;
   }
@@ -365,7 +366,7 @@ void MDT::Resize(const SIZE_T Entries) {
   MaxEntries = Entries;
 }
 
-SIZE_T MDT::LookupByKey(const STRING& Key) {
+SIZE_T MdtFlat::LookupByKey(const STRING& Key) {
   if (TotalEntries == 0) {
     return 0;
   }
@@ -422,13 +423,13 @@ static int MdtCompareGps(const void* GpPtr, const void* GpRecPtr) {
   }
 }
 
-void MDT::SortGpIndex() {
+void MdtFlat::SortGpIndex() {
   qsort(GpIndex, TotalEntries, sizeof(GPREC), MdtCompareGpStarts);
   GpIndexSorted = GDT_TRUE;
   Changed = GDT_TRUE;
 }
 
-SIZE_T MDT::LookupByGp(const GPTYPE Gp) {
+SIZE_T MdtFlat::LookupByGp(const GPTYPE Gp) {
   if (TotalEntries == 0) {
     return 0;
   }
@@ -462,11 +463,11 @@ SIZE_T MDT::GetMdtRecord(const GPTYPE gp, MDTREC* MdtrecPtr) {
 }
 
 GPTYPE MDT::GetNextGlobal() const {
-  if (TotalEntries == 0) {
+  if (GetTotalEntries() == 0) {
     return 0;
   } else {
     MDTREC Mdtrec;
-    GetEntry(TotalEntries, &Mdtrec);
+    GetEntry(GetTotalEntries(), &Mdtrec);
     //		return (Mdtrec.GetGlobalFileEnd() + 1);
     // return (Mdtrec.GetGlobalFileEnd() + 2); // this is what's in 1.08
     //return (Mdtrec.GetGlobalFileStart()+Mdtrec.GetLocalRecordEnd() + 2);
@@ -493,7 +494,7 @@ void MDT::GetUniqueKey(STRING* StringPtr)
 
 
 
-SIZE_T MDT::GetTotalEntries() const {
+SIZE_T MdtFlat::GetTotalEntries() const {
   return TotalEntries;
 }
 
@@ -502,26 +503,26 @@ void MDT::Dump() const {
   SIZE_T x;  // BUGFIX #5: was INT, compared against SIZE_T TotalEntries
   STRING s;
   MDTREC Mdtrec;
-  for (x=1; x<=TotalEntries; x++) {
+  for (x=1; x<=GetTotalEntries(); x++) {
     GetEntry(x, &Mdtrec);
     Mdtrec.GetKey(&s);
     s.Print();
     printf("\t");
     Mdtrec.GetFileName(&s);
     s.Print();
-    printf("\tgs:%i\tge:%i\tls:%i\tle:%i\n",
-	   Mdtrec.GetGlobalFileStart(),
-	   Mdtrec.GetGlobalFileEnd(),
-	   Mdtrec.GetLocalRecordStart(),
-	   Mdtrec.GetLocalRecordEnd());
+    printf("\tgs:" GPFMT "\tge:" GPFMT "\tls:" GPFMT "\tle:" GPFMT "\n",
+	   GPARG(Mdtrec.GetGlobalFileStart()),
+	   GPARG(Mdtrec.GetGlobalFileEnd()),
+	   GPARG(Mdtrec.GetLocalRecordStart()),
+	   GPARG(Mdtrec.GetLocalRecordEnd()));
   }
 }
 
-INT MDT::GetChanged() const {
+INT MdtFlat::GetChanged() const {
   return Changed;
 }
 
-void MDT::FlushMDTIndexes()
+void MdtFlat::FlushMDTIndexes()
 {
   if ( (Changed == GDT_TRUE) && (ReadOnly == GDT_FALSE) ) {
     // Sort indices
@@ -568,7 +569,7 @@ void MDT::FlushMDTIndexes()
 }
 
 
-MDT::~MDT() 
+MdtFlat::~MdtFlat() 
 {
 
   FlushMDTIndexes();
@@ -580,4 +581,29 @@ MDT::~MDT()
   }
  
   fclose(MdtFp);
+}
+
+
+// Pick the implementation that matches what is on disk (see mdt.hxx).
+MDT* MDT::Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) {
+  STRING Fn;
+  Fn = DbFileStem;
+  Fn += DbExtMdtSqlite;
+  FILE* Fp = fopen(Fn, "rb");
+  if (Fp) {
+    fclose(Fp);
+    return new MdtSqlite(DbFileStem);
+  }
+  Fn = DbFileStem;
+  Fn += DbExtMdt;
+  Fp = fopen(Fn, "rb");
+  if (Fp) {
+    fclose(Fp);
+    return new MdtFlat(DbFileStem, WrongEndian);
+  }
+  const char* Kind = getenv("ISEARCH_MDT");
+  if (Kind && strcmp(Kind, "flat") == 0) {
+    return new MdtFlat(DbFileStem, WrongEndian);
+  }
+  return new MdtSqlite(DbFileStem);
 }

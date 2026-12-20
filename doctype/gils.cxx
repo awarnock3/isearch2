@@ -121,14 +121,14 @@ void GILS::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     // early returns used to leave fp open -- fclose() was only ever
     // reached on the success path further down. Same leaked-resource-
     // on-early-return shape as doctype/bibtex.cxx's BUGFIX #3.
-    if ((n=fseek(fp, 0L, SEEK_END)) != 0) {
+    if ((n=Fseek64(fp, 0L, SEEK_END)) != 0) {
       fclose(fp);
       return;
     }
 
-    lRecEnd = ftell(fp);
+    lRecEnd = Ftell64(fp);
 
-    if ((n=fseek(fp, lRecStart, SEEK_SET)) != 0) {
+    if ((n=Fseek64(fp, lRecStart, SEEK_SET)) != 0) {
       fclose(fp);
       return;
     }

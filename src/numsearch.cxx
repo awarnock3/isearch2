@@ -232,7 +232,8 @@ INDEX::NumericSearch(const DOUBLE fKey, const STRING& FieldName,
   STRING      FieldType;
   PIRSET      pirset;
   SearchState Status=NO_MATCH;
-  INT4        Start=-1, End=-1, Pointer=0, Value, ListCount;
+  INT4        Start=-1, End=-1, Pointer=0, ListCount;
+  GPTYPE      Value;
   INT4        w;
   IRESULT     iresult;
   MDT*        ThisMdt;  

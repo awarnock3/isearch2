@@ -168,10 +168,10 @@ GetFileSize(FILE* FilePointer)
 {
   /*
     LONG Position, Size;
-    Position = ftell(FilePointer);
-    fseek(FilePointer, 0L, SEEK_END);
-    Size = ftell(FilePointer);
-    fseek(FilePointer, Position, SEEK_SET);
+    Position = Ftell64(FilePointer);
+    Fseek64(FilePointer, 0L, SEEK_END);
+    Size = Ftell64(FilePointer);
+    Fseek64(FilePointer, Position, SEEK_SET);
     return Size;
   */
   struct stat status;
@@ -328,8 +328,11 @@ GpSwab(PGPTYPE GpPtr)
   // correct regardless of CROSS_PLATFORM or swab() availability.
   PUCHR p = (PUCHR)GpPtr;
   UCHR tmp;
-  tmp = p[0]; p[0] = p[3]; p[3] = tmp;
-  tmp = p[1]; p[1] = p[2]; p[2] = tmp;
+  for (size_t i = 0; i < sizeof(GPTYPE) / 2; i++) {
+    tmp = p[i];
+    p[i] = p[sizeof(GPTYPE) - 1 - i];
+    p[sizeof(GPTYPE) - 1 - i] = tmp;
+  }
 }
 
 

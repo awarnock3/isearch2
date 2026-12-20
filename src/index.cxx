@@ -484,7 +484,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   RECORD record;
   STRING s, DataFileName, OldDataFileName;
   MDTREC mdtrec;
-  UINT4 DataFileSize;
+  GPTYPE DataFileSize;
   INT GpListSize;
   INT Error;
   GPTYPE TrueGlobalStart = 0;
@@ -536,8 +536,8 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	} else {
 	  if (record.GetRecordEnd() == 0) {
 	    //	    fseek(DataFp, 0L, 2);
-	    fseek(DataFp, 0L, SEEK_END);
-	    DataFileSize = ftell(DataFp);
+	    Fseek64(DataFp, 0L, SEEK_END);
+	    DataFileSize = Ftell64(DataFp);
 	  } else {
 	    DataFileSize = record.GetRecordEnd() -
 	      record.GetRecordStart() + 1;
@@ -555,8 +555,8 @@ INDEX::AddRecordList(PFILE RecordListFp)
 				   &DataFileName, 0);
 	    TrueGlobalStart = Parent->GetMainMdt()->GetNextGlobal();
 	    //	    fseek(DataFp, 0, 2);
-	    fseek(DataFp, 0L, SEEK_END);
-	    TrueGlobalEnd = TrueGlobalStart + ftell(DataFp) - 1;
+	    Fseek64(DataFp, 0L, SEEK_END);
+	    TrueGlobalEnd = TrueGlobalStart + Ftell64(DataFp) - 1;
 	    
 	  }
 	  
@@ -576,7 +576,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    break;
 	  }
 	  //	  fseek(DataFp, record.GetRecordStart(), 0); // core dump
-	  fseek(DataFp, (long)record.GetRecordStart(), SEEK_SET); // core dump
+	  Fseek64(DataFp, (FOFF)record.GetRecordStart(), SEEK_SET); // core dump
 
 #ifdef DEBUG
 	  cout << "Reading " << DataFileSize << " bytes into MemoryData array";
@@ -609,7 +609,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif
          
 	  Parent->ParseFields(&record);
-	  INT4 nRecordStart,nRecordEnd;
+	  GPTYPE nRecordStart,nRecordEnd;
 
 	  record.GetDocumentType(&s);
 	  mdtrec.SetDocumentType(s);
@@ -636,9 +636,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  // If record already contains a user-defined key,
 	  // we need to make sure that it is unique!
 	  if (s == "") {
-	    snprintf(TempBuffer, sizeof(TempBuffer), "%d",
-		    mdtrec.GetGlobalFileStart()
-		    + mdtrec.GetLocalRecordStart());
+	    snprintf(TempBuffer, sizeof(TempBuffer), GPFMT,
+		    GPARG(mdtrec.GetGlobalFileStart()
+		    + mdtrec.GetLocalRecordStart()));
 	    s = TempBuffer;
 	    Parent->GetMainMdt()->GetUniqueKey(&s);
 	  }
@@ -941,7 +941,7 @@ INDEX::GetFilePointer(const GPTYPE gp) const {
     }
 
     //    fseek(fp, gp - Mdtrec.GetGlobalFileStart(), 0);
-    fseek(fp, (long)(gp - Mdtrec.GetGlobalFileStart()), SEEK_SET);
+    Fseek64(fp, (FOFF)(gp - Mdtrec.GetGlobalFileStart()), SEEK_SET);
     return fp;
   } else {
     return 0;
@@ -1028,18 +1028,18 @@ INDEX::BuildGpList(
 // of ValidateInField(), used when Disk mode is forced.
 GDT_BOOLEAN
 INDEX::DiskValidateInField(const GPTYPE HitGp,
-			   FILE *Fp, INT Total)
+			   FILE *Fp, GPSIGNED Total)
 {
   
-  INT Low = 0;
-  INT High = Total - 1;
-  INT X = High / 2;
-  INT OX;
+  GPSIGNED Low = 0;
+  GPSIGNED High = Total - 1;
+  GPSIGNED X = High / 2;
+  GPSIGNED OX;
   GPTYPE GpS, GpE;
   do {
     OX = X;
     //    fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-    fseek(Fp, (long)(X * sizeof(GPTYPE) * 2), SEEK_SET);
+    Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
     Parent->GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
     Parent->GpFread(&GpE, 1, sizeof(GPTYPE), Fp);
     if ( (HitGp >= GpS) && (HitGp <= GpE) ) {
@@ -1075,18 +1075,18 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
 // the hit. Disk forces the no-cache path outright.
 GDT_BOOLEAN
 INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
-		       INT Total, INT Disk, 
+		       GPSIGNED Total, INT Disk, 
 		       GPTYPE *Cache, INT CacheSize, 
-		       INT CacheBase) 
+		       GPSIGNED CacheBase) 
 {
   
   // Hit Gps increase.  So, when are over 5% out of the cache  
   // in the upper direction, load a new cache
   
-  INT Low = 0;
-  INT High = Total - 1;
-  INT X = High / 2;
-  INT OX;
+  GPSIGNED Low = 0;
+  GPSIGNED High = Total - 1;
+  GPSIGNED X = High / 2;
+  GPSIGNED OX;
   GPTYPE GpS, GpE;
   INT Current=0,Pass=0;
   
@@ -1096,13 +1096,13 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
     if(Disk || X>=(CacheBase+CacheSize) || X<CacheBase ){
       
       //      fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-      fseek(Fp, (long)(X * sizeof(GPTYPE) * 2), SEEK_SET);
+      Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
       Parent->GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
       Parent->GpFread(&GpE, 1, sizeof(GPTYPE), Fp);
       Current=0;
       
     } else {
-      INT y=X*2;
+      GPSIGNED y=X*2;
       GpS=Cache[y-CacheBase];
       GpE=Cache[y+1-CacheBase];
       Current=1;
@@ -1117,7 +1117,7 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
 #endif
 	  CacheBase=X;
 	  //	  fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-	  fseek(Fp, (long)(X * sizeof(GPTYPE) * 2), SEEK_SET);
+	  Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
 	  Parent->GpFread(Cache,sizeof(GPTYPE)*2,CacheSize,Fp);
 	  Accesses=0;
 	} else
@@ -1431,7 +1431,7 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
 
   // Calculate it explicitly so I can see it when debugging
   FileOffset = (long) Gp - Mdtrec.GetGlobalFileStart() + Offset;
-  fseek(Fp, FileOffset, SEEK_SET);
+  Fseek64(Fp, FileOffset, SEEK_SET);
   x = fread(Buffer, 1, BufferLen, Fp);
   Parent->ffclose(Fp);
   Buffer[x] = '\0';
@@ -1475,14 +1475,14 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
     EXIT_ERROR;
   }
   GPTYPE gp;
-  INT ip, oip, maxip, low, high;
+  GPSIGNED ip, oip, maxip, low, high;
   INT x, z;
   CHR Buffer[StringCompLength+1];
   CHR Term[StringCompLength+1];
   INT done = 0;
   //  fseek(fpi, 0, 2);
-  fseek(fpi, 0L, SEEK_END);
-  maxip = (ftell(fpi) / sizeof(GPTYPE)) - 1;
+  Fseek64(fpi, 0L, SEEK_END);
+  maxip = (Ftell64(fpi) / sizeof(GPTYPE)) - 1;
   high = maxip;
   ip = high / 2;
   low = 0;
@@ -1495,7 +1495,7 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
     hit = 0;
     oip = ip;
     //    fseek(fpi, ip * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(ip * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(ip * sizeof(GPTYPE)), SEEK_SET);
     x = fread((char*)&gp, 1, sizeof(GPTYPE), fpi); // explicit cast
     if (x) {
       GetIndirectBuffer(gp, Buffer, 0);
@@ -1533,12 +1533,12 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
   } while ( (!done) && (ip != oip) );
   
   // find beginning
-  INT first = ip;
-  INT match = 1;
+  GPSIGNED first = ip;
+  GPSIGNED match = 1;
   while ( (first > 0) && (match) ) {
     first--;
     //    fseek(fpi, first * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
     x = fread((char*)&gp, 1, sizeof(GPTYPE), fpi); // explicit cast
     if (x) {
       GetIndirectBuffer(gp, Buffer, 0);
@@ -1645,11 +1645,6 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 }
 
 
-int 
-gpcomp(const void* x, const void* y) {
-  return(*((GPTYPE *)x)-*((GPTYPE *)y));
-}
-
 
 PIRSET 
 INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName, 
@@ -1686,7 +1681,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
     EXIT_ERROR;
   }
   GPTYPE gp;
-  INT ip, oip, maxip, low, high;
+  GPSIGNED ip, oip, maxip, low, high;
   INT x, z, TermLength, OrigTermLength;
   CHR OrigTerm[StringCompLength+1], *Term;
   //  INT x, z;
@@ -1694,8 +1689,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   //  CHR Term[StringCompLength+1];
   INT done = 0;
   //  fseek(fpi, 0, 2);
-  fseek(fpi, 0L, SEEK_END);
-  maxip = (ftell(fpi) / sizeof(GPTYPE)) - 1;
+  Fseek64(fpi, 0L, SEEK_END);
+  maxip = (Ftell64(fpi) / sizeof(GPTYPE)) - 1;
   high = maxip;
   ip = high / 2;
   low = 0;
@@ -1737,7 +1732,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
     hit = 0;
     oip = ip;
     //    fseek(fpi, ip * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(ip * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(ip * sizeof(GPTYPE)), SEEK_SET);
     x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
     if (x) {
       z = Match(Term, TermLength, gp);
@@ -1774,8 +1769,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   }
   
   // bracket hits
-  INT first, last;
-  INT match, nomatch;
+  GPSIGNED first, last;
+  GPSIGNED match, nomatch;
   
   // find first
   low = 0;
@@ -1785,7 +1780,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   nomatch = 0;
   do {
     //    fseek(fpi, first * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
     x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
     if (x) 
       z = Match(Term, TermLength, gp);
@@ -1811,7 +1806,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
       first--;
     }
     //    fseek(fpi, first * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
     x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
     if (x) 
       z = Match(Term, TermLength, gp);
@@ -1829,7 +1824,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   nomatch = maxip;
   do {
     //    fseek(fpi, last * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(last * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(last * sizeof(GPTYPE)), SEEK_SET);
     x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
     if (x) 
       z = Match(Term, TermLength, gp);
@@ -1855,7 +1850,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
       last++;
     }
     //    fseek(fpi, last * sizeof(GPTYPE), 0);
-    fseek(fpi, (long)(last * sizeof(GPTYPE)), SEEK_SET);
+    Fseek64(fpi, (FOFF)(last * sizeof(GPTYPE)), SEEK_SET);
     x = Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi);
     if (x) 
       z = Match(Term, TermLength, gp);
@@ -1879,13 +1874,13 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   PFCT Pfct;
   FC Fc;
   //  fseek(fpi, first * sizeof(GPTYPE), 0);
-  fseek(fpi, (long)(first * sizeof(GPTYPE)), SEEK_SET);
+  Fseek64(fpi, (FOFF)(first * sizeof(GPTYPE)), SEEK_SET);
   x = Parent->GpFread(gplist, 1, 
 		      (last-first+1) * sizeof(GPTYPE), fpi) / sizeof(GPTYPE);
   fclose(fpi);
   
   // sort gplist
-  qsort(gplist, (last-first)+1,sizeof(GPTYPE),gpcomp);
+  qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
@@ -1899,7 +1894,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   
   Pfct = new FCT();
   INT CheckField=1;
-  INT Total=0;
+  GPSIGNED Total=0;
   INT Disk=0;
   INT CacheSize=0;
   GPTYPE *Cache=nullptr;
@@ -1917,8 +1912,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
     
     if (fpf) {
       //      fseek(fpf, 0, 2);
-      fseek(fpf, 0L, SEEK_END);
-      Total = ftell(fpf) / ( sizeof(GPTYPE) * 2 );
+      Fseek64(fpf, 0L, SEEK_END);
+      Total = Ftell64(fpf) / ( sizeof(GPTYPE) * 2 );
       rewind(fpf);
       CacheSize=CACHELIMIT;
       Cache=new GPTYPE[CacheSize*2];
@@ -2049,7 +2044,7 @@ INDEX::DumpIndex(INT DebugSkip) {
     Term[0] = '\0';
   
     if (DebugSkip > 0) {
-      fseek(fpi, (long)(sizeof(GPTYPE)*DebugSkip), SEEK_SET);
+      Fseek64(fpi, (FOFF)(sizeof(GPTYPE)*DebugSkip), SEEK_SET);
       printf("Skipping %i SIStrings.\n", DebugSkip);
     }
   
@@ -2069,7 +2064,7 @@ INDEX::DumpIndex(INT DebugSkip) {
       printf("SIString#%i\t", DebugSkip+y);
       y++;
       //      fseek(fpd, gp - mdtrec.GetGlobalFileStart(), 0);
-      fseek(fpd, (long)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
+      Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
       x = fread(Buffer, 1, StringCompLength, fpd);
       fclose(fpd);
     
@@ -2088,8 +2083,8 @@ INDEX::DumpIndex(INT DebugSkip) {
       memcpy(Term, Buffer, StringCompLength);
     
       FileName.Print();
-      printf(":%i:", gp);
-      printf("%i\n", gp - mdtrec.GetGlobalFileStart());
+      printf(":" GPFMT ":", GPARG(gp));
+      printf(GPFMT "\n", GPARG(gp - mdtrec.GetGlobalFileStart()));
       
       Buffer[x] = '\0';
       printf("-->%s<--\n\n", Buffer);
@@ -2164,7 +2159,7 @@ INDEX::WriteCentroid(FILE* fp)
       }
 
       y++;
-      fseek(fpd, (long)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
+      Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
       x = fread(Buffer, 1, StringCompLength, fpd);
       fclose(fpd);
 			

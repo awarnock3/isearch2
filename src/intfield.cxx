@@ -48,7 +48,7 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include "intfield.hxx"
 
 INTERVALFLD::INTERVALFLD() {
-  GlobalStart = -1;
+  GlobalStart = (GPTYPE)-1;
   StartValue  = 0.0;
   EndValue    = 0.0;
 }

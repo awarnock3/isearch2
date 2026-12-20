@@ -115,7 +115,7 @@ SGMLTAG::ParseFields(PRECORD NewRecord)
   RecStart = NewRecord->GetRecordStart();
   RecEnd = NewRecord->GetRecordEnd();
   if (RecEnd == 0) {
-    if(fseek(fp, 0L, SEEK_END) == -1) {
+    if(Fseek64(fp, 0L, SEEK_END) == -1) {
       cout << "SGMLTAG::ParseRecords(): Seek failed - ";
       cout << fn << "\n";
       fclose(fp);
@@ -123,7 +123,7 @@ SGMLTAG::ParseFields(PRECORD NewRecord)
       return;
     }
     RecStart = 0;
-    RecEnd = ftell(fp);
+    RecEnd = Ftell64(fp);
     if(RecEnd == 0) {
       cout << "SGMLTAG::ParseRecords(): Skipping ";
       cout << " zero-length record -" << fn << "...\n";
@@ -135,7 +135,7 @@ SGMLTAG::ParseFields(PRECORD NewRecord)
   }
 
   // Make a copy of the record in memory
-  if(fseek(fp, (long)RecStart, SEEK_SET) == -1) {
+  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
     cout << "SGMLTAG::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
     delete [] file;
