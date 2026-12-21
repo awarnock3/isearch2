@@ -558,6 +558,11 @@ void MAILFOLDER::Present (const RESULT& ResultRecord,
       DOCTYPE::Present (ResultRecord, FromTag, RecordSyntax, &FromValue);
       char buf[256];
       FromValue.GetCString(buf, sizeof(buf)/sizeof(char) - 1);
+      // No headers to show: leave it empty so the file name is used.
+      if (FromValue.GetLength() == 0 && SubjectValue.GetLength() == 0) {
+	*StringBuffer = "";
+	return;
+      }
       *StringBuffer = NameKey(buf);
 #if SHOW_MAIL_DATE
 #if BSN_EXTENSIONS

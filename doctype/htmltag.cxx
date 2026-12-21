@@ -212,6 +212,11 @@ HTMLTAG::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     ResultRecord.GetRecordData(StringBufferPtr);
     return;
   }
+    // Only the brief view is special; anything else is an ordinary field.
+    if (!ElementSet.Equals("B")) {
+      DOCTYPE::Present(ResultRecord, ElementSet, StringBufferPtr);
+      return;
+    }
     STRLIST Strlist;
     STRING Title;
     GDT_BOOLEAN Status;
@@ -221,8 +226,8 @@ HTMLTAG::Present(const RESULT& ResultRecord, const STRING& ElementSet,
       Strlist.Join("\n",&Title);
       Title.Replace("\n"," ");
       Title.Replace("\r"," ");
-    } else
-      Title = "(title not found)";
+    }
+    // No title: left empty, and FillMissingElement() shows the file name.
     *StringBufferPtr = Title;
 }
 

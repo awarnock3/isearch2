@@ -325,6 +325,10 @@ SOIF::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     ResultRecord.GetRecordData(StringBufferPtr);
     return;
   }
+  if (!ElementSet.Equals("B")) {
+    DOCTYPE::Present(ResultRecord, ElementSet, StringBufferPtr);
+    return;
+  }
   if (Db->DfdtGetTotalEntries() == 0) {
     return;
   }

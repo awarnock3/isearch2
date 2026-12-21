@@ -119,11 +119,19 @@ public:
 			 const STRING& RecordSyntax,
 			 GDT_BOOLEAN HighlightTerms,
 			 STRING* StringBufferPtr);
+  // Every doctype has a B (brief) and an S (summary) element set.  If
+  // Present() produced nothing for one of them, this supplies it: B is a
+  // title-like field or else the file name; S is every parsed field, or
+  // the whole record when there are none.  IDB::Present() calls it.
+  virtual void   FillMissingElement(const RESULT& ResultRecord,
+			 const STRING& ElementSet,
+			 STRING* StringBufferPtr);
   virtual GDT_BOOLEAN UsefulSearchField(const STRING& Field) 
                          { return GDT_TRUE;} ;
   virtual ~DOCTYPE();
 	
 protected:
+  void PresentBriefDefault(const RESULT& ResultRecord, STRING* StringBufferPtr);
   IDBOBJ* Db;
 	
 };

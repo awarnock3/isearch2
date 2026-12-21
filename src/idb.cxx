@@ -872,6 +872,7 @@ IDB::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	PDOCTYPE DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
 	DocTypePtr->Present(ResultRecord, ESet, RecordSyntax,
 			    HighlightTerms, StringBuffer);
+	DocTypePtr->FillMissingElement(ResultRecord, ESet, StringBuffer);
 }
 
 

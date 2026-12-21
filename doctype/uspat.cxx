@@ -287,7 +287,9 @@ USPAT::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     pato_Get_TI(ThePatent,TTL,2048);
     pato_Get_PN(ThePatent,PN,64);
     AddCommas(PN,PN2);
-    if(PreferredRecordSyntax->Equals(SutrsRecordSyntax))
+    if (PN2[0] == '\0' && TTL[0] == '\0')
+      MyString[0] = '\0';	// nothing to show: the file name is used
+    else if(PreferredRecordSyntax->Equals(SutrsRecordSyntax))
       snprintf(MyString,sizeof(MyString),"(%s) %s",PN2,TTL);
     else
       snprintf(MyString,sizeof(MyString),"(<B>%s</B>) %s",PN2,TTL);

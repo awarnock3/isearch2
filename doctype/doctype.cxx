@@ -158,7 +158,7 @@ DOCTYPE::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     ResultRecord.GetRecordData(StringBufferPtr);
     return;
   } else if (ElementSet.Equals("B")) {
-    ResultRecord.GetFileName(StringBufferPtr);
+    PresentBriefDefault(ResultRecord, StringBufferPtr);
   } else {
     Db->GetFieldData(ResultRecord, ElementSet, StringBufferPtr);
   }
@@ -249,3 +249,51 @@ DOCTYPE::GetMetadata(const RECORD& record, const STRING&
   return meta;
 }
 
+
+
+// A title-like field if the record has one, otherwise the file name.
+void
+DOCTYPE::PresentBriefDefault(const RESULT& ResultRecord,
+			     STRING* StringBufferPtr) {
+  static const char* const TitleFields[] = {"TITLE", "SUBJECT", "HEADLINE"};
+  for (const char* Name : TitleFields) {
+    STRING Value;
+    if (Db->GetFieldData(ResultRecord, STRING(Name), &Value) &&
+	Value.GetLength() > 0) {
+      *StringBufferPtr = Value;
+      return;
+    }
+  }
+  ResultRecord.GetFileName(StringBufferPtr);
+}
+
+
+void
+DOCTYPE::FillMissingElement(const RESULT& ResultRecord,
+			    const STRING& ElementSet,
+			    STRING* StringBufferPtr) {
+  if (StringBufferPtr->GetLength() > 0) {
+    return;
+  }
+  if (ElementSet.Equals("B")) {
+    PresentBriefDefault(ResultRecord, StringBufferPtr);
+  } else if (ElementSet.Equals("S")) {
+    const INT Total = Db->DfdtGetTotalEntries();
+    for (INT i = 1; i <= Total; i++) {
+      DFD Dfd;
+      STRING Name, Value;
+      Db->DfdtGetEntry(i, &Dfd);
+      Dfd.GetFieldName(&Name);
+      if (Db->GetFieldData(ResultRecord, Name, &Value) &&
+	  Value.GetLength() > 0) {
+	StringBufferPtr->Cat(Name);
+	StringBufferPtr->Cat(": ");
+	StringBufferPtr->Cat(Value);
+	StringBufferPtr->Cat("\n");
+      }
+    }
+    if (StringBufferPtr->GetLength() == 0) {
+      ResultRecord.GetRecordData(StringBufferPtr);
+    }
+  }
+}
