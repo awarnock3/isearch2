@@ -285,12 +285,12 @@ RESULT::GetHighlightedRecord(const STRING& BeforeTerm,
         StringBuffer->Insert(Fc.GetFieldStart() + 1, BeforeTerm);
   }
 #else
-  // BeforeTerm/AfterTerm/StringBuffer are only used when DO_HIGHLIGHTING
-  // is defined, which it isn't anywhere in this build; silence
-  // -Wunused-parameter without changing the public signature.
+  // Without DO_HIGHLIGHTING (not defined anywhere in this build) there is
+  // nothing to mark, so hand back the record itself. Returning nothing
+  // left callers, USPAT::Present() among them, with an empty record.
   (void)BeforeTerm;
   (void)AfterTerm;
-  (void)StringBuffer;
+  GetRecordData(StringBuffer);
 #endif
 }
 

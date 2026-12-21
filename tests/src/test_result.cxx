@@ -189,12 +189,23 @@ TEST_CASE("RESULT GetRecordData reads the byte range out of the real file", "[re
 	REQUIRE(out == "34567");
 }
 
-TEST_CASE("RESULT GetHighlightedRecord is a no-op without DO_HIGHLIGHTING", "[result]") {
-	// DO_HIGHLIGHTING isn't defined anywhere in this build; confirms the
-	// #else branch (added to silence -Wunused-parameter) doesn't crash
-	// and leaves the buffer untouched.
+TEST_CASE("RESULT GetHighlightedRecord returns the record unmarked without DO_HIGHLIGHTING", "[result]") {
+	// DO_HIGHLIGHTING isn't defined anywhere in this build. The caller
+	// must still get the record: an empty buffer here left
+	// USPAT::Present() with nothing to parse.
+	char tmpl[] = "/tmp/isearch2_test_result_hl_XXXXXX";
+	int fd = mkstemp(tmpl);
+	REQUIRE(fd != -1);
+	REQUIRE(write(fd, "xxhello worldyy", 15) == 15);
+	close(fd);
+
 	RESULT r;
-	STRING out("untouched");
+	r.SetPathName("/tmp/");
+	r.SetFileName(tmpl + 5);
+	r.SetRecordStart(2);
+	r.SetRecordEnd(12);
+	STRING out("stale");
 	r.GetHighlightedRecord(STRING("<b>"), STRING("</b>"), &out);
-	REQUIRE(out == "untouched");
+	remove(tmpl);
+	REQUIRE(out == "hello world");
 }
