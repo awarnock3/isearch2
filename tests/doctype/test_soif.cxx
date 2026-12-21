@@ -81,7 +81,7 @@ struct TempFile {
 
 std::string ExtractField(const std::string& FileContents, FC& fc) {
 	return FileContents.substr(fc.GetFieldStart(),
-				    fc.GetFieldEnd() - fc.GetFieldStart());
+				    fc.GetFieldEnd() - fc.GetFieldStart() + 1);
 }
 
 bool FindField(DFT& dft, const char* Name, DF* Out) {
@@ -115,7 +115,7 @@ TEST_CASE("SOIF::ParseRecords adds the whole file as a single record", "[soif]")
 
 	REQUIRE(db.Records.size() == 1);
 	REQUIRE(db.Records[0].first == 0);
-	REQUIRE(db.Records[0].second == content.size());
+	REQUIRE(db.Records[0].second == content.size() - 1);  // inclusive
 }
 
 TEST_CASE("SOIF::ParseFields extracts the @FILE url field", "[soif]") {
@@ -279,4 +279,24 @@ TEST_CASE("SOIF::Present a non-\"F\" element set with no fields returns empty", 
 	STRING out;
 	dt.Present(r, "B", &out);  // Db (TESTIDBOBJ) reports 0 DfdtGetTotalEntries().
 	REQUIRE(STRING("") == out);
+}
+
+TEST_CASE("SOIF::ParseFields finds the fields of a record it split itself", "[soif]") {
+	std::string content = "@FILE { http://example.com/page\ntitle{5}:\tHello\n}\n";
+	TempFile file(content);
+	TESTIDBOBJ db;
+	SOIF dt(&db);
+
+	RECORD record;
+	record.SetPathName(file.Dir);
+	record.SetFileName(file.Base);
+	record.SetRecordStart(0);
+	record.SetRecordEnd(content.size() - 1);  // as ParseRecords sets it
+
+	dt.ParseFields(&record);
+
+	DFT dft;
+	record.GetDft(&dft);
+	DF titleDf;
+	REQUIRE(FindField(dft, "TITLE", &titleDf));
 }

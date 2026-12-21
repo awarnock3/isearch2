@@ -586,7 +586,8 @@ main(int argc, char** argv) {
   const bool NeedDb = DBName.Equals("");
   const bool NeedType = (DocumentType.GetLength() == 0);
   const bool NeedFiles = FileList.Equals("") && (NumFiles <= 0);
-  if (Interactive && (NeedDb || NeedType || NeedFiles)) {
+  // A missing -t is not by itself a reason to prompt: it means plain text.
+  if (Interactive && (NeedDb || NeedFiles)) {
     using namespace iindex_prompt;
     FILE *in = stdin, *out = stderr;
     bool Cancelled = false;
@@ -595,8 +596,8 @@ main(int argc, char** argv) {
       std::vector<std::string> Names;
       GetDocTypeNames(Names);
       std::string Answer;
-      if (!PromptChoice(in, out, "Document types:", Names, "", Answer) ||
-	  Answer.empty()) {
+      if (!PromptChoice(in, out, "Document types (press Enter for plain text):",
+			Names, "", Answer)) {
 	Cancelled = true;
       } else {
 	DocumentType = Answer.c_str();
