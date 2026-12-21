@@ -279,9 +279,11 @@ USPAT::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   pato_OutputBuffer(&Output, &Buffer);
    
   if(ElementSet.Equals("B")){
-    CHR PN[64],TTL[2048],PN2[64];
+    CHR PN[1024],TTL[2048],PN2[1024];
     CHR MyString[4096];
     
+    // Neither getter is sure to write its buffer.
+    PN[0] = TTL[0] = PN2[0] = '\0';
     pato_Get_TI(ThePatent,TTL,2048);
     pato_Get_PN(ThePatent,PN,64);
     AddCommas(PN,PN2);
@@ -291,7 +293,7 @@ USPAT::Present(const RESULT& ResultRecord, const STRING& ElementSet,
       snprintf(MyString,sizeof(MyString),"(<B>%s</B>) %s",PN2,TTL);
     *StringBuffer=MyString;
   }else if(ElementSet.Equals("PN")){
-    CHR PN[64];
+    CHR PN[1024];
     pato_Get_PN(ThePatent,PN,64);
     *StringBuffer=PN;
   }else{				// handle all other element sets
@@ -531,8 +533,10 @@ USPAT::RmTrailBlanks(PCHR S) const
   P=strchr(S,'\n');
   if(P)
     *P='\0';
+  // USPTO's APS files end lines with CR LF. A CR left on a group line such
+  // as "PATN" makes it too long to be recognised as one.
   P = S + strlen(S) - 1;
-  while ( (P >= S) && (*P == ' ') )
+  while ( (P >= S) && (*P == ' ' || *P == '\r') )
     *P-- = '\0';
   return S;
 }
@@ -640,7 +644,8 @@ USPAT::pato_Cleanup(PCHR s) const
   PCHR p = s;
   while (*p == ' ')
     p++;
-  strcpy(s, p);
+  // Source and destination overlap, so not strcpy().
+  memmove(s, p, strlen(p) + 1);
   p = s + strlen(s) - 1;
   while ( (p >= s) && (*p == ' ') )
     *p-- = '\0';
@@ -666,6 +671,8 @@ USPAT::pato_FindField(PATO_GROUP* Group, PCHR Field) const
   PATO_FIELD* P;
   INT Found;
   
+  if (Group == NULL)
+    return NULL;
   P = Group->Fields;
   Found = 0;
   while ( (P != NULL) && (Found == 0) ) {
@@ -696,6 +703,9 @@ USPAT::pato_FindGroup(PATO_PATENT* Patent, char* Group) const
 {
   PATO_GROUP* P;
   int Found;
+  // pato_ReadPatent() returns no patent for a record without a PATN line.
+  if (Patent == NULL)
+    return NULL;
   P = Patent->Groups;
   Found = 0;
   while ( (P != NULL) && (Found == 0) ) {
@@ -886,9 +896,9 @@ USPAT::pato_Get_PN(PATO_PATENT* Patent, PCHR S, INT SSize) const
   PPrefix[x] = '\0';
   if (PPrefix[0] != '\0')
     strcat(PPrefix, " ");
-  strcpy(PS, PS + x);
+  memmove(PS, PS + x, strlen(PS + x) + 1);
   while (PS[0] == '0')
-    strcpy(PS, PS+1);
+    memmove(PS, PS + 1, strlen(PS + 1) + 1);
   strncpy(S, PPrefix, SSize-1);
   S[SSize-1] = '\0';
   strncat(S, PS, SSize-1);
@@ -937,6 +947,9 @@ USPAT::pato_InitBuffer(PATO_BUFFER* Buffer, INT Size) const
   Buffer->Data = (char*)malloc(Size);
   Buffer->Size = Size;
   Buffer->Index = 0;
+  // Some element sets write nothing for some patents; the text must still
+  // be a terminated string.
+  Buffer->Data[0] = '\0';
 }
 
 
@@ -977,15 +990,18 @@ USPAT::pato_FreeBuffer(PATO_BUFFER* Buffer) const
    ###################################################################
    */
 PCHR 
-USPAT::pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S) const
+USPAT::pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S, size_t SSize) const
 {
   PATO_FIELD* F;
   
   F = pato_FindField(Group, Field);
   if (F == NULL)
     S[0] = '\0';
-  else
-    strcpy(S, F->Data);
+  else {
+    // Data can be longer than the caller's buffer; truncate.
+    strncpy(S, F->Data, SSize - 1);
+    S[SSize - 1] = '\0';
+  }
   return S;
 }
 
@@ -1044,7 +1060,7 @@ void
 USPAT::AddCommas(PCHR S1, PCHR S2) const
 {
   INT SL = strlen(S1);
-  CHR S[40];
+  CHR S[1024];
   PCHR p = S;
   INT x;
   INT y = 0;
@@ -1084,7 +1100,7 @@ USPAT::AddCommas(PCHR S1, PCHR S2) const
 void 
 USPAT::Semi_to_Comma(PCHR S1) const
 {
-  CHR S[256];
+  CHR S[1024];
   PCHR p = S;
   PCHR q = S1;
   
@@ -1121,13 +1137,13 @@ void
 USPAT::pato_ElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 			    PSTRING ElementSet, PCHR Format) const
 {
-  CHR ES[256];
-  CHR Element[80];
-  CHR p[256];
+  CHR ES[1024];
+  CHR Element[1024];
+  CHR p[1024];
   PCHR RealElementSet=p;
   ElementSet->GetCString(RealElementSet,256);
   INT x, y;
-  CHR RecordSyntax[256];
+  CHR RecordSyntax[1024];
   *ES = '\0';
   *RecordSyntax = '\0';
   if (*RealElementSet == '*')
@@ -1203,7 +1219,7 @@ USPAT::pato_TextElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   
   int x;
   char S[4000], PPrefix[PATO_MAXSTR], T[PATO_MAXSTR];
-  char PatentNumber[40];
+  char PatentNumber[1024];
   
   Group = pato_FindGroup(Patent, "PATN");
   
@@ -1220,9 +1236,9 @@ USPAT::pato_TextElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
     PPrefix[x] = '\0';
     if (PPrefix[0] != '\0')
       strcat(PPrefix, " ");
-    strcpy(S, S + x);
+    memmove(S, S + x, strlen(S + x) + 1);
     while (S[0] == '0')
-      strcpy(S, S+1);
+      memmove(S, S + 1, strlen(S + 1) + 1);
     strcpy(PatentNumber, S);
   }
   
@@ -1447,7 +1463,7 @@ USPAT::pato_TextElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       Field = pato_FindField(Group, "FSC");
       if (Field != NULL) {
 	int SubCount = 0;
-	char Class[40];
+	char Class[1024];
 	*Class = '\0';
 	pato_Write(Output, "Classification:\n");
 	while ( (Field != NULL) &&
@@ -1465,7 +1481,7 @@ USPAT::pato_TextElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    Field = Field->Next;
 	  } else {
 	    int x, y;
-	    char Sub[40], GSub[40];
+	    char Sub[1024], GSub[1024];
 	    do {
 	      y = pato_itemCount(Field->Data, ';');
 	      for (x=1; x<=y; x++) {
@@ -1597,7 +1613,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   int ocl_flag = 0;
   int fsc_flag = 0;
   char S[4000], PPrefix[PATO_MAXSTR], T[PATO_MAXSTR];
-  char PatentNumber[40],Temp[1024];
+  char PatentNumber[1024],Temp[1024];
   
   Group = pato_FindGroup(Patent, "PATN");
   
@@ -1616,9 +1632,9 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   PPrefix[x] = '\0';
   if (PPrefix[0] != '\0')
     strcat(PPrefix, " ");
-  strcpy(S, S + x);
+  memmove(S, S + x, strlen(S + x) + 1);
   while (S[0] == '0')
-    strcpy(S, S+1);
+    memmove(S, S + 1, strlen(S + 1) + 1);
   AddCommas(S,PatentNumber);
   //  strcpy(PatentNumber, S);
   /*	} */
@@ -1782,7 +1798,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       pato_Write(Output, "</B></TD></TR>\n");
       
       Field=pato_FindField(Group,"PD2");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_ExpandDate(S,T);
 	pato_Write(Output,"<TR>");
@@ -1792,7 +1808,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B></TD></TR>\n");
       }
       Field=pato_FindField(Group,"PCP");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_Write(Output,"<TR>");
 	pato_Write(Output,"<TD>PCT Pub. No.: </TD>");
@@ -1801,7 +1817,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B></TD></TR>\n");
       }
       Field=pato_FindField(Group,"PCD");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_ExpandDate(S,T);
 	pato_Write(Output,"<TR>");
@@ -1824,7 +1840,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   if ( (strcmp(Element, "F") == 0) || (strcmp(Element, "FRO") == 0) ) {
     Group = pato_FindGroup(Patent, "REIS");
     if (Group != NULL) {
-      char mess[80], apn[10], apd[10], pno[10], isd[10];
+      char mess[1024], apn[1024], apd[1024], pno[1024], isd[1024];
       int code;
       PFILE USPN;
       LONG FSize;
@@ -1859,11 +1875,11 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    
 	    strcpy(T,pno);
 	    p = T+strlen(T);
-	    while ( !isdigit(*p) ) *(p--) = '\0';
+	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
-	    while ( !isdigit(*p) || (*p == '0') ) p++;
+	    while ( *p && (!isdigit((unsigned char)*p) || (*p == '0')) ) p++;
 	    PNString=p;
-	    while ( pno[0] == '0') strcpy(pno,pno+1);
+	    while ( pno[0] == '0') memmove(pno, pno + 1, strlen(pno + 1) + 1);
 	    
 	    /* if(DoLookup==GDT_TRUE)
 	       hit=PntLookup(USPN,FSize,PNString);
@@ -1922,7 +1938,8 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  Group = Group->Next;		// goto next
 	}
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, "</TABLE></CENTER>\n");
     }
   }
@@ -1951,7 +1968,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       int Flag = 1;
       while ( (Group != NULL) && (strcmp(Group->ID, "RLAP") == 0) ) {
-	char mess[80], apn[10], apd[10], psc[10], pno[10], isd[10];
+	char mess[1024], apn[1024], apd[1024], psc[1024], pno[1024], isd[1024];
 	int code;
 	
 	Field = pato_FindField(Group, "COD");
@@ -1996,9 +2013,9 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    
 	    strcpy(T,pno);
 	    p = T+strlen(T);
-	    while ( !isdigit(*p) ) *(p--) = '\0';
+	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
-	    while ( !isdigit(*p) || (*p == '0') ) p++;
+	    while ( *p && (!isdigit((unsigned char)*p) || (*p == '0')) ) p++;
 	    PNString=p;
 	    
 	    /*  if(DoLookup==GDT_TRUE)
@@ -2032,7 +2049,8 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	Group = Group->Next;		// go to next RLAP group
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, ".</TD></TR></TABLE></CENTER>\n");
     }
   }    
@@ -2043,32 +2061,34 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   /* begin forieign priority here */
   if ( (strcmp(Element, "F") == 0) || (strcmp(Element, "FRO") == 0) ||
       (strcmp(Element, "CIT") == 0) ) {
-    CHR Code[20];
+    CHR Code[1024];
     Group = pato_FindGroup(Patent, "PRIR");
     if( Group != NULL ) {
       pato_Write(Output,"<P><CENTER><B>Foreign Application Priority Data</b></CENTER>");
       pato_Write(Output,"<CENTER><TABLE WIDTH=80%>");
       
       while ( (Group != NULL) && (strcmp(Group->ID, "PRIR") == 0) ) {
+	T[0] = '\0';
+	Code[0] = Code[1] = Code[2] = '\0';
 	Field = pato_FindField(Group, "APD");
-	if(Field->Data){
+	if(Field){
 	  strcpy(S,Field->Data);
 	  pato_ExpandDate(S,T);		// date in T
 	}
 	
 	Field = pato_FindField(Group, "CNT");
-	if(Field->Data){
+	if(Field){
 	  strcpy(Code,Field->Data);
 	}
 	
 	if ( Code[2] == 'X') Code[2] = '\0';
 	// write date/code pair
-	CHR oBuf[256];
+	CHR oBuf[1024];
 	sprintf(oBuf,"<TD WIDTH=100%%>%s [%s]</TD>",T,Code);
 	pato_Write(Output,"<TR>");
 	pato_Write(Output,oBuf);
 	Field = pato_FindField(Group, "APN");
-	if(Field->Data){
+	if(Field){
 	  strcpy(oBuf,Field->Data);
 	  pato_Write(Output,"<TD WIDTH=50% ALIGN=RIGHT>");
 	  pato_Write(Output,oBuf);
@@ -2088,7 +2108,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       (strcmp(Element, "CIT") == 0) ) {
     Group = pato_FindGroup(Patent, "CLAS");
     if (Group != NULL) {
-      CHR xBuf[256],U[256];
+      CHR xBuf[1024],U[1024];
       INT bold=1;
       
       Field = pato_FindField(Group, "ICL");
@@ -2114,7 +2134,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    bold=0;
 	  }
 	  
-	  if ( !strcmp(Field->Next->ID, "ICL") )
+	  if ( Field->Next && !strcmp(Field->Next->ID, "ICL") )
 	    pato_Write(Output, "; ");
 	  
 	}while((Field = Field->Next) && !strcmp(Field->ID, "ICL"));
@@ -2125,7 +2145,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "OCL");
       if (Field != NULL) {
-	char s[80], t[80], u[80], v[80], w[80];
+	char s[1024], t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -2187,7 +2207,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "XCL");
       if (Field != NULL) {
-	char s[80], t[80], u[80], v[80], w[80];
+	char s[1024], t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -2254,7 +2274,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "FSC");
       if( Field != NULL ) {
-	char t[80], u[80], v[256], w[80];
+	char t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	int x, y;
 	fsc_flag = 1;
@@ -2351,9 +2371,9 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	// We need to strip of prefixes from S for pntlookup to work - gem
 	strcpy(T,S);
 	p = T+strlen(T);
-	while ( !isdigit(*p) ) *(p--) = '\0';
+	while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	p = T;
-	while ( !isdigit(*p) ) p++;
+	while ( *p && !isdigit((unsigned char)*p) ) p++;
 	PNString=p;
 	
 	/* if(DoLookup==GDT_TRUE)
@@ -2401,7 +2421,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	
 	if (Field != NULL) {
-	  char cl[10],scl[10],ex[10],bf[128],temp[10];
+	  char cl[1024],scl[1024],ex[1024],bf[1024],temp[1024];
 	  int x=0;
 	  int y=0;
 	  strcpy(S,Field->Data);
@@ -2450,7 +2470,8 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output,"</TR>\n");
 	Group = Group->Next;
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, "</TABLE></CENTER><P>");
     }
   }
@@ -2486,7 +2507,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "<TD WIDTH=25% ALIGN=RIGHT> ");
 	Field=pato_FindField(Group, "OCL");
 	if(Field!=NULL){
-	  char cl[10],scl[10],ex[10],bf[20];
+	  char cl[1024],scl[1024],ex[1024],bf[1024];
 	  strcpy(S,Field->Data);
 	  strncpy(cl,S,3);
 	  cl[3]='\0';
@@ -2625,7 +2646,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       Field = pato_FindField(Group, "NCL");
       if (Field != NULL) {
 	INT i;
-	CHR fBuf[256];
+	CHR fBuf[1024];
 	
 	i=atoi(Field->Data);
 	if(i>1)
@@ -2637,7 +2658,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B>\n");
       }
     }else{
-      CHR fBuf[256];
+      CHR fBuf[1024];
       sprintf(fBuf,"No Claims, ");
       pato_Write(Output,"<CENTER><B>");
       pato_Write(Output, fBuf);
@@ -2726,7 +2747,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   int ocl_flag = 0;
   int fsc_flag = 0;
   char S[4000], PPrefix[PATO_MAXSTR], T[PATO_MAXSTR];
-  char PatentNumber[40],Temp[1024];
+  char PatentNumber[1024],Temp[1024];
   
   Group = pato_FindGroup(Patent, "PATN");
   
@@ -2745,9 +2766,9 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   PPrefix[x] = '\0';
   if (PPrefix[0] != '\0')
     strcat(PPrefix, " ");
-  strcpy(S, S + x);
+  memmove(S, S + x, strlen(S + x) + 1);
   while (S[0] == '0')
-    strcpy(S, S+1);
+    memmove(S, S + 1, strlen(S + 1) + 1);
   AddCommas(S,PatentNumber);
   //  strcpy(PatentNumber, S);
   /*	} */
@@ -2890,7 +2911,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       pato_Write(Output, "</B><p>\n");
       
       Field=pato_FindField(Group,"PD2");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_ExpandDate(S,T);
 	pato_Write(Output,"102(e) Date: ");
@@ -2899,7 +2920,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B><p>\n");
       }
       Field=pato_FindField(Group,"PCP");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_Write(Output,"PCT Pub. No.: ");
 	pato_Write(Output,"<B>");
@@ -2907,7 +2928,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B><p>\n");
       }
       Field=pato_FindField(Group,"PCD");
-      if(Field->Data){
+      if(Field){
 	strcpy(S,Field->Data);
 	pato_ExpandDate(S,T);
 	pato_Write(Output,"PCT Pub. Date: ");
@@ -2923,7 +2944,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   if ( (strcmp(Element, "F") == 0) || (strcmp(Element, "FRO") == 0) ) {
     Group = pato_FindGroup(Patent, "REIS");
     if (Group != NULL) {
-      char mess[80], apn[10], apd[10], pno[10], isd[10];
+      char mess[1024], apn[1024], apd[1024], pno[1024], isd[1024];
       int code;
       PFILE USPN;
       LONG FSize;
@@ -2958,11 +2979,11 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    
 	    strcpy(T,pno);
 	    p = T+strlen(T);
-	    while ( !isdigit(*p) ) *(p--) = '\0';
+	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
-	    while ( !isdigit(*p) || (*p == '0') ) p++;
+	    while ( *p && (!isdigit((unsigned char)*p) || (*p == '0')) ) p++;
 	    PNString=p;
-	    while ( pno[0] == '0') strcpy(pno,pno+1);
+	    while ( pno[0] == '0') memmove(pno, pno + 1, strlen(pno + 1) + 1);
 	    
 	    /* if(DoLookup==GDT_TRUE)
 	       hit=PntLookup(USPN,FSize,PNString);
@@ -3014,7 +3035,8 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  Group = Group->Next;		// goto next
 	}
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, "</CENTER>\n");
     }
   }
@@ -3029,7 +3051,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       PFILE USPN;
       LONG FSize;
       int Flag = 1;
-      char mess[80], apn[10], apd[10], psc[10], pno[10], isd[10];
+      char mess[1024], apn[1024], apd[1024], psc[1024], pno[1024], isd[1024];
       int code;
       GDT_BOOLEAN DoLookup=GDT_FALSE;
       USPN=fopen("/pto7/USPN","rb");
@@ -3087,9 +3109,9 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    
 	    strcpy(T,pno);
 	    p = T+strlen(T);
-	    while ( !isdigit(*p) ) *(p--) = '\0';
+	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
-	    while ( !isdigit(*p) || (*p == '0') ) p++;
+	    while ( *p && (!isdigit((unsigned char)*p) || (*p == '0')) ) p++;
 	    PNString=p;
 	    
 	    /*  if(DoLookup==GDT_TRUE)
@@ -3122,7 +3144,8 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	Group = Group->Next;		// go to next RLAP group
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, ".</CENTER><p>\n");
     }
   }    
@@ -3133,21 +3156,23 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
   /* begin forieign priority here */
   if ( (strcmp(Element, "F") == 0) || (strcmp(Element, "FRO") == 0) ||
       (strcmp(Element, "CIT") == 0) ) {
-    CHR Code[20];
+    CHR Code[1024];
     Group = pato_FindGroup(Patent, "PRIR");
     if( Group != NULL ) {
       pato_Write(Output,"<P><CENTER><B>Foreign Application Priority Data</b></CENTER>\n");
       pato_Write(Output,"<CENTER><p>\n");
       
       while ( (Group != NULL) && (strcmp(Group->ID, "PRIR") == 0) ) {
+	T[0] = '\0';
+	Code[0] = Code[1] = Code[2] = '\0';
 	Field = pato_FindField(Group, "APD");
-	if(Field->Data){
+	if(Field){
 	  strcpy(S,Field->Data);
 	  pato_ExpandDate(S,T);		// date in T
 	}
 	
 	Field = pato_FindField(Group, "CNT");
-	if(Field->Data){
+	if(Field){
 	  strcpy(Code,Field->Data);
 	}
 	
@@ -3155,11 +3180,11 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  Code[2] = '\0';
 	}
 	// write date/code pair
-	CHR oBuf[256];
+	CHR oBuf[1024];
 	sprintf(oBuf, " %s [%s] ", T, Code);
 	pato_Write(Output, oBuf);
 	Field = pato_FindField(Group, "APN");
-	if(Field->Data) {
+	if(Field) {
 	  strcpy(oBuf,Field->Data);
 	  pato_Write(Output,oBuf);
 	}
@@ -3178,7 +3203,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       (strcmp(Element, "CIT") == 0) ) {
     Group = pato_FindGroup(Patent, "CLAS");
     if (Group != NULL) {
-      CHR xBuf[256],U[256];
+      CHR xBuf[1024],U[1024];
       INT bold=1;
       
       Field = pato_FindField(Group, "ICL");
@@ -3202,7 +3227,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    bold=0;
 	  }
 	  
-	  if ( !strcmp(Field->Next->ID, "ICL") )
+	  if ( Field->Next && !strcmp(Field->Next->ID, "ICL") )
 	    pato_Write(Output, "; ");
 	  
 	}while((Field = Field->Next) && !strcmp(Field->ID, "ICL"));
@@ -3213,7 +3238,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "OCL");
       if (Field != NULL) {
-	char s[80], t[80], u[80], v[80], w[80];
+	char s[1024], t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -3272,7 +3297,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "XCL");
       if (Field != NULL) {
-	char s[80], t[80], u[80], v[80], w[80];
+	char s[1024], t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -3338,7 +3363,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "FSC");
       if( Field != NULL ) {
-	char t[80], u[80], v[256], w[80];
+	char t[1024], u[1024], v[1024], w[1024];
 	char* p;
 	int x, y;
 	fsc_flag = 1;
@@ -3429,9 +3454,9 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	// We need to strip of prefixes from S for pntlookup to work - gem
 	strcpy(T,S);
 	p = T+strlen(T);
-	while ( !isdigit(*p) ) *(p--) = '\0';
+	while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	p = T;
-	while ( !isdigit(*p) ) p++;
+	while ( *p && !isdigit((unsigned char)*p) ) p++;
 	PNString=p;
 	
 	/*  if(DoLookup==GDT_TRUE)
@@ -3473,7 +3498,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	
 	if (Field != NULL) {
-	  char cl[10],scl[10],ex[10],bf[128],temp[10];
+	  char cl[1024],scl[1024],ex[1024],bf[1024],temp[1024];
 	  int x=0;
 	  int y=0;
 	  strcpy(T,Field->Data);
@@ -3520,7 +3545,8 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	Group = Group->Next;
       }
-      fclose(USPN);
+      if (USPN)
+        fclose(USPN);
       pato_Write(Output, "</PRE><P>\n");
     }
   }
@@ -3550,7 +3576,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	Field=pato_FindField(Group, "OCL");
 	if(Field!=NULL){
-	  char cl[10],scl[10],ex[10],bf[20];
+	  char cl[1024],scl[1024],ex[1024],bf[1024];
 	  strcpy(S,Field->Data);
 	  strncpy(cl,S,3);
 	  cl[3]='\0';
@@ -3688,7 +3714,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       Field = pato_FindField(Group, "NCL");
       if (Field != NULL) {
 	INT i;
-	CHR fBuf[256];
+	CHR fBuf[1024];
 	
 	i=atoi(Field->Data);
 	if(i>1)
@@ -3700,7 +3726,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "</B>\n");
       }
     }else{
-      CHR fBuf[256];
+      CHR fBuf[1024];
       sprintf(fBuf,"No Claims, ");
       pato_Write(Output,"<CENTER><B>");
       pato_Write(Output, fBuf);
@@ -3837,7 +3863,7 @@ USPAT::pato_HtmlElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 				PCHR ElementSet)  const
 {
   int x, y;
-  char Element[256];
+  char Element[1024];
   if ( strcmp(ElementSet, "COMPACT") != 0 )
     pato_Write(Output, "<HEAD>\n<BODY>\n<HR>\n");
   x = pato_itemCount(ElementSet, ',');
@@ -3867,7 +3893,7 @@ USPAT::pato_TextHtmlElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 				    PCHR ElementSet)  const
 {
   int x, y;
-  char Element[256];
+  char Element[1024];
   if ( strcmp(ElementSet, "COMPACT") != 0 )
     pato_Write(Output, "<HEAD>\n<BODY>\n<HR>\n");
   x = pato_itemCount(ElementSet, ',');
@@ -3898,7 +3924,7 @@ USPAT::pato_TextElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 				PCHR ElementSet) const
 {
   int x, y;
-  char Element[256];
+  char Element[1024];
   x = pato_itemCount(ElementSet, ',');
   for (y=1; y<=x; y++) {
     pato_item(ElementSet, y, Element, ',');
@@ -3922,7 +3948,7 @@ USPAT::pato_TextElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 void 
 USPAT::PatentPath(PCHR fn, PCHR path) const
 {
-  char t[256], d1[256], d2[256], d3[256], buf[256];
+  char t[1024], d1[1024], d2[1024], d3[1024], buf[1024];
   if (fn[2] == 'T') {
     strcpy(path, fn);
   } else {
@@ -3951,7 +3977,7 @@ void
 USPAT::pato_ClassFixup(PCHR S) const
 {
   int x;
-  char T[256];
+  char T[1024];
   char* P;
   if (strchr(S, '.') == NULL)
     strcat(S, ".");
@@ -3981,23 +4007,20 @@ USPAT::pato_ClassFixup(PCHR S) const
 int 
 USPAT::pato_WriteBuffer(PATO_BUFFER* Buffer, const CHR* S) const
 {
-  int Z;
-  int x, y;
-  int Index, Size;
-  char* Data;
-  Index = Buffer->Index;
-  Data = Buffer->Data;
-  Size = Buffer->Size;
-  x = Size - Index - 1;
-  y = strlen(S);
-  if (x > y)
-    Z = y;
-  else
-    Z = x;
-  memcpy(Data + Index, S, Z);
-  *(Data + Index + Z) = '\0';
-  Buffer->Index += Z;
-  return Z;
+  // HTML markup can make the output much longer than the patent itself,
+  // so grow the buffer rather than cut the text off when it fills.
+  const size_t Length = strlen(S);
+  if (Buffer->Index + Length + 1 > (size_t)Buffer->Size) {
+    const size_t NewSize = 2 * (size_t)Buffer->Size + Length;
+    char* NewData = (char*)realloc(Buffer->Data, NewSize);
+    if (NewData == NULL)
+      return 0;
+    Buffer->Data = NewData;
+    Buffer->Size = (int)NewSize;
+  }
+  memcpy(Buffer->Data + Buffer->Index, S, Length + 1);
+  Buffer->Index += (int)Length;
+  return (int)Length;
 }
 
 INT 
@@ -4040,8 +4063,8 @@ void
 USPAT::pato_html_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
 {
   PATO_FIELD* Field;
-  char Format[6];
-  char StartCode[20];
+  char Format[1024];
+  char StartCode[1024];
   char Buffer2[4000];
   int Good;
   int x, y;
@@ -4053,7 +4076,7 @@ USPAT::pato_html_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
     if (Field->ID[0] != '\0') {
       StartCode[0] = '\0';
       Good = 0;
-      if ( (Field->ID[0] == 'P') && (Field->ID[1] = 'A') ) {
+      if ( (Field->ID[0] == 'P') && (Field->ID[1] == 'A') ) {
 	switch (Field->ID[2]) {
 	case 'C':
 	case 'R':
@@ -4141,8 +4164,8 @@ void
 USPAT::pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
 {
   PATO_FIELD* Field;
-  char Format[6];
-  char StartCode[20];
+  char Format[1024];
+  char StartCode[1024];
   char  Buffer2[4000];
   int Good;
   int x;
@@ -4154,7 +4177,7 @@ USPAT::pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
     if (Field->ID[0] != '\0') {
       StartCode[0] = '\0';
       Good = 0;
-      if ( (Field->ID[0] == 'P') && (Field->ID[1] = 'A') ) {
+      if ( (Field->ID[0] == 'P') && (Field->ID[1] == 'A') ) {
 	switch (Field->ID[2]) {
 	case 'C':
 	case 'R':
@@ -4243,7 +4266,7 @@ USPAT::pato_html_FigLinks(PCHR Data, PCHR Buffer) const
   char* p = Data;
   char* f;
   char temp;
-  char fig[6];
+  char fig[1024];
   *Buffer = '\0';
   while ( (f=strstr(p, "FIG")) != NULL ) {
     temp = *f;
@@ -4592,7 +4615,7 @@ USPAT::pato_html_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
   int CityFlag = 0;
   int StateFlag = 0;
   int ZipFlag = 0;
-  char GID[6], CNT[6];
+  char GID[1024], CNT[1024];
   Group = GroupStart;
   if (Group == NULL)
     return;
@@ -4678,10 +4701,10 @@ USPAT::pato_NameCount(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
 {
   PATO_GROUP* Group;
   PATO_FIELD* Field;
-  CHR Tag[256];
+  CHR Tag[1024];
   
   int c;
-  char  GID[6],*p;
+  char  GID[1024],*p;
   Group = GroupStart;
   if (Group == NULL)
     return;
@@ -4728,7 +4751,7 @@ USPAT::pato_text_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart) const
 {
   PATO_GROUP* Group;
   PATO_FIELD* Field;
-  char GID[6], CNT[6];
+  char GID[1024], CNT[1024];
   Group = GroupStart;
   if (Group == NULL)
     return;

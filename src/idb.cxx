@@ -352,7 +352,26 @@ IDB::GetDocTypePtr(const STRING& DocType) const {
 
 GDT_BOOLEAN 
 IDB::ValidateDocType(const STRING& DocType) const {
-  return (DocTypeReg->GetDocTypePtr(DocType) != nullptr)? GDT_TRUE : GDT_FALSE;
+  // GetDocTypePtr() cannot answer this: it falls back to the plain-text
+  // doctype for any name it does not know, which searching an existing
+  // database relies on. Check the list of compiled-in names instead.
+  if (DocType.Equals("")) {
+    return GDT_TRUE;
+  }
+  STRING Wanted = DocType;
+  Wanted.UpperCase();
+  STRLIST Names;
+  DocTypeReg->GetDocTypeList(&Names);
+  const INT Total = Names.GetTotalEntries();
+  for (INT x = 1; x <= Total; x++) {
+    STRING Name;
+    Names.GetEntry(x, &Name);
+    Name.UpperCase();
+    if (Name == Wanted) {
+      return GDT_TRUE;
+    }
+  }
+  return GDT_FALSE;
 }
 
 
