@@ -81,7 +81,7 @@ struct TempFile {
 
 std::string ExtractField(const std::string& FileContents, FC& fc) {
 	return FileContents.substr(fc.GetFieldStart(),
-				    fc.GetFieldEnd() - fc.GetFieldStart());
+				    fc.GetFieldEnd() - fc.GetFieldStart() + 1);
 }
 
 bool FindField(DFT& dft, const char* Name, DF* Out) {
@@ -222,4 +222,48 @@ TEST_CASE("MARCDUMP::ParseFields does not crash on an empty file", "[marcdump]")
 
 	dt.ParseFields(&record);  // Must not crash.
 	SUCCEED();
+}
+
+TEST_CASE("MARCDUMP::ParseRecords starts records at the leader line, with inclusive ends", "[marcdump]") {
+	// The layout current yaz-marcdump writes.
+	const std::string one = "00720cam a22002051  4500\n001    1\n245 10 $a One\n\n";
+	const std::string two = "00800cam a22002051  4500\n001    2\n245 10 $a Two\n\n";
+	TempFile file(one + two);
+	TESTIDBOBJ db;
+	MARCDUMP dt(&db);
+
+	RECORD fileRecord;
+	fileRecord.SetPathName(file.Dir);
+	fileRecord.SetFileName(file.Base);
+	dt.ParseRecords(fileRecord);
+
+	REQUIRE(db.Records.size() == 2);
+	REQUIRE(db.Records[0].first == 0);
+	REQUIRE(db.Records[0].second == one.size() - 1);
+	REQUIRE(db.Records[1].first == one.size());
+	REQUIRE(db.Records[1].second == one.size() + two.size() - 1);
+}
+
+TEST_CASE("MARCDUMP::ParseFields reads a record that begins with a leader", "[marcdump]") {
+	const std::string content = "00720cam a22002051  4500\n001    1\n245 10 $a One\n";
+	TempFile file(content);
+	TESTIDBOBJ db;
+	MARCDUMP dt(&db);
+
+	RECORD record;
+	record.SetPathName(file.Dir);
+	record.SetFileName(file.Base);
+	record.SetRecordStart(0);
+	record.SetRecordEnd(content.size() - 1);
+	dt.ParseFields(&record);
+
+	DFT dft;
+	record.GetDft(&dft);
+	DF titleDf;
+	REQUIRE(FindField(dft, "245", &titleDf));
+	FCT fct;
+	titleDf.GetFct(&fct);
+	FC fc;
+	fct.GetEntry(1, &fc);
+	REQUIRE(ExtractField(content, fc) == "10 $a One");
 }

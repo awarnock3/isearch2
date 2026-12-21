@@ -30,6 +30,20 @@ Copyright:	A/WWW Enterprises, Columbia, MD
 
 #include "marcdump.hxx"
 
+// A MARC leader line: 24 characters, the first five giving the length.
+#define MARC_LEADER_LENGTH 24
+
+static GDT_BOOLEAN
+IsLeaderLine(const CHR *Line, size_t Length)
+{
+  if (Length > 0 && Line[Length - 1] == '\r') Length--;
+  if (Length != MARC_LEADER_LENGTH) return GDT_FALSE;
+  for (int i = 0; i < 5; i++) {
+    if (!isdigit((unsigned char)Line[i])) return GDT_FALSE;
+  }
+  return GDT_TRUE;
+}
+
 // Local prototypes
 static CHR **parse_tags (CHR *b, GPTYPE len);
 int          usefulMarcDumpField(char *fieldStr);
@@ -118,61 +132,42 @@ MARCDUMP::ParseRecords (const RECORD& FileRecord)
 	
   FileLength = FileEnd - FileStart;
 
-  GPTYPE bytePos = 0;    // we're going to start reading with bytePos = 0 so we
-                      // always know how many bytes we've read.
-  GPTYPE marcLength = 0; // we keep track of the record length
-  RS=0;               // we also know the first record will begin @ 0.
+  // Read line by line. A record starts at its "001" line, or at the leader
+  // line just before it: yaz-marcdump writes one, older dumps do not.
+  // Record ends are inclusive.
+  GPTYPE Pos = 0, LineStart = 0, PrevStart = 0;
+  RS = 0;
+  GDT_BOOLEAN InRecord = GDT_FALSE, PrevIsLeader = GDT_FALSE;
+  CHR Head[MARC_LEADER_LENGTH + 2];
+  size_t HeadLen = 0;
+  int c;
 
-  STRING StartTag;
-  char LenBuff[16];
-  char c;
-
-  while (FileLength >= bytePos + 3) { // if there are more records to read
-    // start reading until we get to the newline
-    while (((c=getc(fp)) != '\n') && (FileLength >= bytePos+3)) {
-      bytePos++;
-      marcLength++;
+  while ((c = getc(fp)) != EOF) {
+    Pos++;
+    if (c != '\n') {
+      if (HeadLen <= MARC_LEADER_LENGTH) Head[HeadLen++] = (CHR)c;
+      if (Pos < FileLength) continue;
     }
-
-    // Presumably, we hit a newline.  Is the line following a new record
-    // or not?  Check for the 001 tag
-    
-    LenBuff[0]=getc(fp);
-    LenBuff[1]=getc(fp);
-    LenBuff[2]=getc(fp);
-    LenBuff[3]='\0';      // make a null-term string, and do it every time.
-    bytePos +=3;          // we read 3 bytes, so increment our Pos by 3.
-
-    StartTag = LenBuff;
-
-    if (StartTag.Equals("001")) {
-      // start of a new record
-#ifdef DEBUG
-      cout << "MARCDUMP::ParseRecords(): RecordStart=" << RS
-	   << ", RecordEnd=" << RS+marcLength << endl;
-#endif
-      Record.SetRecordStart(RS);
-      Record.SetRecordEnd(RS+marcLength); // former bug : 1 over end of buffer!
-
-      Db->DocTypeAddRecord(Record);
-      RS = RS+marcLength+1;
-      marcLength = 3; // we already read 3 bytes
-    } else {
-      marcLength +=4;
+    if (HeadLen >= 3 && strncmp(Head, "001", 3) == 0) {
+      const GPTYPE Start = PrevIsLeader ? PrevStart : LineStart;
+      if (InRecord) {
+	Record.SetRecordStart(RS);
+	Record.SetRecordEnd(Start - 1);
+	Db->DocTypeAddRecord(Record);
+	RS = Start;
+      }
+      InRecord = GDT_TRUE;
     }
+    PrevIsLeader = IsLeaderLine(Head, HeadLen);
+    PrevStart = LineStart;
+    LineStart = Pos;
+    HeadLen = 0;
   }
+  fclose(fp);
 
-  // BUGFIX #1 (docs/BUG_CATALOG.md#doctypemarcdumpcxx): the loop above
-  // only calls DocTypeAddRecord() when it finds the *next* record's
-  // "001" tag, so the last record in the file -- for a single-record
-  // file, the *only* record -- never had a following "001" to trigger
-  // that, and was silently dropped, never indexed at all. Flush it here
-  // the same way the loop itself does, using the RS/marcLength already
-  // accumulated for it. Confirmed via a before/after test-revert: with
-  // this flush removed, a file with exactly one record produced zero
-  // calls to DocTypeAddRecord().
+  // The last record runs to the end of the file.
   Record.SetRecordStart(RS);
-  Record.SetRecordEnd(RS+marcLength);
+  Record.SetRecordEnd(FileLength - 1);
   Db->DocTypeAddRecord(Record);
 }
 
@@ -216,17 +211,25 @@ MARCDUMP::ParseFields (RECORD *NewRecord)
     // flag it (likely allocator slack around a 0-byte `new[]`). Fixed
     // either way, since relying on that is not something to build on.
     RecEnd = ftell (fp);
+    if (RecEnd > 0) RecEnd -= 1;
   }
   fseek (fp, (long)RecStart, SEEK_SET);
-  GPTYPE RecLength = RecEnd - RecStart;
+  GPTYPE RecLength = RecEnd - RecStart + 1;
   CHR *RecBuffer = new CHR[RecLength + 1];
 
   // Read the entire record into the buffer
   GPTYPE ActualLength = fread (RecBuffer, 1, RecLength, fp);
   fclose (fp);
   RecBuffer[ActualLength] = '\0';
+
+  // Skip the leader line, if there is one, to reach the first tag.
+  const CHR *First = RecBuffer;
+  const CHR *Newline = strchr(RecBuffer, '\n');
+  if (Newline && IsLeaderLine(RecBuffer, Newline - RecBuffer)) {
+    First = Newline + 1;
+  }
   CHR tag[4];
-  strncpy(tag,RecBuffer,3);
+  strncpy(tag,First,3);
   tag[3]='\0';
 
   // BUGFIX #3 (docs/BUG_CATALOG.md#doctypemarcdumpcxx): sscanf() leaves
@@ -278,6 +281,7 @@ MARCDUMP::ParseFields (RECORD *NewRecord)
 
   // Walk though tags
   for (PCHR * tags_ptr = tags; *tags_ptr; tags_ptr++) {
+    if (IsLeaderLine(*tags_ptr, strlen(*tags_ptr))) continue;
     strncpy(tag,*tags_ptr,3);
     tag[3]='\0';
 
@@ -290,12 +294,13 @@ MARCDUMP::ParseFields (RECORD *NewRecord)
     INT val_start = (*tags_ptr + off) - RecBuffer;
 
     // Also leave off the \n
-    INT val_len = strlen(*tags_ptr) - off;
+    // val_len counts from val_start to the last byte: field ends are inclusive.
+    INT val_len = (INT)strlen(*tags_ptr) - (INT)off - 1;
 
     // Strip potential trailing white space
-    while (val_len > 0 && isspace (RecBuffer[val_len + val_start]))
+    while (val_len >= 0 && isspace ((unsigned char)RecBuffer[val_len + val_start]))
       val_len--;
-    if (val_len <= 0) continue; // Don't bother with empty fields (J. Mandel)
+    if (val_len < 0) continue; // Don't bother with empty fields (J. Mandel)
     
     CHR* unified_name = UnifiedName(tag);
 
