@@ -23,7 +23,7 @@ markdown        # Markdown text with heading-aware brief presentation
 sgmltag		# SGML-like tagged text - use SGMLNORM instead
 
 # Developed by Jim Fullton of CNIDR
-#uspat		# US Patent Greenbook
+uspat		# US Patent Greenbook
 
 # Developed by Edward Zimmermann of BSn
 firstline	# Firstline is searchable headline

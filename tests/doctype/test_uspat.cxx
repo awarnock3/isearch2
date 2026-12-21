@@ -147,3 +147,77 @@ TEST_CASE("GB::BuildDft does not read out of bounds when the last field's line e
 	delete pdft;
 	delete [] recBuf;
 }
+
+namespace {
+
+// Displays one record the way Isearch does: the whole of Contents is the record.
+std::string Show(const std::string& Contents, const char* ElementSet,
+		 const char* RecordSyntax = "SUTRS") {
+	TempFile file(Contents);
+	TESTIDBOBJ db;
+	USPAT dt(&db);
+
+	RESULT result;
+	result.SetPathName(file.Dir);
+	result.SetFileName(file.Base);
+	result.SetRecordStart(0);
+	result.SetRecordEnd(Contents.size() - 1);
+
+	STRING out;
+	dt.Present(result, STRING(ElementSet), STRING(RecordSyntax), &out);
+	CHR* text = out.NewCString();
+	std::string shown(text);
+	delete [] text;
+	return shown;
+}
+
+}  // namespace
+
+TEST_CASE("USPAT::Present shows the patent number and title", "[uspat]") {
+	// Present() took its text from GetHighlightedRecord(), which returned
+	// nothing without DO_HIGHLIGHTING, and then dereferenced a null patent.
+	const std::string lf = "PATN\nWKU  058639503\nTTL  HIV protease inhibitors\n";
+	REQUIRE(Show(lf, "B").find("(5,863,950) HIV protease inhibitors") != std::string::npos);
+}
+
+TEST_CASE("USPAT::Present reads records with CR LF line endings", "[uspat]") {
+	// As shipped in USPTO's APS files.
+	const std::string crlf = "PATN\r\nWKU  058639503\r\nTTL  HIV protease inhibitors\r\n";
+	REQUIRE(Show(crlf, "B").find("(5,863,950) HIV protease inhibitors") != std::string::npos);
+}
+
+TEST_CASE("USPAT::Present accepts a record that is not a patent", "[uspat]") {
+	REQUIRE_NOTHROW(Show("just some text\n", "B"));
+	REQUIRE_NOTHROW(Show("just some text\n", "F"));
+}
+
+TEST_CASE("USPAT::Present survives missing and empty fields", "[uspat]") {
+	// Each of these crashed: an unopened lookup file was closed, a missing
+	// field was dereferenced, and a patent number with no digits was
+	// trimmed past both ends of its buffer.
+	const std::string record =
+		"PATN\nWKU  044000000\nTTL  Mower\n"
+		"RLAP\nCOD  72\nAPN  111111\nPNO  4000000\n"
+		"PRIR\nAPN  55-1234\n"
+		"CLAS\nICL  A01D 3412\n"
+		"UREF\nPNO  \nOCL  56 12\n";
+	for (const char* syntax : {"SUTRS", "HTML", "TEXTHTML"}) {
+		REQUIRE(Show(record, "F", syntax).find("Mower") != std::string::npos);
+	}
+}
+
+TEST_CASE("USPAT::Present does not cut off long HTML output", "[uspat]") {
+	// Markup makes HTML much longer than the source; the output buffer was
+	// sized from the source and silently stopped when full.
+	std::string record = "PATN\nWKU  044000000\nTTL  Mower\n";
+	for (int i = 0; i < 2000; i++)
+		record += "UREF\nPNO  3000000\nNAM  Old\n";
+	record += "UREF\nPNO  3999999\nNAM  Lastone\n";
+	REQUIRE(Show(record, "F", "HTML").find("Lastone") != std::string::npos);
+}
+
+TEST_CASE("USPAT::Present returns nothing, safely, when an element set has nothing to show", "[uspat]") {
+	// The output buffer was only terminated once something was written.
+	const std::string record = "PATN\nWKU  044000000\nTTL  Mower\n";
+	REQUIRE(Show(record, "CLMS") == "");
+}

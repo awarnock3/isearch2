@@ -146,7 +146,13 @@ private:
 	void pato_OutputBuffer(PATO_OUTPUT* Output, PATO_BUFFER* Buffer)const ;
 	void pato_InitBuffer(PATO_BUFFER* Buffer, INT Size) const;
 	void pato_FreeBuffer(PATO_BUFFER* Buffer) const;
-	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S) const;
+	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S, size_t SSize) const;
+	// Takes the destination's size from its array type, so a call cannot
+	// copy past the end of it.
+	template <size_t N>
+	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, CHR (&S)[N]) const {
+	  return pato_GetField(Group, Field, S, N);
+	}
 	//void InsertField(PDFT pdft,PCHR Field, INT Start, INT End) const;
 	void AddCommas(PCHR S1, PCHR S2) const;
 	void Semi_to_Comma(PCHR S1) const;
