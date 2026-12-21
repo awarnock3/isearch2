@@ -19,15 +19,15 @@ Author:      Erik Scott, Scott Technologies, Inc.
 #endif
 
 // A DOCTYPE that indexes one record per newline-terminated line (e.g.
-// a phonebook-style file, one entry per line). ParseFields()/Present()
-// are inherited unchanged from DOCTYPE; only ParseRecords() is
-// overridden.
+// a phonebook-style file, one entry per line). ParseFields() is
+// inherited unchanged from DOCTYPE; Present() differs only for the "B"
+// element set, which is the line itself.
 class ONELINE : public DOCTYPE {
 public:
    ONELINE(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
-//   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-//                PSTRING StringBuffer);
+   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
+                PSTRING StringBuffer);
    ~ONELINE();
 };
 
