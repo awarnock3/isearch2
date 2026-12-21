@@ -83,5 +83,17 @@ fclose(Fp);
 
 }
 
+// The brief view is the line itself, without its line ending.
+void ONELINE::Present(const RESULT& ResultRecord, const STRING& ElementSet,
+		      PSTRING StringBufferPtr) {
+  if (!ElementSet.Equals("B")) {
+    DOCTYPE::Present(ResultRecord, ElementSet, StringBufferPtr);
+    return;
+  }
+  ResultRecord.GetRecordData(StringBufferPtr);
+  StringBufferPtr->Replace("\r", "");
+  StringBufferPtr->Replace("\n", "");
+}
+
 ONELINE::~ONELINE() {
 }

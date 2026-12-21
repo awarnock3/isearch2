@@ -654,7 +654,7 @@ void HTML:: Present (const RESULT& ResultRecord, const STRING& ElementSet,
   SGMLNORM::Present (ResultRecord, FieldName, StringBuffer);
 
   // send back the file name if no title is available
-  if (*StringBuffer == "") {
+  if (*StringBuffer == "" && !ElementSet.Equals("S")) {
 	  ResultRecord.GetFileName(StringBuffer);
   }
 }

@@ -78,6 +78,14 @@ public:
 
 	STRING CannedFieldName;
 	STRING CannedFieldValue;
+
+	// One registered field, the canned one, when there is one.
+	INT DfdtGetTotalEntries() const override {
+		return CannedFieldName.GetLength() > 0 ? 1 : 0;
+	}
+	void DfdtGetEntry(const INT, DFD* DfdRecord) const override {
+		DfdRecord->SetFieldName(CannedFieldName);
+	}
 };
 
 }  // namespace
@@ -194,4 +202,55 @@ TEST_CASE("DOCTYPE GetMetadata clones defaults and adds a title entry", "[doctyp
 	REQUIRE(s == "A Test Document");
 
 	delete meta;
+}
+
+TEST_CASE("DOCTYPE brief view uses a title-like field, else the file name", "[doctype]") {
+	TESTIDBOBJ db;
+	DOCTYPE dt(&db);
+	RESULT result;
+	result.SetFileName(STRING("notes.txt"));
+	STRING out;
+
+	dt.Present(result, STRING("B"), &out);
+	REQUIRE(out.Equals("notes.txt"));
+
+	db.CannedFieldName = "SUBJECT";
+	db.CannedFieldValue = "Zebrafish";
+	dt.Present(result, STRING("B"), &out);
+	REQUIRE(out.Equals("Zebrafish"));
+}
+
+TEST_CASE("DOCTYPE fills an empty summary from the parsed fields", "[doctype]") {
+	TESTIDBOBJ db;
+	db.CannedFieldName = "AUTHOR";
+	db.CannedFieldValue = "Smith";
+	DOCTYPE dt(&db);
+	RESULT result;
+	STRING out;
+
+	dt.FillMissingElement(result, STRING("S"), &out);
+	REQUIRE(out.Equals("AUTHOR: Smith\n"));
+}
+
+TEST_CASE("DOCTYPE leaves an element alone if the doctype supplied it", "[doctype]") {
+	TESTIDBOBJ db;
+	db.CannedFieldName = "AUTHOR";
+	db.CannedFieldValue = "Smith";
+	DOCTYPE dt(&db);
+	RESULT result;
+	STRING out("already here");
+
+	dt.FillMissingElement(result, STRING("S"), &out);
+	REQUIRE(out.Equals("already here"));
+}
+
+TEST_CASE("DOCTYPE does not fill element sets other than B and S", "[doctype]") {
+	TESTIDBOBJ db;
+	DOCTYPE dt(&db);
+	RESULT result;
+	result.SetFileName(STRING("notes.txt"));
+	STRING out;
+
+	dt.FillMissingElement(result, STRING("AUTHOR"), &out);
+	REQUIRE(out.GetLength() == 0);
 }

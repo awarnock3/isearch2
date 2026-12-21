@@ -174,3 +174,26 @@ TEST_CASE("ONELINE::ParseRecords indexes consecutive blank lines as their own mi
 
 	REQUIRE(db.Records.size() == 3);
 }
+
+TEST_CASE("ONELINE::Present returns the line itself for the B element set", "[oneline]") {
+	std::string line1 = "Alice Smith, 555-1234\r\n";
+	std::string line2 = "Bob Jones, 555-5678";
+	TempFile file(line1 + line2);
+	TESTIDBOBJ db;
+	ONELINE dt(&db);
+
+	RESULT result;
+	result.SetPathName(file.Dir);
+	result.SetFileName(file.Base);
+	STRING brief;
+
+	result.SetRecordStart(0);
+	result.SetRecordEnd(line1.size() - 1);
+	dt.Present(result, STRING("B"), &brief);
+	REQUIRE(brief.Equals("Alice Smith, 555-1234"));
+
+	result.SetRecordStart(line1.size());
+	result.SetRecordEnd(line1.size() + line2.size() - 1);
+	dt.Present(result, STRING("B"), &brief);
+	REQUIRE(brief.Equals("Bob Jones, 555-5678"));
+}
