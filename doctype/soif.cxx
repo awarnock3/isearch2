@@ -108,7 +108,8 @@ SOIF::ParseRecords(const RECORD& FileRecord) {
   RecBuffer[ActualLength]='\0'; // NULL-terminate the buffer for strfns
 
   Record.SetRecordStart(Start);
-  Record.SetRecordEnd(ActualLength);
+  // Record ends are inclusive: the offset of the last byte, not the length.
+  Record.SetRecordEnd(ActualLength - 1);
   Db->DocTypeAddRecord(Record);
 
   // BUGFIX #1 (docs/BUG_CATALOG.md#doctypesoifcxx): RecBuffer was freed
@@ -176,7 +177,7 @@ SOIF::ParseFields(PRECORD NewRecord) {
       fclose(fp);
       return;
     }
-    //RecEnd -= 1;
+    RecEnd -= 1;
   }
 
   // Make two copies of the record in memory
@@ -185,7 +186,7 @@ SOIF::ParseFields(PRECORD NewRecord) {
     fclose(fp);
     return;	
   }
-  RecLength = RecEnd - RecStart;
+  RecLength = RecEnd - RecStart + 1;
 
   RecBuffer = new CHR[RecLength + 1];
   if(!RecBuffer) {
@@ -282,13 +283,16 @@ SOIF::ParseFields(PRECORD NewRecord) {
     FieldName = unified_name ? unified_name: "Misc";
     dfd.SetFieldName(FieldName);
     Db->DfdtAddEntry(dfd);
+    // val_end is one past the value; field ends are inclusive.
     fc.SetFieldStart(val_start);
-    fc.SetFieldEnd(val_end);
+    fc.SetFieldEnd(val_end - 1);
     pfct = new FCT();
     pfct->AddEntry(fc);
     df.SetFct(*pfct);
     df.SetFieldName(FieldName);
-    pdft->AddEntry(df);
+    if (val_end > val_start) {  // an empty value has no extent to index
+      pdft->AddEntry(df);
+    }
     delete pfct;
 
     if (RecBuffer[val_end] != '\n') {
