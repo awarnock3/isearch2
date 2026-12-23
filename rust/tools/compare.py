@@ -3,46 +3,51 @@
 
 Usage: compare.py ISEARCH ISEARCH_RS DB QUERYFILE
 
-Each line of QUERYFILE is a query; a line may start with "-and " or
-"-rpn " to pass that flag. Both programs are run with -q -json; the
-results (rank, score, path, file, key, record range) must match exactly.
-The brief is ignored: isearch-rs does not display records.
+Each line of QUERYFILE is a query; a line may start with "-and ", "-infix "
+or "-rpn " to pass that flag. Both programs are run with -q -json; the
+results (rank, score, path, file, key, record range) must match exactly, and
+so must the message when a query is refused. The brief is ignored:
+isearch-rs does not display records. random_queries.py makes query files.
 """
 import json, shlex, subprocess, sys
 
 def run(prog, db, flags, words):
     p = subprocess.run([prog, "-d", db, "-q", "-json"] + flags + words,
                        capture_output=True, stdin=subprocess.DEVNULL)
-    out = p.stdout.decode("latin-1")
+    out = p.stdout.decode("utf-8")
     start = out.find('{"database"')
     if start < 0:
-        return None, p.stderr.decode("latin-1").strip()
+        return None, p.stderr.decode("utf-8", "replace").strip()
     j = json.loads(out[start:])
     for r in j["results"]:
         r.pop("brief", None)
+    # Such as "Field X not present in this index."
+    j["message"] = p.stderr.decode("utf-8", "replace").strip()
     return j, None
 
 def main():
     isearch, rs, db, qfile = sys.argv[1:5]
     bad = 0
     n = 0
-    for line in open(qfile, encoding="latin-1"):
+    for line in open(qfile, encoding="utf-8", errors="surrogateescape"):
         line = line.rstrip("\n")
         if not line.strip() or line.startswith("#"):
             continue
         n += 1
         words = shlex.split(line)
         flags = []
-        while words and words[0] in ("-and", "-rpn"):
+        while words and words[0] in ("-and", "-rpn", "-infix"):
             flags.append(words.pop(0))
         a, ea = run(isearch, db, flags, words)
         b, eb = run(rs, db, flags, words)
         if a is None or b is None:
-            if (a is None) != (b is None):
+            if ea != eb:
                 bad += 1
                 print(f"DIFF {line!r}: C++ error={ea!r} Rust error={eb!r}")
+            else:
+                print(f"ok   {line!r}: {ea}")
             continue
-        if a["total_matches"] != b["total_matches"] or a["results"] != b["results"]:
+        if a["query"] != b["query"] or a["total_matches"] != b["total_matches"] or a["results"] != b["results"] or a["message"] != b["message"]:
             bad += 1
             print(f"DIFF {line!r}: C++ {a['total_matches']} matches, Rust {b['total_matches']}")
             for x, y in zip(a["results"], b["results"]):

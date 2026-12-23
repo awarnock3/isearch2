@@ -1,17 +1,19 @@
 //! A minimal, read-only Rust port of the Isearch search path.
 //!
-//! It opens indexes built by the C++ `Iindex` (64-bit format, SQLite
-//! document table) and answers the same queries as `Isearch`: plain terms
-//! (ORed), `-and`, and `-rpn` postfix queries with OR, AND and ANDNOT;
-//! `field/term`, `term*` right truncation, `term:N` weights and phrases.
-//! Indexing, doctypes, record display and numeric, date and geographic
-//! searches are not ported.
+//! It opens databases built by the C++ `Iindex` (64-bit format, SQLite
+//! document table, either search engine) and answers the same queries as
+//! `Isearch`: plain terms (ORed), `-and`, `-infix` and `-rpn`, with OR, AND,
+//! ANDNOT and, for `-engine fts5`, NEAR; `field/term`, `term*` right
+//! truncation, `term:N` weights and phrases. Indexing, doctypes, record
+//! display and numeric, date and geographic searches are not ported.
 
 pub mod db;
+mod fts;
 pub mod irset;
 pub mod query;
 pub mod search;
 mod stoplist;
+pub mod text;
 
 use std::fmt;
 
@@ -34,20 +36,37 @@ impl std::error::Error for Error {}
 
 impl From<rusqlite::Error> for Error {
     fn from(e: rusqlite::Error) -> Error {
-        Error(format!("document table: {e}"))
+        Error(format!("SQLite: {e}"))
     }
 }
 
-/// Parses and runs a query; the result is sorted by score, as Isearch
-/// shows it. `rpn` reads the query as postfix (`-rpn`); otherwise the
-/// terms are ORed. `all_and` turns every operator into AND (`-and`).
-pub fn run_query(db: &db::Database, query: &str, rpn: bool, all_and: bool) -> Result<irset::IrSet, Error> {
-    let mut ops = if rpn { query::parse_rpn(query.as_bytes()) } else { query::parse_default(query.as_bytes()) };
+/// How a query is written.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Syntax {
+    /// Words and phrases; any of them will do.
+    Words,
+    /// `-infix`: a and (b or c)
+    Infix,
+    /// `-rpn`: a b c or and
+    Rpn,
+}
+
+/// Reads a query. Also returns its text as Isearch shows it, which is RPN for
+/// an infix query. `all_and` turns every operator but NEAR into AND (`-and`).
+pub fn parse_query(text: &[u8], syntax: Syntax, all_and: bool) -> Result<(Vec<u8>, Vec<query::Op>), Error> {
+    let shown = if syntax == Syntax::Infix { query::infix_to_rpn(text)? } else { text.to_vec() };
+    let mut ops = if syntax == Syntax::Words { query::parse_default(&shown) } else { query::parse_rpn(&shown) };
+    // -and does not make an incomplete query a complete one.
+    query::check(&ops)?;
     if all_and {
         query::all_and(&mut ops);
     }
-    let s = search::Searcher::new(db);
-    let mut set = s.search(&ops)?;
+    Ok((shown, ops))
+}
+
+/// Runs a query; the result is sorted by score, as Isearch shows it.
+pub fn run_query(searcher: &search::Searcher, ops: Vec<query::Op>) -> Result<irset::IrSet, Error> {
+    let mut set = searcher.search(&searcher.prepare(ops)?)?;
     set.sort_by_score();
     Ok(set)
 }

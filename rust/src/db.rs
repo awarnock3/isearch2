@@ -1,5 +1,6 @@
 //! Opening an Isearch database: the `.dbi` registry, the SQLite document
-//! table (`.mdb`), the field table (`.dfd`), and the `.inx` pointer files.
+//! table (`.mdb`), the field table (`.dfd`), and the index of words: `.inx`
+//! pointer files, or an FTS5 index (`.fts`, see fts.rs).
 //!
 //! Everything is read-only. Records are looked up in SQLite one at a time
 //! and kept; a query that needs many records loads the whole table once,
@@ -11,6 +12,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
+use crate::fts::FtsIndex;
+use crate::stoplist::StopWords;
 use crate::Error;
 
 /// The index format this port reads: 64-bit offsets (see IsearchMagicNumber
@@ -37,9 +40,9 @@ pub struct Doc {
 /// Displayable fields of a document, read on demand.
 #[derive(Debug, Clone, Default)]
 pub struct DocInfo {
-    pub key: String,
-    pub path: String,
-    pub filename: String,
+    pub key: Vec<u8>,
+    pub path: Vec<u8>,
+    pub filename: Vec<u8>,
     pub lrs: u64,
     pub lre: u64,
 }
@@ -77,12 +80,15 @@ pub struct Database {
     pub stem: PathBuf,
     sqlite: rusqlite::Connection,
     total: usize,
-    dir_paths: HashMap<i64, String>,
+    dir_paths: HashMap<i64, Vec<u8>>,
     cache: RefCell<DocCache>,
     files: RefCell<Files>,
     pub fields: Vec<Field>,
-    /// One mapped `.inx` file per chunk, in search order.
+    /// One mapped `.inx` file per chunk, in search order; none with FTS5.
     pub chunks: Vec<Mmap>,
+    /// The index of words, for a database made with `Iindex -engine fts5`.
+    pub fts: Option<FtsIndex>,
+    pub stop_words: StopWords,
     pub wrong_endian: bool,
 }
 
@@ -104,6 +110,17 @@ fn registry_value(text: &str, path: &[&str]) -> Option<String> {
         }
     }
     None
+}
+
+/// File names need not be UTF-8.
+fn path_from_bytes(name: Vec<u8>) -> PathBuf {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStringExt;
+        PathBuf::from(std::ffi::OsString::from_vec(name))
+    }
+    #[cfg(not(unix))]
+    PathBuf::from(String::from_utf8_lossy(&name).into_owned())
 }
 
 /// Maps a file that is mostly binary searched. Without MADV_RANDOM each page
@@ -171,7 +188,8 @@ impl Database {
             s.push(ext);
             PathBuf::from(s)
         };
-        let dbi = std::fs::read_to_string(with(".dbi"))
+        let dbi = std::fs::read(with(".dbi"))
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
             .map_err(|_| Error::new(format!("Database {} does not exist.", stem.display())))?;
         let magic: i64 = registry_value(&dbi, &["DbInfo", "MagicNumber"])
             .and_then(|s| s.trim().parse().ok())
@@ -196,10 +214,10 @@ impl Database {
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
         )?;
 
-        let mut dir_paths: HashMap<i64, String> = HashMap::new();
+        let mut dir_paths: HashMap<i64, Vec<u8>> = HashMap::new();
         {
             let mut st = sqlite.prepare("SELECT id, path FROM paths")?;
-            let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?;
+            let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get_ref(1)?.as_bytes()?.to_vec())))?;
             for r in rows {
                 let (id, p) = r?;
                 dir_paths.insert(id, p);
@@ -217,7 +235,16 @@ impl Database {
         let num = std::fs::read_to_string(with(".num"))
             .ok()
             .map(|s| s.trim().parse::<i64>().unwrap_or(0));
+        let setting = |name| registry_value(&dbi, &["DbInfo", name]).unwrap_or_default();
+        let fts = match setting("Engine").to_ascii_lowercase().as_str() {
+            "" | "isearch" => None,
+            "fts5" => Some(FtsIndex::open(&with(".fts"), setting("Diacritics").trim() == "1")?),
+            other => return Err(Error::new(format!("The database needs the search engine {other}."))),
+        };
+        let languages = setting("Language");
+        let stop_words = StopWords::new(if languages.is_empty() { "en" } else { &languages });
         match num {
+            _ if fts.is_some() => {}
             Some(n) if n > 1 => {
                 for k in 1..=n {
                     let mut p = inx.as_os_str().to_owned();
@@ -239,6 +266,8 @@ impl Database {
             files: RefCell::new(Files::default()),
             fields,
             chunks,
+            fts,
+            stop_words,
             wrong_endian,
         })
     }
@@ -252,11 +281,10 @@ impl Database {
         if let Some(&id) = f.ids.get(&(path_id, filename.to_vec())) {
             return id;
         }
-        let dir = self.dir_paths.get(&path_id).map(String::as_str).unwrap_or("");
-        let mut full = dir.as_bytes().to_vec();
+        let mut full = self.dir_paths.get(&path_id).cloned().unwrap_or_default();
         full.extend_from_slice(filename);
         let id = f.paths.len() as u32;
-        f.paths.push(PathBuf::from(String::from_utf8_lossy(&full).into_owned()));
+        f.paths.push(path_from_bytes(full));
         f.ids.insert((path_id, filename.to_vec()), id);
         id
     }
@@ -370,10 +398,11 @@ impl Database {
         let q = "SELECT d.key, p.path, d.filename, d.lrs, d.lre FROM docs d JOIN paths p ON p.id=d.path WHERE d.id=?1";
         self.sqlite
             .query_row(q, [mdt_index as i64], |r| {
+                let bytes = |i| -> rusqlite::Result<Vec<u8>> { Ok(r.get_ref(i)?.as_bytes()?.to_vec()) };
                 Ok(DocInfo {
-                    key: r.get(0)?,
-                    path: r.get(1)?,
-                    filename: r.get(2)?,
+                    key: bytes(0)?,
+                    path: bytes(1)?,
+                    filename: bytes(2)?,
                     lrs: r.get::<_, i64>(3)? as u64,
                     lre: r.get::<_, i64>(4)? as u64,
                 })

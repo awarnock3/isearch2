@@ -10,8 +10,7 @@
 
 use crate::db::{map_file, prefetch, Database};
 use crate::irset::{IResult, IrSet};
-use crate::query::{Op, Operator, Term};
-use crate::stoplist::STOPLIST;
+use crate::query::{self, Op, Operator, Term};
 use crate::Error;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
@@ -41,37 +40,12 @@ fn strncasecmp(a: &[u8], b: &[u8], n: usize) -> i32 {
     0
 }
 
-fn strcasecmp(a: &[u8], b: &[u8]) -> i32 {
-    strncasecmp(a, b, usize::MAX)
-}
-
-/// INDEX::IsStopWord, including its binary search, which can stop early.
-pub fn is_stop_word(word: &[u8], max: usize) -> bool {
-    let mut len = 0;
-    while len < max && len < word.len() && is_alnum(word[len]) {
-        len += 1;
-    }
-    let w = &word[..len];
-    let mut high = STOPLIST.len();
-    let mut low = 0;
-    let mut middle = 0;
-    loop {
-        let old = middle;
-        middle = (low + high) / 2;
-        let x = strcasecmp(w, STOPLIST[middle].as_bytes());
-        if x == 0 {
-            return true;
-        }
-        if x < 0 {
-            high = middle;
-        }
-        if x > 0 {
-            low = middle;
-        }
-        if middle == old {
-            return false;
-        }
-    }
+/// TrimPunctuation in src/index.cxx: takes what is not a letter or a digit off
+/// both ends, unless there is nothing else. The `*` of `paten*` stays.
+fn trim_punctuation(term: &[u8]) -> &[u8] {
+    let Some(first) = term.iter().position(|&c| is_alnum(c)) else { return term };
+    let last = term.iter().rposition(|&c| c == b'*' || is_alnum(c)).unwrap();
+    &term[first..=last]
 }
 
 pub struct Searcher<'a> {
@@ -88,12 +62,12 @@ impl<'a> Searcher<'a> {
     /// INDEX::GetIndirectBuffer + BufferClean: the 32 bytes of text at
     /// `gp + offset`, non-alphanumerics turned into spaces. None when `gp`
     /// is in no record, the file can't be read, nothing is there, or (for a
-    /// nonzero offset) the position is not strictly inside the record.
+    /// nonzero offset) the position is outside of the record.
     fn buffer(&self, gp: u64, offset: i64) -> Option<[u8; STRING_COMP_LENGTH + 1]> {
         self.probes.set(self.probes.get() + 1);
         let rec = self.db.lookup_gp(gp)?;
         let file_off = gp as i64 - rec.gfs as i64 + offset;
-        if offset != 0 && (file_off <= rec.lrs as i64 || file_off >= rec.lre as i64) {
+        if offset != 0 && (file_off < rec.lrs as i64 || file_off > rec.lre as i64) {
             return None;
         }
         let mut buf = [0u8; STRING_COMP_LENGTH + 1];
@@ -123,16 +97,21 @@ impl<'a> Searcher<'a> {
     fn compare(&self, term: &[u8], gp: u64, offset: i64) -> i32 {
         let Some(buf) = self.buffer(gp, offset) else { return -1 };
         let len = term.len();
+        let mut z;
         if len > 0 && term[len - 1] == b'*' {
-            strncasecmp(term, &buf, len - 1)
+            z = strncasecmp(term, &buf, len - 1);
         } else {
-            let z = strncasecmp(term, &buf, len);
+            z = strncasecmp(term, &buf, len);
             if z == 0 && is_alnum(buf[len.min(STRING_COMP_LENGTH)]) {
-                -1
-            } else {
-                z
+                z = -1;
             }
         }
+        // The words before the first indexed one of a phrase may be the end of
+        // another word: "on service" in "information service".
+        if z == 0 && offset < 0 && self.buffer(gp, offset - 1).is_some_and(|b| is_alnum(b[0])) {
+            z = -1;
+        }
+        z
     }
 
     /// INDEX::MultiTermSearch for a text term (`*` already appended for
@@ -140,6 +119,17 @@ impl<'a> Searcher<'a> {
     pub fn term_search(&self, query_term: &[u8], field: Option<&[u8]>) -> IrSet {
         let mut pirset = IrSet::new();
         let db = self.db;
+        let query_term = trim_punctuation(query_term);
+        let field_data = match field.filter(|f| !f.is_empty()) {
+            None => None,
+            Some(f) => match db.field(&String::from_utf8_lossy(f)).and_then(|(_, p)| map_file(&p).ok()) {
+                Some(m) => Some(m),
+                None => {
+                    eprintln!("Field {} not present in this index.", String::from_utf8_lossy(f));
+                    return pirset;
+                }
+            },
+        };
         let nchunks = db.chunks.len();
         for (kk, chunk) in db.chunks.iter().enumerate() {
             let last_chunk = kk + 1 == nchunks;
@@ -168,7 +158,7 @@ impl<'a> Searcher<'a> {
             for n in 0..phrase_end {
                 if !is_alnum(orig[n]) {
                     orig[n] = b' ';
-                    if !found_beg && is_stop_word(&orig[phrase_beg..], n - phrase_beg) {
+                    if !found_beg && db.stop_words.contains(&orig[phrase_beg..], n - phrase_beg) {
                         phrase_beg = n + 1;
                     } else {
                         found_beg = true;
@@ -313,20 +303,6 @@ impl<'a> Searcher<'a> {
             // character of the (untruncated) term.
             let term_len_no_star = if query_term.get(orig_len - 1) == Some(&b'*') { orig_len - 1 } else { orig_len };
 
-            let field_data = match field {
-                None => None,
-                Some(f) if f.is_empty() => None,
-                Some(f) => match db.field(&String::from_utf8_lossy(f)).and_then(|(_, p)| {
-                    map_file(&p).ok()
-                }) {
-                    Some(m) => Some(m),
-                    None => {
-                        eprintln!("Field {} not present in this index.", String::from_utf8_lossy(f));
-                        return pirset;
-                    }
-                },
-            };
-
             for mut gp in gplist {
                 if term_len != orig_len {
                     if self.compare(&orig, gp, offset) == 0 {
@@ -411,26 +387,82 @@ impl<'a> Searcher<'a> {
         if t.term.to_ascii_uppercase().windows(5).any(|w| w == b"RECT{") {
             return Err(Error::new("RECT{...} searches are not supported".into()));
         }
-        let mut set = self.term_search(&term, field);
-        set.compute_scores(t.weight.unwrap_or(1), self.db.total_docs());
-        Ok(set)
+        let weight = t.weight.unwrap_or(1);
+        if self.is_too_common(t) {
+            return Ok(IrSet { ignored: true, ..IrSet::new() });
+        }
+        Ok(match &self.db.fts {
+            Some(fts) => {
+                let mut set = match &t.near {
+                    Some(near) => fts.search(self.db, &near.parts, Some(near.distance), field)?,
+                    None => fts.search(self.db, &[term], None, field)?,
+                };
+                set.multiply_scores(weight as f64);
+                set
+            }
+            None => {
+                let mut set = self.term_search(&term, field);
+                set.compute_scores(weight, self.db.total_docs());
+                set
+            }
+        })
     }
 
-    /// INDEX::Search: evaluates the postfix query.
+    /// INDEX::IsTooCommon: true for "the" and "to be", but not for "the*".
+    fn is_too_common(&self, t: &Term) -> bool {
+        let one = std::slice::from_ref(&t.term);
+        let parts = t.near.as_ref().map_or(one, |n| &n.parts);
+        let common = |text: &Vec<u8>| {
+            text.last() != Some(&b'*')
+                && text
+                    .split(|&c| !is_alnum(c))
+                    .all(|word| word.is_empty() || self.db.stop_words.contains(word, word.len()))
+        };
+        !t.right_truncation && parts.iter().any(|p| !p.is_empty()) && parts.iter().all(common)
+    }
+
+    /// INDEX::PrepareQuery and FTSINDEX::PrepareQuery: refuses a NEAR that the
+    /// database cannot answer, and makes one term of each `a near b`.
+    pub fn prepare(&self, ops: Vec<Op>) -> Result<Vec<Op>, Error> {
+        if self.db.fts.is_some() {
+            return query::group_near(ops);
+        }
+        if ops.iter().any(|op| matches!(op, Op::Op(Operator::Near(_)))) {
+            return Err(Error::new(
+                "ERROR: This database has no NEAR. Use AND, or a phrase in quotes, or \
+                 index the documents again with -engine fts5."
+                    .into(),
+            ));
+        }
+        Ok(ops)
+    }
+
+    /// INDEX::Search: evaluates the postfix query, which prepare() has seen.
     pub fn search(&self, ops: &[Op]) -> Result<IrSet, Error> {
         let mut stack: Vec<IrSet> = Vec::new();
         for op in ops {
             match op {
                 Op::Term(t) => stack.push(self.operand(t)?),
                 Op::Op(o) => {
-                    let (Some(mut op1), Some(op2)) = (stack.pop(), stack.pop()) else {
-                        return Err(Error::new("malformed query: operator without two operands".into()));
+                    let (Some(mut op1), Some(mut op2)) = (stack.pop(), stack.pop()) else {
+                        return Err(Error::new("ERROR: An operator needs two words before it.".into()));
                     };
+                    // op1 is the right one. Common words are left out of AND.
                     match o {
-                        Operator::Or => op1.or(&op2),
+                        Operator::Or => {
+                            op1.or(&op2);
+                            op1.ignored &= op2.ignored;
+                        }
+                        Operator::And if op1.ignored => std::mem::swap(&mut op1, &mut op2),
+                        Operator::And if op2.ignored => {}
                         Operator::And => op1.and(&op2),
-                        Operator::AndNot => op1.and_not(&op2),
-                        Operator::Near => return Err(Error::new("NEAR is not supported".into())),
+                        Operator::AndNot => {
+                            op1.and_not(&op2);
+                            op1.ignored = false;
+                        }
+                        Operator::Near(_) => {
+                            return Err(Error::new("ERROR: NEAR needs a word or a phrase on each side.".into()))
+                        }
                     }
                     stack.push(op1);
                 }
@@ -451,11 +483,12 @@ mod tests {
     }
 
     #[test]
-    fn stop_words() {
-        assert!(is_stop_word(b"the", 3));
-        assert!(is_stop_word(b"The quick", 9));
-        assert!(!is_stop_word(b"patent", 6));
-        assert!(!is_stop_word(b"", 0));
+    fn punctuation() {
+        for (term, trimmed) in
+            [("patent,", "patent"), ("'a b'", "a b"), ("(paten*", "paten*"), ("&", "&"), ("a,*", "a,*"), ("", "")]
+        {
+            assert_eq!(trim_punctuation(term.as_bytes()), trimmed.as_bytes(), "{term}");
+        }
     }
 
     #[test]

@@ -10,19 +10,26 @@ replacement for the C++ programs.
 ## What is ported
 
 - Opening a database: `.dbi` (format 8, 64-bit offsets), the SQLite
-  document table `.mdb`, the field table `.dfd`, and the `.inx` chunks.
-- Queries: terms ORed (the default), `-and`, and `-rpn` with `OR`, `AND`,
-  `ANDNOT`.
-- Terms: `field/term`, `term*` (right truncation), `term:N` (weight),
-  phrases, and the leading-stop-word handling.
-- Scoring and the 0–100 scaled score.
+  document table `.mdb`, the field table `.dfd`, and the index of words of
+  either engine: the `.inx` chunks, or `.fts` (`Iindex -engine fts5`).
+- Queries: terms ORed (the default), `-and`, `-infix` and `-rpn`, with `OR`,
+  `AND`, `ANDNOT` and, for `fts5`, `NEAR`. A query that is not complete is
+  refused with the same message.
+- Terms: `field/term`, `term*` (right truncation), `term:N` (weight) and
+  phrases.
+- Very common words are left out, in the languages of the database
+  (`Iindex -language`). The lists are read from `../src/sw.hxx` and
+  `../src/language.hxx` when the program is compiled.
+- With `fts5`: words with or without their accents, `-diacritics`, and
+  documents in Windows-1252.
+- Scoring, with BM25 for `fts5`, and the 0–100 scaled score.
 - Output: Isearch's normal, `-t` and `-json` formats, `-startdoc`,
   `-enddoc`, `-byterange`.
 
 ## What is not
 
 - Indexing, doctypes and record display. Results have no brief.
-- Numeric, date and geographic searches, `NEAR`, `-infix`, `-syn`.
+- Numeric, date and geographic searches, and `-syn`.
 - Flat `.mdt` document tables. Convert them to SQLite with `Iutil` first.
 - Writing anything. The index is opened read-only.
 
@@ -37,11 +44,14 @@ means the same thing to both programs:
   in, and so the last bits of each score.
 - `ANDNOT` keeps the left operand's documents that are not in the right
   operand, and keeps the right operand's score range, as in the C++.
+- For `fts5`, both programs ask SQLite for the places of the words and compute
+  BM25 themselves, in the same order. Keep the SQLite of `rusqlite` at the
+  version in `vendor/sqlite`, now 3.55.0 in both: 3.46.0 counted too few words
+  in some searches with `near`, which changed the order of the results.
 
-It matches the C++ as of December 2026, with the phrase fixes (`BUGFIX #5`
-and `#6` in `src/squery.cxx`). An older `Isearch` finds fewer documents for
-a quoted phrase with no field, because it left the closing quote on, so
-`compare.py` reports those queries as different.
+It matches the C++ of the branch `feature/fts5-engine` (December 2026). An
+older `Isearch` gives other results for some queries; `CHANGES` and
+`docs/BUG_CATALOG.md` say which. `NEAR` and `fts5` need that version anyway.
 
 ## Build
 
@@ -55,6 +65,7 @@ The binary is `target/release/isearch-rs`. SQLite is compiled in
 
     target/release/isearch-rs -d /path/to/db -q battery lithium
     target/release/isearch-rs -d /path/to/db -json -rpn neural network and
+    target/release/isearch-rs -d /path/to/db -infix 'patent (neural near/3 network)'
 
 `-stats` prints open and search times and the number of text reads to
 stderr. `-repeat N` runs the query N times in one process and prints
@@ -66,6 +77,11 @@ timings.
     tools/bench.py   ../bin/Isearch target/release/isearch-rs DB tools/queries-patent.txt out.json [--cold --source FILE...]
 
 `compare.py` runs every query through both programs with `-json` and
-requires identical results (the brief is ignored). `bench.py` times each
-query as a separate process, warm or with the files evicted from the page
-cache.
+requires identical results and messages (the brief is ignored).
+`random_queries.py` makes query files out of the words of some documents:
+
+    tools/random_queries.py 400 1 TITLE,BODY docs/*.sgml > /tmp/queries
+    tools/compare.py ../bin/Isearch target/release/isearch-rs DB /tmp/queries
+
+`bench.py` times each query as a separate process, warm or with the files
+evicted from the page cache.

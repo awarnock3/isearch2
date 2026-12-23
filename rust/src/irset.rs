@@ -15,6 +15,8 @@ pub struct IrSet {
     pub table: Vec<IResult>,
     pub min_score: f64,
     pub max_score: f64,
+    /// The result of a very common word, which searches leave out.
+    pub ignored: bool,
 }
 
 impl Default for IrSet {
@@ -26,7 +28,7 @@ impl Default for IrSet {
 impl IrSet {
     /// IRSET::Init.
     pub fn new() -> IrSet {
-        IrSet { table: Vec::new(), min_score: 999999.0, max_score: 0.0 }
+        IrSet { table: Vec::new(), min_score: 999999.0, max_score: 0.0, ignored: false }
     }
 
     pub fn len(&self) -> usize {
@@ -59,6 +61,11 @@ impl IrSet {
                 std::cmp::Ordering::Greater
             }
         });
+        // The highest score so far may be of a document that ANDNOT or AND has
+        // removed.
+        if let Some(best) = self.table.first() {
+            self.max_score = best.score;
+        }
     }
 
     /// IRSET::MergeEntries: collapses adjacent entries with the same MDT
@@ -129,6 +136,24 @@ impl IrSet {
         }
     }
 
+    /// IRSET::MultiplyScores, for scores that are computed already.
+    pub fn multiply_scores(&mut self, factor: f64) {
+        let mut lowest = 0.0f64;
+        for r in &mut self.table {
+            let s = r.score * factor;
+            if s > self.max_score {
+                self.max_score = s;
+            }
+            if s < lowest {
+                lowest = s;
+            }
+            r.score = s;
+        }
+        if !self.table.is_empty() {
+            self.min_score = lowest;
+        }
+    }
+
     /// IRSET::Or.
     pub fn or(&mut self, other: &IrSet) {
         self.table.extend_from_slice(&other.table);
@@ -194,7 +219,8 @@ impl IrSet {
         if diff == 0.0 {
             return scale;
         }
-        (((score - self.min_score) * scale as f64) / diff) as i32
+        // Rounding made the best result 99.99999999999999, and so 99.
+        (((score - self.min_score) * scale as f64) / diff + 1e-9) as i32
     }
 }
 

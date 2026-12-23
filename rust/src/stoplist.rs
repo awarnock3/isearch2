@@ -1,54 +1,105 @@
-// Generated from src/sw.hxx: the stop-word list, in the same order.
-// INDEX::IsStopWord() binary-searches it, so the order matters.
-pub const STOPLIST: &[&str] = &[
-    "0", "1", "2", "3", "4", "5", "6", "7",
-    "8", "9", "a", "about", "above", "according", "across", "actually",
-    "adj", "after", "afterwards", "again", "against", "all", "almost", "alone",
-    "along", "already", "also", "although", "always", "among", "amongst", "an",
-    "and", "another", "any", "anyhow", "anyone", "anything", "anywhere", "are",
-    "aren't", "around", "as", "at", "b", "be", "became", "because",
-    "become", "becomes", "becoming", "been", "before", "beforehand", "begin", "beginning",
-    "behind", "being", "below", "beside", "besides", "between", "beyond", "billion",
-    "both", "but", "by", "c", "can", "can't", "cannot", "caption",
-    "co", "co.", "could", "couldn't", "d", "did", "didn't", "do",
-    "does", "doesn't", "don't", "down", "during", "e", "each", "eg",
-    "eight", "eighty", "either", "else", "elsewhere", "end", "ending", "enough",
-    "etc", "even", "ever", "every", "everyone", "everything", "everywhere", "except",
-    "f", "few", "fifty", "first", "five", "for", "former", "formerly",
-    "forty", "found", "four", "from", "further", "g", "h", "had",
-    "has", "hasn't", "have", "haven't", "he", "he'd", "he'll", "he's",
-    "hence", "her", "here", "here's", "hereafter", "hereby", "herein", "hereupon",
-    "hers", "herself", "him", "himself", "his", "how", "however", "hundred",
-    "i", "i'd", "i'll", "i'm", "i've", "ie", "if", "in",
-    "inc.", "indeed", "instead", "into", "is", "isn't", "it", "it's",
-    "its", "itself", "j", "k", "l", "last", "later", "latter",
-    "latterly", "least", "less", "let", "let's", "like", "likely", "ltd",
-    "m", "made", "make", "makes", "many", "maybe", "me", "meantime",
-    "meanwhile", "might", "million", "miss", "more", "moreover", "most", "mostly",
-    "mr", "mrs", "much", "must", "my", "myself", "n", "namely",
-    "neither", "never", "nevertheless", "next", "nine", "ninety", "no", "nobody",
-    "none", "nonetheless", "noone", "nor", "not", "nothing", "now", "nowhere",
-    "o", "of", "off", "often", "on", "once", "one", "one's",
-    "only", "onto", "or", "other", "others", "otherwise", "our", "ours",
-    "ourselves", "out", "over", "overall", "own", "p", "per", "perhaps",
-    "q", "r", "rather", "recent", "recently", "s", "same", "seem",
-    "seemed", "seeming", "seems", "seven", "seventy", "several", "she", "she'd",
-    "she'll", "she's", "should", "shouldn't", "since", "six", "sixty", "so",
-    "some", "somehow", "someone", "something", "sometime", "sometimes", "somewhere", "still",
-    "stop", "such", "t", "taking", "ten", "than", "that", "that'll",
-    "that's", "that've", "the", "their", "them", "themselves", "then", "thence",
-    "there", "there'd", "there'll", "there're", "there's", "there've", "thereafter", "thereby",
-    "therefore", "therein", "thereupon", "these", "they", "they'd", "they'll", "they're",
-    "they've", "thirty", "this", "those", "though", "thousand", "three", "through",
-    "throughout", "thru", "thus", "to", "together", "too", "toward", "towards",
-    "trillion", "twenty", "two", "u", "under", "unless", "unlike", "unlikely",
-    "until", "up", "upon", "us", "used", "using", "v", "very",
-    "via", "w", "was", "wasn't", "we", "we'd", "we'll", "we're",
-    "we've", "well", "were", "weren't", "what", "what'll", "what's", "what've",
-    "whatever", "when", "whence", "whenever", "where", "where's", "whereafter", "whereas",
-    "whereby", "wherein", "whereupon", "wherever", "whether", "which", "while", "whither",
-    "who", "who'd", "who'll", "who's", "whoever", "whole", "whom", "whomever",
-    "whose", "why", "will", "with", "within", "without", "won't", "would",
-    "wouldn't", "x", "y", "yes", "yet", "you", "you'd", "you'll",
-    "you're", "you've", "your", "yours", "yourself", "yourselves", "z",
-];
+//! The very common words that searches ignore (INDEX::IsStopWord and
+//! STOPHASH in src/index.cxx). The lists are read from the C++ sources when
+//! this program is compiled, so there is one copy of them.
+
+use crate::search::is_alnum;
+use std::collections::HashSet;
+
+const ENGLISH: &[u8] = include_bytes!("../../src/sw.hxx");
+const OTHERS: &[u8] = include_bytes!("../../src/language.hxx");
+
+/// The contents of the string literals in a piece of C++, without those in
+/// comments. The lists have no escapes.
+fn literals(code: &[u8]) -> Vec<&[u8]> {
+    let mut out = Vec::new();
+    for line in code.split(|&c| c == b'\n') {
+        let mut parts = line.split(|&c| c == b'"');
+        loop {
+            // Outside of quotes, then inside.
+            match parts.next() {
+                Some(outside) if !outside.windows(2).any(|w| w == b"//") => {}
+                _ => break,
+            }
+            match parts.next() {
+                Some(inside) => out.push(inside),
+                None => break,
+            }
+        }
+    }
+    out
+}
+
+/// What follows `mark`: the comments before it may have quotes.
+fn after<'a>(code: &'a [u8], mark: &[u8]) -> &'a [u8] {
+    let at = code.windows(mark.len()).position(|w| w == mark);
+    &code[at.expect("the C++ word lists have changed") + mark.len()..]
+}
+
+pub struct StopWords {
+    words: HashSet<Vec<u8>>,
+    longest: usize,
+}
+
+impl StopWords {
+    /// `languages` is as `Iindex -language` takes it: "en", or "de,fr".
+    pub fn new(languages: &str) -> StopWords {
+        let mut words: HashSet<Vec<u8>> = (b'0'..=b'9').chain(b'a'..=b'z').map(|c| vec![c]).collect();
+        let mut add = |w: &[u8]| {
+            if !w.is_empty() {
+                words.insert(w.to_ascii_lowercase());
+            }
+        };
+        for code in languages.split(',') {
+            if code == "en" {
+                literals(after(ENGLISH, b"stoplist[]")).into_iter().for_each(&mut add);
+            }
+            // { "de", "words words " "words" }, ...
+            for entry in after(OTHERS, b"LanguageWords[]").split(|&c| c == b'{') {
+                let list = literals(entry);
+                if list.first() == Some(&code.as_bytes()) {
+                    for text in &list[1..] {
+                        text.split(|&c| c == b' ').for_each(&mut add);
+                    }
+                }
+            }
+        }
+        let longest = words.iter().map(Vec::len).max().unwrap_or(0);
+        StopWords { words, longest }
+    }
+
+    /// INDEX::IsStopWord: the word at the start of `text`, which has at most
+    /// `max` characters.
+    pub fn contains(&self, text: &[u8], max: usize) -> bool {
+        let text = &text[..max.min(text.len())];
+        let len = text.iter().take(self.longest + 1).take_while(|&&c| is_alnum(c)).count();
+        len > 0 && len <= self.longest && self.words.contains(&text[..len].to_ascii_lowercase())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn english() {
+        let s = StopWords::new("en");
+        assert!(s.words.len() > 390);
+        assert!(s.contains(b"the", 3));
+        assert!(s.contains(b"The quick", 9));
+        assert!(s.contains(b"yourselves", 10));
+        assert!(!s.contains(b"patent", 6));
+        assert!(!s.contains(b"", 0));
+        assert!(!s.contains(b"die", 3));
+    }
+
+    #[test]
+    fn others() {
+        let s = StopWords::new("de,fr,it,rm");
+        for w in ["die", "für", "zur", "été", "à", "à", "ad", "è", "vus", "x", "7"] {
+            assert_eq!(s.contains(w.as_bytes(), w.len()), w != "été", "{w}");
+        }
+        assert!(!s.contains(b"the", 3));
+        assert!(!s.contains(b"or", 2));
+        assert!(!StopWords::new("fr").contains(b"die", 3));
+    }
+}

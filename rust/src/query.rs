@@ -1,6 +1,9 @@
-//! Query parsing: TOKENGEN (src/tokengen.cxx) and SQUERY::SetTerm /
-//! SetRpnTerm (src/squery.cxx). The quirks are kept on purpose so a query
-//! means the same thing to both programs; see the notes on each.
+//! Query parsing: TOKENGEN (src/tokengen.cxx), SQUERY::SetTerm / SetRpnTerm
+//! (src/squery.cxx) and INFIX2RPN (src/infix2rpn.cxx). The quirks are kept on
+//! purpose so a query means the same thing to both programs; see the notes on
+//! each.
+
+use crate::Error;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Term {
@@ -10,6 +13,16 @@ pub struct Term {
     pub right_truncation: bool,
     /// The `:N` suffix (atoi of N), if given.
     pub weight: Option<i32>,
+    /// `a near/5 b`, once group_near() has made one term of it. `term` is
+    /// empty then.
+    pub near: Option<Near>,
+}
+
+/// Words and phrases, each with its `*`, at most `distance` words apart.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Near {
+    pub distance: i32,
+    pub parts: Vec<Vec<u8>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -17,7 +30,8 @@ pub enum Operator {
     Or,
     And,
     AndNot,
-    Near,
+    /// How many words may be between the two.
+    Near(i32),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -148,49 +162,39 @@ fn strip_quotes(s: &mut Vec<u8>) -> bool {
     quoted
 }
 
-/// SplitPhraseWeight in squery.cxx: takes the weight off `"a b":5`.
-fn split_phrase_weight(s: &mut Vec<u8>) -> Option<i32> {
+/// SplitWeight in squery.cxx: takes the weight off `apple:5` or `"a b":-1`.
+/// Only a whole number is one.
+fn split_weight(s: &mut Vec<u8>) -> Option<i32> {
     let colon = s.iter().rposition(|&c| c == b':')?;
-    let digits = &s[colon + 1..];
-    if colon == 0 || s[colon - 1] != b'"' || digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+    let number = &s[colon + 1..];
+    let digits = number.strip_prefix(b"-").or(number.strip_prefix(b"+")).unwrap_or(number);
+    if colon == 0 || digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
         return None;
     }
-    let weight = atoi(digits);
+    let weight = atoi(number);
     s.truncate(colon);
     Some(weight)
 }
 
-/// The per-term part shared by SetTerm and SetRpnTerm.
+/// ParseTerm in squery.cxx: `[field/]word[*][:weight]`, where word may be a
+/// phrase in quotes.
 fn parse_term(tok: &[u8]) -> Term {
     let mut s = tok.to_vec();
-    let mut weight = split_phrase_weight(&mut s);
-    let mut is_phrase = strip_quotes(&mut s);
+    // Not the colon in a phrase: "a:5"
+    let weight = if s.last() == Some(&b'"') { None } else { split_weight(&mut s) };
     let mut field = None;
-    if let Some(p) = s.iter().position(|&c| c == b'/') {
-        field = Some(s[..p].to_vec());
-        s.drain(..=p);
-    }
-    is_phrase |= strip_quotes(&mut s);
-    if !is_phrase {
-        // STRLIST::Split(":"): a trailing empty piece is not added.
-        let parts: Vec<&[u8]> = {
-            let mut v: Vec<&[u8]> = s.split(|&c| c == b':').collect();
-            if v.last().is_some_and(|p| p.is_empty()) {
-                v.pop();
-            }
-            v
-        };
-        if parts.len() >= 2 {
-            weight = Some(atoi(parts[1]));
-            s = parts[0].to_vec();
+    if !strip_quotes(&mut s) {
+        if let Some(p) = s.iter().position(|&c| c == b'/') {
+            field = Some(s[..p].to_ascii_uppercase());
+            s.drain(..=p);
         }
+        strip_quotes(&mut s);
     }
-    let mut right_truncation = false;
-    if s.last() == Some(&b'*') {
-        right_truncation = true;
+    let right_truncation = s.last() == Some(&b'*');
+    if right_truncation {
         s.pop();
     }
-    Term { term: s, field, right_truncation, weight }
+    Term { term: s, field, right_truncation, weight, near: None }
 }
 
 pub fn atoi(s: &[u8]) -> i32 {
@@ -223,34 +227,204 @@ pub fn parse_default(q: &[u8]) -> Vec<Op> {
     ops
 }
 
+/// OPERATOR::IsNear: `near`, or `near/` and a number.
+fn near_distance(tok: &[u8]) -> Option<i32> {
+    if tok.len() >= 16 || tok.len() < 4 || !tok[..4].eq_ignore_ascii_case(b"near") {
+        return None;
+    }
+    let digits = match &tok[4..] {
+        [] => return Some(10),
+        [b'/', digits @ ..] if !digits.is_empty() => digits,
+        _ => return None,
+    };
+    let mut n = 0i32;
+    for &c in digits {
+        if !c.is_ascii_digit() || n > 100_000 {
+            return None;
+        }
+        n = n * 10 + (c - b'0') as i32;
+    }
+    Some(n)
+}
+
 /// SQUERY::SetRpnTerm: postfix, with OR / AND / ANDNOT / NEAR operators
 /// (any case).
 pub fn parse_rpn(q: &[u8]) -> Vec<Op> {
-    let mut ops = Vec::new();
-    for tok in tokenize(q) {
-        if tok.is_empty() || tok == b" " {
-            continue;
-        }
-        let op = match tok.to_ascii_uppercase().as_slice() {
-            b"OR" => Some(Operator::Or),
-            b"AND" => Some(Operator::And),
-            b"ANDNOT" => Some(Operator::AndNot),
-            b"NEAR" => Some(Operator::Near),
-            _ => None,
-        };
-        match op {
-            Some(o) => ops.push(Op::Op(o)),
-            None => ops.push(Op::Term(parse_term(&tok))),
-        }
-    }
-    ops
+    tokenize(q)
+        .iter()
+        .map(|tok| match tok.to_ascii_uppercase().as_slice() {
+            b"OR" => Op::Op(Operator::Or),
+            b"AND" => Op::Op(Operator::And),
+            b"ANDNOT" => Op::Op(Operator::AndNot),
+            _ => match near_distance(tok) {
+                Some(n) => Op::Op(Operator::Near(n)),
+                None => Op::Term(parse_term(tok)),
+            },
+        })
+        .collect()
 }
 
-/// INDEX::AndSearch: every operator becomes AND.
+/// INFIX2RPN::Parse: turns `a and (b or c)` into `a b c OR AND`, reading from
+/// left to right. Where there is no operator, AND is meant.
+pub fn infix_to_rpn(q: &[u8]) -> Result<Vec<u8>, Error> {
+    fn name(tok: &[u8]) -> Option<&[u8]> {
+        match tok.to_ascii_uppercase().as_slice() {
+            b"AND" | b"&&" => Some(b"AND"),
+            b"OR" | b"||" => Some(b"OR"),
+            b"ANDNOT" | b"&!" => Some(b"ANDNOT"),
+            // It may have a distance: near/5
+            _ => near_distance(tok).map(|_| tok),
+        }
+    }
+    fn pop_operators<'a>(stack: &mut Vec<&'a [u8]>, out: &mut Vec<&'a [u8]>) {
+        while let Some(op) = stack.pop_if(|op| *op != b"(") {
+            out.push(op);
+        }
+    }
+    let show = |tok: &[u8]| String::from_utf8_lossy(tok).into_owned();
+    let error = |msg: String| Err(Error::new(format!("INFIX QUERY ERROR: {msg}")));
+
+    let tokens = tokenize(q);
+    // Operators and "(" that wait for their turn.
+    let mut stack: Vec<&[u8]> = Vec::new();
+    let mut out: Vec<&[u8]> = Vec::new();
+    let mut last: &[u8] = b"";
+    let mut want_operand = true;
+    let mut depth = 0;
+    for tok in &tokens {
+        let before = std::mem::replace(&mut last, tok);
+        if let Some(op) = name(tok) {
+            if want_operand {
+                return error(format!("There must be a word before \"{}\".", show(tok)));
+            }
+            pop_operators(&mut stack, &mut out);
+            stack.push(op);
+            want_operand = true;
+            continue;
+        }
+        if tok == b")" {
+            if depth == 0 {
+                return error("There is a \")\" without a \"(\".".into());
+            }
+            if want_operand {
+                return error(format!("There must be a word between \"{}\" and \")\".", show(before)));
+            }
+            pop_operators(&mut stack, &mut out);
+            stack.pop();
+            depth -= 1;
+            continue;
+        }
+        if tok.eq_ignore_ascii_case(b"NOT") && name(before) == Some(b"AND") {
+            stack.pop();
+            stack.push(b"ANDNOT");
+            continue;
+        }
+        if tok == b"!" {
+            return error("For \"but not\", write andnot. Put other text with a \"!\" in quotes.".into());
+        }
+        if before == b")" && tok.first() == Some(&b':') {
+            return error("A weight goes with one word or phrase, not with parentheses.".into());
+        }
+        if !want_operand {
+            pop_operators(&mut stack, &mut out);
+            stack.push(b"AND");
+        }
+        if tok == b"(" {
+            stack.push(b"(");
+            depth += 1;
+            want_operand = true;
+            continue;
+        }
+        if tok.last() == Some(&b'/') {
+            return error(format!("There must be a word or a phrase right after \"{}\".", show(tok)));
+        }
+        out.push(tok);
+        want_operand = false;
+    }
+    if tokens.is_empty() {
+        return error("The query is empty.".into());
+    }
+    if want_operand {
+        return error(format!("There must be a word after \"{}\".", show(last)));
+    }
+    if depth > 0 {
+        return error("There is a \"(\" without a \")\".".into());
+    }
+    pop_operators(&mut stack, &mut out);
+    Ok(out.join(&b' '))
+}
+
+/// IDB::CheckQuery: do the words and the operators add up?
+pub fn check(ops: &[Op]) -> Result<(), Error> {
+    let mut results = 0;
+    for op in ops {
+        match op {
+            Op::Term(_) => results += 1,
+            Op::Op(_) if results < 2 => {
+                return Err(Error::new("ERROR: An operator needs two words before it.".into()));
+            }
+            Op::Op(_) => results -= 1,
+        }
+    }
+    if results > 1 {
+        return Err(Error::new("ERROR: There are not enough operators for the words.".into()));
+    }
+    Ok(())
+}
+
+/// FTSINDEX::PrepareQuery: joins `a near b` and `a near b near c` into one
+/// term each.
+pub fn group_near(ops: Vec<Op>) -> Result<Vec<Op>, Error> {
+    let mut done: Vec<Op> = Vec::new();
+    for op in ops {
+        let Op::Op(Operator::Near(mut distance)) = op else {
+            done.push(op);
+            continue;
+        };
+        let (Some(Op::Term(b)), Some(Op::Term(mut a))) = (done.pop(), done.pop()) else {
+            return Err(Error::new("ERROR: NEAR needs a word or a phrase on each side.".into()));
+        };
+        let given = |t: &Term| t.field.clone().filter(|f| !f.is_empty());
+        let (field_a, field_b) = (given(&a), given(&b));
+        if let (Some(x), Some(y)) = (&field_a, &field_b) {
+            if !x.eq_ignore_ascii_case(y) {
+                return Err(Error::new("ERROR: The words beside a NEAR must be in the same field.".into()));
+            }
+        }
+        let mut parts = Vec::new();
+        for side in [&a, &b] {
+            match &side.near {
+                // A group already. All words must be within the larger distance.
+                Some(n) => {
+                    distance = distance.max(n.distance);
+                    parts.extend_from_slice(&n.parts);
+                }
+                None => {
+                    let mut part = side.term.clone();
+                    if side.right_truncation {
+                        part.push(b'*');
+                    }
+                    parts.push(part);
+                }
+            }
+        }
+        // The first term becomes the group. "title/patent near office" looks
+        // for both in the title.
+        a.field = field_a.or(field_b);
+        a.right_truncation = false;
+        a.term.clear();
+        a.near = Some(Near { distance, parts });
+        done.push(Op::Term(a));
+    }
+    Ok(done)
+}
+
+/// INDEX::AndSearch: every operator but NEAR becomes AND.
 pub fn all_and(ops: &mut [Op]) {
     for op in ops {
-        if let Op::Op(o) = op {
-            *o = Operator::And;
+        match op {
+            Op::Op(Operator::Near(_)) | Op::Term(_) => {}
+            Op::Op(o) => *o = Operator::And,
         }
     }
 }
@@ -277,13 +451,27 @@ mod tests {
     #[test]
     fn terms() {
         let t = parse_term(b"title/fox*");
-        assert_eq!(t.field.as_deref(), Some(&b"title"[..]));
+        assert_eq!(t.field.as_deref(), Some(&b"TITLE"[..]));
         assert_eq!(t.term, b"fox");
         assert!(t.right_truncation);
         let t = parse_term(b"fox:3");
         assert_eq!(t.weight, Some(3));
         assert_eq!(t.term, b"fox");
         assert_eq!(parse_term(b"\"").term, b"\"");
+        for (q, term, field, weight) in [
+            ("fox:-1", "fox", None, Some(-1)),
+            ("re:invent", "re:invent", None, None),
+            ("re:invent:4", "re:invent", None, Some(4)),
+            ("fox:", "fox:", None, None),
+            ("\"and/or\"", "and/or", None, None),
+            ("ti/\"and/or\":-2", "and/or", Some("TI"), Some(-2)),
+            ("\"at 12:30\"", "at 12:30", None, None),
+        ] {
+            let t = parse_term(q.as_bytes());
+            assert_eq!(t.term, term.as_bytes(), "{q}");
+            assert_eq!(t.field.as_deref(), field.map(str::as_bytes), "{q}");
+            assert_eq!(t.weight, weight, "{q}");
+        }
     }
 
     #[test]
@@ -292,8 +480,8 @@ mod tests {
             ("\"lazy dog\"", "lazy dog", None, None, false),
             ("\"lazy dog\":5", "lazy dog", None, Some(5), false),
             ("\"lazy do*\"", "lazy do", None, None, true),
-            ("ti/\"lazy dog\"", "lazy dog", Some("ti"), None, false),
-            ("ti/\"lazy dog\":2", "lazy dog", Some("ti"), Some(2), false),
+            ("ti/\"lazy dog\"", "lazy dog", Some("TI"), None, false),
+            ("ti/\"lazy dog\":2", "lazy dog", Some("TI"), Some(2), false),
         ] {
             let t = parse_term(q.as_bytes());
             assert_eq!(t.term, term.as_bytes(), "{q}");
@@ -322,5 +510,70 @@ mod tests {
         let ops = parse_rpn(b"a b and c andnot");
         assert_eq!(ops[2], Op::Op(Operator::And));
         assert_eq!(ops[4], Op::Op(Operator::AndNot));
+    }
+
+    // The same cases as in tests/src/test_infix2rpn.cxx.
+    #[test]
+    fn infix() {
+        for (q, rpn) in [
+            ("a AND b", "a b AND"),
+            ("a || b", "a b OR"),
+            ("a near/5 b", "a b near/5"),
+            ("a b", "a b AND"),
+            ("a (b or c)", "a b c OR AND"),
+            ("(a or b) (c or d)", "a b OR c d OR AND"),
+            ("a andnot (b c)", "a b c AND ANDNOT"),
+            ("a (b near/2 c) d", "a b c near/2 AND d AND"),
+            ("a (b (c or d) e)", "a b c d OR AND e AND AND"),
+            ("a && NOT (b or c)", "a b c OR ANDNOT"),
+            ("a or b and not c", "a b OR c ANDNOT"),
+            ("a and \"not\"", "a \"not\" AND"),
+            ("a not b", "a not AND b AND"),
+        ] {
+            let got = infix_to_rpn(q.as_bytes()).unwrap();
+            assert_eq!(String::from_utf8(got).unwrap(), rpn, "{q}");
+        }
+        for (q, error) in [
+            ("", "is empty"),
+            ("a ()", "between \"(\" and \")\""),
+            ("(a or) b", "between \"or\" and \")\""),
+            ("a (or b)", "before \"or\""),
+            ("a &&", "after \"&&\""),
+            ("a and not", "after \"not\""),
+            ("a (b", "without a \")\""),
+            ("a) b", "without a \"(\""),
+            ("title/(a or b)", "after \"title/\""),
+            ("(a b):3", "weight"),
+            ("a !b", "andnot"),
+        ] {
+            let got = infix_to_rpn(q.as_bytes()).unwrap_err().to_string();
+            assert!(got.contains(error), "{q}: {got}");
+        }
+    }
+
+    #[test]
+    fn near() {
+        assert_eq!(near_distance(b"NEAR"), Some(10));
+        assert_eq!(near_distance(b"near/0"), Some(0));
+        for bad in ["near/", "near/x", "nearby", "near/-1", "near/99999999", "nea"] {
+            assert_eq!(near_distance(bad.as_bytes()), None, "{bad}");
+        }
+        let ops = group_near(parse_rpn(b"a* ti/b near/3 c near/5 d or")).unwrap();
+        assert_eq!(ops.len(), 3);
+        let Op::Term(t) = &ops[0] else { panic!() };
+        assert_eq!(t.field.as_deref(), Some(&b"TI"[..]));
+        let near = t.near.as_ref().unwrap();
+        assert_eq!(near.distance, 5);
+        assert_eq!(near.parts, [&b"a*"[..], b"b", b"c"]);
+        assert!(group_near(parse_rpn(b"ti/a ab/b near")).is_err());
+        assert!(group_near(parse_rpn(b"a b or c near")).is_err());
+    }
+
+    #[test]
+    fn incomplete() {
+        assert!(check(&parse_rpn(b"a b and")).is_ok());
+        for q in ["a and", "a b", "and a b"] {
+            assert!(check(&parse_rpn(q.as_bytes())).is_err(), "{q}");
+        }
     }
 }

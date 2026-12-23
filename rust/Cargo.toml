@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 memmap2 = "0.9"
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 
 [profile.release]
 opt-level = 3
