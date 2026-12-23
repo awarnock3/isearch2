@@ -202,3 +202,29 @@ TEST_CASE("ParseFetchRequest takes the database from the path for POST too", "[a
 	REQUIRE(req.database == "bodydb");
 	unsetenv("ISEARCH_API_DB_FROM_PATH");
 }
+
+TEST_CASE("ParseFetchRequest reads a POST body as JSON", "[api_fetch]") {
+	// BUGFIX #5: the first "database" in the text was taken for the field.
+	setenv("REQUEST_METHOD", "POST", 1);
+	ApiFetchRequest req;
+	STRING error_detail;
+	REQUIRE(ParseFetchRequest(nullptr, "POST",
+	    "{\"request_id\":\"database\",\"database\":\"DB\",\"record_key\":\"10\"}",
+	    req, error_detail));
+	REQUIRE(req.database == "DB");
+	REQUIRE(req.request_id == "database");
+
+	const char *wrong[] = {
+	    "{\"database\":\"DB\",\"record_key\":\"10\"",
+	    "[\"database\":\"DB\",\"record_key\":\"10\"]",
+	    "{\"database\":\"DB\",\"record_key\":\"10\"} x",
+	    "{\"database\":\"DB\",\"record_key\":10}",
+	    "{\"database\":\"DB\",\"record_key\":\"10\",\"elemnt_set\":\"B\"}",
+	    "{\"x\":{\"database\":\"Q\"},\"database\":\"DB\",\"record_key\":\"10\"}"
+	};
+	for (const char *body : wrong) {
+		error_detail = "";
+		REQUIRE_FALSE(ParseFetchRequest(nullptr, "POST", body, req, error_detail));
+		REQUIRE(error_detail.GetLength() > 0);
+	}
+}

@@ -4488,6 +4488,20 @@ tests).
    `nullptr` outside the range. `BUGFIX #6` in source; test in
    `tests/Isearch-cgi/test_cgi-util.cxx`.
 
+**Added 2026-12-23, while describing the functions:**
+
+7. **Files outside `DOCUMENT_ROOT` got a link** -- the three programs that
+   list results (`isrch_api`, `isrch_html`, `isrch_srch`) looked for
+   `DOCUMENT_ROOT` anywhere in the full name of the file. With `/var/www`,
+   the file `/var/www2/a.txt` got the URL `2/a.txt` and
+   `/backup/var/www/a.txt` got `/a.txt`, which is another file or none. With
+   `/var/www/`, the URL had no `/` in front. With an empty value, it was the
+   full name of the file on the server. Reproduced with `isrch_api`. All
+   three now ask the new `UrlOfFile()`, which only gives a URL for a file in
+   that folder, and also knows the folder by its real name if it is a link.
+   For other files, the web pages link to `ifetch`, as they were meant to.
+   `BUGFIX #7` in source; test in `tests/Isearch-cgi/test_cgi-util.cxx`.
+
 ## src/marc.hxx
 
 `class MARC` parses one MARC bibliographic record (via
@@ -10068,6 +10082,13 @@ accepts its database via `argv[1]`/`argv[2]` exactly as before.
 tests-asan` unaffected (this file was never linked into the test
 tree).
 
+**Added 2026-12-23, while describing the functions:**
+
+3. **A name with `.html` in it twice was not taken for HTML** -- the check
+   compared the end of the name with the first `.html` in it, so a record of
+   `a.html.html` was shown as plain text, between `<pre>` tags. It now
+   compares the last characters. `BUGFIX #3` in source.
+
 ## Isearch-cgi/isrch_html.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -11281,6 +11302,19 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
 4. **Letters outside ISO 8859-1 disappeared from a JSON request** -- see `#7`
    of [`api_request.cxx`](#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx).
    `BUGFIX #4` in source.
+
+**Added 2026-12-23, while describing the functions:**
+
+5. **`/fetch` did not read its JSON body as JSON** -- the text above says that
+   the simple search for `"fieldname"` does no harm. It does: it also finds a
+   *value* with that text. `{"request_id":"database","database":"MAIL",...}`
+   was refused with "Missing required parameter: database", and a `database`
+   inside another object hid the real one. A body without its closing brace,
+   or with `[` in place of `{`, was accepted, and a field with a typing error
+   was ignored without a word (a GET request refuses it). Fixed by using the
+   reader of `/search`, which is now in `Isearch-cgi/api_json.hxx`.
+   `#1` and `#4` are now the business of that reader. `BUGFIX #5` in source;
+   test in `tests/Isearch-cgi/test_api_fetch.cxx`.
 
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 
