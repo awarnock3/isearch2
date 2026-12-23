@@ -99,6 +99,38 @@ private:
 
 };
 
+// Defined here so the compiler can inline them: a search makes and copies
+// tens of millions of IRESULTs (one per hit, then again while the table
+// grows, merges and sorts), and an out-of-line call each time cost more
+// than the work. With DO_HIGHLIGHTING the constructor, destructor and
+// assignment also manage the hit table and stay in iresult.cxx.
+inline void   IRESULT::SetMdtIndex(const INT NewMdtIndex) { MdtIndex = NewMdtIndex; }
+inline INT    IRESULT::GetMdtIndex() const { return MdtIndex; }
+inline void   IRESULT::SetHitCount(const INT NewHitCount) { HitCount = NewHitCount; }
+inline void   IRESULT::IncHitCount() { HitCount++; }
+inline void   IRESULT::IncHitCount(const INT AddCount) { HitCount += AddCount; }
+inline INT    IRESULT::GetHitCount() const { return HitCount; }
+inline void   IRESULT::SetScore(const DOUBLE NewScore) { Score = NewScore; }
+inline void   IRESULT::IncScore(const DOUBLE AddScore) { Score += AddScore; }
+inline DOUBLE IRESULT::GetScore() const { return Score; }
+inline void   IRESULT::SetMdt(MDT& NewMdt) { Mdt = &NewMdt; }
+inline MDT*   IRESULT::GetMdt() const { return Mdt; }
+inline void   IRESULT::SetDbNum(const INT NewDbNum) { DbNum = NewDbNum; }
+inline INT    IRESULT::GetDbNum() const { return DbNum; }
+#ifndef DO_HIGHLIGHTING
+inline IRESULT::IRESULT()
+  : MdtIndex(0), HitCount(0), Score(0), DbNum(0), Mdt(nullptr) {}
+inline IRESULT& IRESULT::operator=(const IRESULT& OtherIresult) {
+  MdtIndex = OtherIresult.MdtIndex;
+  HitCount = OtherIresult.HitCount;
+  Score = OtherIresult.Score;
+  DbNum = OtherIresult.DbNum;
+  Mdt = OtherIresult.Mdt;
+  return *this;
+}
+inline IRESULT::~IRESULT() {}
+#endif
+
 typedef IRESULT* PIRESULT;
 
 #endif

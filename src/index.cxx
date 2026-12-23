@@ -46,6 +46,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // ISEARCH2-CLEANUP: processed 2026-08-07
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
+#include <algorithm>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -1888,7 +1889,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   fclose(fpi);
   
   // sort gplist
-  qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
+  std::sort(gplist, gplist + (last-first)+1);  // GpOffsetCompare order, inlined
   Parent->GetMainMdt()->ExpectLookups(x);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
@@ -1978,12 +1979,13 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
 	iresult.SetHitCount(1);
 	iresult.SetScore(0);
 	iresult.SetMdt(*ThisMdt);
+#ifdef DO_HIGHLIGHTING  
+	// The hit's place is only kept when highlighting is compiled in.
 	Fc.SetFieldStart(gplist[ip]);
 	//      Fc.SetFieldEnd(gplist[ip] + QueryLength - 1);
 	Fc.SetFieldEnd(gplist[ip] + TermLength - 1);
 	Pfct->Clear();
 	Pfct->AddEntry(Fc);
-#ifdef DO_HIGHLIGHTING  
 	iresult.SetHitTable(*Pfct);
 #endif
 	pirset->FastAddEntry(iresult, 1);

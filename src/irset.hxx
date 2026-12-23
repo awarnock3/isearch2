@@ -112,6 +112,8 @@ public:
   void    Expand();
   void    CleanUp();
   void    Resize(const INT Entries);
+  // Makes room for at least Entries entries without shrinking.
+  void   Reserve(const INT Entries) { if (Entries > MaxEntries) Resize(Entries); }
   INT     GetTotalEntries() const;
   INT     GetHitTotal() const;
   void    ComputeScores(const INT TermWeight);

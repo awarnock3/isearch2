@@ -52,6 +52,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // lookup. See docs/BUG_CATALOG.md#srcmultitermcxx for the bugs found
 // and fixed here.
 
+#include <algorithm>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -390,8 +391,11 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       fclose(fpi);
     
       // sort gplist
-      qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
+      std::sort(gplist, gplist + (last-first)+1);  // GpOffsetCompare order, inlined
       Parent->GetMainMdt()->ExpectLookups(x);
+      // Room for every hit at once, instead of doubling and copying as
+      // the hits are added (index.cxx does the same).
+      pirset->Reserve(pirset->GetTotalEntries() + x);
 
 #ifdef VERBOSE
       printf("Got %i entries in pass %i\n", x, kk);
@@ -480,12 +484,13 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	  iresult.SetHitCount(1);
 	  iresult.SetScore(0);
 	  iresult.SetMdt(*ThisMdt);
+#ifdef DO_HIGHLIGHTING  
+	  // The hit's place is only kept when highlighting is compiled in.
 	  Fc.SetFieldStart(gplist[ip]);
 	  //      Fc.SetFieldEnd(gplist[ip] + QueryLength - 1);
 	  Fc.SetFieldEnd(gplist[ip] + TermLength - 1);
 	  Pfct->Clear();
 	  Pfct->AddEntry(Fc);
-#ifdef DO_HIGHLIGHTING  
 	  iresult.SetHitTable(*Pfct);
 #endif
 	  pirset->FastAddEntry(iresult, 1);
