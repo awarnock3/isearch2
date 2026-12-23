@@ -249,17 +249,17 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     const INT ranged = req.end_doc - present_start + 1;
     if (ranged < present_limit) present_limit = ranged;
   }
-  PRSET prset = pirset->GetRset(0, hit_count);
-  pirset->Fill(0, hit_count, prset);
-  prset->SetScoreRange(pirset->GetMaxScore(), pirset->GetMinScore());
-  hit_count = (INT)prset->GetTotalEntries();
-
   INT fetch_count = 0;
   if (present_start <= hit_count) {
     fetch_count = hit_count > (present_start + present_limit - 1)
                   ? present_limit
                   : (hit_count - present_start + 1);
   }
+  // Look up only the documents on this page, not every match.
+  const INT first = present_start - 1;
+  PRSET prset = pirset->GetRset(first, first + fetch_count);
+  pirset->Fill(first, first + fetch_count, prset);
+  prset->SetScoreRange(pirset->GetMaxScore(), pirset->GetMinScore());
 
   meta.matching_record_count = hit_count;
   meta.total_retrieved = fetch_count;
@@ -273,7 +273,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   STRING headline;
 
   for (INT i = present_start; i <= (present_start + fetch_count - 1); i++) {
-    prset->GetEntry(i, &rs_record);
+    prset->GetEntry(i - first, &rs_record);
     pdb->Present(rs_record, req.element_set, req.record_syntax, &headline);
     rs_record.GetFullFileName(&full_name);
     rs_record.GetFileName(&file);

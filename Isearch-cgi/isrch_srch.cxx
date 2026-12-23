@@ -725,19 +725,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   HitCount = pirset->GetTotalEntries();
 //  pdb->BeginRsetPresent(RecordSyntax);
 
-  PRSET NewPrset;
-
-  NewPrset=pirset->GetRset(0,HitCount);
-  pirset->Fill(0,HitCount,NewPrset);
-  NewPrset->SetScoreRange(pirset->GetMaxScore(),
-			  pirset->GetMinScore());
-  prset = NewPrset;
-  HitCount = prset->GetTotalEntries();
-
   INT FetchCount = 0;
   if (Start <= HitCount) {
     FetchCount = HitCount > (Start + MaxHits - 1) ? MaxHits : (HitCount - Start + 1);
   }
+
+  // Look up only the documents on this page, not every match.
+  const INT First = Start - 1;
+  prset=pirset->GetRset(First,First + FetchCount);
+  pirset->Fill(First,First + FetchCount,prset);
+  prset->SetScoreRange(pirset->GetMaxScore(),
+		       pirset->GetMinScore());
 
   if (JsonOutput) {
     cout << "{";
@@ -826,7 +824,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   for (i=Start;i <= (Start + FetchCount - 1);i++) {
     // Fetch the first hit
-    prset->GetEntry(i, &RsRecord);
+    prset->GetEntry(i - First, &RsRecord);
     // Construct a headline for this hit in HTML
     //    pdb->Present(RsRecord, ESName, &Headline);
     pdb->Present(RsRecord, ESName, HtmlRecordSyntax, &Headline);
