@@ -3972,7 +3972,9 @@ the new one.
    before this fix can be searched as they are, and are converted the next
    time something is changed in them. After the fix, 800 of 800 searches
    succeeded, and so did 295 searches made while `Iindex -a` was adding
-   150,000 documents. `BUGFIX #4` in source.
+   150,000 documents. A table file with nothing in it, which a run that
+   stopped early can leave behind, counts as a table with no documents;
+   opening it for reading does not change it. `BUGFIX #4` in source.
 
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the

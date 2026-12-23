@@ -129,6 +129,18 @@ void MdtSqlite::OpenRead() {
   if (Rc != SQLITE_OK) Fail(FilePath.c_str(), Db);
   sqlite3_busy_timeout(Db, BusyMilliseconds);
   ReadOnly = GDT_TRUE;
+  // A run that stopped early can leave a file without tables in it. That is
+  // an empty document table, not an error: use an empty one in memory. The
+  // first change opens the file itself and creates the tables.
+  sqlite3_stmt* Tables = 0;
+  Prepare(&Tables, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='docs'");
+  const bool Found = HaveRow(Tables);
+  sqlite3_finalize(Tables);
+  if (!Found) {
+    sqlite3_close(Db);
+    if (sqlite3_open(":memory:", &Db) != SQLITE_OK) Fail(":memory:", Db);
+    Exec(SchemaSql);
+  }
   PrepareAll();
 }
 
