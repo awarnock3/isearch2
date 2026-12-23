@@ -9,10 +9,11 @@ var searchData=
   ['pato_5fhostname_6',['pato_HostName',['../classUSPAT.html#a1086b5d66150b2a15a1407fd46470f4e',1,'USPAT']]],
   ['phrase_7',['Phrase',['../structFTSINDEX_1_1ROW_1_1MATCH.html#a1f82afe8d0a256b55c8408c1e66c0c7c',1,'FTSINDEX::ROW::MATCH']]],
   ['phrase_8',['phrase',['../structApiTerm.html#ae2e1341cf01206ce8fd4303abde1b80f',1,'ApiTerm']]],
-  ['prev_9',['Prev',['../struct__gcell.html#aa71d8b786e2c1689177f4945ff300549',1,'_gcell']]],
-  ['prev_10',['prev',['../structApiLinks.html#aec2130939f9c960cb3974237f1cfaeac',1,'ApiLinks']]],
-  ['print_5fall_11',['print_all',['../structDISP__FORMAT.html#ab5554eb04c34f5f77ccd8a6f4e6f29ff',1,'DISP_FORMAT']]],
-  ['print_5fdelimiters_12',['print_delimiters',['../structDISP__FORMAT.html#a8fb0bc5bb0bbcd4cda48bc69cb880b5c',1,'DISP_FORMAT']]],
-  ['print_5findicators_13',['print_indicators',['../structDISP__FORMAT.html#aada84daaa75ac85f5646812057ba14f3',1,'DISP_FORMAT']]],
-  ['progname_14',['progname',['../md5sum_8cxx.html#ab9e1449fd00c98428516f0b41eddcb10',1,'md5sum.cxx']]]
+  ['plain_9',['Plain',['../structSTEMTOKENIZER.html#a7ee5b728767722c981344808fa662231',1,'STEMTOKENIZER']]],
+  ['prev_10',['Prev',['../struct__gcell.html#aa71d8b786e2c1689177f4945ff300549',1,'_gcell']]],
+  ['prev_11',['prev',['../structApiLinks.html#aec2130939f9c960cb3974237f1cfaeac',1,'ApiLinks']]],
+  ['print_5fall_12',['print_all',['../structDISP__FORMAT.html#ab5554eb04c34f5f77ccd8a6f4e6f29ff',1,'DISP_FORMAT']]],
+  ['print_5fdelimiters_13',['print_delimiters',['../structDISP__FORMAT.html#a8fb0bc5bb0bbcd4cda48bc69cb880b5c',1,'DISP_FORMAT']]],
+  ['print_5findicators_14',['print_indicators',['../structDISP__FORMAT.html#aada84daaa75ac85f5646812057ba14f3',1,'DISP_FORMAT']]],
+  ['progname_15',['progname',['../md5sum_8cxx.html#ab9e1449fd00c98428516f0b41eddcb10',1,'md5sum.cxx']]]
 ];

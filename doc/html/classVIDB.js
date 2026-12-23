@@ -12,6 +12,7 @@ var classVIDB =
     [ "GetDfdt", "classVIDB.html#ab1136c43b740b85347f3495809bbdd23", null ],
     [ "GetGlobalDocType", "classVIDB.html#a03e20af7d966bef2b5bde8f738998502", null ],
     [ "GetRecordDfdt", "classVIDB.html#a266952f062feae23ed0b7ee6850da7f6", null ],
+    [ "GetStemming", "classVIDB.html#ac88ca084d19836c24c05207ec5711e60", null ],
     [ "GetTotalRecords", "classVIDB.html#a9310da7447c8aae8a5c55520a8af4aa5", null ],
     [ "Initialize", "classVIDB.html#ad5c3e79c3d13345c0a79e1493af89a99", null ],
     [ "IsDbCompatible", "classVIDB.html#ad3f9f38fb65ffb569a072fa9e96f0379", null ],

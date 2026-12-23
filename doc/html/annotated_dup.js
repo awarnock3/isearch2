@@ -1,5 +1,6 @@
 var annotated_dup =
 [
+    [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", "struct_0fstruct_0e_8FrenchForms" ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", "struct_0fstruct_0e_8LanguageWords" ],
     [ "_gcell", "struct__gcell.html", "struct__gcell" ],
     [ "_table", "struct__table.html", "struct__table" ],
@@ -104,6 +105,8 @@ var annotated_dup =
     [ "SORTWORD", "structSORTWORD.html", "structSORTWORD" ],
     [ "SQUERY", "classSQUERY.html", "classSQUERY" ],
     [ "SRCH_DATE", "classSRCH__DATE.html", "classSRCH__DATE" ],
+    [ "STEMCALL", "structSTEMCALL.html", "structSTEMCALL" ],
+    [ "STEMTOKENIZER", "structSTEMTOKENIZER.html", "structSTEMTOKENIZER" ],
     [ "STERM", "classSTERM.html", "classSTERM" ],
     [ "STOPHASH", "structSTOPHASH.html", "structSTOPHASH" ],
     [ "STOPWORD", "classSTOPWORD.html", "classSTOPWORD" ],
