@@ -117,7 +117,7 @@ TEST_CASE("ParseFetchRequest rejects a POST request with an empty body", "[api_f
 	REQUIRE_FALSE(ParseFetchRequest(&cgi, "POST", "", req, error_detail));
 }
 
-TEST_CASE("ParseFetchRequest decodes a \\u00XX JSON escape in a POST body to the matching Latin-1 byte", "[api_fetch]") {
+TEST_CASE("ParseFetchRequest decodes \\uXXXX JSON escapes in a POST body", "[api_fetch]") {
 	// BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
 	// confirmed via a live repro before this fix that GetJsonField() had
 	// no \u handling at all and fell into its default case, corrupting
@@ -132,15 +132,14 @@ TEST_CASE("ParseFetchRequest decodes a \\u00XX JSON escape in a POST body to the
 	REQUIRE(req.record_key == "10");
 }
 
-TEST_CASE("ParseFetchRequest silently drops a \\uXXXX escape above 0xFF instead of corrupting the string", "[api_fetch]") {
+TEST_CASE("ParseFetchRequest reads a \\uXXXX escape above 0xFF as UTF-8", "[api_fetch]") {
 	setenv("REQUEST_METHOD", "POST", 1);
 	CGIAPP cgi;
 	ApiFetchRequest req;
 	STRING error_detail;
-	// ☃ is a snowman (above 0xFF, no lossless Latin-1 representation).
 	const CHR* body = "{\"database\":\"mydb\",\"record_key\":\"1\\u26030\"}";
 	REQUIRE(ParseFetchRequest(&cgi, "POST", body, req, error_detail));
-	REQUIRE(req.record_key == "10");
+	REQUIRE(req.record_key == "1\xE2\x98\x83" "0");
 }
 
 TEST_CASE("ParseFetchRequest decodes standard JSON escapes (quote, backslash, newline, tab) in a POST body", "[api_fetch]") {

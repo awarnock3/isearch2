@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['val_5fblock_0',['VAL_BLOCK',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11fafbfc1e248c0b730cb52fd72aa4d34e21',1,'nlist.hxx']]]
+  ['year_5fprec_0',['YEAR_PREC',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7a41d96764e447cc196a4fde5201ee8743',1,'date.hxx']]]
 ];

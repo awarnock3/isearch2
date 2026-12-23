@@ -72,6 +72,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // members) are shared, concrete state, not overridable behavior.
 class IDBOBJ {
   friend class INDEX;
+  friend class FTSINDEX;
   friend class IRSET;
   friend class NUMERICFLDMGR;
   friend class MERGEUNIT;

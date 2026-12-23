@@ -120,7 +120,7 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a522c96e6f511ca830b1b2c9a07ee9eb7" id="r_a522c96e6f511ca830b1b2c9a07ee9eb7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a522c96e6f511ca830b1b2c9a07ee9eb7">STOPHASH</a> ()</td></tr>
+<tr class="memitem:aa3421fb86f7dc6afdf9f1c8743512ddc" id="r_aa3421fb86f7dc6afdf9f1c8743512ddc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa3421fb86f7dc6afdf9f1c8743512ddc">STOPHASH</a> (const std::string &amp;Languages)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -128,9 +128,9 @@ Static Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:aa4620d79c9e1040ade5237c70980a1e2" id="r_aa4620d79c9e1040ade5237c70980a1e2"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa4620d79c9e1040ade5237c70980a1e2">Words</a></td></tr>
 <tr class="memitem:a94f3f9c5f50a6dd88e90f90742ec93ce" id="r_a94f3f9c5f50a6dd88e90f90742ec93ce"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a94f3f9c5f50a6dd88e90f90742ec93ce">First</a> [<a class="el" href="#aa7e12b620ae26f94d1a8db3e83f4c8efacf17896f5118a74e6b80b05274e44a28">Size</a>]</td></tr>
-<tr class="memitem:ad6462697da2f9a232a714d592cbe91dd" id="r_ad6462697da2f9a232a714d592cbe91dd"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#ad6462697da2f9a232a714d592cbe91dd">Next</a> [<a class="el" href="index_8cxx.html#a88f09b807d3a2761877c0b8519c5bbea">StopWordSize</a>]</td></tr>
-<tr class="memitem:a0d744f42c068a98abaa88021ca30f390" id="r_a0d744f42c068a98abaa88021ca30f390"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a0d744f42c068a98abaa88021ca30f390">Length</a> [<a class="el" href="index_8cxx.html#a88f09b807d3a2761877c0b8519c5bbea">StopWordSize</a>]</td></tr>
+<tr class="memitem:ac2b2e9925e1ab068ae6624ef62fd02fe" id="r_ac2b2e9925e1ab068ae6624ef62fd02fe"><td class="memItemLeft">std::vector&lt; INT4 &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ac2b2e9925e1ab068ae6624ef62fd02fe">Next</a></td></tr>
 <tr class="memitem:ab4180c1ba9fba5534bed2d53985c9720" id="r_ab4180c1ba9fba5534bed2d53985c9720"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#ab4180c1ba9fba5534bed2d53985c9720">MaxLength</a></td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
@@ -152,8 +152,8 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a522c96e6f511ca830b1b2c9a07ee9eb7" name="a522c96e6f511ca830b1b2c9a07ee9eb7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a522c96e6f511ca830b1b2c9a07ee9eb7">&#9670;&#160;</a></span>STOPHASH()</h2>
+<a id="aa3421fb86f7dc6afdf9f1c8743512ddc" name="aa3421fb86f7dc6afdf9f1c8743512ddc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3421fb86f7dc6afdf9f1c8743512ddc">&#9670;&#160;</a></span>STOPHASH()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -164,13 +164,13 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">STOPHASH::STOPHASH </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -222,20 +222,6 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a0d744f42c068a98abaa88021ca30f390" name="a0d744f42c068a98abaa88021ca30f390"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0d744f42c068a98abaa88021ca30f390">&#9670;&#160;</a></span>Length</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">INT4 STOPHASH::Length[<a class="el" href="index_8cxx.html#a88f09b807d3a2761877c0b8519c5bbea">StopWordSize</a>]</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="ab4180c1ba9fba5534bed2d53985c9720" name="ab4180c1ba9fba5534bed2d53985c9720"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab4180c1ba9fba5534bed2d53985c9720">&#9670;&#160;</a></span>MaxLength</h2>
 
@@ -250,14 +236,28 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="ad6462697da2f9a232a714d592cbe91dd" name="ad6462697da2f9a232a714d592cbe91dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad6462697da2f9a232a714d592cbe91dd">&#9670;&#160;</a></span>Next</h2>
+<a id="ac2b2e9925e1ab068ae6624ef62fd02fe" name="ac2b2e9925e1ab068ae6624ef62fd02fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2b2e9925e1ab068ae6624ef62fd02fe">&#9670;&#160;</a></span>Next</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">INT4 STOPHASH::Next[<a class="el" href="index_8cxx.html#a88f09b807d3a2761877c0b8519c5bbea">StopWordSize</a>]</td>
+          <td class="memname">std::vector&lt;INT4&gt; STOPHASH::Next</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa4620d79c9e1040ade5237c70980a1e2" name="aa4620d79c9e1040ade5237c70980a1e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4620d79c9e1040ade5237c70980a1e2">&#9670;&#160;</a></span>Words</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; STOPHASH::Words</td>
         </tr>
       </table>
 </div><div class="memdoc">

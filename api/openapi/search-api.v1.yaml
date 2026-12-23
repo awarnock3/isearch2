@@ -332,10 +332,13 @@ components:
       name: operator
       in: query
       required: false
-      description: Put between terms, and between words of q that have no operator of their own.
+      description: >-
+        Put between terms, and between words of q that have no operator of
+        their own. `near` needs a database that was made with
+        `Iindex -engine fts5`; with others the answer is status 422.
       schema:
         type: string
-        enum: [and, or, andnot]
+        enum: [and, or, andnot, near]
         default: or
     rpn:
       name: rpn
@@ -673,7 +676,7 @@ components:
           default: simple
         operator:
           type: string
-          enum: [and, or, andnot]
+          enum: [and, or, andnot, near]
           default: or
         rpn:
           type: boolean
@@ -900,7 +903,7 @@ components:
           type: array
           items:
             type: string
-            enum: [and, or, andnot]
+            enum: [and, or, andnot, near]
         defaults:
           type: object
           additionalProperties: false
@@ -982,6 +985,14 @@ components:
           description: >-
             Names of the fields that can be searched. Omitted if the database
             is empty or cannot be opened.
+        operators:
+          type: array
+          items:
+            type: string
+            enum: [and, or, andnot, near]
+          description: >-
+            The operators the database has. Omitted if the database is empty
+            or cannot be opened.
     Problem:
       type: object
       additionalProperties: false

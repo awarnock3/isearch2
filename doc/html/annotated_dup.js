@@ -1,5 +1,6 @@
 var annotated_dup =
 [
+    [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", "struct_0fstruct_0e_8LanguageWords" ],
     [ "_gcell", "struct__gcell.html", "struct__gcell" ],
     [ "_table", "struct__table.html", "struct__table" ],
     [ "ApiConfig", "structApiConfig.html", "structApiConfig" ],
@@ -35,6 +36,7 @@ var annotated_dup =
     [ "FPREC", "classFPREC.html", "classFPREC" ],
     [ "FPT", "classFPT.html", "classFPT" ],
     [ "FTP", "classFTP.html", "classFTP" ],
+    [ "FTSINDEX", "classFTSINDEX.html", "classFTSINDEX" ],
     [ "GB", "classGB.html", "classGB" ],
     [ "GLIST", "classGLIST.html", "classGLIST" ],
     [ "GPREC", "classGPREC.html", "classGPREC" ],

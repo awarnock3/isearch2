@@ -36,7 +36,8 @@ RM= rm -f
 
 all: $(OBJ) dtconf ../src/dtreg.hxx
 
-../src/dtreg.hxx: dtconf dtconf.inf
+# dtconf also makes src/Makefile out of src/Makefile.000.
+../src/dtreg.hxx: dtconf dtconf.inf ../src/Makefile.000
 	./dtconf
 
 dtconf.o:$(H) dtconf.cxx

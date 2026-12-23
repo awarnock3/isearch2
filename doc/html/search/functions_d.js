@@ -26,5 +26,6 @@ var searchData=
   ['mergeentries_23',['MergeEntries',['../classIRSET.html#ac65035f41df51b57faba9f4dc2ffc3e0',1,'IRSET']]],
   ['mergeindexfiles_24',['MergeIndexFiles',['../classIDB.html#a0daeb669a5d4fe2c37ae50417302c3a7',1,'IDB']]],
   ['mergeunit_25',['MERGEUNIT',['../classMERGEUNIT.html#aae4e70f6ca194297447171c00dae32fd',1,'MERGEUNIT::MERGEUNIT()'],['../classMERGEUNIT.html#ae041a028b1abdc7341b90c077c683828',1,'MERGEUNIT::MERGEUNIT(const MERGEUNIT &amp;)=delete']]],
-  ['multitermsearch_26',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
+  ['multiplyscores_26',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
+  ['multitermsearch_27',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
 ];

@@ -130,6 +130,7 @@ extern const CHR* CNIDRSgmlRecordSyntaxOID;
 
 extern const CHR* DbExtDbInfo;
 extern const CHR* DbExtIndex;
+extern const CHR* DbExtFts;	// of FTSINDEX
 extern const CHR* DbExtMdt;
 extern const CHR* DbExtMdtKeyIndex;
 extern const CHR* DbExtMdtGpIndex;

@@ -8,7 +8,7 @@ var searchData=
   ['urlencode_5',['UrlEncode',['../cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669',1,'UrlEncode(const STRING &amp;Text):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a4545c8446e7433a492cbf8b45d22c669',1,'UrlEncode(const STRING &amp;Text):&#160;cgi-util.cxx']]],
   ['usefulmarcdumpfield_6',['usefulMarcDumpField',['../marcdump_8cxx.html#aa2c23f313bb15058db3c5fe2653d8a5f',1,'marcdump.cxx']]],
   ['usefulsearchfield_7',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2',1,'TAGLIST::UsefulSearchField()']]],
-  ['usesoperator_8',['UsesOperator',['../classSQUERY.html#adac97ae24aec915453b55fb9747516d1',1,'SQUERY']]],
-  ['usmarc_9',['USMARC',['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC']]],
-  ['uspat_10',['USPAT',['../classUSPAT.html#adb74ca265f608b61bee0c2ff2a71663d',1,'USPAT']]]
+  ['usmarc_8',['USMARC',['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC']]],
+  ['uspat_9',['USPAT',['../classUSPAT.html#adb74ca265f608b61bee0c2ff2a71663d',1,'USPAT']]],
+  ['utf8length_10',['Utf8Length',['../common_8cxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx'],['../common_8hxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx']]]
 ];

@@ -49,6 +49,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include "ftsindex.hxx"
 #include "idb.hxx"
 
 static FILE* GlobalFcFp;
@@ -99,9 +100,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   SetWrongEndian();
 
   // Create INDEX
-  STRING IndexFN;
-  ComposeDbFn(&IndexFN, DbExtIndex);
-  MainIndex = new INDEX(this, IndexFN);
+  OpenIndex();
 
   // Create and load MDT
   STRING MDTFN;
@@ -161,6 +160,145 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   }
 
   DocTypeReg = new DTREG(this);
+}
+
+
+// Makes MainIndex for the search engine that this database was made with.
+void
+IDB::OpenIndex() {
+  STRING Engine, Fn;
+  GetEngine(&Engine);
+  if (Engine == EngineFts5) {
+    ComposeDbFn(&Fn, DbExtFts);
+    MainIndex = new FTSINDEX(this, Fn, GetDiacritics());
+  } else if (Engine == EngineIsearch) {
+    ComposeDbFn(&Fn, DbExtIndex);
+    MainIndex = new INDEX(this, Fn);
+  } else {
+    fprintf(stderr, "The database ");
+    DbFileName.Print(stderr);
+    fprintf(stderr, " was made with the search engine ");
+    Engine.Print(stderr);
+    fprintf(stderr, ", which this version of Isearch does not have.\n");
+    exit(1);
+  }
+  STRING Languages;
+  GetLanguage(&Languages);
+  if (!MainIndex->SetLanguage(Languages)) {
+    fprintf(stderr, "The database ");
+    DbFileName.Print(stderr);
+    fprintf(stderr, " was made for the language ");
+    Languages.Print(stderr);
+    fprintf(stderr, ", which this version of Isearch does not have.\n");
+    exit(1);
+  }
+}
+
+
+void
+IDB::GetLanguage(STRING *StringBuffer) const {
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Language");
+  MainRegistry->GetData(Position, &Value);
+  *StringBuffer = "";
+  Value.GetEntry(1, StringBuffer);
+  if (*StringBuffer == "")
+    *StringBuffer = "en";
+}
+
+
+GDT_BOOLEAN
+IDB::SetLanguage(const STRING& Languages) {
+  if (MainMdt->GetTotalEntries() > 0 || !MainIndex->SetLanguage(Languages))
+    return GDT_FALSE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Language");
+  Value.AddEntry(Languages);
+  MainRegistry->SetData(Position, Value);
+  DbInfoChanged = GDT_TRUE;
+  return GDT_TRUE;
+}
+
+
+void
+IDB::GetEngine(STRING *StringBuffer) const {
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Engine");
+  MainRegistry->GetData(Position, &Value);
+  *StringBuffer = "";
+  Value.GetEntry(1, StringBuffer);
+  if (*StringBuffer == "")
+    *StringBuffer = EngineIsearch;
+}
+
+
+GDT_BOOLEAN
+IDB::GetDiacritics() const {
+  STRING Engine, Entry;
+  GetEngine(&Engine);
+  if (Engine == EngineIsearch)
+    return GDT_TRUE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Diacritics");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  return (Entry == "1") ? GDT_TRUE : GDT_FALSE;
+}
+
+
+GDT_BOOLEAN
+IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics) {
+  if (!Name.Equals(EngineIsearch) && !Name.Equals(EngineFts5))
+    return GDT_FALSE;
+  if (MainMdt->GetTotalEntries() > 0)
+    return GDT_FALSE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Engine");
+  Value.AddEntry(Name);
+  MainRegistry->SetData(Position, Value);
+  if (Name.Equals(EngineFts5)) {
+    Position.SetEntry(2, "Diacritics");
+    Value.SetEntry(1, Diacritics ? "1" : "0");
+    MainRegistry->SetData(Position, Value);
+  }
+  DbInfoChanged = GDT_TRUE;
+  delete MainIndex;
+  OpenIndex();
+  return GDT_TRUE;
+}
+
+
+GDT_BOOLEAN
+IDB::CheckQuery(const SQUERY& Query, STRING *Error) const {
+  OPSTACK Stack;
+  Query.GetOpstack(&Stack);
+  Stack.Reverse();
+
+  // BUGFIX #6 (docs/BUG_CATALOG.md#srcidbhxx): "Isearch -rpn patent or" and
+  // "-rpn patent office" gave some result, without an error.
+  OPSTACK Copy;
+  Copy = Stack;
+  POPOBJ Op;
+  INT Results = 0;
+  GDT_BOOLEAN Ok = GDT_TRUE;
+  while (Copy >> Op) {
+    if (Op->GetOpType() != TypeOperator)
+      Results++;
+    else if (Results-- < 2)
+      Ok = GDT_FALSE;
+    delete Op;
+  }
+  if (!Ok || Results > 1) {
+    *Error = !Ok ? "An operator needs two words before it."
+      : "There are not enough operators for the words.";
+    return GDT_FALSE;
+  }
+  return MainIndex->PrepareQuery(&Stack, Error);
 }
 
 
@@ -1201,6 +1339,11 @@ IDB::IsSystemFile(const STRING& FileName) {
   // indexed them as if they were documents.
   STRING sqlite = DbExtMdtSqlite;
   sqlite.Cat("-");
+  STRING fts = DbExtFts;
+  fts.Cat("-");
+  if (ext == DbExtFts || ext.Search(fts) == 1)
+    return 1;
+
   if (ext == DbExtMdtSqlite
       || ext.Search(sqlite) == 1	// .mdb-wal, .mdb-shm, .mdb-journal
       || ext == ".num")
@@ -1264,6 +1407,10 @@ IDB::KillAll() {
     if (remove(s) != 0)
       break;
   }
+  ComposeDbFn(&s, DbExtFts);
+  StrUnlink(s);
+  s.Cat("-journal");
+  StrUnlink(s);
   ComposeDbFn(&s, DbExtDfd);
   StrUnlink(s);
   ComposeDbFn(&s, DbExtTemp);
@@ -1294,9 +1441,7 @@ IDB::KillAll() {
   }
   delete DocTypeReg;
   // Re-init objects
-  STRING IndexFN;
-  ComposeDbFn(&IndexFN, DbExtIndex);
-  MainIndex = new INDEX(this, IndexFN);
+  OpenIndex();
   MainMdt = MDT::Open(FileStem, GDT_FALSE);
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
@@ -1428,16 +1573,21 @@ IDB::CleanupDb() {
   PGPTYPE GpList;
   GpList = new GPTYPE[MdtTotalEntries];
   GPTYPE Offset = 0;
+  std::vector<GPTYPE> Removed;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {
     MainMdt->GetEntry(x, &Mdtrec);
     if (Mdtrec.GetDeleted() == GDT_TRUE) {
-      Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
+      Removed.push_back(Mdtrec.GetGlobalFileStart() +
+			Mdtrec.GetLocalRecordStart());
+      if (!MainIndex->KeepsPositions())
+	Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
     } else {
       GpList[x-1] = Offset;
     }
   }
+  MainIndex->RemoveRecords(Removed);
   // Remove deleted GPs from index and field files, also collapsing GP space
   //
   // BUGFIX #5 (docs/BUG_CATALOG.md#srcidbhxx): only .inx was rewritten, and

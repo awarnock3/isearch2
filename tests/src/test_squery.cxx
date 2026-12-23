@@ -159,6 +159,34 @@ TEST_CASE("SQUERY keeps the weights of terms after a phrase", "[squery]") {
 	REQUIRE(t[1].weight == "5");
 }
 
+TEST_CASE("SQUERY takes only a number after a colon as a weight", "[squery]") {
+	// BUGFIX #8 (see docs/BUG_CATALOG.md#srcsquerycxx)
+	const bool rpn = GENERATE(false, true);
+	CAPTURE(rpn);
+	struct { const char *text, *term, *field, *weight; bool star; } const cases[] = {
+		{"apple:5", "apple", "", "5", false},
+		{"apple:-1", "apple", "", "-1", false},
+		{"TITLE/app*:-1", "app", "TITLE", "-1", true},
+		{"\"neural network\":-3", "neural network", "", "-3", false},
+		{"re:invent", "re:invent", "", "", false},
+		{"apple:", "apple:", "", "", false},
+		{"apple:-", "apple:-", "", "", false},
+		{"re:invent:4", "re:invent", "", "4", false},
+		{"\"at 12:30\"", "at 12:30", "", "", false},
+	};
+	for (const auto& c : cases) {
+		CAPTURE(c.text);
+		SQUERY q;
+		if (rpn) q.SetRpnTerm(c.text); else q.SetTerm(c.text);
+		std::vector<ParsedTerm> t = Terms(q);
+		REQUIRE(t.size() == 1);
+		CHECK(t[0].term == c.term);
+		CHECK(t[0].field == c.field);
+		CHECK(t[0].weight == c.weight);
+		CHECK(t[0].truncated == c.star);
+	}
+}
+
 TEST_CASE("SQUERY copes with quotes that are not a phrase", "[squery]") {
 	const char* text = GENERATE("\"", "\"\"", "\"unclosed phrase", "\"\":5", "\":\"");
 	CAPTURE(text);
@@ -268,15 +296,4 @@ TEST_CASE("SQUERY's destructor frees an open Thesaurus without a matching CloseT
 	Q.OpenThesaurus("/tmp/isearch2_test_squery_nonexistent", "db");
 	SUCCEED();
 	// Q goes out of scope here without CloseThesaurus() ever being called.
-}
-
-TEST_CASE("SQUERY::UsesOperator finds an operator, not a word", "[squery]") {
-	SQUERY Q;
-	Q.SetRpnTerm("search engine NEAR patent AND");
-	REQUIRE(Q.UsesOperator(OperatorNear));
-	REQUIRE(Q.UsesOperator(OperatorAnd));
-	REQUIRE_FALSE(Q.UsesOperator(OperatorAndNot));
-	// In a plain list of words "near" is a word.
-	Q.SetTerm("search near");
-	REQUIRE_FALSE(Q.UsesOperator(OperatorNear));
 }

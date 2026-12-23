@@ -106,8 +106,6 @@ public:
   void OpenThesaurus(const STRING& Path, const STRING& Name);
   void CloseThesaurus();
   void ExpandQuery();
-  // True if the query has an operator of this type, such as OperatorNear.
-  GDT_BOOLEAN UsesOperator(const INT OperatorType) const;
   ~SQUERY();
 
 private:

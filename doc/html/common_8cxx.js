@@ -1,6 +1,7 @@
 var common_8cxx =
 [
     [ "AddTrailingSlash", "common_8cxx.html#ac2fa370e560d21ad0412f59f240976a5", null ],
+    [ "AppendUtf8", "common_8cxx.html#a180523593fb3688756d36ede6f35b080", null ],
     [ "DBExists", "common_8cxx.html#aca504c24670992dda5041123975087de", null ],
     [ "ExpandFileSpec", "common_8cxx.html#a60c62f7a9db5287b731140b8bdcdf324", null ],
     [ "GetFileSize", "common_8cxx.html#a7a963bedbac177cd6edff0b66d42030a", null ],
@@ -10,11 +11,15 @@ var common_8cxx =
     [ "IsBigEndian", "common_8cxx.html#a4ebff5d24f4f0e026e137dce74d7f7d4", null ],
     [ "IsFile", "common_8cxx.html#a08539cbeee2d5e254c9c915fed3922b9", null ],
     [ "IsFile", "common_8cxx.html#a50c22f4f249809078236a1c59513ebc2", null ],
+    [ "JsonQuoted", "common_8cxx.html#a3803c52c4c6130657a4f0add123b95f8", null ],
     [ "panic", "common_8cxx.html#a12002f4d9ca859030c32e2928ef532cb", null ],
     [ "ParseIsoDate", "common_8cxx.html#a83033d69dac96d5d4e368ff7ccf025d4", null ],
+    [ "ReadJsonEscape", "common_8cxx.html#a6741289ae02e30564080e0f970463c0f", null ],
     [ "RemoveFileExtension", "common_8cxx.html#a7e3eb433867c3a34842087f94a114d05", null ],
     [ "RemoveFileName", "common_8cxx.html#a957e2019fedad15bacf2a653d12ec5ed", null ],
     [ "RemovePath", "common_8cxx.html#abe40d53ec1eabc830cd81e614d40961c", null ],
     [ "rename", "common_8cxx.html#a3f4d7f6f183180b1aa0817ab34763fa3", null ],
-    [ "trimWhitespace", "common_8cxx.html#a59f0ac73984e660b439a7e1d9523e3d6", null ]
+    [ "trimWhitespace", "common_8cxx.html#a59f0ac73984e660b439a7e1d9523e3d6", null ],
+    [ "Utf8Length", "common_8cxx.html#ae88841add360d2188fc6a4021ca2f8be", null ],
+    [ "Windows1252", "common_8cxx.html#a73383b68c35c99cc6bccf1abbbe54999", null ]
 ];

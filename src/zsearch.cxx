@@ -388,37 +388,28 @@ int main(int argc, char** argv) {
   if (RpnQuery || InfixQuery) {
     if (InfixQuery) {
       STRING TempString;
-      INFIX2RPN *Parser;
-      Parser = new INFIX2RPN(QueryString, &TempString);
-      if (Parser->InputParsedOK()) {
+      INFIX2RPN Parser(QueryString, &TempString);
+      if (Parser.InputParsedOK()) {
 	QueryString = TempString;
-	delete Parser;
       }
       else {
-	if (Parser->GetErrorMessage(&TempString)) {
-	  Error=GDT_TRUE;
-	  error_message.Cat("\t\t\t<isearch:error_text>");
-	  error_message.Cat("INFIX QUERY ERROR: ");
-	  TempString.XmlCleanup();
-	  error_message.Cat(TempString);
-	  error_message.Cat("</isearch:error_text>\n");
-	}
-	else {
-	  Error=GDT_TRUE;
-	  error_message.Cat("\t\t\t<isearch:error_text>");
-	  error_message.Cat("INFIX QUERY ERROR: Unable to parse -");
-	  XmlBuffer = QueryString;
-	  XmlBuffer.XmlCleanup();
-	  error_message.Cat(XmlBuffer);
-	  error_message.Cat("</isearch:error_text>\n");
-	}
+	Error=GDT_TRUE;
+	Parser.GetErrorMessage(&TempString);
+	error_message.Cat("\t\t\t<isearch:error_text>");
+	error_message.Cat("INFIX QUERY ERROR: ");
+	TempString.XmlCleanup();
+	error_message.Cat(TempString);
+	error_message.Cat("</isearch:error_text>\n");
       }
     }
     squery.SetRpnTerm(QueryString);
     // BUGFIX #3 (docs/BUG_CATALOG.md#srczsearchcxx): NEAR gave an empty list.
-    if (squery.UsesOperator(OperatorNear)) {
+    STRING QueryError;
+    if (!Error && !pdb->CheckQuery(squery, &QueryError)) {
       Error=GDT_TRUE;
-      error_message.Cat("\t\t\t<isearch:error_text>NEAR is not supported");
+      error_message.Cat("\t\t\t<isearch:error_text>");
+      QueryError.XmlCleanup();
+      error_message.Cat(QueryError);
       error_message.Cat("</isearch:error_text>\n");
     }
   } else {

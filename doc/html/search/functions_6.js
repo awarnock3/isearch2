@@ -31,5 +31,6 @@ var searchData=
   ['freesafe_28',['FreeSafe',['../memcntl_8cxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx'],['../memcntl_8hxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx']]],
   ['fseek64_29',['Fseek64',['../largefile_8hxx.html#a85f0e6dc4f7b1eabc41ecd42a76767bb',1,'largefile.hxx']]],
   ['ftell64_30',['Ftell64',['../largefile_8hxx.html#aed70a09de72e205a81f682c74d8409a2',1,'largefile.hxx']]],
-  ['ftp_31',['FTP',['../classFTP.html#a93a0afe30513c20da2e65780a528f5d1',1,'FTP']]]
+  ['ftp_31',['FTP',['../classFTP.html#a93a0afe30513c20da2e65780a528f5d1',1,'FTP']]],
+  ['ftsindex_32',['FTSINDEX',['../classFTSINDEX.html#a3abdb05b74d5189c761d93e9d7759fcf',1,'FTSINDEX']]]
 ];

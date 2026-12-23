@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['cgiapp_0',['CGIAPP',['../classCGIAPP.html',1,'']]],
-  ['chartable_1',['CHARTABLE',['../structCHARTABLE.html',1,'']]],
-  ['colondoc_2',['COLONDOC',['../classCOLONDOC.html',1,'']]]
+  ['bibtex_0',['BIBTEX',['../classBIBTEX.html',1,'']]]
 ];

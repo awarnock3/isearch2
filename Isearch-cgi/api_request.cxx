@@ -13,6 +13,7 @@
 #include <string>
 
 #include "api_config.hxx"
+#include "common.hxx"
 
 ApiTerm::ApiTerm()
   : phrase(false)
@@ -421,33 +422,13 @@ public:
           case 'n': result.push_back('\n'); break;
           case 'r': result.push_back('\r'); break;
           case 't': result.push_back('\t'); break;
-          // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx):
-          // this used to skip the 4 hex digits and push a literal '?'
-          // placeholder instead of actually decoding them -- silently
-          // corrupting every \uXXXX escape (a completely ordinary way
-          // to encode an accented character, or even just a quote, in
-          // JSON) into a question mark, while still reporting the
-          // parse as successful. Confirmed with a live repro:
-          // {"q":"café"} parsed to q="caf?" instead of "café".
-          // This codebase is single-byte (ISO-8859-1) throughout, so
-          // there's no lossless representation above 0xFF -- decode
-          // 0x00-0xFF to the matching Latin-1 byte, and fail the parse
-          // (loud, not silent corruption) for anything higher instead
-          // of guessing.
+          // BUGFIX #2 and #7 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+          // this put a '?' for every one of these, and later refused those
+          // that are not in ISO 8859-1.
           case 'u': {
-            if (pos + 4 > len) return false;
-            unsigned int code = 0;
-            for (int k = 0; k < 4; k++) {
-              CHR h = p[pos + k];
-              code <<= 4;
-              if (h >= '0' && h <= '9') code |= (unsigned int)(h - '0');
-              else if (h >= 'a' && h <= 'f') code |= (unsigned int)(h - 'a' + 10);
-              else if (h >= 'A' && h <= 'F') code |= (unsigned int)(h - 'A' + 10);
-              else return false;
-            }
-            pos += 4;
-            if (code > 0xFF) return false;
-            result.push_back((char)code);
+            const INT read = ReadJsonEscape(p + pos, len - pos, &result);
+            if (read == 0) return false;
+            pos += read;
             break;
           }
           default:

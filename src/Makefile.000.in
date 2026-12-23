@@ -55,7 +55,7 @@ RANLIB_TEST = [ -f /usr/bin/ranlib -o -f /bin/ranlib ]
 OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
         opstack.o squery.o fprec.o fpt.o strlist.o dtreg.o idb.o \
         string.o common.o result.o rset.o iresult.o irset.o record.o \
-        reclist.o mdt.o mdtsqlite.o mdtconvert.o sqlite3.o mdtrec.o index.o attr.o attrlist.o dfd.o \
+        reclist.o mdt.o mdtsqlite.o mdtconvert.o sqlite3.o mdtrec.o index.o ftsindex.o attr.o attrlist.o dfd.o \
         dfdt.o dft.o df.o fc.o fct.o tokengen.o strstack.o \
         infix2rpn.o glist.o gstack.o rcache.o merge.o multiterm.o \
         nfield.o nlist.o intfield.o intlist.o mergeunit.o vidb.o \
@@ -64,7 +64,7 @@ OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
 	thesaurus.o md5.o md5sum.o \
 ###DTOBJ###
 
-H= gdt.h vlist.hxx sw.hxx opobj.hxx operand.hxx operator.hxx \
+H= gdt.h vlist.hxx sw.hxx language.hxx opobj.hxx operand.hxx operator.hxx \
         termobj.hxx sterm.hxx opstack.hxx squery.hxx registry.hxx \
         fprec.hxx fpt.hxx strlist.hxx dtreg.hxx idb.hxx \
         string.hxx common.hxx result.hxx rset.hxx iresult.hxx \
@@ -195,15 +195,19 @@ reclist.o:$(H) reclist.cxx
 mdt.o:$(H) mdt.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdt.cxx
 
+ftsindex.o:$(H) ftsindex.hxx ftsindex.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c ftsindex.cxx
+
 mdtsqlite.o:$(H) mdtsqlite.hxx mdtsqlite.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtsqlite.cxx
 mdtconvert.o:$(H) mdtconvert.hxx mdtconvert.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtconvert.cxx
 
 # SQLite amalgamation (public domain), compiled as C with no threads and no
-# extension loading, so nothing extra has to be linked.
-sqlite3.o:../vendor/sqlite/sqlite3.c ../vendor/sqlite/sqlite3.h
-	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -o $@ -c ../vendor/sqlite/sqlite3.c
+# extension loading, so nothing extra has to be linked.  FTS5 is the second search
+# engine. "Makefile" is here because its options have changed before.
+sqlite3.o:../vendor/sqlite/sqlite3.c ../vendor/sqlite/sqlite3.h Makefile
+	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_ENABLE_FTS5 -o $@ -c ../vendor/sqlite/sqlite3.c
 
 mdtrec.o:$(H) mdtrec.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtrec.cxx

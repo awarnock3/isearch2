@@ -48,6 +48,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef INDEX_HXX
 #define INDEX_HXX
 
+#include <memory>
 #include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
@@ -179,8 +180,8 @@ public:
 
   // Text Searching
   PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName);
-  PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName,
-		    INT4 Relation);
+  virtual PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName,
+			    INT4 Relation);
   PIRSET MultiTermSearch(const STRING& SearchTerm, 
 			 const STRING& FieldName, INT4 Relation);
   PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName);
@@ -206,15 +207,50 @@ public:
 			   DOUBLE EastBC);
 
   void   SetMergeStatus(GDT_BOOLEAN a) { MergeStatus=a; }
-  void   DumpIndex(INT DebugSkip);
+  virtual void DumpIndex(INT DebugSkip);
   void   WriteCentroid(FILE* fp);
+
+  // What another search engine does in its own way (see FTSINDEX). It has to
+  // provide TermSearch() above as well.
+
+  // Gets a query ready for Search(). Stack gives the query in RPN order.
+  // FALSE, with a message for the user, if this engine cannot do it.
+  virtual GDT_BOOLEAN PrepareQuery(OPSTACK* Stack, STRING* Error) const;
+  // Gives the result of TermSearch() its scores.
+  virtual void ScoreTerm(PIRSET Set, const INT TermWeight) const {
+    Set->ComputeScores(TermWeight); }
+  // AddRecordList() calls this with the text of each record as it is in the
+  // file, before it is changed ...
+  virtual void KeepText(const CHR* Text, const INT Length) { }
+  // ... and this when it is changed. Start is the record's first global
+  // position, and Words has the positions, plus Offset, of the words to
+  // index. Returns how many of Words the list in memory has to keep.
+  virtual INT  AddText(const RECORD& Record, const GPTYPE Start,
+		       const CHR* Text, const INT Length, const GPTYPE* Words,
+		       const INT WordCount, const GPTYPE Offset) {
+    return WordCount; }
+  // True if records must keep their global positions when others are removed.
+  virtual GDT_BOOLEAN KeepsPositions() const { return GDT_FALSE; }
+  // Removes the records that begin at these positions.
+  virtual void RemoveRecords(const std::vector<GPTYPE>& Starts) { }
+  static GDT_BOOLEAN IsLanguage(const STRING& Languages);
+  // The languages whose common words are ignored. The default is "en".
+  GDT_BOOLEAN SetLanguage(const STRING& Languages);
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
+  GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
                           DocTypePtr = NewDocTypePtr; }
   DOCTYPE *GetDocTypePtr() { return DocTypePtr; }
-  ~INDEX();
+  virtual ~INDEX();
+
+protected:
+  STRING  IndexFileName;
+  PIDBOBJ Parent;
 
 private:
+  std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
+  // Writes each word and how often it occurs, for WriteCentroid().
+  virtual void WriteWords(FILE* fp);
   // One open field file during indexing (see GetFieldFile()).
   struct FIELDFILE {
     STRING Name;
@@ -243,18 +279,16 @@ private:
 		      CHR *MemoryData, INT MemoryDataLength, 
 		      GPTYPE *MemoryIndex, INT MemoryIndexLength);
   //  void MergeIndex(PCHR MemoryData, INT MemoryDataLength,
-  void    FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
+  virtual void FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
 			  GPTYPE *MemoryIndex, INT MemoryIndexLength,
 			  GPTYPE GlobalStart);
   STRING  PartName(const INT Number) const;
   INT     ReadPartCount() const;
   GDT_BOOLEAN MergeParts(const INT First, const INT Last,
 			 const STRING& OutName, const INT Memory);
-  void    MergeIndexFiles(INT MemMB);
-  void    CollapseIndexFiles(INT MemMB);
+  virtual void MergeIndexFiles(INT MemMB);
+  virtual void CollapseIndexFiles(INT MemMB);
   PFILE   GetFilePointer(const GPTYPE gp) const;
-  STRING  IndexFileName;
-  PIDBOBJ Parent;
   INT     IndexNum; // count of indexes to merge
 //  UINT4 DataMemorySize, IndexMemorySize;
 //  PGPTYPE MemoryIndex;

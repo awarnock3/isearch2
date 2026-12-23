@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['vidb_0',['VIDB',['../classVIDB.html',1,'']]],
-  ['vlist_1',['VLIST',['../classVLIST.html',1,'']]]
+  ['usmarc_0',['USMARC',['../classUSMARC.html',1,'']]],
+  ['uspat_1',['USPAT',['../classUSPAT.html',1,'']]]
 ];

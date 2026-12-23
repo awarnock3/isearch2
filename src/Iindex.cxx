@@ -414,7 +414,8 @@ static bool
 IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
-    "-r", "-V", "-debug", "-erase", "-syn", "-h", "--help", NULL
+    "-r", "-V", "-debug", "-erase", "-syn", "-engine",
+    "-diacritics", "-language", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -434,6 +435,13 @@ PrintUsage() {
     fprintf(stderr,"-V  # Print the version number.\n");
     fprintf(stderr,"-m (X)  # Load (X) megabytes of data at a time for indexing\n");
     fprintf(stderr,"        # (default=32). More is used if a single record needs it.\n");
+    fprintf(stderr,"-engine (X)  # Make the database for search engine (X):\n");
+    fprintf(stderr,"        # isearch (default) or fts5, which has NEAR.\n");
+    fprintf(stderr,"-diacritics  # With -engine fts5: letters with and without accents are\n");
+    fprintf(stderr,"        # different. By default a word is found with or without them.\n");
+    fprintf(stderr,"-language (X)  # The language of the documents: de, en (default), fr,\n");
+    fprintf(stderr,"        # it or rm, or several, such as de,fr. Searches ignore its most\n");
+    fprintf(stderr,"        # common words.\n");
     fprintf(stderr,"-s (X)  # Treat (X) as a separator for multiple documents within\n");
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
@@ -512,6 +520,8 @@ main(int argc, char** argv) {
   INT x = 0;
   INT LastUsed = 0;
   STRING SynonymFileName;
+  STRING Engine, Language;
+  GDT_BOOLEAN Diacritics=GDT_FALSE;
   GDT_BOOLEAN Synonyms=GDT_FALSE;
 	
   while (x < argc) {
@@ -626,6 +636,36 @@ main(int argc, char** argv) {
       if (Flag.Equals("-erase")) {
 	fprintf(stderr,"Please use Iutil for erasing databases; it is no longer supported in Iindex.\n");
 	RETURN_ZERO;
+      }
+      if (Flag.Equals("-engine")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: No search engine specified after -engine.\n\n");
+	  RETURN_ERROR;
+	}
+	Engine = argv[x];
+	if (!Engine.Equals(EngineIsearch) && !Engine.Equals(EngineFts5)) {
+	  fprintf(stderr,"ERROR: Unknown search engine. It can be %s or %s.\n\n",
+		  EngineIsearch, EngineFts5);
+	  RETURN_ERROR;
+	}
+	LastUsed = x;
+      }
+      if (Flag.Equals("-diacritics")) {
+	Diacritics = GDT_TRUE;
+	LastUsed = x;
+      }
+      if (Flag.Equals("-language")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: No language specified after -language.\n\n");
+	  RETURN_ERROR;
+	}
+	Language = argv[x];
+	if (!INDEX::IsLanguage(Language)) {
+	  fprintf(stderr,"ERROR: Unknown language. It can be de, en, fr, it or rm, or several\n"
+		  "with commas between them.\n\n");
+	  RETURN_ERROR;
+	}
+	LastUsed = x;
       }
       if (Flag.Equals("-syn")) {
         if (++x >= argc) {
@@ -806,6 +846,13 @@ main(int argc, char** argv) {
     RETURN_ZERO;
   }
 	
+  // The database is still untouched here.
+  if (Diacritics && !AppendDb && !Engine.Equals(EngineFts5)) {
+    fprintf(stderr,"ERROR: -diacritics needs -engine %s. With -engine %s, letters with and\n"
+	    "without accents are always different.\n", EngineFts5, EngineIsearch);
+    RETURN_ERROR;
+  }
+
   //	RECLIST reclist;
   //	RECORD record;
   STRING PathName, FileName;
@@ -830,6 +877,12 @@ main(int argc, char** argv) {
     KillFile.Cat(".dbi");
     StrUnlink(KillFile);
 		
+    KillFile = DBName;
+    KillFile.Cat(DbExtFts);
+    StrUnlink(KillFile);
+    KillFile.Cat("-journal");
+    StrUnlink(KillFile);
+
     KillFile = DBName;
     KillFile.Cat(".dfd");
     StrUnlink(KillFile);
@@ -898,7 +951,33 @@ main(int argc, char** argv) {
 
   if (!AppendDb) {
     pdb->KillAll();
+    if (Engine.GetLength() > 0)
+      pdb->SetEngine(Engine, Diacritics);
+    if (Language.GetLength() > 0)
+      pdb->SetLanguage(Language);
   } else {
+    STRING OldEngine;
+    pdb->GetEngine(&OldEngine);
+    if (Engine.GetLength() > 0 && !Engine.Equals(OldEngine)) {
+      fprintf(stderr,"ERROR: The database was made with -engine %s. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n", (const char *)OldEngine);
+      delete pdb;
+      RETURN_ERROR;
+    }
+    STRING OldLanguage;
+    pdb->GetLanguage(&OldLanguage);
+    if (Language.GetLength() > 0 && !Language.Equals(OldLanguage)) {
+      fprintf(stderr,"ERROR: The database was made with -language %s. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n", (const char *)OldLanguage);
+      delete pdb;
+      RETURN_ERROR;
+    }
+    if (Diacritics && !pdb->GetDiacritics()) {
+      fprintf(stderr,"ERROR: The database was made without -diacritics. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n");
+      delete pdb;
+      RETURN_ERROR;
+    }
     if (!pdb->IsDbCompatible()) {
       fprintf(stderr,"The specified database is not compatible with this version of Iindex.\n");
       fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");

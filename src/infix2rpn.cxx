@@ -49,14 +49,12 @@ Author:
 #include <string.h>
 
 #include "infix2rpn.hxx"
+#include "operator.hxx"
 
 
-INFIX2RPN::INFIX2RPN() : TermsWithNoOps(0) {
-  // BUGFIX #1: TermsWithNoOps used to be left uninitialized by this
-  // constructor (the other two indirectly initialize it via Parse()'s
-  // `TermsWithNoOps = 0;`, but this one never calls Parse()) -- calling
-  // InputParsedOK() before ever calling Parse() would read garbage.
-  // See docs/BUG_CATALOG.md#srcinfix2rpncxx.
+// BUGFIX #1 (docs/BUG_CATALOG.md#srcinfix2rpncxx): this left the result of
+// InputParsedOK() uninitialized.
+INFIX2RPN::INFIX2RPN() : ParsedOK(GDT_FALSE) {
   strcpy(DefaultOp,"AND");
 }
 
@@ -81,119 +79,151 @@ INFIX2RPN::INFIX2RPN(const STRING &StrInput, STRING *StrOutput,
 }
 
 
+// The standard name of an operator, or "" if Token is something else.
+static STRING
+OperatorName(const STRING &Token) {
+  if ( (Token ^= "AND") || (Token == "&&") )
+    return "AND";
+  if ( (Token ^= "OR") || (Token == "||") )
+    return "OR";
+  if ( (Token ^= "ANDNOT") || (Token == "&!") )
+    return "ANDNOT";
+  if (OPERATOR::IsNear(Token))
+    return Token;	// it may have a distance: near/5
+  return "";
+}
+
+
+// Moves the operators since the last "(" from Stack to Output.
+static void
+PopOperators(STRSTACK *Stack, STRING *Output) {
+  STRING Op;
+  while (Stack->Examine(&Op) && Op != "(") {
+    Stack->Pop(&Op);
+    *Output += " ";
+    *Output += Op;
+  }
+}
+
+
+// BUGFIX #3 (docs/BUG_CATALOG.md#srcinfix2rpncxx): written again. The only
+// check was that there was one operator less than there were terms, and there
+// was no operator between a term and a "(": "a (b or c)" was (a AND b) OR c.
 void 
 INFIX2RPN::Parse(const STRING &StrInput, STRING *StrOutput) {
-
-  STRSTACK TheStack;
-  STRSTACK OperandStack;
-  TOKENGEN *TokenList;
-  STRING token, TmpVal;
-
-  TokenList = new TOKENGEN(StrInput);
+  TOKENGEN Tokens(StrInput);
+  STRSTACK Stack;		// operators and "(" that wait for their turn
+  STRING   Token, Last, Output, Error, Name, Tmp;
+  GDT_BOOLEAN WantOperand = GDT_TRUE;
+  INT      Depth = 0;		// of parentheses
 
   *StrOutput = "";
-  TermsWithNoOps = 0;
-  GDT_BOOLEAN LastTokenWasTerm = GDT_FALSE; 
+  ErrorMessage = "";
+  ParsedOK = GDT_FALSE;
 
-  INT Size = TokenList->GetTotalEntries();
-  for (INT i = 1; i <= Size; i++) {
-    TokenList->GetEntry(i, &token);
+  const INT Size = Tokens.GetTotalEntries();
+  for (INT i = 1; i <= Size; i++, Last = Token) {
+    Tokens.GetEntry(i, &Token);
+    Name = OperatorName(Token);
 
-    if (token == "(") {
-      TheStack.Push("(");
-      //			cerr << "Found a paren in Parse" << endl;
-    }
-    else if (token == ")") {
-      TmpVal = "";
-      while (TheStack.Examine(&TmpVal) && TmpVal != "(") {
-	TheStack.Pop(&TmpVal);
-	*StrOutput +=  TmpVal;
-	*StrOutput += " ";
-	TermsWithNoOps--;
-      }
-      TheStack.Pop(&TmpVal); //get rid of left paren
-    }
-    else if ( (token ^= "AND") || (token == "&&") ) {
-      LastTokenWasTerm = GDT_FALSE;
-      ProcessOp(BoolAND, &TheStack, StrOutput);
-    }
-    else if ( (token ^= "OR") || (token == "||") ) {
-      LastTokenWasTerm = GDT_FALSE;
-      ProcessOp(BoolOR, &TheStack, StrOutput);
-    }
-    else if ( (token ^= "ANDNOT") || (token == "&!") ) {
-      LastTokenWasTerm = GDT_FALSE;
-      ProcessOp(BoolNOT, &TheStack, StrOutput);
-    }
-    else if ( token ^= "NEAR" ) {
-      LastTokenWasTerm = GDT_FALSE;
-      ProcessOp(ProxNEAR, &TheStack, StrOutput);
-    }
-#ifdef UNARYNOT
-    else if ( (token ^= "NOT") || (token ^= "!") ) {
-      ProcessOp(UnNOT, &TheStack, StrOutput);
-    }
-#endif
-    else {
-      if (!LastTokenWasTerm) {
-	*StrOutput += token;
-	*StrOutput += " ";
-
-	//	cout << "Term=" << *StrOutput << "<BR>";
-
-	OperandStack.Push(token);
-	TermsWithNoOps++;
-	LastTokenWasTerm = GDT_TRUE;
-      }
-      else {
-	/*
-	//two terms in a row is invalid in infix.
-	//so we set TermsWithNoOps impossibly high and bail.
-	TermsWithNoOps = 6969;
-	STRING Error, TmpOper;
-	Error = "Two operands: ";
-	OperandStack.Pop(&TmpOper);
-	Error +=  TmpOper;
-	Error += ", ";
-	Error += token;
-	Error += ", without an operator";
+    if (Name != "") {
+      if (WantOperand) {
+	Error = "There must be a word before \"";
+	Error += Token;
+	Error += "\".";
 	RegisterError(Error);
-	break;
-	*/
-	// Two terms in a row - apply a default Boolean
-	LastTokenWasTerm = GDT_FALSE;
-	ProcessOp(DEFAULT, &TheStack, StrOutput);
-	*StrOutput += token;
-	*StrOutput += " ";
-
-	//	cout << "Term=" << *StrOutput << "<BR>";
-
-	OperandStack.Push(token);
-	TermsWithNoOps++;
-	LastTokenWasTerm = GDT_TRUE;
+	return;
       }
+      PopOperators(&Stack, &Output);
+      Stack.Push(Name);
+      WantOperand = GDT_TRUE;
+      continue;
     }
-  }
-  delete TokenList;
-  TmpVal = "";
-  while (! TheStack.IsEmpty()) {
-    TheStack.Pop(&TmpVal);
-    TermsWithNoOps--;
-    *StrOutput += TmpVal;
-    if (!TheStack.IsEmpty())
-      *StrOutput += " ";
+
+    if (Token == ")") {
+      if (Depth == 0) {
+	RegisterError("There is a \")\" without a \"(\".");
+	return;
+      }
+      if (WantOperand) {
+	Error = "There must be a word between \"";
+	Error += Last;
+	Error += "\" and \")\".";
+	RegisterError(Error);
+	return;
+      }
+      PopOperators(&Stack, &Output);
+      Stack.Pop(&Tmp);		// the "("
+      Depth--;
+      continue;
+    }
+
+    // "a and not b" looked for the word "not".
+    if ( (Token ^= "NOT") && OperatorName(Last) == "AND" ) {
+      Stack.Pop(&Tmp);
+      Stack.Push("ANDNOT");
+      continue;
+    }
+
+    if (Token == "!") {
+      RegisterError("For \"but not\", write andnot. "
+		    "Put other text with a \"!\" in quotes.");
+      return;
+    }
+    if (Last == ")" && Token.GetChr(1) == ':') {
+      RegisterError("A weight goes with one word or phrase, "
+		    "not with parentheses.");
+      return;
+    }
+
+    if (!WantOperand) {
+      // Two operands in a row
+      PopOperators(&Stack, &Output);
+      Stack.Push(DefaultOp);
+    }
+    if (Token == "(") {
+      Stack.Push("(");
+      Depth++;
+      WantOperand = GDT_TRUE;
+      continue;
+    }
+    if (Token.GetChr(Token.GetLength()) == '/') {
+      Error = "There must be a word or a phrase right after \"";
+      Error += Token;
+      Error += "\".";
+      RegisterError(Error);
+      return;
+    }
+    if (Output != "")
+      Output += " ";
+    Output += Token;
+    WantOperand = GDT_FALSE;
   }
 
-  //  cout << "QueryTerm=" << *StrOutput << "<BR>";
-
+  if (Size == 0) {
+    RegisterError("The query is empty.");
+    return;
+  }
+  if (WantOperand) {
+    Error = "There must be a word after \"";
+    Error += Last;
+    Error += "\".";
+    RegisterError(Error);
+    return;
+  }
+  if (Depth > 0) {
+    RegisterError("There is a \"(\" without a \")\".");
+    return;
+  }
+  PopOperators(&Stack, &Output);
+  *StrOutput = Output;
+  ParsedOK = GDT_TRUE;
 }
 
 
 GDT_BOOLEAN 
 INFIX2RPN::InputParsedOK(void) {
-  //with no unary not or other weird operators, 
-  //you should have n-1 operators for n terms
-  return (TermsWithNoOps==1?GDT_TRUE:GDT_FALSE);
+  return ParsedOK;
 }
 
 
@@ -228,77 +258,4 @@ void
 INFIX2RPN::GetDefaultOp(CHR *Op) {
   strcpy(Op,DefaultOp);
   return;
-}
-
-
-// Private methods
-void 
-INFIX2RPN::ProcessOp(const operators op, STRSTACK *TheStack,  
-		     STRING *result) {
-  STRING TmpVal = "";
-#ifdef UNARYNOT
-  //I'll need a special treatment for TermsWithNoOps for unarynot (if ever 
-  // implemented).
-  if (op != BoolNOT) {
-#endif
-    while ( (TheStack->Examine(&TmpVal)) && (TmpVal != "(") ) {
-      TheStack->Pop(&TmpVal);
-      *result += StandardizeOpName(TmpVal);
-      *result += " ";
-      TermsWithNoOps--;
-    }
-#ifdef UNARYNOT 
-  }
-#endif
-  TheStack->Push(op2string(op));
-}
-
-
-//standardizes the various possible representations of
-//the various operators.
-const CHR *
-INFIX2RPN::StandardizeOpName(const STRING op) {
-  if ( (op ^= "AND") || (op == "&&") )
-    return "AND";
-  else if ( (op ^= "OR") || (op == "||") )
-    return "OR";
-  else if ( (op ^= "ANDNOT") || (op == "&!") )
-    return "ANDNOT";
-  else if ( op ^= "NEAR" )
-    return "NEAR";
-#ifdef UNARYNOT
-  else if ( (op ^= "NOT") || (op == "!") )
-    return "NOT";
-#endif
-  else
-    return "";
-}
-
-
-//converts the internal operator token name to a standard string
-const CHR *
-INFIX2RPN::op2string(const operators op) {
-  switch(op) {
-  case LeftParen:
-  case NOP:
-    //shouldn't happen, but makes gcc -WALL happy.
-    cerr << "LeftParen || NOP?" << endl;
-    break;
-  case BoolOR:
-    return "OR";
-  case BoolAND:
-    return "AND";
-  case BoolNOT:
-    return "ANDNOT";
-  case ProxNEAR:
-    return "NEAR";
-#ifdef UNARYNOT
-  case UnNOT:
-    return "NOT";
-#endif
-  case DEFAULT:
-    return DefaultOp;
-  }
-  //        return NULL;
-  return "";
 }

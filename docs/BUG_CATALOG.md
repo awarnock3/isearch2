@@ -3461,6 +3461,39 @@ Items 7 and 8 are covered by checks in `integration_tests.sh`.
     were wrong, all of this kind. Fixed by allowing the first position, and
     the last one. `BUGFIX #13` in source. This needs no new index.
 
+12. **A search for all words finds nothing if one of them is very common** --
+    `Isearch -and the patent` had an empty result, since stop words are not
+    in the index and "the" was taken for a word that no document has. Fixed
+    by leaving such a term out of an "and", and so also a phrase of stop words
+    only. In "or" and "andnot" it made no difference and still makes none.
+    `INDEX::IsTooCommon()` and `IRSET::IsIgnored()`; `BUGFIX #14` in source.
+    Covered by `integration_tests.sh`. This needs no new index.
+
+13. **Every search leaked a part of its query** -- `INDEX::Search()` takes
+    the operators and terms off the stack and never freed them, a few hundred
+    bytes for each search. Confirmed with AddressSanitizer's leak check on the
+    MCP server's tests. It costs nothing in a program that ends after one
+    search. Fixed with `delete OpPtr` in the three places where one is done
+    with; `BUGFIX #15` in source.
+
+14. **A phrase that begins with a common word also matches the end of another
+    word** -- `"on service"` found "informati*on service*", and `"he text"`
+    found "the text". The search looks up `service` and then compares the text
+    before it with "on ", but not what is before that. Found by comparing
+    1,350 random searches with those of the FTS5 engine. Fixed by looking at
+    one more character. `BUGFIX #16` in source; covered by
+    `integration_tests.sh`. This needs no new index.
+
+15. **A word with punctuation after it is not found** -- `patent, trademark`
+    found only the documents with "trademark", and `patent.`, `"patent
+    office,"` and `'patent'` found nothing. Punctuation in a term is looked
+    for as a space, and what follows a term must not be a letter or a digit,
+    so `patent,` was only found before two spaces or the like. This is what
+    happens with any text that is pasted into a search form. Fixed by leaving
+    out what is not a letter or a digit at both ends of a term. The FTS5
+    engine did not have this fault. `BUGFIX #17` in source; covered by
+    `integration_tests.sh`. **This changes search results**: more is found.
+
 Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
 phrases with `grep` and compares, and item 9 also by a unit test.
 
@@ -3683,6 +3716,32 @@ inserted between two adjacent terms with no explicit operator.
    ASan-catchable case — reading an uninitialized `INT` isn't something
    `-fsanitize=address,undefined` flags without MemorySanitizer, which
    this tree doesn't build with).
+
+3. **A query with a parenthesis after a word was read wrongly** (most severe
+   finding in this file) -- with no operator before the `(`, `Parse()` put
+   none there. `patent (neural or fuzzy)` became `patent neural AND fuzzy
+   OR`, which is `(patent and neural) or fuzzy`, and
+   `(a or b) (c or d)` became `((a or b) and c) or d`. Two words without an
+   operator, and a word after a `)`, were right.
+
+   There was no real check of the query either: only that there was one
+   operator less than there were terms. So `(a or) b` and `a ()` were
+   accepted, `title/(a or b)` looked for an empty word in the title, and
+   `a and not b` looked for the word "not", which is a common word that
+   searches ignore, so that it found the documents *with* b. What was
+   refused got the message "Unable to parse".
+
+   `Parse()` is written again, with the same reading from left to right. It
+   knows at each place whether a word or an operator can come next. `and not`
+   is now `andnot`, and every error has a message that says what is wrong,
+   which `Isearch`, `zsearch`, the search API and `isearch`'s JSON output
+   show. **This changes search results** for queries with a parenthesis
+   after a word, and queries that are not complete are refused. `BUGFIX #3`
+   in source. Covered by three tests in `tests/src/test_infix2rpn.cxx` and by
+   `integration_tests.sh`; also compared with a separate evaluation in Python
+   on 1,000 random queries with up to three levels of parentheses.
+
+The note that follows is about the old `Parse()`:
 
 Not otherwise pursued: `Parse()`'s `")"`/`ProcessOp()`'s "pop until
 left-paren" loops don't distinguish "found `(`" from "stack ran empty
@@ -4136,6 +4195,12 @@ the new one.
    document types had. No document type that is built today makes such a
    field.
 
+6. **`-rpn` accepted queries that are not complete** -- `Isearch -rpn patent
+   or` and `Isearch -rpn patent office` gave some result, or none, without an
+   error; the search API with `rpn` too. `CheckQuery()` now counts the words
+   and operators, and says what is missing. `BUGFIX #6` in source; covered by
+   `integration_tests.sh`.
+
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
 "rebuilding a database", "index parts" and "read-only databases" sections of
@@ -4242,6 +4307,14 @@ category of this batch's non-index-parser files.
    `BUGFIX #4` in source. Re-verified `vidb.cxx` still compiles clean
    under `-Wall -Wextra` via direct `g++ -c`; full engine + CGI rebuild
    and a direct `isrch_api` invocation confirmed the corrected output.
+
+5. **A search of several databases together leaked their results** --
+   `Search()` and `AndSearch()` add the results of the second and later
+   databases to those of the first, which copies them, and never freed the
+   originals. AddressSanitizer reported 32 KB for a search with two hits in
+   two databases. Fixed by deleting them after the copy. `BUGFIX #5` in
+   source; found and confirmed with the checks of `.vdb` databases in
+   `integration_tests.sh`.
 
 **Not otherwise pursued:** `c_inconsistent_doctypes` is set to
 `GDT_FALSE` once in `Initialize()` and never set `GDT_TRUE` anywhere,
@@ -8189,12 +8262,15 @@ test tree; 837 test cases, 3080 assertions, unchanged).
    dropped the operator and both terms, so every query with `near` found
    nothing, as if there were no such documents. It has done so in every
    version we could test. The programs now ask
-   `SQUERY::UsesOperator(OperatorNear)` and print an error: `Isearch` (exit
-   status 1), `zsearch` (`BUGFIX #3` there), `isrch_html` (`#5`), `isrch_srch`
-   (`#6`) and the API (`#3` in `api_search.cxx`, status 422). `NEAR` itself is
-   planned with the FTS5 backend, which has it; see
-   [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source; tests in
-   `tests/src/test_squery.cxx` and `integration_tests.sh`.
+   `CheckQuery()` of the database before they search, and print its error:
+   `Isearch` (exit status 1), `zsearch` (`BUGFIX #3` there), `isrch_html`
+   (`#5`), `isrch_srch` (`#6`) and the API (`#3` in `api_search.cxx`, status
+   422). Databases made with `Iindex -engine fts5` have a `NEAR` that works;
+   see [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source;
+   tests in `integration_tests.sh`.
+4. **`-json` was not valid for documents in ISO 8859-1** -- see `#2` of
+   [`api_response.cxx`](#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx).
+   `BUGFIX #4` in source.
 
 The usage text no longer lists `-RECT`, which never existed (see the note
 above).
@@ -8919,6 +8995,16 @@ phrases (numbered on from the four above, which are in the same file):
    stop words, which `and` and `or` both are, still finds nothing, as they
    are not in the index. To search in a field, put its name before the
    quotes: `"TITLE/neural network"` no longer does that.
+
+8. **Anything after a colon was taken for a weight** -- `re:invent` looked for
+   `re` with the weight "invent", which is 0, and `wheel:invent` found every
+   document with "wheel". And a phrase could not have a negative weight,
+   though a word could: `"patent office":-1` kept its quotes and found
+   nothing with the default engine. Only a whole number is a weight now, for
+   words and phrases alike. `BUGFIX #8` in source.
+
+`SetTerm()` and `SetRpnTerm()` each had a copy of the code that reads a term,
+which is why items 5 to 7 had to be fixed twice. Both now call `ParseTerm()`.
 
 Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
 empty term, such as `""`: they looked at the character before its start.
@@ -10095,6 +10181,9 @@ live repro above instead. `make tests`/`make tests-asan` unaffected
    which is another program. Confirmed by following one. `PageLink()` now
    repeats the request with another `START`, URL-encoded. `BUGFIX #7` in
    source.
+8. **The JSON was not valid for documents in ISO 8859-1** -- see `#2` of
+   [`api_response.cxx`](#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx).
+   `BUGFIX #8` in source.
 
 ## Isearch-cgi/search_form.cxx
 
@@ -10300,6 +10389,18 @@ true) plus extended the existing default-construction test to check
 the three new fields' defaults. `make tests`/`make tests-asan`: 808
 test cases, 3006 assertions, clean (up from 806/2999).
 
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+2. **The JSON was not valid for documents in ISO 8859-1** -- their bytes were
+   sent as they are, under a header that says UTF-8. JSON has to be UTF-8, so a
+   strict reader refuses the whole answer, and others show a replacement sign
+   for every accented letter. Confirmed by reading the answer for a document
+   with "caf\xE9" in Python: `UnicodeDecodeError`. The same code was in
+   `src/Isearch.cxx` (`-json`, `BUGFIX #4` there) and `isrch_srch.cxx` (`#8`).
+   All three now use `JsonQuoted()` in `src/common.cxx`, which takes bytes that
+   are not UTF-8 for Windows-1252. `BUGFIX #2` in source; test in
+   `test_api_response.cxx`.
+
 ## Isearch-cgi/api_request.hxx, Isearch-cgi/api_request.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -10485,6 +10586,20 @@ clean.
 `doc_type_option=` can now be repeated, as the OpenAPI file says; only
 `doc_type_option_1` and so on were read. Tests in
 `tests/Isearch-cgi/test_api_request.cxx`.
+
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+7. **Words with letters outside ISO 8859-1 were refused in JSON** -- the fix #2
+   above turned `\u00e9` into one ISO 8859-1 byte and failed for anything above
+   `\u00ff`. Many programs write all letters but the English ones that way,
+   among them Python's `json` and so our own MCP server: a search for "œuvre"
+   got status 400, "q must be a string". And `\u00e9` was not the same as "é"
+   written out, so in a UTF-8 document the default search engine did not find
+   it. Found when an AI agent searched for "œuvre". Now every escape becomes
+   UTF-8, with `ReadJsonEscape()` in `src/common.cxx`, also for characters
+   above `\uffff`, which come in two halves. With the default engine, a word
+   with accents in an ISO 8859-1 document has to be sent as ISO 8859-1 in a GET
+   request; the FTS5 engine finds it either way. `BUGFIX #7` in source.
 
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
@@ -10758,6 +10873,11 @@ instead of `422` proves the RPN query was accepted). `make tests`/
    every type of search. `BUGFIX #2` in source.
 3. **`near` returned an empty list** -- now status 422, "The operator near is
    not supported." `BUGFIX #3` in source.
+4. **A `term` that is an operator or has a parenthesis broke the query** --
+   the entries of `terms` are joined into one query, so with
+   `term=not&term=whale` or a term such as `f(x)` they became part of its
+   syntax, and the answer was "unparseable". A single word like that is now
+   put in quotes. `BUGFIX #4` in source; covered by `integration_tests.sh`.
 
 `synonyms` and `doc_type_options` were read and then not used; now they are.
 Tests in `tests/Isearch-cgi/test_api_search.cxx` and `integration_tests.sh`.
@@ -11030,6 +11150,12 @@ answer; they now check that the record comes back.
 The POST check with several terms sent plain strings, where the user guide
 asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
 
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+4. **Letters outside ISO 8859-1 disappeared from a JSON request** -- see `#7`
+   of [`api_request.cxx`](#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx).
+   `BUGFIX #4` in source.
+
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 
 1. **`make clean` calls itself without end when `Isearch-tui/` is not
@@ -11096,6 +11222,16 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
    summary: `make tests` returned 0. Fixed by keeping the test program's
    own exit status: both targets now end with `TESTS FAILED` and an error.
    The output is shown when the tests end, no longer line by line.
+
+7. **An update that adds a source file does not link** -- `dtconf` makes
+   `src/Makefile` out of `src/Makefile.000`, but only when `dtconf` or
+   `dtconf.inf` had changed. In a checkout that was built before,
+   `./configure && make` therefore went on with the old list of files:
+   a new object was not compiled, and `Iindex` and `Isearch` failed with
+   "undefined reference". Confirmed by adding a file to
+   `src/Makefile.000.in` in a built checkout. Everyone who updates to the
+   version with `ftsindex.cxx` would have met it. Fixed by making
+   `src/Makefile.000` a prerequisite in `doctype/Makefile`.
 
 Checked on Linux with GNU make: `make clean` before `./configure`; a
 `make -j3` build from clean; `make install` with no `Isearch-tui/`; a

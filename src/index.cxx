@@ -48,6 +48,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #include <algorithm>
 #include <memory>
+#include <sstream>
+#include <string>
 #include <vector>
 #include <stdlib.h>
 #include <stdio.h>
@@ -61,6 +63,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "strlist.hxx"
 #include "common.hxx"
 #include "sw.hxx"
+#include "language.hxx"
 #include "soundex.hxx"
 #include "nfield.hxx"
 #include "nlist.hxx"
@@ -663,6 +666,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   INT FirstRecord = 1;
   INT CurrentRecord;
   INT MemoryIndexLength;
+  INT WordCount;		// for the message; they need not stay in MemoryIndex
   PFILE DataFp = nullptr;
   RECORD record;
   STRING s, DataFileName, OldDataFileName;
@@ -693,6 +697,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
     Error = 0;
     MemoryDataLength = 0;
     MemoryIndexLength = 0;
+    WordCount = 0;
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
     Breaks.clear();
@@ -801,6 +806,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
+	  KeepText(MemoryData + MemoryDataLength, (INT)DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -897,6 +903,14 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    break;
 	  }
 
+	  WordCount += GpListSize;
+	  GpListSize = AddText(record, mdtrec.GetGlobalFileStart() +
+			       mdtrec.GetLocalRecordStart(),
+			       MemoryData + MemoryDataLength,
+			       (INT)DataFileSize,
+			       MemoryIndex + MemoryIndexLength, GpListSize,
+			       MemoryDataLength);
+
 	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
 	    Breaks.push_back(LastEnd);
 	  MemoryDataLength += DataFileSize;
@@ -920,8 +934,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
       }
     } while (RecordFlag == "#");
     if (Error == 0) {
-      Parent->IndexingStatus(IndexingStatusIndexing, 0,
-			     MemoryIndexLength);
+      Parent->IndexingStatus(IndexingStatusIndexing, 0, WordCount);
       MemoryData[MemoryDataLength] = '\0';
       if (NextInFile >= 0)
 	Breaks.push_back(LastEnd);
@@ -1186,9 +1199,9 @@ INDEX::GetFilePointer(const GPTYPE gp) const {
 // and a binary search took 9 string comparisons each time.
 struct STOPHASH {
   enum { Size = 1024 };
-  INT4 First[Size];		// index in stoplist, or -1
-  INT4 Next[StopWordSize];	// the next one with the same hash, or -1
-  INT4 Length[StopWordSize];
+  std::vector<std::string> Words;
+  INT4 First[Size];		// index in Words, or -1
+  std::vector<INT4> Next;	// the next one with the same hash, or -1
   INT4 MaxLength;
 
   // "| 0x20" makes upper and lower case letters hash alike.
@@ -1199,24 +1212,71 @@ struct STOPHASH {
     return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
   }
 
-  STOPHASH() : MaxLength(0) {
-    INT x;
-    for (x=0; x<Size; x++)
-      First[x] = -1;
-    for (x=StopWordSize-1; x>=0; x--) {
-      Length[x] = (INT4)strlen(stoplist[x]);
-      if (Length[x] > MaxLength)
-	MaxLength = Length[x];
-      const INT h = Hash(stoplist[x], Length[x]);
+  // Languages is as INDEX::SetLanguage() wants it.
+  explicit STOPHASH(const std::string& Languages) : MaxLength(0) {
+    std::istringstream Codes(Languages);
+    std::string Code, Word;
+    for (char c = '0'; c <= '9'; c++) Words.push_back(std::string(1, c));
+    for (char c = 'a'; c <= 'z'; c++) Words.push_back(std::string(1, c));
+    while (std::getline(Codes, Code, ',')) {
+      if (Code == "en")
+	Words.insert(Words.end(), stoplist, stoplist + StopWordSize);
+      for (const auto& Language : LanguageWords) {
+	std::istringstream List(Code == Language.Code ? Language.Words : "");
+	while (List >> Word)
+	  Words.push_back(Word);
+      }
+    }
+    std::fill(First, First + Size, -1);
+    Next.resize(Words.size());
+    for (size_t x = 0; x < Words.size(); x++) {
+      const INT Length = (INT)Words[x].size();
+      MaxLength = std::max(MaxLength, (INT4)Length);
+      const INT h = Hash((const CHR*)Words[x].c_str(), Length);
       Next[x] = First[h];
-      First[h] = x;
+      First[h] = (INT4)x;
     }
   }
 };
 
 
+static const STOPHASH& EnglishStopWords() {
+  static const STOPHASH Stop("en");
+  return Stop;
+}
+
+
+// TRUE for one or more codes of languages that Isearch has a list of common
+// words for, such as "en" or "de,fr,it,rm".
+GDT_BOOLEAN
+INDEX::IsLanguage(const STRING& Languages) {
+  std::istringstream Codes((const char*)Languages);
+  std::string Code;
+  INT Count = 0;
+  while (std::getline(Codes, Code, ',')) {
+    bool Known = (Code == "en");
+    for (const auto& Language : LanguageWords)
+      Known = Known || (Code == Language.Code);
+    if (!Known)
+      return GDT_FALSE;
+    Count++;
+  }
+  return (Count > 0) ? GDT_TRUE : GDT_FALSE;
+}
+
+
+GDT_BOOLEAN
+INDEX::SetLanguage(const STRING& Languages) {
+  if (!IsLanguage(Languages))
+    return GDT_FALSE;
+  StopWords = std::make_shared<const STOPHASH>((const char*)Languages);
+  return GDT_TRUE;
+}
+
+
 // Looks up the alphanumeric word starting at WordStart (at most
-// WordMaximum bytes) in stoplist[] (see sw.hxx, StopWordSize entries),
+// WordMaximum bytes) in the lists of the database's languages (see sw.hxx,
+// language.hxx and SetLanguage()),
 // case-insensitively. Returns 1 if it's a stop
 // word, 0 otherwise. Called via IDB::IsStopWord() -> MainIndex-
 // >IsStopWord() from every DOCTYPE parser during real indexing.
@@ -1230,7 +1290,7 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   // word as NOT a stop word. Stop-word filtering was completely
   // disabled for any real index built through IDB. See
   // docs/BUG_CATALOG.md#srcindexcxx.
-  static const STOPHASH Stop;
+  const STOPHASH& Stop = StopWords ? *StopWords : EnglishStopWords();
   const CHARTABLE& Chars = CharTable();
   INT WordLength = 0;
   // Most words are longer than any stop word: no need to find their end.
@@ -1244,11 +1304,42 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   INT x;
   for (x = Stop.First[STOPHASH::Hash(WordStart, WordLength)]; x >= 0;
        x = Stop.Next[x]) {
-    if (Stop.Length[x] == WordLength &&
-	StrNCaseCmp(WordStart, stoplist[x], WordLength) == 0)
+    if ((INT)Stop.Words[x].size() == WordLength &&
+	StrNCaseCmp(WordStart, (const CHR*)Stop.Words[x].c_str(), WordLength) == 0)
       return 1;
   }
   return 0;
+}
+
+// True if Term, a word or a phrase, has nothing in it that is indexed: only
+// stop words and punctuation. "the*" is not such a term, since it stands for
+// "theory" too.
+GDT_BOOLEAN
+INDEX::IsTooCommon(const STRING& Term) const {
+  const CHARTABLE& Chars = CharTable();
+  CHR *Text = Term.NewCString();
+  const INT Length = Term.GetLength();
+  GDT_BOOLEAN Common = (Length > 0);
+  INT x = 0;
+  // FTSINDEX makes one term of "a near/5 b", with the 5 in front.
+  if (Length > 0 && Text[0] == '\002')
+    while (x < Length && Text[x] != '\001')
+      x++;
+  while (Common && x < Length) {
+    if (!Chars.Alnum[(UCHR)Text[x]]) {
+      // "a*" is about other words than "a".
+      if (Text[x] == '*' && (x + 1 == Length || Text[x+1] == '\001'))
+	Common = GDT_FALSE;
+      x++;
+      continue;
+    }
+    if (!IsStopWord(Text + x, Length - x))
+      Common = GDT_FALSE;
+    while (x < Length && Chars.Alnum[(UCHR)Text[x]])
+      x++;
+  }
+  delete [] Text;
+  return Common;
 }
 
 
@@ -1470,6 +1561,27 @@ INDEX::RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const
 }
 
 
+// The sorted word index has no "near": it kept no distances, and dropped the
+// operator and both terms.
+GDT_BOOLEAN
+INDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
+  OPSTACK Copy;
+  Copy = *Stack;
+  POPOBJ Op;
+  GDT_BOOLEAN Ok = GDT_TRUE;
+  while (Copy >> Op) {
+    if (Op->GetOpType() == TypeOperator &&
+	Op->GetOperatorType() == OperatorNear)
+      Ok = GDT_FALSE;
+    delete Op;
+  }
+  if (!Ok)
+    *Error = "This database has no NEAR. Use AND, or a phrase in quotes, or "
+      "index the documents again with -engine fts5.";
+  return Ok;
+}
+
+
 // Evaluates a parsed SQUERY by walking its RPN OPSTACK: operand nodes
 // are dispatched to the appropriate *Search() method for their term
 // type (text/numeric/date/soundex) to produce an IRSET, and operator
@@ -1483,6 +1595,12 @@ INDEX::Search(const SQUERY& SearchQuery)
   OPSTACK Stack;
   SearchQuery.GetOpstack(&Stack);
   Stack.Reverse();
+  STRING Error;
+  if (!PrepareQuery(&Stack, &Error)) {
+    // Programs ask VIDB::CheckQuery() first and do not get here.
+    fprintf(stderr, "ERROR: %s\n", (const char*)Error);
+    return new IRSET(Parent);
+  }
   // Pop OPOBJs, converting OPERANDs to result sets, and
   // executing OPERATORs
   OPSTACK TempStack;
@@ -1500,12 +1618,28 @@ INDEX::Search(const SQUERY& SearchQuery)
     if (OpPtr->GetOpType() == TypeOperator) {
       TempStack >> Op1;
       TempStack >> Op2;
+      // Words are missing, as in "Isearch -rpn patent or".
+      if (!Op1) Op1 = new IRSET(Parent);
+      if (!Op2) Op2 = new IRSET(Parent);
+      // Everything on TempStack is a result set.
+      const GDT_BOOLEAN Ignore1 = ((PIRSET)Op1)->IsIgnored();
+      const GDT_BOOLEAN Ignore2 = ((PIRSET)Op2)->IsIgnored();
       if (OpPtr->GetOperatorType() == OperatorOr) {
 	Op1->Or(*Op2);
+	((PIRSET)Op1)->SetIgnored(Ignore1 && Ignore2);
 	Stack << Op1;
       }
       if (OpPtr->GetOperatorType() == OperatorAnd) {
-	Op1->And(*Op2);
+	// BUGFIX #14 (docs/BUG_CATALOG.md#srcindexcxx): "the" is in no
+	// document as far as the index knows, so "the and patent" found
+	// nothing. Leave such a word out.
+	if (Ignore1) {
+	  POPOBJ Swap = Op1;
+	  Op1 = Op2;
+	  Op2 = Swap;
+	} else if (!Ignore2) {
+	  Op1->And(*Op2);
+	}
 	Stack << Op1;
       }
       if (OpPtr->GetOperatorType() == OperatorAndNot) {
@@ -1519,10 +1653,16 @@ INDEX::Search(const SQUERY& SearchQuery)
         TempStack >> Op2;
 #endif
 	Op1->AndNot(*Op2);
+	// The mark of "the" in "patent andnot the" is not for the result.
+	((PIRSET)Op1)->SetIgnored(GDT_FALSE);
 	Stack << Op1;
       }
       // delete Op1;
       delete Op2;
+      // BUGFIX #15 (docs/BUG_CATALOG.md#srcindexcxx): the operators and
+      // terms of the query were never freed.
+      delete OpPtr;
+      continue;
     }
     if (OpPtr->GetOpType() == TypeOperand) {
       if (OpPtr->GetOperandType() == TypeRset) {
@@ -1552,6 +1692,7 @@ INDEX::Search(const SQUERY& SearchQuery)
 #endif
 	    NewIrset->AddEntry(Iresult, 1);
 	  }
+	  delete OpPtr;		// BUGFIX #15, as above
 	  return NewIrset;
 	}
 
@@ -1575,6 +1716,8 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	
 	// process for bounding rectangle
+	GDT_BOOLEAN IsText = GDT_FALSE;
+	NewIrset = nullptr;
 	STRINGINDEX x;
 	INT i,tmp;
 	CHR TBuf[256];
@@ -1654,9 +1797,11 @@ INDEX::Search(const SQUERY& SearchQuery)
 	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&So,&W,&E);
 	  NewIrset=BoundingRectangle(N,So,W,E);
 	} else {
+	  IsText = GDT_TRUE;
 	  if(Attrlist.GetValue(Bib1AttributeSet,2,&Relation)==GDT_FALSE)
 	    Relation=3;
-	  NewIrset = TermSearch(Term, FieldName,Relation);
+	  if (!IsTooCommon(Term))
+	    NewIrset = TermSearch(Term, FieldName,Relation);
 	}
 	
 	if (Attrlist.AttrGetTermWeight(&S)) {
@@ -1666,9 +1811,15 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	if (!NewIrset)
 	  NewIrset = new IRSET(Parent);
-	NewIrset->ComputeScores(TermWeight);
+	if (IsText && IsTooCommon(Term))
+	  NewIrset->SetIgnored(GDT_TRUE);
+	if (IsText)
+	  ScoreTerm(NewIrset, TermWeight);
+	else
+	  NewIrset->ComputeScores(TermWeight);
 	TempStack << NewIrset;
 	//delete NewIrset;
+	delete OpPtr;		// BUGFIX #15, as above
       }
     }
   }
@@ -1692,7 +1843,8 @@ INDEX::AndSearch(const SQUERY& SearchQuery) {
     delete OpPtr;
   }
   while (TempStack >> OpPtr) {
-    if (OpPtr->GetOpType() == TypeOperator) {
+    if (OpPtr->GetOpType() == TypeOperator &&
+	OpPtr->GetOperatorType() != OperatorNear) {
       OpPtr->SetOperatorType(OperatorAnd);
     }
     NewStack << *OpPtr;
@@ -1963,6 +2115,14 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
     if ( z == 0 && IsAlnum(Buffer[TermLength]) )
       z = -1;
   }
+  // BUGFIX #16 (docs/BUG_CATALOG.md#srcindexcxx): the words before the first
+  // indexed one of a phrase are found only here, and may be the end of another
+  // word: "on service" was found in "information service".
+  if (z == 0 && Offset < 0) {
+    CHR Before[2];
+    if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]))
+      z = -1;
+  }
 
   //  cout << " returning " << z << endl;
   return z;
@@ -1996,26 +2156,64 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 
 
 
+// Removes what is not a letter or a digit from both ends of Term, unless there
+// is nothing else in it. BUGFIX #17 (docs/BUG_CATALOG.md#srcindexcxx): the
+// comma in "patent, trademark" was looked for as a space with another one, or
+// other punctuation, after it, so that "patent," was found nowhere.
+static void
+TrimPunctuation(STRING *Term) {
+  const CHARTABLE& Chars = CharTable();
+  STRINGINDEX First = 1, Last = Term->GetLength();
+  while (First <= Last && !Chars.Alnum[(UCHR)Term->GetChr(First)])
+    First++;
+  if (First > Last)
+    return;
+  // The * of "paten*" stays.
+  while (Term->GetChr(Last) != '*' && !Chars.Alnum[(UCHR)Term->GetChr(Last)])
+    Last--;
+  Term->EraseAfter(Last);
+  Term->EraseBefore(First);
+}
+
+
 PIRSET 
-INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName, 
+INDEX::TermSearch(const STRING& Query, const STRING& FieldName, 
 		  INT4 Relation) 
 {				// binary search
   
-  STRING FieldType, CheckName;
+  STRING FieldType, CheckName, QueryTerm;
   INT w;
   FILE *fx=nullptr;
   
   Parent->ComposeDbFn(&CheckName, ".num");
   
+  Parent->FieldTypes.GetValue(FieldName,&FieldType);
+  if (FieldType.GetLength() == 0)
+    FieldType = "TEXT";
+  QueryTerm = Query;
+  if (FieldType.CaseEquals("TEXT")) {
+    TrimPunctuation(&QueryTerm);
+    // Say so also if the word is in no document.
+    if (FieldName.GetLength() > 0) {
+      STRING FieldFn;
+      Parent->DfdtGetFileName(FieldName, &FieldFn);
+      fx = Parent->ffopen(FieldFn, "rb");
+      if (!fx) {
+	fprintf(stderr,"Field ");
+	FieldName.Print(stderr);
+	fprintf(stderr," not present in this index.\n");
+	return new IRSET(Parent);
+      }
+      Parent->ffclose(fx);
+    }
+  }
+
   fx=Parent->ffopen(CheckName,"r");
   if(fx){
     Parent->ffclose(fx);
     return(MultiTermSearch(QueryTerm, FieldName, Relation));
   }
   
-  Parent->FieldTypes.GetValue(FieldName,&FieldType);
-  if (FieldType.GetLength() == 0)
-    FieldType = "TEXT";
   if(FieldType!="TEXT"){
     DOUBLE fKey;
     CHR TmpBuf[256];
@@ -2455,11 +2653,9 @@ INDEX::DumpIndex(INT DebugSkip) {
 }
 
 
-void 
-INDEX::WriteCentroid(FILE* fp) 
+void
+INDEX::WriteWords(FILE* fp)
 {
-
-  fprintf(fp, "  <centroid>\n");
 	
   STRING CheckName,TmpIndexFileName;
   FILE *fx=nullptr;
@@ -2571,6 +2767,20 @@ INDEX::WriteCentroid(FILE* fp)
   // output word and frequency
   fprintf(fp, "    <word freq=\"%i\">%s</word>\n",
 	  count, lastWord);
+}
+
+
+void 
+INDEX::WriteCentroid(FILE* fp) 
+{
+
+  fprintf(fp, "  <centroid>\n");
+
+  WriteWords(fp);
+
+  STRING CheckName;
+  FILE *fx=nullptr;
+  CHR buf[256];
 
   // Once the word centroid is written, dump out the numeric centroids
   // The easiest way is to walk through the DFD file, get the field

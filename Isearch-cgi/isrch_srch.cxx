@@ -679,7 +679,9 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       
       if (!Parser.InputParsedOK()) {
 	if (JsonOutput) {
-	  PrintJsonError("The query was unparseable.");
+	  STRING Message;
+	  Parser.GetErrorMessage(&Message);
+	  PrintJsonError(Message);
 	  return -1;
 	}
 	cout << "The Query <i>" << query_str << "</i>\n";
@@ -703,16 +705,6 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   }
 
-  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the search does
-  // not know NEAR, and gave an empty list.
-  if (query.UsesOperator(OperatorNear)) {
-    if (JsonOutput)
-      PrintJsonError("NEAR is not supported.");
-    else
-      cout << "<B>NEAR is not supported. Use AND, or a phrase in quotes.</B>" << endl;
-    return -1;
-  }
-
   // Open database
   DBPathName=DBPath;
   DBRootName=DBName;
@@ -726,6 +718,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   if (pdb->GetTotalRecords() <= 0) {
     cout << "Database " << DBRootName;
     cout << " does not exist or is corrupted\n";
+    return -1;
+  }
+
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(query, &QueryError)) {
+    if (JsonOutput)
+      PrintJsonError(QueryError);
+    else
+      cout << "<B>" << QueryError << "</B>" << endl;
+    delete pdb;
     return -1;
   }
 
@@ -1124,33 +1127,11 @@ void  PutHTMLBodyEnd()
   cout << "</body></html>" << endl;
 }
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the output was not
+// valid for documents that are not in UTF-8.
 void PrintJsonEscaped(const STRING& Value)
 {
-  CHR* Text = Value.NewCString();
-  cout << "\"";
-  for (const unsigned char* p = (const unsigned char*)Text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': cout << "\\\""; break;
-      case '\\': cout << "\\\\"; break;
-      case '\b': cout << "\\b"; break;
-      case '\f': cout << "\\f"; break;
-      case '\n': cout << "\\n"; break;
-      case '\r': cout << "\\r"; break;
-      case '\t': cout << "\\t"; break;
-      default:
-	if (c < 0x20) {
-	  CHR buf[7];
-	  snprintf(buf, sizeof(buf), "\\u%04x", (unsigned int)c);
-	  cout << buf;
-	} else {
-	  cout << (CHR)c;
-	}
-	break;
-    }
-  }
-  cout << "\"";
-  delete [] Text;
+  cout << JsonQuoted(Value);
 }
 
 void PrintJsonError(const CHR* Message)

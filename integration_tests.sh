@@ -226,6 +226,24 @@ assert_contains "$out" "QuickStart.html" "Isearch -infix (infix boolean query)"
 out=$("$ISEARCH" -d "$HTML_DB" -and -t -q isearch tutorial 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -and (AND combination of terms)"
 
+# Words that are too common to be indexed are ignored, and only those.
+expected=$("$ISEARCH" -d "$HTML_DB" -t -q tutorial 2>&1)
+if [ -n "$expected" ] &&
+   [ "$("$ISEARCH" -d "$HTML_DB" -and -t -q the tutorial 2>&1)" = "$expected" ] &&
+   [ "$("$ISEARCH" -d "$HTML_DB" -and -t -q tutorial of the 2>&1)" = "$expected" ] &&
+   [ "$("$ISEARCH" -d "$HTML_DB" -infix -t -q '(the or a) and tutorial' 2>&1)" = "$expected" ] &&
+   [ "$("$ISEARCH" -d "$HTML_DB" -infix -t -q 'tutorial and "of the"' 2>&1)" = "$expected" ]; then
+  pass "Isearch: common words are ignored in a search for all words"
+else
+  fail "Isearch: common words are ignored in a search for all words"
+fi
+if [ -z "$("$ISEARCH" -d "$HTML_DB" -t -q the 2>/dev/null)" ] &&
+   [ -z "$("$ISEARCH" -d "$HTML_DB" -and -t -q zzznosuchword tutorial 2>/dev/null)" ]; then
+  pass "Isearch: a common word alone, or a word that is in no document, finds nothing"
+else
+  fail "Isearch: a common word alone, or a word that is in no document, finds nothing"
+fi
+
 out=$("$ISEARCH" -d "$HTML_DB" -syn "$WORK_DIR/nonexistent_syn.txt" -t -q tutorial 2>&1)
 # Synonym file is optional/absent here; just confirm the flag is accepted
 # without the process crashing outright.
@@ -242,7 +260,7 @@ assert_contains "$out" "IsearchTutorial.html" "Isearch -startdoc/-enddoc (result
 
 out=$("$ISEARCH" -d "$HTML_DB" -t -infix 'tutorial near isearch' 2>&1)
 status=$?
-if [ "$status" -ne 0 ] && printf '%s' "$out" | grep -q "NEAR is not supported"; then
+if [ "$status" -ne 0 ] && printf '%s' "$out" | grep -q "has no NEAR"; then
   pass "Isearch -infix with NEAR: refused, not an empty list"
 else
   fail "Isearch -infix with NEAR: exit $status, $out"
@@ -250,6 +268,17 @@ fi
 
 out=$("$ISEARCH" -d "$HTML_DB" -t -infix '(tutorial and isearch) andnot zzznosuchword' 2>&1 | head -1)
 assert_contains "$out" "100 | " "Isearch: the best result scores 100 after ANDNOT"
+
+for q in 'tutorial and' 'tutorial isearch' 'and tutorial isearch'; do
+  # shellcheck disable=SC2086
+  if out=$("$ISEARCH" -d "$HTML_DB" -t -rpn $q 2>&1); then
+    fail "Isearch -rpn: refused with a message: $q ($out)"
+  else
+    assert_contains "$out" "ERROR: " "Isearch -rpn: refused with a message: $q"
+  fi
+done
+out=$("$ISEARCH" -d "$HTML_DB" -t -infix 'tutorial (isearch or' 2>&1)
+assert_contains "$out" 'INFIX QUERY ERROR: There must be a word after "or".' "Isearch -infix: says what is wrong"
 
 # A database in the current directory: its synonyms used to go to "/".
 mkdir -p "$WORK_DIR/here"
@@ -508,6 +537,13 @@ else
   fail "Isearch: a slash in a quoted phrase is part of the phrase"
 fi
 
+# The end of a word is not a word.
+echo 'An information service has layout and planning.' > "$PARTS_DIR/ends.txt"
+"$IINDEX" -d "$PARTS_DIR/ends" "$PARTS_DIR/ends.txt" >/dev/null 2>&1
+out="$(hits "$PARTS_DIR/ends" '"on service"') $(hits "$PARTS_DIR/ends" '"out and planning"')"
+assert_contains "$out $(hits "$PARTS_DIR/ends" '"an information service"')" "0 0 1" \
+  "Isearch: a phrase does not begin in the middle of a word"
+
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
 "$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1
@@ -529,6 +565,190 @@ if [ "$(echo "$all" | wc -l)" = 4 ] && [ "$page" = "$(echo "$all" | sed -n 2,3p)
   pass "Isearch: page 2-3 of two databases shows the right titles"
 else
   fail "Isearch: page 2-3 of two databases shows the right titles (got: $page)"
+fi
+
+# ---------------------------------------------------------------------------
+# The FTS5 search engine
+# ---------------------------------------------------------------------------
+
+section "Iindex -engine fts5"
+
+"$IINDEX" -d "$DB_DIR/FTStest" -engine fts5 -t HTML "$ROOT_DIR"/testdocs/html/*.html >/dev/null 2>&1	# for the API
+FTS_DIR="$WORK_DIR/fts"
+mkdir -p "$FTS_DIR"
+D="$FTS_DIR/new"
+O="$FTS_DIR/old"
+cat > "$FTS_DIR/1.sgml" <<'EOF'
+<DOC><TITLE>The White Whale</TITLE><BODY>A captain hunts the whale. The patent office is far away.</BODY></DOC>
+EOF
+cat > "$FTS_DIR/2.sgml" <<'EOF'
+<DOC><TITLE>Office rules</TITLE><BODY>A patent for one two three four five six seven eight nine ten eleven twelve thirteen office chairs.</BODY></DOC>
+EOF
+printf '<DOC><TITLE>Caf\303\251 M\303\266we</TITLE><BODY>patent of the main office, near a caf\303\251</BODY></DOC>\n' > "$FTS_DIR/3.sgml"
+printf '<DOC><TITLE>Latin</TITLE><BODY>The caf\351 has na\357ve whales in the office</BODY><END>caf\351</END></DOC>\n' > "$FTS_DIR/4.sgml"
+"$IINDEX" -d "$O" -t SGMLTAG "$FTS_DIR"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$D" -engine fts5 -t SGMLTAG "$FTS_DIR"/[12].sgml >/dev/null 2>&1
+assert_exit_zero "$?" "Iindex -engine fts5"
+"$IINDEX" -d "$D" -a -t SGMLTAG "$FTS_DIR"/[34].sgml >/dev/null 2>&1
+assert_exit_zero "$?" "Iindex -a with an FTS5 database"
+assert_contains "$("$IUTIL" -d "$D" -vi 2>&1)" "Search engine: fts5" "Iutil -vi shows the engine"
+assert_contains "$("$IUTIL" -d "$O" -vi 2>&1)" "Search engine: isearch" "Iutil -vi shows the default engine"
+if [ -f "$D.fts" ] && [ ! -f "$D.inx" ] && [ ! -f "$O.fts" ]; then
+  pass "Iindex: only one kind of index is made"
+else
+  fail "Iindex: only one kind of index is made"
+fi
+out=$("$IINDEX" -d "$D" -a -engine isearch "$FTS_DIR/1.sgml" 2>&1)
+if [ "$?" -ne 0 ] && [ "$(hits "$D" patent)" = 3 ]; then
+  pass "Iindex -a cannot change the engine"
+else
+  fail "Iindex -a cannot change the engine"
+fi
+
+# found DB QUERY: the numbers of the files that match.
+found() {
+  "$ISEARCH" -d "$1" -t -infix "$2" 2>&1 | sed -n 's/.*\/\([0-9]\)\.sgml.*/\1/p' | sort | tr '\n' ' '
+}
+check() {
+  got=$(found "$D" "$1")
+  if [ "$got" = "$2" ]; then pass "Isearch, FTS5: $1"; else fail "Isearch, FTS5: $1 (found: $got, not: $2)"; fi
+}
+for q in whale 'whal*' patent TITLE/whale TITLE/office TITLE/patent '"patent office"' \
+         '"the patent office"' '"office patent"' 'BODY/"main office"' 'patent and office' \
+         'whale or rules' 'office andnot patent' 'the and whale' the 'TITLE/"the white"' \
+         'whale (rules or patent)' 'patent and not whale' 'patent, whale.' '"patent office,"' \
+         '-patent' 'nosuchword:whale'; do
+  a=$(found "$O" "$q"); b=$(found "$D" "$q")
+  if [ "$a" = "$b" ]; then
+    pass "Isearch: both engines find the same: $q"
+  else
+    fail "Isearch: both engines find the same: $q (isearch: $a, fts5: $b)"
+  fi
+done
+for db in "$O" "$D"; do
+  got="$(found "$db" 'office (whale or chairs)')/$(found "$db" 'office and (whale or chairs)')/$(found "$db" '(office and whale) or chairs')/$(found "$db" 'office,')/$(found "$db" office)"
+  echo "$got" | awk -F/ '$1 != $2 || $1 == "" || $4 != $5 || $4 == "" {exit 1}' &&
+    pass "Isearch: no operator before a parenthesis means and ($(basename "$db"))" ||
+    fail "Isearch: no operator before a parenthesis means and ($(basename "$db"): $got)"
+done
+for db in "$O" "$D"; do
+  out=$("$ISEARCH" -d "$db" -t nofield/nosuchword 2>&1)
+  assert_contains "$out" "Field NOFIELD not present" "Isearch: says that a field is unknown ($(basename "$db"))"
+done
+check 'patent near office' '1 2 3 '
+check 'body/patent near office' '1 3 '
+check 'office near body/patent' '1 3 '
+check 'body/patent near/3 office' '1 3 '
+check 'body/patent near/2 office' '1 '
+check 'patent near/0 office' '1 '
+check 'body/patent near/20 office' '1 2 3 '
+check 'title/white near whale' '1 '
+check 'title/patent near office' ''
+check '"main office" near patent' '3 '
+check 'patent near main near office' '3 '
+check '(patent near main) or (patent near chairs)' '3 '
+check '(body/patent near office) andnot whale' '3 '
+check 'cap* near hunts' '1 '
+check 'cap* near hunt' ''
+check 'cap* near hunt*' '1 '
+check '(whale andnot the) and chairs' ''
+check 'the near/3 white' '1 '
+check 'patent and (the near/3 the)' '1 2 3 '
+check 'patent and (the near the)' '1 2 3 '
+check 'chairs and (whale andnot the)' ''
+check 'cafe' '3 4 '
+check "$(printf 'caf\303\251')" '3 4 '
+check "$(printf 'title/m\303\266we')" '3 '
+check 'end/cafe' '4 '
+check 'title/cafe' '3 '
+for q in 'patent near (office or whale)' 'title/patent near body/office'; do
+  out=$("$ISEARCH" -d "$D" -t -infix "$q" 2>&1)
+  if [ "$?" -ne 0 ] && printf '%s' "$out" | grep -q "ERROR.*NEAR"; then
+    pass "Isearch, FTS5: refused with a message: $q"
+  else
+    fail "Isearch, FTS5: refused with a message: $q ($out)"
+  fi
+done
+
+# Languages: 1-3 are UTF-8, 4 is Windows-1252
+L="$FTS_DIR/lang"
+mkdir -p "$L"
+printf 'Le c\305\223ur de l\342\200\231h\303\264tel. Un lingot en or, un but, l\047\303\211t\303\251.\n' > "$L/1.sgml"
+printf 'Die gro\303\237e STRA\341\272\236E nach M\303\274nchen, in Not.\n' > "$L/2.sgml"
+printf 'La citt\303\240 dell\047arte. Tgi ha il dretg? un ete, un cafe.\n' > "$L/3.sgml"
+printf 'Le c\234ur, le caf\351, la stra\337e.\n' > "$L/4.sgml"
+"$IINDEX" -d "$L/fold" -engine fts5 -language de,fr,it,rm "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/exact" -engine fts5 -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/english" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/old" -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+lang() {
+  got=$(found "$L/$1" "$2")
+  if [ "$got" = "$3" ]; then pass "Isearch, languages ($1): $2"; else fail "Isearch, languages ($1): $2 (found: $got, not: $3)"; fi
+}
+lang fold coeur '1 4 '
+lang fold "$(printf 'c\305\223ur')" '1 4 '
+lang fold "$(printf 'C\305\222UR')" '1 4 '
+lang fold strasse '2 4 '
+lang fold 'grosse near strasse' '2 '
+lang fold munchen '2 '
+lang fold hotel '1 '
+lang fold "$(printf '\303\211T\303\211')" '1 3 '
+lang fold arte '3 '
+lang fold cafe '3 4 '
+lang fold '"or"' '1 '
+lang fold 'lingot and "or"' '1 '
+lang fold but '1 '
+lang fold not '2 '
+lang fold 'le and arte' '3 '
+lang fold der ''
+lang exact cafe '3 '
+lang exact "$(printf 'caf\303\251')" '4 '
+lang exact "$(printf 'CAF\303\211')" '4 '
+lang exact coeur ''
+lang exact "$(printf 'c\305\223ur')" '1 4 '
+lang exact strasse ''
+lang english but ''
+lang old but '1 '
+lang old 'le and arte' '3 '
+out=$("$IUTIL" -d "$L/exact" -vi 2>&1)
+assert_contains "$out" "Language: fr" "Iutil -vi shows the language"
+assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics"
+refused() {
+  what=$1; shift
+  if "$IINDEX" "$@" "$L/3.sgml" >/dev/null 2>&1; then fail "Iindex refuses $what"; else pass "Iindex refuses $what"; fi
+}
+refused "-diacritics with the other engine" -d "$L/old" -diacritics
+refused "an unknown language" -d "$L/fold" -language de,xx
+refused "-a with another language" -d "$L/fold" -a -language fr
+refused "-a -diacritics when the database has none" -d "$L/fold" -a -diacritics
+lang fold arte '3 '
+"$IINDEX" -d "$L/exact" -a "$L/3.sgml" >/dev/null 2>&1
+lang exact strasse ''
+lang exact but '1 '
+"$IINDEX" -d "$L/exact" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
+lang exact strasse '2 4 '
+lang exact but ''
+
+printf '%s\n' "$D" "$O" > "$FTS_DIR/both.vdb"
+assert_contains "$(hits "$FTS_DIR/both" patent)" "6" "Isearch: two databases with different engines together"
+
+"$IUTIL" -d "$D" -del "$(doc_key "$D" 1.sgml)" >/dev/null 2>&1
+check patent '2 3 '
+"$IUTIL" -d "$D" -c >/dev/null 2>&1
+check 'body/patent near office' '3 '
+check title/office '2 '
+"$IINDEX" -d "$D" -a -t SGMLTAG "$FTS_DIR/1.sgml" >/dev/null 2>&1
+"$IUTIL" -d "$D" -optimize >/dev/null 2>&1
+assert_exit_zero "$?" "Iutil -optimize with an FTS5 database"
+check 'body/patent near office' '1 3 '
+check title/whale '1 '
+key=$("$ISEARCH" -d "$D" -t -infix title/latin 2>&1 | awk -F'|' '{gsub(/ /,"",$3); print $3; exit}')
+assert_contains "$("$IGET" -d "$D" -id "$key" -p TITLE -f TEXT 2>&1)" "Latin" "Iget from an FTS5 database"
+"$IUTIL" -d "$D" -erase >/dev/null 2>&1
+if ls "$D".* >/dev/null 2>&1; then
+  fail "Iutil -erase leaves nothing of an FTS5 database"
+else
+  pass "Iutil -erase leaves nothing of an FTS5 database"
 fi
 
 # ---------------------------------------------------------------------------
@@ -604,7 +824,7 @@ cat > "$CGI_BIN/isearch_api" <<EOF
 #!/bin/sh
 export ISEARCH_DB_PATH="$DB_DIR"
 export ISEARCH_API_MAX_HITS=200
-export ISEARCH_API_ALLOWLIST=HTMLtest,MDtest,SGMLtest
+export ISEARCH_API_ALLOWLIST=HTMLtest,MDtest,SGMLtest,FTStest
 exec "$CGI_BIN/isrch_api" "$DB_DIR"
 EOF
 chmod +x "$CGI_BIN/isrch_api" "$CGI_BIN/isearch_api"
@@ -675,8 +895,27 @@ assert_contains "$out" '"matching_record_count":0' "GET /api/v1/search (every te
 both=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=andnot")
 assert_contains "$both" '"matching_record_count":0' "GET /api/v1/search (andnot in a simple search)"
 
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=(tutorial&search_type=boolean")
+assert_contains "$out" 'without a \")\"' "GET /api/v1/search (says what is wrong with a query)"
+
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&term=tutorial&term=not&operator=and")
+assert_contains "$out" 'IsearchTutorial.html' "GET /api/v1/search (an operator as a term= is a word)"
+
 out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=near")
-assert_contains "$out" "near is not supported" "GET /api/v1/search (near is refused, not empty)"
+assert_contains "$out" "This database has no NEAR" "GET /api/v1/search (near is refused, not empty)"
+near=$(curl_api -sS "$API_BASE/api/v1/search?database=FTStest&q=quick+guide&operator=near")
+near3=$(curl_api -sS "$API_BASE/api/v1/search?database=FTStest&q=guide+near/3+quick&search_type=boolean")
+if printf '%s' "$near" | grep -q "QuickStart.html" && printf '%s' "$near3" | grep -q "QuickStart.html"; then
+  pass "GET /api/v1/search (near with an FTS5 database)"
+else
+  fail "GET /api/v1/search (near with an FTS5 database) $near $near3"
+fi
+out=$(curl_api -sS "$API_BASE/api/v1/databases" | tr '{' '\n')
+if printf '%s' "$out" | grep FTStest | grep -q '"near"' && ! printf '%s' "$out" | grep HTMLtest | grep -q '"near"'; then
+  pass "GET /api/v1/databases says which database has near"
+else
+  fail "GET /api/v1/databases says which database has near ($out)"
+fi
 
 # Follow the "next" link as it is: it must lead back to this server's API.
 out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=isearch+tutorial&max_hits=1")

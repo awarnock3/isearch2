@@ -77,30 +77,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "vidb.hxx"
 #include "thesaurus.hxx"
 
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcisearchcxx): the output was not valid for
+// documents that are not in UTF-8.
 static void PrintJsonEscaped(const STRING& Value) {
-  CHR* text = Value.NewCString();
-  putchar('"');
-  for (const unsigned char* p = (const unsigned char*)text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': fputs("\\\"", stdout); break;
-      case '\\': fputs("\\\\", stdout); break;
-      case '\b': fputs("\\b", stdout); break;
-      case '\f': fputs("\\f", stdout); break;
-      case '\n': fputs("\\n", stdout); break;
-      case '\r': fputs("\\r", stdout); break;
-      case '\t': fputs("\\t", stdout); break;
-      default:
-        if (c < 0x20) {
-          printf("\\u%04x", (unsigned int)c);
-        } else {
-          putchar((int)c);
-        }
-        break;
-    }
-  }
-  putchar('"');
-  delete [] text;
+  fputs(JsonQuoted(Value).c_str(), stdout);
 }
 
 /// Parses search flags (-d/-p/-f/-json/-and/-rpn/-infix/-syn/...) and a
@@ -458,33 +438,19 @@ int main(int argc, char** argv) {
   if (RpnQuery || InfixQuery) {
     if (InfixQuery) {
       STRING TempString;
-      INFIX2RPN *Parser;
-      Parser = new INFIX2RPN(QueryString, &TempString);
-      if (Parser->InputParsedOK()) {
-	QueryString = TempString;
-	delete Parser;
+      INFIX2RPN Parser(QueryString, &TempString);
+      if (!Parser.InputParsedOK()) {
+	Parser.GetErrorMessage(&TempString);
+	fprintf(stderr,"INFIX QUERY ERROR: ");
+	TempString.Print(stderr);
+	fprintf(stderr,"\n");
+	delete [] WordList;
+	delete pdb;
+	RETURN_ERROR;
       }
-      else {
-	if (Parser->GetErrorMessage(&TempString)) {
-	  fprintf(stderr,"INFIX QUERY ERROR : ");
-	  TempString.Print(stderr);
-	  fprintf(stderr,"\n");
-	  RETURN_ERROR;
-	}
-	else {
-	  fprintf(stderr,"INFIX QUERY ERROR: Unable to parse\n");
-	  RETURN_ERROR;
-	}
-      }
+      QueryString = TempString;
     }
     squery.SetRpnTerm(QueryString);
-    // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
-    if (squery.UsesOperator(OperatorNear)) {
-      fprintf(stderr,"ERROR: NEAR is not supported. Use AND, or a phrase in quotes.\n");
-      delete [] WordList;
-      delete pdb;
-      RETURN_ERROR;
-    }
   } else {
     squery.SetTerm(QueryString);
   }
@@ -504,6 +470,15 @@ int main(int argc, char** argv) {
       S.Print();
       printf("\n");
     }
+  }
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(squery, &QueryError)) {
+    fprintf(stderr,"ERROR: %s\n", (const char *)QueryError);
+    delete [] WordList;
+    delete pdb;
+    RETURN_ERROR;
   }
 
   if (BooleanAnd) {
