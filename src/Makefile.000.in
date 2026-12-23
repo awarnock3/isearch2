@@ -78,7 +78,9 @@ H= gdt.h vlist.hxx sw.hxx opobj.hxx operand.hxx operator.hxx \
         filemap.hxx date.hxx Debug.h Firewall.h thesaurus.hxx md5.hxx \
 ###DTHXX###
 
-INC= -I$(DOCTYPE_DIR) -I../src
+# -MMD -MP: note which headers each object used in a .d file, read back at
+# the end of this file. The H list above is kept by hand and misses some.
+INC= -I$(DOCTYPE_DIR) -I../src -MMD -MP
 
 RM= rm -f
 
@@ -381,17 +383,17 @@ $(BIN_DIR)/zpresent:$(BIN_DIR)/$(LIB) zpresent.o
 			$(LIBS) $(DOCLIB) $(EXTRA_LIBS)
 
 clean:
-	$(RM) *.o *~ core $(BIN_DIR)/$(LIB) $(BIN_DIR)/Iindex \
-		$(BIN_DIR)/Isearch $(BIN_DIR)/Iutil $(BIN_DIR)/Iget
+	$(RM) *.o *.d *~ core $(BIN_DIR)/$(LIB) $(BIN_DIR)/Iindex \
+		$(BIN_DIR)/Isearch $(BIN_DIR)/Iutil $(BIN_DIR)/Iget \
 		$(BIN_DIR)/zsearch $(BIN_DIR)/zpresent
 
 realclean:
-	$(RM) *.o *~ core Makefile Makefile.000 conf.h $(BIN_DIR)/Iindex \
+	$(RM) *.o *.d *~ core Makefile Makefile.000 conf.h $(BIN_DIR)/Iindex \
 		$(BIN_DIR)/Isearch $(BIN_DIR)/Iutil $(BIN_DIR)/$(LIB) \
 		$(BIN_DIR)/Iget $(BIN_DIR)/zsearch $(BIN_DIR)/zpresent
 
 distclean:
-	$(RM) *.o *~ core Makefile Makefile.000 conf.h $(BIN_DIR)/Iindex \
+	$(RM) *.o *.d *~ core Makefile Makefile.000 conf.h $(BIN_DIR)/Iindex \
 		$(BIN_DIR)/Isearch $(BIN_DIR)/Iutil $(BIN_DIR)/$(LIB) \
 		$(BIN_DIR)/Iget $(BIN_DIR)/zsearch $(BIN_DIR)/zpresent
 
@@ -407,3 +409,5 @@ install:
 	cp $(BIN_DIR)/Iget $(INSTALL)/.
 	cp $(BIN_DIR)/zsearch $(INSTALL)/.
 	cp $(BIN_DIR)/zpresent $(INSTALL)/.
+
+-include $(wildcard *.d)

@@ -41,6 +41,17 @@ make clean
 make realclean
 ```
 
+`make realclean` also removes the generated `src/Makefile` and `src/conf.h`;
+the next `make` runs `./configure` again by itself.
+
+`make -j4` (or however many CPUs you have) builds in parallel. Changing a
+header rebuilds everything that includes it. The first time you update to a
+version with this feature, run `make clean` once so the old objects are
+rebuilt too.
+
+isearch-tui has its own repository. If it is checked out as `Isearch-tui/`
+here, `make clean` and `make install` include it; if not, they skip it.
+
 ## Install
 
 Default install path:
