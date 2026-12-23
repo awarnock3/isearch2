@@ -260,7 +260,9 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
   bool Keep = true;
   for (INT x = 0; x < Length; ) {
     if (!Chars.Alnum[(UCHR)Clean[x]]) {
-      if (!Keep) Raw[x] = ' ';
+      // DOCTYPE::ReplaceWithSpace() may have taken out letters.
+      const UCHR c = (UCHR)Raw[x];
+      if (!Keep || (c < 128 && isalnum(c))) Raw[x] = ' ';
       x++;
       continue;
     }
