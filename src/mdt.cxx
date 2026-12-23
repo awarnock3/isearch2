@@ -607,3 +607,39 @@ MDT* MDT::Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) {
   }
   return new MdtSqlite(DbFileStem);
 }
+
+
+GDT_BOOLEAN MDT::Exists(const STRING& DbFileStem) {
+  const CHR* Exts[] = { DbExtMdtSqlite, DbExtMdt };
+  for (const CHR* Ext : Exts) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += Ext;
+    FILE* Fp = fopen(Fn, "rb");
+    if (Fp) {
+      fclose(Fp);
+      return GDT_TRUE;
+    }
+  }
+  return GDT_FALSE;
+}
+
+
+void MDT::DeleteFiles(const STRING& DbFileStem) {
+  const CHR* Exts[] = { DbExtMdt, DbExtMdtKeyIndex, DbExtMdtGpIndex, DbExtMdtSqlite };
+  for (const CHR* Ext : Exts) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += Ext;
+    StrUnlink(Fn);
+  }
+  // SQLite's own files, left behind if a program was killed.
+  const CHR* Suffixes[] = { "-wal", "-shm", "-journal" };
+  for (const CHR* Suffix : Suffixes) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += DbExtMdtSqlite;
+    Fn += Suffix;
+    StrUnlink(Fn);
+  }
+}

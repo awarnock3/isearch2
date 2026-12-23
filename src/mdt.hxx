@@ -81,6 +81,13 @@ public:
 	// unless the environment variable ISEARCH_MDT is "flat".
 	static MDT* Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian);
 
+	// Whether the database has a document table, of either kind.
+	static GDT_BOOLEAN Exists(const STRING& DbFileStem);
+
+	// Delete the database's document table, whichever kind it is. The
+	// table must not be open.
+	static void DeleteFiles(const STRING& DbFileStem);
+
 	virtual void AddEntry(const MDTREC& MdtRecord) = 0;
 	virtual void IndexSortByIndex() = 0;
 	virtual SIZE_T RemoveDeleted() = 0;

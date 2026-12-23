@@ -667,8 +667,10 @@ main(int argc, char** argv) {
     if (!Cancelled) {
       STRING Db = DBName;
       std::string DbStr((const char *)Db);
-      std::string Existing = DbStr + ".mdt";
-      if (!AppendDb && access(Existing.c_str(), F_OK) == 0) {
+      // BUGFIX #3 (docs/BUG_CATALOG.md#srciindexcxx): this looked for .mdt
+      // only, so a database with the SQLite document table was replaced
+      // without asking.
+      if (!AppendDb && MDT::Exists(Db)) {
 	std::string Answer;
 	if (!PromptChoice(in, out,
 	      "Database " + DbStr + " already exists.",
@@ -777,17 +779,7 @@ main(int argc, char** argv) {
     KillFile.Cat(".dfd");
     StrUnlink(KillFile);
 
-    KillFile = DBName;
-    KillFile.Cat(".mdg");
-    StrUnlink(KillFile);
-
-    KillFile = DBName;
-    KillFile.Cat(".mdk");
-    StrUnlink(KillFile);
-
-    KillFile = DBName;
-    KillFile.Cat(".mdt");
-    StrUnlink(KillFile);
+    MDT::DeleteFiles(DBName);
 
     KillFile = DBName;
     KillFile.Cat(".num");

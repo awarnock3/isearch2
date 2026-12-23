@@ -172,3 +172,44 @@ TEST_CASE("opening a table that does not exist leaves no file behind", "[mdtb]")
 	Fn.Cat(".mdb");
 	REQUIRE(access(Fn, F_OK) != 0);
 }
+
+TEST_CASE("MDT::Exists and MDT::DeleteFiles handle both kinds of table", "[mdtb]") {
+	const Kind kind = GENERATE(Flat, Sqlite);
+	CAPTURE(kind == Sqlite ? "sqlite" : "flat");
+	STRING Stem = NewStem();
+	REQUIRE(MDT::Exists(Stem) == GDT_FALSE);
+	{
+		std::unique_ptr<MDT> m(OpenKind(kind, Stem));
+		m->AddEntry(Rec("alpha", 0, 0, 99));
+	}
+	REQUIRE(MDT::Exists(Stem) == GDT_TRUE);
+
+	MDT::DeleteFiles(Stem);
+	REQUIRE(MDT::Exists(Stem) == GDT_FALSE);
+	{
+		std::unique_ptr<MDT> m(OpenKind(kind, Stem));
+		REQUIRE(m->GetTotalEntries() == 0);
+	}
+	RemoveFiles(Stem);
+}
+
+TEST_CASE("MDT::DeleteFiles leaves nothing behind", "[mdtb]") {
+	STRING Stem = NewStem();
+	const char* exts[] = {".mdt", ".mdg", ".mdk", ".mdb", ".mdb-wal", ".mdb-shm", ".mdb-journal"};
+	for (const char* e : exts) {
+		STRING Fn;
+		Fn = Stem;
+		Fn.Cat(e);
+		FILE* f = fopen(Fn, "w");
+		REQUIRE(f != nullptr);
+		fclose(f);
+	}
+	MDT::DeleteFiles(Stem);
+	for (const char* e : exts) {
+		CAPTURE(e);
+		STRING Fn;
+		Fn = Stem;
+		Fn.Cat(e);
+		REQUIRE(access(Fn, F_OK) != 0);
+	}
+}
