@@ -114,7 +114,7 @@ public:
 	virtual SIZE_T GetSpan(const GPTYPE Gp, MDTSPAN* Span);
 	// A search is about to look up Count pointers; a table that reads
 	// records on demand may load them all at once instead.
-	virtual void ExpectLookups(const SIZE_T Count) {}
+	virtual void ExpectLookups(const SIZE_T) {}
 	GPTYPE GetNextGlobal() const;
 	void GetUniqueKey(STRING* StringPtr);
 	void Dump() const;
