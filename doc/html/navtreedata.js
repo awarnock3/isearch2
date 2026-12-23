@@ -70,9 +70,9 @@ var NAVTREEINDEX =
 "date_8hxx.html#a24e91268825c81d3ae5aa49b06793d9d",
 "doc__conf_8hxx_source.html",
 "iafadoc_8hxx.html#a8ea1f4c895666ec205dadd1503975c08",
-"md5_8hxx.html",
-"string_8cxx.html#a0eb17bde6e417d3a0c9cbecbced24ece",
-"taglist_8cxx.html#a55996604ed91cadf0ee6bc2872b0c3f4"
+"md5sum_8cxx.html",
+"string_8hxx.html",
+"termobj_8hxx_source.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

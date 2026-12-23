@@ -863,16 +863,19 @@ IRSET::ComputeScores(const INT TermWeight) {
 
 void
 IRSET::MultiplyScores(const DOUBLE Factor) {
+  DOUBLE Lowest = 0;
   for (INT x=0; x<TotalEntries; x++) {
     const DOUBLE Score = Table[x].GetScore() * Factor;
     if (Score > MaxScore)
       MaxScore = Score;
+    if (Score < Lowest)
+      Lowest = Score;
     Table[x].SetScore(Score);
   }
   // Scores are shown as a part of the best one, as after ComputeScores(). With
   // the lowest score here, the last result would always be shown as 0.
   if (TotalEntries > 0)
-    MinScore = 0;
+    MinScore = Lowest;	// below 0 only for a negative weight
 }
 
 

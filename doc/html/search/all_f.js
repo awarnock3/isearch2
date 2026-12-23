@@ -22,14 +22,13 @@ var searchData=
   ['nlist_2ecxx_19',['nlist.cxx',['../nlist_8cxx.html',1,'']]],
   ['nlist_2ehxx_20',['nlist.hxx',['../nlist_8hxx.html',1,'']]],
   ['no_5fmatch_21',['NO_MATCH',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a57a25cf23f4c74ac64c7baa356c961c2',1,'nlist.hxx']]],
-  ['nop_22',['NOP',['../infix2rpn_8hxx.html#a298aac8fb30a8163477de4aee5c7e61aaf811bef354b292ff0713c50d7652c026',1,'infix2rpn.hxx']]],
-  ['normalize_23',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
-  ['not_5fduring_24',['NOT_DURING',['../datesearch_8cxx.html#a7c21b275440190f8ed68b56abb51d746',1,'datesearch.cxx']]],
-  ['num_5ftags_25',['NUM_TAGS',['../taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8',1,'taglist.cxx']]],
-  ['numblock_26',['NumBlock',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11f',1,'nlist.hxx']]],
-  ['numericfld_27',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
-  ['numericfldmgr_28',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'NUMERICFLDMGR'],['../classIDBOBJ.html#ad1252918acb8461a7e465603e60e0cbf',1,'IDBOBJ::NUMERICFLDMGR()'],['../classNUMERICFLDMGR.html#a5b992aec6a211e8bf2479c00aa701465',1,'NUMERICFLDMGR::NUMERICFLDMGR()']]],
-  ['numericlist_29',['NUMERICLIST',['../classNUMERICLIST.html',1,'NUMERICLIST'],['../classNUMERICLIST.html#aa39d0feab66034beb0007039bf1bb593',1,'NUMERICLIST::NUMERICLIST()'],['../classNUMERICLIST.html#a65adb405f28f37fa2513de8f038e863b',1,'NUMERICLIST::NUMERICLIST(INT n)'],['../classNUMERICLIST.html#ac179382ed6e2f9069c36ae5e01436bac',1,'NUMERICLIST::NUMERICLIST(const NUMERICLIST &amp;)=delete']]],
-  ['numericsearch_30',['NumericSearch',['../classINDEX.html#a055d35897c342d04816ed0e2708706c8',1,'INDEX']]],
-  ['numsearch_2ecxx_31',['numsearch.cxx',['../numsearch_8cxx.html',1,'']]]
+  ['normalize_22',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
+  ['not_5fduring_23',['NOT_DURING',['../datesearch_8cxx.html#a7c21b275440190f8ed68b56abb51d746',1,'datesearch.cxx']]],
+  ['num_5ftags_24',['NUM_TAGS',['../taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8',1,'taglist.cxx']]],
+  ['numblock_25',['NumBlock',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11f',1,'nlist.hxx']]],
+  ['numericfld_26',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
+  ['numericfldmgr_27',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'NUMERICFLDMGR'],['../classIDBOBJ.html#ad1252918acb8461a7e465603e60e0cbf',1,'IDBOBJ::NUMERICFLDMGR()'],['../classNUMERICFLDMGR.html#a5b992aec6a211e8bf2479c00aa701465',1,'NUMERICFLDMGR::NUMERICFLDMGR()']]],
+  ['numericlist_28',['NUMERICLIST',['../classNUMERICLIST.html',1,'NUMERICLIST'],['../classNUMERICLIST.html#aa39d0feab66034beb0007039bf1bb593',1,'NUMERICLIST::NUMERICLIST()'],['../classNUMERICLIST.html#a65adb405f28f37fa2513de8f038e863b',1,'NUMERICLIST::NUMERICLIST(INT n)'],['../classNUMERICLIST.html#ac179382ed6e2f9069c36ae5e01436bac',1,'NUMERICLIST::NUMERICLIST(const NUMERICLIST &amp;)=delete']]],
+  ['numericsearch_29',['NumericSearch',['../classINDEX.html#a055d35897c342d04816ed0e2708706c8',1,'INDEX']]],
+  ['numsearch_2ecxx_30',['numsearch.cxx',['../numsearch_8cxx.html',1,'']]]
 ];

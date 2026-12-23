@@ -115,14 +115,23 @@ StripQuotes(STRING *Term) {
 }
 
 
-// Moves the :weight that follows a phrase ("a b":5) to Weight. Returns
-// GDT_FALSE, and changes nothing, if there is none.
+// Moves the weight at the end of a word or a phrase, as in apple:5 and
+// "a b":-1, to Weight. Returns GDT_FALSE, and changes nothing, if there is none.
+// BUGFIX #8 (docs/BUG_CATALOG.md#srcsquerycxx): anything after a colon was a
+// weight, so "re:invent" looked for "re"; and a phrase could not have a
+// negative one.
 static GDT_BOOLEAN
-SplitPhraseWeight(STRING *Term, STRING *Weight) {
+SplitWeight(STRING *Term, STRING *Weight) {
+  const STRINGINDEX Length = Term->GetLength();
   const STRINGINDEX Colon = Term->SearchReverse(':');
-  if (Colon < 2 || Colon == Term->GetLength() || Term->GetChr(Colon - 1) != '"')
+  if (Colon < 2)
     return GDT_FALSE;
-  for (STRINGINDEX i = Colon + 1; i <= Term->GetLength(); i++)
+  STRINGINDEX i = Colon + 1;
+  if (Term->GetChr(i) == '-' || Term->GetChr(i) == '+')
+    i++;
+  if (i > Length)
+    return GDT_FALSE;
+  for (; i <= Length; i++)
     if (!isdigit((unsigned char)Term->GetChr(i)))
       return GDT_FALSE;
   *Weight = *Term;
@@ -132,202 +141,96 @@ SplitPhraseWeight(STRING *Term, STRING *Weight) {
 }
 
 
-void 
-SQUERY::SetTerm(const STRING& NewTerm) {
-  STRLIST   ListTemp;
-  STRING    StrTemp;
-  STERM     Sterm;
-  OPSTACK   Stack;
-  OPERATOR  Operator;
-  TOKENGEN *TermList;
-  INT       x, y, ListLen;
-  ATTRLIST *AttrlistPtr;
-  GDT_BOOLEAN IsPhrase;
+// Reads one term of a query: [field/]word[*][:weight], where word may be a
+// phrase in quotes.
+static void
+ParseTerm(STRING Text, STERM *Sterm) {
+  ATTRLIST Attributes;
+  STRING   Weight;
 
-  TermList = new TOKENGEN(NewTerm);
-  //  TermList->SetQuoteStripping(GDT_TRUE);
-  //  TermList->SetQuoteStripping(GDT_FALSE);
-  y = TermList->GetTotalEntries();
-  Operator.SetOperatorType(OperatorOr);
+  // Not the colon in a phrase: "a:5"
+  if (Text.GetChr(Text.GetLength()) != '"' && SplitWeight(&Text, &Weight))
+    Attributes.AttrSetTermWeight(Weight);
 
-  for (x=1; x<=y; x++) {
-    AttrlistPtr = new ATTRLIST();
-    TermList->GetEntry(x, &StrTemp);
-    // BUGFIX #6 (docs/BUG_CATALOG.md#srcsquerycxx): this was set once for the
-    // whole query, so terms after a phrase lost their weights.
-    IsPhrase = GDT_FALSE;
-
-    // BUGFIX #5, continued: a phrase with a weight kept both its quotes.
-    STRING Weight;
-    if (SplitPhraseWeight(&StrTemp, &Weight))
-      AttrlistPtr->AttrSetTermWeight(Weight);
-
-    // Check to see if we are parsing a phrase, and if the quotes are
-    // on the whole term
-    // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
-    // left on here.
-    if (StripQuotes(&StrTemp))
-      IsPhrase = GDT_TRUE;
-
-    /*
-      ListTemp.Split("/", StrTemp);
-      ListLen = ListTemp.GetTotalEntries();
-      if (ListLen >= 2) {
-      ListTemp.GetEntry(1, &StrTemp);	// get field name
-      AttrlistPtr->AttrSetFieldName(StrTemp);
-      ListTemp.GetEntry(2, &StrTemp);	// get remaining string
-      }
-    */
-
-    // Only grab the first / for a field delimiter
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
+  // left on here.
+  if (!StripQuotes(&Text)) {
+    // Only the first / is for a field.
     // BUGFIX #7 (docs/BUG_CATALOG.md#srcsquerycxx): not in a quoted phrase:
     // "and/or" was a search for "or" in a field named "and".
-    STRINGINDEX ptr;
-    STRING TmpTerm;
-    TmpTerm = StrTemp;
-    ptr = TmpTerm.Search("/");
-    if (!IsPhrase && ptr > 0) {
-      TmpTerm.EraseAfter(ptr-1);
-      AttrlistPtr->AttrSetFieldName(TmpTerm);
-      //    cerr << "Field is " << TmpTerm << endl;
-      StrTemp.EraseBefore(ptr+1);
-    //    cerr << "Term is " << StrTemp << endl;
+    const STRINGINDEX Slash = Text.Search("/");
+    if (Slash > 0) {
+      STRING Field = Text;
+      Field.EraseAfter(Slash - 1);
+      Attributes.AttrSetFieldName(Field);
+      Text.EraseBefore(Slash + 1);
     }
-    // Check to see if we are parsing a phrase, and if the quotes are
-    // on the separated term
-    if (StripQuotes(&StrTemp))
-      IsPhrase = GDT_TRUE;
-
-    if (!(IsPhrase)) {
-      ListTemp.Split(":", StrTemp);
-      ListLen = ListTemp.GetTotalEntries();
-      if (ListLen >= 2) {
-	ListTemp.GetEntry(2, &StrTemp);	// get term weight
-	AttrlistPtr->AttrSetTermWeight(StrTemp);
-	ListTemp.GetEntry(1, &StrTemp);	// get remaining string
-      }
-    }
-
-    if (StrTemp.GetChr(StrTemp.GetLength()) == '*') {
-      AttrlistPtr->AttrSetRightTruncation(GDT_TRUE);
-      StrTemp.EraseAfter(StrTemp.GetLength()-1);
-    }
-
-    Sterm.SetTerm(StrTemp);
-    Sterm.SetAttributes(*AttrlistPtr);
-    delete AttrlistPtr;
-    Stack << Sterm;
-    if (x > 1) {
-      // if this is not the first term, push an OR
-      Stack << Operator;
-    }
+    StripQuotes(&Text);
   }
-  SetOpstack(Stack);
-  delete TermList;
+
+  if (Text.GetChr(Text.GetLength()) == '*') {
+    Attributes.AttrSetRightTruncation(GDT_TRUE);
+    Text.EraseAfter(Text.GetLength() - 1);
+  }
+  Sterm->SetTerm(Text);
+  Sterm->SetAttributes(Attributes);
 }
 
 
+/// Takes words and phrases without operators. A document matches if it has
+/// any of them.
 void 
-SQUERY::SetRpnTerm(const STRING& NewTerm) {
-  TOKENGEN *TermList;
-  INT       x, y;
-  STRLIST   ListTemp;
-  STRING    StrTemp;
-  STERM     Sterm;
-  OPSTACK   Stack;
-  OPERATOR  Operator;
-  ATTRLIST *AttrlistPtr;
-  GDT_BOOLEAN IsPhrase;
+SQUERY::SetTerm(const STRING& NewTerm) {
+  TOKENGEN Tokens(NewTerm);
+  STRING   Token;
+  OPSTACK  Stack;
+  OPERATOR Operator;
 
-  TermList = new TOKENGEN(NewTerm);
-  //  TermList->SetQuoteStripping(GDT_TRUE);
-  y = TermList->GetTotalEntries();
-
-  for (x=1; x<=y; x++) {
-    TermList->GetEntry(x, &StrTemp);
-    //quick hack fix -jem.
-    if ( (StrTemp == "") || (StrTemp == " ") )
-      continue;
-
-    if ( (StrTemp ^= "OR") || (StrTemp ^= "AND") 
-	 || (StrTemp ^= "ANDNOT") || OPERATOR::IsNear(StrTemp) ) {
-      if (StrTemp ^= "OR") {
-	Operator.SetOperatorType(OperatorOr);
-      }
-      if (StrTemp ^= "AND") {
-	Operator.SetOperatorType(OperatorAnd);
-      }
-      if (StrTemp ^= "ANDNOT") {
-	Operator.SetOperatorType(OperatorAndNot);
-      }
-      INT Distance;
-      if (OPERATOR::IsNear(StrTemp, &Distance)) {
-	Operator.SetOperatorType(OperatorNear);
-	Operator.SetDistance(Distance);
-      }	
+  Operator.SetOperatorType(OperatorOr);
+  const INT Size = Tokens.GetTotalEntries();
+  for (INT x = 1; x <= Size; x++) {
+    STERM Sterm;
+    Tokens.GetEntry(x, &Token);
+    ParseTerm(Token, &Sterm);
+    Stack << Sterm;
+    if (x > 1)
       Stack << Operator;
-
-    } else {
-      AttrlistPtr = new ATTRLIST();
-      IsPhrase = GDT_FALSE;	// BUGFIX #6: for each term
-
-      STRING Weight;	// BUGFIX #5, continued
-      if (SplitPhraseWeight(&StrTemp, &Weight))
-	AttrlistPtr->AttrSetTermWeight(Weight);
-
-      // Check to see if we are parsing a phrase, and if the quotes are
-      // on the whole term
-      // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
-      // left on here.
-      if (StripQuotes(&StrTemp))
-	IsPhrase = GDT_TRUE;
-      /*
-      ListTemp.Split("/", StrTemp);
-      if (ListTemp.GetTotalEntries() >= 2) {
-	ListTemp.GetEntry(1, &StrTemp);	// get field name
-        AttrlistPtr->AttrSetFieldName(StrTemp);
-	ListTemp.GetEntry(2, &StrTemp);	// get remaining string
-      }
-      */
-
-      // Only grab the first / for a field delimiter
-      STRINGINDEX ptr;
-      STRING TmpTerm;
-      TmpTerm = StrTemp;
-      ptr = TmpTerm.Search("/");
-      if (!IsPhrase && ptr > 0) {	// BUGFIX #7
-	TmpTerm.EraseAfter(ptr-1);
-	AttrlistPtr->AttrSetFieldName(TmpTerm);
-	//    cerr << "Field is " << TmpTerm << endl;
-	StrTemp.EraseBefore(ptr+1);
-	//    cerr << "Term is " << StrTemp << endl;
-      }
-      // Check to see if we are parsing a phrase, and if the quotes are
-      // on the separated term
-      if (StripQuotes(&StrTemp))
-	IsPhrase = GDT_TRUE;
-
-      if (!(IsPhrase)) {
-	ListTemp.Split(":", StrTemp);
-	if (ListTemp.GetTotalEntries() >= 2) {
-	  ListTemp.GetEntry(2, &StrTemp);	// get term weight
-	  AttrlistPtr->AttrSetTermWeight(StrTemp);
-	  ListTemp.GetEntry(1, &StrTemp);	// get remaining string
-	}
-      }
-
-      if (StrTemp.GetChr(StrTemp.GetLength()) == '*') {
-	AttrlistPtr->AttrSetRightTruncation(GDT_TRUE);
-	StrTemp.EraseAfter(StrTemp.GetLength()-1);
-      }
-      Sterm.SetTerm(StrTemp);
-      Sterm.SetAttributes(*AttrlistPtr);
-      delete AttrlistPtr;
-      Stack << Sterm;
-    }
   }
   SetOpstack(Stack);
-  delete TermList;
+}
+
+
+/// Takes a query with each operator after its two operands: "a b OR c AND".
+/// VIDB::CheckQuery() tells if the operators and terms do not add up.
+void 
+SQUERY::SetRpnTerm(const STRING& NewTerm) {
+  TOKENGEN Tokens(NewTerm);
+  STRING   Token;
+  OPSTACK  Stack;
+
+  const INT Size = Tokens.GetTotalEntries();
+  for (INT x = 1; x <= Size; x++) {
+    OPERATOR Operator;
+    INT      Distance;
+    Tokens.GetEntry(x, &Token);
+    if (Token ^= "OR") {
+      Operator.SetOperatorType(OperatorOr);
+    } else if (Token ^= "AND") {
+      Operator.SetOperatorType(OperatorAnd);
+    } else if (Token ^= "ANDNOT") {
+      Operator.SetOperatorType(OperatorAndNot);
+    } else if (OPERATOR::IsNear(Token, &Distance)) {
+      Operator.SetOperatorType(OperatorNear);
+      Operator.SetDistance(Distance);
+    } else {
+      STERM Sterm;
+      ParseTerm(Token, &Sterm);
+      Stack << Sterm;
+      continue;
+    }
+    Stack << Operator;
+  }
+  SetOpstack(Stack);
 }
 
 
