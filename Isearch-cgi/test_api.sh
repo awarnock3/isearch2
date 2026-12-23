@@ -3,8 +3,8 @@ set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 CGI_DIR="$ROOT_DIR/Isearch-cgi"
-DB_PATH="$ROOT_DIR/db"
-API_WRAPPER="$CGI_DIR/isearch_api"
+DB_PATH=$(mktemp -d)
+trap 'rm -rf "$DB_PATH"' EXIT
 API_BINARY="$CGI_DIR/isrch_api"
 
 fail() {
@@ -30,7 +30,7 @@ parse_body() {
 run_get() {
   path_info="$1"
   query="$2"
-  output=$(ISEARCH_DB_PATH="$DB_PATH" REQUEST_METHOD=GET QUERY_STRING="$query" PATH_INFO="$path_info" "$API_WRAPPER" "$DB_PATH")
+  output=$(ISEARCH_DB_PATH="$DB_PATH" REQUEST_METHOD=GET QUERY_STRING="$query" PATH_INFO="$path_info" "$API_BINARY" "$DB_PATH")
   RESPONSE_STATUS=$(parse_status "$output")
   RESPONSE_BODY=$(parse_body "$output")
 }
@@ -38,7 +38,7 @@ run_get() {
 run_post() {
   path_info="$1"
   body="$2"
-  output=$(printf '%s' "$body" | ISEARCH_DB_PATH="$DB_PATH" REQUEST_METHOD=POST CONTENT_TYPE="application/json" PATH_INFO="$path_info" "$API_WRAPPER" "$DB_PATH")
+  output=$(printf '%s' "$body" | ISEARCH_DB_PATH="$DB_PATH" REQUEST_METHOD=POST CONTENT_TYPE="application/json" PATH_INFO="$path_info" "$API_BINARY" "$DB_PATH")
   RESPONSE_STATUS=$(parse_status "$output")
   RESPONSE_BODY=$(parse_body "$output")
 }
@@ -48,7 +48,7 @@ run_get_env() {
   query="$2"
   max_hits="$3"
   allowlist="$4"
-  output=$(ISEARCH_DB_PATH="$DB_PATH" ISEARCH_API_MAX_HITS="$max_hits" ISEARCH_API_ALLOWLIST="$allowlist" REQUEST_METHOD=GET QUERY_STRING="$query" PATH_INFO="$path_info" "$API_WRAPPER" "$DB_PATH")
+  output=$(ISEARCH_DB_PATH="$DB_PATH" ISEARCH_API_MAX_HITS="$max_hits" ISEARCH_API_ALLOWLIST="$allowlist" REQUEST_METHOD=GET QUERY_STRING="$query" PATH_INFO="$path_info" "$API_BINARY" "$DB_PATH")
   RESPONSE_STATUS=$(parse_status "$output")
   RESPONSE_BODY=$(parse_body "$output")
 }
@@ -56,7 +56,8 @@ run_get_env() {
 cd "$CGI_DIR"
 
 [ -x "$API_BINARY" ] || make isrch_api
-[ -x "$API_WRAPPER" ] || ./Configure "$DB_PATH"
+"$ROOT_DIR/bin/Iindex" -d "$DB_PATH/XMLtest" -t SGMLNORM "$ROOT_DIR"/data/HTML/*.html >/dev/null
+"$ROOT_DIR/bin/Iindex" -d "$DB_PATH/MDtest" -t MARKDOWN "$ROOT_DIR"/testdocs/Markdown/*.md >/dev/null
 
 # 1) GET /v1/api/health -> status == "ok"
 run_get "/v1/api/health" ""
@@ -128,8 +129,8 @@ assert d.get("request_id") == "smoke-post", d
 assert int(d["max_hits"]) == 50, d
 '
 
-# 5) GET /v1/api/XMLtest/search?q=xml&start=2&max_hits=1 -> results length 1, start 2
-run_get "/v1/api/XMLtest/search" "q=xml&start=2&max_hits=1"
+# 5) GET /v1/api/XMLtest/search?q=data&start=2&max_hits=1 -> results length 1, start 2
+run_get "/v1/api/XMLtest/search" "q=data&start=2&max_hits=1"
 assert_status "200" "$RESPONSE_STATUS" "GET /search pagination"
 printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys
@@ -139,9 +140,9 @@ assert len(d["results"]) == 1, d
 assert d["links"]["prev"], d
 '
 
-# 6) GET /v1/api/search (missing database path segment) -> 404 endpoint not found
+# 6) GET /v1/api/search (no database) -> 400
 run_get "/v1/api/search" "q=dust"
-assert_status "404" "$RESPONSE_STATUS" "GET /search missing database path segment"
+assert_status "400" "$RESPONSE_STATUS" "GET /search without a database"
 printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
@@ -164,7 +165,7 @@ run_get "/v1/api/XMLtest/search" "q=dust&start=0"
 assert_status "400" "$RESPONSE_STATUS" "GET /search invalid start"
 
 # 9) GET/POST parity with option flags + byte range fields
-run_get "/v1/api/XMLtest/search" "q=xml&search_type=advanced&operator=or&rpn=false&infix=true&and_mode=false&synonyms=false&element_set=B&record_syntax=HTML&byte_range=true&start=1&max_hits=1&score_scale=100&include_url=false&include_record_key=false"
+run_get "/v1/api/XMLtest/search" "q=data&search_type=advanced&operator=or&rpn=false&infix=true&and_mode=false&synonyms=false&element_set=B&record_syntax=HTML&byte_range=true&start=1&max_hits=1&score_scale=100&include_url=false&include_record_key=false"
 assert_status "200" "$RESPONSE_STATUS" "GET /search options parity"
 GET_PARITY_COUNT=$(printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys
@@ -176,7 +177,7 @@ assert "headline" in h, h
 print(int(d["matching_record_count"]))
 ')
 
-run_post "/v1/api/XMLtest/search" '{"q":"xml","search_type":"advanced","operator":"or","rpn":false,"infix":true,"and_mode":false,"synonyms":false,"element_set":"B","record_syntax":"HTML","byte_range":true,"start":1,"max_hits":1,"score_scale":100,"include_url":false,"include_record_key":false}'
+run_post "/v1/api/XMLtest/search" '{"q":"data","search_type":"advanced","operator":"or","rpn":false,"infix":true,"and_mode":false,"synonyms":false,"element_set":"B","record_syntax":"HTML","byte_range":true,"start":1,"max_hits":1,"score_scale":100,"include_url":false,"include_record_key":false}'
 assert_status "200" "$RESPONSE_STATUS" "POST /search options parity"
 POST_PARITY_COUNT=$(printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys
@@ -198,7 +199,7 @@ run_get_env "/v1/api/XMLtest/search" "q=dust" "50" "OtherDb"
 assert_status "404" "$RESPONSE_STATUS" "GET /search allowlist denied"
 
 # 12) start_doc/end_doc range honored with pagination metadata
-run_get "/v1/api/XMLtest/search" "q=xml&start_doc=2&end_doc=2&max_hits=5"
+run_get "/v1/api/XMLtest/search" "q=data&start_doc=2&end_doc=2&max_hits=5"
 assert_status "200" "$RESPONSE_STATUS" "GET /search start_doc end_doc"
 printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys

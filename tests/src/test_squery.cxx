@@ -11,6 +11,9 @@
 
 #include "catch_amalgamated.hpp"
 
+#include <string>
+#include <vector>
+
 #include "gdt.h"
 #include "defs.hxx"
 #include "string.hxx"
@@ -66,6 +69,102 @@ TEST_CASE("SQUERY SetTerm/GetTerm round-trips multiple OR-joined terms", "[squer
 	STRING term;
 	q.GetTerm(&term);
 	REQUIRE(term == "whale dolphin");
+}
+
+namespace {
+
+struct ParsedTerm { std::string term, field, weight; bool truncated; };
+
+// The terms of a parsed query in the order they were written, without the
+// operators.
+std::vector<ParsedTerm> Terms(const SQUERY& q) {
+	std::vector<ParsedTerm> out;
+	OPSTACK Stack;
+	q.GetOpstack(&Stack);
+	POPOBJ Op;
+	for (Stack >> Op; Op; Stack >> Op) {
+		if (Op->GetOpType() == TypeOperand) {
+			STRING s;
+			ATTRLIST a;
+			Op->GetTerm(&s);
+			Op->GetAttributes(&a);
+			ParsedTerm t;
+			t.term = (const char*)s;
+			if (a.AttrGetFieldName(&s)) t.field = (const char*)s;
+			if (a.AttrGetTermWeight(&s)) t.weight = (const char*)s;
+			t.truncated = a.AttrGetRightTruncation();
+			out.insert(out.begin(), t);
+		}
+		delete Op;
+	}
+	return out;
+}
+
+}  // namespace
+
+TEST_CASE("SQUERY removes both quotes from a phrase", "[squery]") {
+	const bool rpn = GENERATE(false, true);
+	const char* text = GENERATE("\"neural network\"", "TITLE/\"neural network\"",
+	                            "\"neural network\":5", "TITLE/\"neural network\":5",
+	                            "\"neural netw*\"");
+	CAPTURE(rpn, text);
+	SQUERY q;
+	if (rpn) q.SetRpnTerm(text); else q.SetTerm(text);
+	std::vector<ParsedTerm> t = Terms(q);
+	REQUIRE(t.size() == 1);
+	const std::string in = text;
+	const bool star = in.find('*') != std::string::npos;
+	REQUIRE(t[0].term == (star ? "neural netw" : "neural network"));
+	REQUIRE(t[0].truncated == star);
+	REQUIRE(t[0].field == (in[0] == 'T' ? "TITLE" : ""));
+	REQUIRE(t[0].weight == (in.find(":5") != std::string::npos ? "5" : ""));
+}
+
+TEST_CASE("SQUERY takes a slash in a quoted phrase as part of the phrase", "[squery]") {
+	const bool rpn = GENERATE(false, true);
+	CAPTURE(rpn);
+	struct { const char *text, *term, *field, *weight; } const cases[] = {
+		{"\"and/or\"", "and/or", "", ""},
+		{"\"read/write memory\"", "read/write memory", "", ""},
+		{"\"read/write memory\":5", "read/write memory", "", "5"},
+		{"TITLE/\"read/write memory\"", "read/write memory", "TITLE", ""},
+		{"TITLE/\"read/write memory\":5", "read/write memory", "TITLE", "5"},
+		{"read/write", "write", "READ", ""},
+	};
+	for (const auto& c : cases) {
+		CAPTURE(c.text);
+		SQUERY q;
+		if (rpn) q.SetRpnTerm(c.text); else q.SetTerm(c.text);
+		std::vector<ParsedTerm> t = Terms(q);
+		REQUIRE(t.size() == 1);
+		REQUIRE(t[0].term == c.term);
+		REQUIRE(t[0].field == c.field);
+		REQUIRE(t[0].weight == c.weight);
+	}
+}
+
+TEST_CASE("SQUERY keeps the weights of terms after a phrase", "[squery]") {
+	SQUERY q;
+	q.SetTerm("\"neural network\" apple:5 pear");
+	std::vector<ParsedTerm> t = Terms(q);
+	REQUIRE(t.size() == 3);
+	REQUIRE(t[1].term == "apple");
+	REQUIRE(t[1].weight == "5");
+	REQUIRE(t[2].weight == "");
+
+	q.SetRpnTerm("\"neural network\" apple:5 OR");
+	t = Terms(q);
+	REQUIRE(t.size() == 2);
+	REQUIRE(t[1].term == "apple");
+	REQUIRE(t[1].weight == "5");
+}
+
+TEST_CASE("SQUERY copes with quotes that are not a phrase", "[squery]") {
+	const char* text = GENERATE("\"", "\"\"", "\"unclosed phrase", "\"\":5", "\":\"");
+	CAPTURE(text);
+	SQUERY q;
+	REQUIRE_NOTHROW(q.SetTerm(text));
+	REQUIRE_NOTHROW(q.SetRpnTerm(text));
 }
 
 TEST_CASE("SQUERY SetOpstack/GetOpstack round-trips the underlying stack", "[squery]") {

@@ -117,6 +117,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('common_8hxx.ht
 </div>
 <p><a href="common_8hxx_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:CHARTABLE" id="r_CHARTABLE"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structCHARTABLE.html">CHARTABLE</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a3a5e2f27a55032a9f34b192707845005" id="r_a3a5e2f27a55032a9f34b192707845005"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a3a5e2f27a55032a9f34b192707845005">__HERE__</a>&#160;&#160;&#160;__FILE__, __LINE__</td></tr>
@@ -139,7 +143,13 @@ Functions</h2></td></tr>
 <tr class="memitem:a4ebff5d24f4f0e026e137dce74d7f7d4" id="r_a4ebff5d24f4f0e026e137dce74d7f7d4"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a4ebff5d24f4f0e026e137dce74d7f7d4">IsBigEndian</a> ()</td></tr>
 <tr class="memitem:aca504c24670992dda5041123975087de" id="r_aca504c24670992dda5041123975087de"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aca504c24670992dda5041123975087de">DBExists</a> (const <a class="el" href="classSTRING.html">STRING</a> FileSpec)</td></tr>
 <tr class="memitem:a3f4d7f6f183180b1aa0817ab34763fa3" id="r_a3f4d7f6f183180b1aa0817ab34763fa3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename</a> (const <a class="el" href="classSTRING.html">STRING</a> From, const <a class="el" href="classSTRING.html">STRING</a> To)</td></tr>
+<tr class="memitem:ab2420d6aa8625e0749009bdbf8dd0005" id="r_ab2420d6aa8625e0749009bdbf8dd0005"><td class="memItemLeft">const <a class="el" href="structCHARTABLE.html">CHARTABLE</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab2420d6aa8625e0749009bdbf8dd0005">CharTable</a> ()</td></tr>
 <tr class="memitem:a90146c36a86d1b6d5595174da724ab55" id="r_a90146c36a86d1b6d5595174da724ab55"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a90146c36a86d1b6d5595174da724ab55">IsAlnum</a> (int c)</td></tr>
+<tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
+<tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
+<tr class="memitem:a73383b68c35c99cc6bccf1abbbe54999" id="r_a73383b68c35c99cc6bccf1abbbe54999"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a73383b68c35c99cc6bccf1abbbe54999">Windows1252</a> (const UCHR Byte)</td></tr>
+<tr class="memitem:a3803c52c4c6130657a4f0add123b95f8" id="r_a3803c52c4c6130657a4f0add123b95f8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3803c52c4c6130657a4f0add123b95f8">JsonQuoted</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Value)</td></tr>
+<tr class="memitem:a6741289ae02e30564080e0f970463c0f" id="r_a6741289ae02e30564080e0f970463c0f"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a6741289ae02e30564080e0f970463c0f">ReadJsonEscape</a> (const CHR *Digits, const size_t Length, std::string *Text)</td></tr>
 <tr class="memitem:a59f0ac73984e660b439a7e1d9523e3d6" id="r_a59f0ac73984e660b439a7e1d9523e3d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a59f0ac73984e660b439a7e1d9523e3d6">trimWhitespace</a> (char *s)</td></tr>
 <tr class="memitem:a83033d69dac96d5d4e368ff7ccf025d4" id="r_a83033d69dac96d5d4e368ff7ccf025d4"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a83033d69dac96d5d4e368ff7ccf025d4">ParseIsoDate</a> (const <a class="el" href="classSTRING.html">STRING</a> DateString)</td></tr>
 </table>
@@ -186,6 +196,52 @@ Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a180523593fb3688756d36ede6f35b080" name="a180523593fb3688756d36ede6f35b080"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a180523593fb3688756d36ede6f35b080">&#9670;&#160;</a></span>AppendUtf8()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AppendUtf8 </td>
+          <td>(</td>
+          <td class="paramtype">const UINT4</td>          <td class="paramname"><span class="paramname"><em>Character</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab2420d6aa8625e0749009bdbf8dd0005" name="ab2420d6aa8625e0749009bdbf8dd0005"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2420d6aa8625e0749009bdbf8dd0005">&#9670;&#160;</a></span>CharTable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structCHARTABLE.html">CHARTABLE</a> &amp; CharTable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -297,6 +353,9 @@ Functions</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">GDT_BOOLEAN IsAlnum </td>
@@ -305,6 +364,11 @@ Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -360,6 +424,23 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a3803c52c4c6130657a4f0add123b95f8" name="a3803c52c4c6130657a4f0add123b95f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3803c52c4c6130657a4f0add123b95f8">&#9670;&#160;</a></span>JsonQuoted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string JsonQuoted </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a12002f4d9ca859030c32e2928ef532cb" name="a12002f4d9ca859030c32e2928ef532cb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a12002f4d9ca859030c32e2928ef532cb">&#9670;&#160;</a></span>panic()</h2>
 
@@ -392,6 +473,32 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a></td>          <td class="paramname"><span class="paramname"><em>DateString</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6741289ae02e30564080e0f970463c0f" name="a6741289ae02e30564080e0f970463c0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6741289ae02e30564080e0f970463c0f">&#9670;&#160;</a></span>ReadJsonEscape()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">INT ReadJsonEscape </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Digits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -480,6 +587,44 @@ Functions</h2></td></tr>
           <td class="memname">void trimWhitespace </td>
           <td>(</td>
           <td class="paramtype">char *</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae88841add360d2188fc6a4021ca2f8be" name="ae88841add360d2188fc6a4021ca2f8be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae88841add360d2188fc6a4021ca2f8be">&#9670;&#160;</a></span>Utf8Length()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">INT Utf8Length </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a73383b68c35c99cc6bccf1abbbe54999" name="a73383b68c35c99cc6bccf1abbbe54999"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73383b68c35c99cc6bccf1abbbe54999">&#9670;&#160;</a></span>Windows1252()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">UINT4 Windows1252 </td>
+          <td>(</td>
+          <td class="paramtype">const UCHR</td>          <td class="paramname"><span class="paramname"><em>Byte</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

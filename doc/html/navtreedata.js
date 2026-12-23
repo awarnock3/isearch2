@@ -25,6 +25,13 @@
 var NAVTREE =
 [
   [ "Isearch2", "index.html", [
+    [ "Namespaces", "namespaces.html", [
+      [ "Namespace List", "namespaces.html", "namespaces_dup" ],
+      [ "Namespace Members", "namespacemembers.html", [
+        [ "All", "namespacemembers.html", null ],
+        [ "Functions", "namespacemembers_func.html", null ]
+      ] ]
+    ] ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
@@ -33,7 +40,6 @@ var NAVTREE =
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
-        [ "Enumerations", "functions_enum.html", null ],
         [ "Enumerator", "functions_eval.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
@@ -42,12 +48,12 @@ var NAVTREE =
       [ "File List", "files.html", "files_dup" ],
       [ "File Members", "globals.html", [
         [ "All", "globals.html", "globals_dup" ],
-        [ "Functions", "globals_func.html", null ],
+        [ "Functions", "globals_func.html", "globals_func" ],
         [ "Variables", "globals_vars.html", "globals_vars" ],
         [ "Typedefs", "globals_type.html", null ],
         [ "Enumerations", "globals_enum.html", null ],
         [ "Enumerator", "globals_eval.html", null ],
-        [ "Macros", "globals_defs.html", "globals_defs" ]
+        [ "Macros", "globals_defs.html", null ]
       ] ]
     ] ]
   ] ]
@@ -56,17 +62,17 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Debug_8cc.html",
-"classDATERANGE.html",
-"classFPT.html#aa618ea6bd9356ac16b9b4432dd509c62",
-"classINFIX2RPN.html#a107f96c8fa32655b03625b046a725071",
-"classNUMERICFLD.html#a79b76f31eed0cde9cdb1403b52d1c0e7",
-"classSQUERY.html#a2f44b12727c2755549347b70ba9759f7",
-"classVIDB.html#a6c0a2ed832ea30b3272291225058856b",
-"defs_8hxx.html#aafb6ec2ba82eb6e52e51f678c5ff01fc",
-"functions_h.html",
-"marc_8cxx.html#a086f9919fee5d5a15efdb423d0f62d75",
-"rcache_8hxx.html#a1b4366791fe92e91d748f91bd47888e7",
-"usmarc_8cxx.html#a777a66e9c31e462a1a60be3461abf66c"
+"classDFT.html",
+"classIDB.html#a9c351091eb7d2431d89b0cb37c50474f",
+"classMAILDIGEST.html#a3202887fb9d19faaaf2c1411d237d70e",
+"classOPSTACK.html#a00f242f58d2c04d7d1fb0dff73296750",
+"classSTRING.html#a812a1a3616a2f90a4174ffafd2ebe37d",
+"date_8hxx.html#a24e91268825c81d3ae5aa49b06793d9d",
+"doc__conf_8hxx_source.html",
+"iafadoc_8hxx.html#a8ea1f4c895666ec205dadd1503975c08",
+"md5_8hxx.html",
+"string_8cxx.html#a0eb17bde6e417d3a0c9cbecbced24ece",
+"taglist_8cxx.html#a55996604ed91cadf0ee6bc2872b0c3f4"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

@@ -1,12 +1,20 @@
 var hierarchy =
 [
+    [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
     [ "_table", "struct__table.html", null ],
-    [ "AMD_Element", "classAMD__Element.html", null ],
+    [ "ApiConfig", "structApiConfig.html", null ],
+    [ "ApiFetchRequest", "structApiFetchRequest.html", null ],
+    [ "ApiFetchResult", "structApiFetchResult.html", null ],
+    [ "ApiHit", "structApiHit.html", null ],
+    [ "ApiLinks", "structApiLinks.html", null ],
+    [ "ApiRequest", "structApiRequest.html", null ],
+    [ "ApiSearchMeta", "structApiSearchMeta.html", null ],
+    [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
-    [ "CIP_Element", "classCIP__Element.html", null ],
-    [ "CIPC_Element", "classCIPC__Element.html", null ],
+    [ "CGIAPP", "classCGIAPP.html", null ],
+    [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
     [ "DF", "classDF.html", null ],
     [ "DFD", "classDFD.html", null ],
@@ -16,19 +24,14 @@ var hierarchy =
     [ "DOCTYPE", "classDOCTYPE.html", [
       [ "BIBTEX", "classBIBTEX.html", null ],
       [ "COLONDOC", "classCOLONDOC.html", [
-        [ "DIF", "classDIF.html", null ],
-        [ "IAFADOC", "classIAFADOC.html", null ],
-        [ "IKNOWDOC", "classIKNOWDOC.html", null ]
+        [ "IAFADOC", "classIAFADOC.html", null ]
       ] ],
       [ "EMACSINFO", "classEMACSINFO.html", null ],
-      [ "EOS_GUIDE", "classEOS__GUIDE.html", null ],
       [ "FILENAME", "classFILENAME.html", null ],
       [ "FIRSTLINE", "classFIRSTLINE.html", null ],
       [ "FTP", "classFTP.html", null ],
-      [ "GOPHER", "classGOPHER.html", null ],
       [ "HTMLTAG", "classHTMLTAG.html", null ],
       [ "MAILFOLDER", "classMAILFOLDER.html", [
-        [ "IRLIST", "classIRLIST.html", null ],
         [ "LISTDIGEST", "classLISTDIGEST.html", null ],
         [ "MAILDIGEST", "classMAILDIGEST.html", null ]
       ] ],
@@ -42,18 +45,9 @@ var hierarchy =
       [ "PARA", "classPARA.html", null ],
       [ "REFERBIB", "classREFERBIB.html", null ],
       [ "SGMLNORM", "classSGMLNORM.html", [
-        [ "ANZLIC", "classANZLIC.html", null ],
-        [ "ANZMETA", "classANZMETA.html", null ],
-        [ "CIPC", "classCIPC.html", null ],
-        [ "CIPP", "classCIPP.html", null ],
-        [ "FGDC", "classFGDC.html", null ],
-        [ "GILS", "classGILS.html", null ],
-        [ "HTML", "classHTML.html", null ],
-        [ "LITMED", "classLITMED.html", null ]
+        [ "HTML", "classHTML.html", null ]
       ] ],
       [ "SGMLTAG", "classSGMLTAG.html", [
-        [ "FGDCSITE", "classFGDCSITE.html", null ],
-        [ "GILSXML", "classGILSXML.html", null ],
         [ "TAGLIST", "classTAGLIST.html", null ]
       ] ],
       [ "SIMPLE", "classSIMPLE.html", null ],
@@ -79,10 +73,13 @@ var hierarchy =
         [ "IDBC", "classIDBC.html", null ]
       ] ]
     ] ],
-    [ "INDEX", "classINDEX.html", null ],
+    [ "INDEX", "classINDEX.html", [
+      [ "FTSINDEX", "classFTSINDEX.html", null ]
+    ] ],
     [ "INFIX2RPN", "classINFIX2RPN.html", null ],
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],
+    [ "JsonReader", "classJsonReader.html", null ],
     [ "KEYREC", "classKEYREC.html", null ],
     [ "MARC", "classMARC.html", null ],
     [ "marc_direntry_over", "structmarc__direntry__over.html", null ],
@@ -90,11 +87,15 @@ var hierarchy =
     [ "marc_leader_over", "structmarc__leader__over.html", null ],
     [ "marc_rec", "structmarc__rec.html", null ],
     [ "marc_subfield", "structmarc__subfield.html", null ],
+    [ "FTSINDEX::ROW::MATCH", "structFTSINDEX_1_1ROW_1_1MATCH.html", null ],
     [ "MD5Context", "structMD5Context.html", null ],
-    [ "MD_Element", "classMD__Element.html", null ],
     [ "mde", "structmde.html", null ],
-    [ "MDT", "classMDT.html", null ],
+    [ "MDT", "classMDT.html", [
+      [ "MdtFlat", "classMdtFlat.html", null ],
+      [ "MdtSqlite", "classMdtSqlite.html", null ]
+    ] ],
     [ "MDTREC", "classMDTREC.html", null ],
+    [ "MDTSPAN", "structMDTSPAN.html", null ],
     [ "MemBlock", "structMemBlock.html", null ],
     [ "MERGE", "classMERGE.html", null ],
     [ "MERGEUNIT", "classMERGEUNIT.html", null ],
@@ -122,8 +123,10 @@ var hierarchy =
     [ "REGISTRY", "classREGISTRY.html", null ],
     [ "RESULT", "classRESULT.html", null ],
     [ "RSET", "classRSET.html", null ],
+    [ "SORTWORD", "structSORTWORD.html", null ],
     [ "SQUERY", "classSQUERY.html", null ],
     [ "SRCH_DATE", "classSRCH__DATE.html", null ],
+    [ "STOPHASH", "structSTOPHASH.html", null ],
     [ "STOPWORD", "classSTOPWORD.html", null ],
     [ "STRING", "classSTRING.html", null ],
     [ "STRSTACK", "classSTRSTACK.html", null ],
@@ -132,6 +135,7 @@ var hierarchy =
     [ "tagPATO_GROUP", "structtagPATO__GROUP.html", null ],
     [ "tagPATO_OUTPUT", "structtagPATO__OUTPUT.html", null ],
     [ "tagPATO_PATENT", "structtagPATO__PATENT.html", null ],
+    [ "TEXTBREAK", "structTEXTBREAK.html", null ],
     [ "TH_ENTRY", "classTH__ENTRY.html", null ],
     [ "TH_ENTRY_LIST", "classTH__ENTRY__LIST.html", null ],
     [ "TH_PARENT", "classTH__PARENT.html", null ],
@@ -142,6 +146,5 @@ var hierarchy =
     [ "VLIST", "classVLIST.html", [
       [ "FCT", "classFCT.html", null ],
       [ "STRLIST", "classSTRLIST.html", null ]
-    ] ],
-    [ "ZMD_Element", "classZMD__Element.html", null ]
+    ] ]
 ];

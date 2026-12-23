@@ -256,3 +256,23 @@ TEST_CASE("THESAURUS::GetParent and GetChildren don't leak a file descriptor per
 	int After = CountOpenFds();
 	REQUIRE(After == Before);
 }
+
+TEST_CASE("THESAURUS works for a database without a path", "[thesaurus]") {
+	// BUGFIX #9: the files went to "/isearch2_test_thesaurus_here.syn".
+	TempFile Src("DOG=CANINE+PUPPY\n");
+	STRING SourceFileName(Src.Path);
+	STRING DbPathName("");
+	STRING DbFileName("isearch2_test_thesaurus_here");
+	{
+		THESAURUS Written(SourceFileName, DbPathName, DbFileName);
+	}
+	{
+		THESAURUS Read(DbPathName, DbFileName);
+		STRING Parent;
+		Read.GetParent(STRING("PUPPY"), &Parent);
+		CHECK(Parent == "DOG");
+	}
+	CHECK(remove("isearch2_test_thesaurus_here.syn") == 0);
+	CHECK(remove("isearch2_test_thesaurus_here.spx") == 0);
+	CHECK(remove("isearch2_test_thesaurus_here.scx") == 0);
+}

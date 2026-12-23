@@ -44,6 +44,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
 #include <stdlib.h>
+#include <algorithm>
 
 #include "defs.hxx"
 #include "string.hxx"
@@ -142,6 +143,7 @@ IRSET::IRSET(const IRSET& OtherIrset) : OPERAND()
   MinScore = OtherIrset.MinScore;
   MaxScore = OtherIrset.MaxScore;
   ScoreSort = OtherIrset.ScoreSort;
+  Ignored = OtherIrset.Ignored;
 }
 
 
@@ -206,16 +208,17 @@ IRSET::MergeEntries(const INT AddHitCounts)
   INT x;
   DOUBLE y;
   INT CurrentItem=0;
-  IRESULT *NewTable;
+  // Merged in place: entry CurrentItem is never ahead of entry x, so
+  // Table can be both source and destination (it used to be copied to a
+  // new table and back, twice per merge).
+  IRESULT *NewTable = Table;
 #ifdef DO_HIGHLIGHTING  
   FCT Fct;
 #endif
   
   if (TotalEntries == 0)
     return;
-  NewTable= new IRESULT[TotalEntries];
   
-  NewTable[0]=Table[0];
   for (x=1; x<TotalEntries; x++) {
     if (NewTable[CurrentItem].GetMdtIndex() == Table[x].GetMdtIndex()) {
       if (AddHitCounts) {
@@ -236,24 +239,19 @@ IRSET::MergeEntries(const INT AddHitCounts)
 
     } else {
       CurrentItem++;
-      NewTable[CurrentItem]=Table[x];
+      if (CurrentItem != x)
+        NewTable[CurrentItem]=Table[x];
     }
   }
   
-  delete [] Table;
-  Table=new IRESULT[CurrentItem+1];
-  MaxEntries=CurrentItem+1;
   TotalEntries=CurrentItem+1;
 
   for(x=0; x<TotalEntries; x++) {
-    Table[x]=NewTable[x];
     if (Table[x].GetScore()<MinScore)
       MinScore=Table[x].GetScore();
     if (Table[x].GetScore()>MaxScore)
       MaxScore=Table[x].GetScore();
   }
-
-  delete [] NewTable;
 }
 
 
@@ -320,6 +318,8 @@ IRSET::GetRset()
 #endif
   STRING s;
   INT x;
+  if (TotalEntries > 0)
+    prset->Resize(TotalEntries);	// room for all of them at once
   for (x=0; x<TotalEntries; x++) {
     Parent->GetMainMdt()->GetEntry(Table[x].GetMdtIndex(), &mdtrec);
     if (mdtrec.GetDeleted() == GDT_FALSE) {
@@ -361,6 +361,8 @@ IRSET::GetRset(INT4 Start, INT4 End) {
   
   if(End>TotalEntries)
     End=TotalEntries;
+  if (End > Start)
+    prset->Resize(End - Start);	// room for all of them at once
   for (x=Start; x<End; x++) {
     
 #ifdef DO_HIGHLIGHTING  
@@ -392,7 +394,13 @@ IRSET::Fill(INT Start, INT End, PRSET set)
     End=TotalEntries;
   //  for (y=0, x=Start-1; x<End; x++, y++) {
   for (y=0, x=Start; x<End; x++, y++) {
-    set->GetEntry(x+1,&result);
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srcirsetcxx): this read entry x+1 of
+    // set back first, for its database number. But set starts at Start, so
+    // for a page of results that was another result's number, or none.
+    result.SetDbNum(Table[x].GetDbNum());
+#ifdef DO_HIGHLIGHTING  
+    Table[x].GetHitTable(&Fct);
+#endif
 
     ThisMdt = Table[x].GetMdt();
     ThisMdt->GetEntry(Table[x].GetMdtIndex(), &mdtrec);
@@ -410,7 +418,6 @@ IRSET::Fill(INT Start, INT End, PRSET set)
     result.SetRecordEnd(mdtrec.GetLocalRecordEnd());
     
 #ifdef DO_HIGHLIGHTING  
-    result.GetHitTable(&Fct);
     //Fct.ConvertHits(mdtrec);
     Fct.SubtractOffset(mdtrec.GetGlobalFileStart() + 
 		       mdtrec.GetLocalRecordStart());
@@ -854,6 +861,21 @@ IRSET::ComputeScores(const INT TermWeight) {
 }
 
 
+void
+IRSET::MultiplyScores(const DOUBLE Factor) {
+  for (INT x=0; x<TotalEntries; x++) {
+    const DOUBLE Score = Table[x].GetScore() * Factor;
+    if (Score > MaxScore)
+      MaxScore = Score;
+    Table[x].SetScore(Score);
+  }
+  // Scores are shown as a part of the best one, as after ComputeScores(). With
+  // the lowest score here, the last result would always be shown as 0.
+  if (TotalEntries > 0)
+    MinScore = 0;
+}
+
+
 int 
 IrsetScoreCompare(const void* x, const void* y) {
   DOUBLE Difference = ( (*((PIRESULT)y)).GetScore() - 
@@ -872,16 +894,33 @@ IrsetScoreCompare(const void* x, const void* y) {
 }
 
 
+// The two sorts below order exactly as IrsetScoreCompare and
+// IrsetIndexCompare do (same arithmetic), but with a comparison the
+// compiler can inline instead of a call through qsort's function pointer
+// for every comparison. stable_sort, because glibc's qsort is a merge sort
+// and so stable: equal entries keep the order they had.
 void 
 IRSET::SortByScore() {
-  qsort(Table, TotalEntries, sizeof(IRESULT), IrsetScoreCompare);
+  std::stable_sort(Table, Table + TotalEntries, [](const IRESULT& x, const IRESULT& y) {
+    const DOUBLE Difference = y.GetScore() - x.GetScore();
+    if (Difference < 0) return true;
+    if (Difference == 0) return x.GetMdtIndex() - y.GetMdtIndex() < 0;
+    return false;
+  });
+  // BUGFIX #8 (docs/BUG_CATALOG.md#srcirsetcxx): this was the highest score
+  // seen on the way, also of documents that ANDNOT or AND then removed. The
+  // best result was shown as 128 out of 100, or as less than 100.
+  if (TotalEntries > 0)
+    MaxScore = Table[0].GetScore();
   ScoreSort=1;
 }
 
 
 void 
 IRSET::SortByIndex() {
-  qsort(Table, TotalEntries, sizeof(IRESULT), IrsetIndexCompare);
+  std::stable_sort(Table, Table + TotalEntries, [](const IRESULT& x, const IRESULT& y) {
+    return (INT4)(y.GetMdtIndex() - x.GetMdtIndex()) < 0;
+  });
   ScoreSort=0;
 }
 

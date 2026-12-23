@@ -462,6 +462,18 @@ SIZE_T MDT::GetMdtRecord(const GPTYPE gp, MDTREC* MdtrecPtr) {
   return x;
 }
 
+SIZE_T MDT::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
+  MDTREC Rec;
+  const SIZE_T x = GetMdtRecord(Gp, &Rec);
+  Span->Index = x;
+  Span->GlobalFileStart = Rec.GetGlobalFileStart();
+  Span->LocalRecordStart = Rec.GetLocalRecordStart();
+  Span->LocalRecordEnd = Rec.GetLocalRecordEnd();
+  Span->Deleted = Rec.GetDeleted();
+  Span->File = 0;
+  return x;
+}
+
 GPTYPE MDT::GetNextGlobal() const {
   if (GetTotalEntries() == 0) {
     return 0;
@@ -606,4 +618,40 @@ MDT* MDT::Open(const STRING& DbFileStem, const GDT_BOOLEAN WrongEndian) {
     return new MdtFlat(DbFileStem, WrongEndian);
   }
   return new MdtSqlite(DbFileStem);
+}
+
+
+GDT_BOOLEAN MDT::Exists(const STRING& DbFileStem) {
+  const CHR* Exts[] = { DbExtMdtSqlite, DbExtMdt };
+  for (const CHR* Ext : Exts) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += Ext;
+    FILE* Fp = fopen(Fn, "rb");
+    if (Fp) {
+      fclose(Fp);
+      return GDT_TRUE;
+    }
+  }
+  return GDT_FALSE;
+}
+
+
+void MDT::DeleteFiles(const STRING& DbFileStem) {
+  const CHR* Exts[] = { DbExtMdt, DbExtMdtKeyIndex, DbExtMdtGpIndex, DbExtMdtSqlite };
+  for (const CHR* Ext : Exts) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += Ext;
+    StrUnlink(Fn);
+  }
+  // SQLite's own files, left behind if a program was killed.
+  const CHR* Suffixes[] = { "-wal", "-shm", "-journal" };
+  for (const CHR* Suffix : Suffixes) {
+    STRING Fn;
+    Fn = DbFileStem;
+    Fn += DbExtMdtSqlite;
+    Fn += Suffix;
+    StrUnlink(Fn);
+  }
 }

@@ -95,7 +95,8 @@ TEST_CASE("HandleCapabilities reports the \"S\" element set and record syntaxes 
 	std::string out = cap.str();
 	REQUIRE(out.find("\"element_sets\":[\"B\",\"F\",\"S\"]") != std::string::npos);
 	REQUIRE(out.find("\"record_syntaxes\":[\"HTML\",\"SUTRS\"]") != std::string::npos);
-	REQUIRE(out.find("\"record_syntax\":\"SUTRS\"") != std::string::npos);
+	// The default of a search (ApiRequest), not of a fetch.
+	REQUIRE(out.find("\"record_syntax\":\"HTML\"") != std::string::npos);
 }
 
 TEST_CASE("HandleDatabases reports a 501 problem when ISEARCH_DB_PATH is unset", "[api_endpoints]") {
@@ -215,4 +216,52 @@ TEST_CASE("HandleFetch reports a 404 problem for a nonexistent database", "[api_
 	CoutCapture cap;
 	HandleFetch(cfg, "GET", nullptr);
 	REQUIRE(cap.str().find("Status: 404") != std::string::npos);
+}
+
+TEST_CASE("HandleDatabases lists databases with either kind of document table, once and in order", "[api_endpoints]") {
+	TempDbDir dir;
+	dir.TouchFile("newdb.mdb");
+	dir.TouchFile("newdb.mdb-wal");
+	dir.TouchFile("both.mdt");
+	dir.TouchFile("both.mdb");
+	dir.TouchFile("olddb.mdt");
+
+	ClearApiEnv();
+	setenv("ISEARCH_DB_PATH", dir.path.c_str(), 1);
+	ApiConfig cfg = LoadApiConfig();
+	CoutCapture cap;
+	HandleDatabases(cfg);
+	REQUIRE(cap.str().find("\"databases\":[{\"name\":\"both\"},{\"name\":\"newdb\"},"
+	                       "{\"name\":\"olddb\"}]") != std::string::npos);
+	ClearApiEnv();
+}
+
+TEST_CASE("HandleDatabases leaves out databases that are not on the allow list", "[api_endpoints]") {
+	TempDbDir dir;
+	dir.TouchFile("open.mdt");
+	dir.TouchFile("private.mdt");
+
+	ClearApiEnv();
+	setenv("ISEARCH_DB_PATH", dir.path.c_str(), 1);
+	setenv("ISEARCH_API_ALLOWLIST", "OPEN", 1);
+	ApiConfig cfg = LoadApiConfig();
+	CoutCapture cap;
+	HandleDatabases(cfg);
+	std::string out = cap.str();
+	REQUIRE(out.find("\"open\"") != std::string::npos);
+	REQUIRE(out.find("private") == std::string::npos);
+	ClearApiEnv();
+}
+
+TEST_CASE("HandleFetch refuses a database that is not on the allow list", "[api_endpoints]") {
+	setenv("REQUEST_METHOD", "GET", 1);
+	setenv("QUERY_STRING", "database=private&record_key=42", 1);
+	ApiConfig cfg;
+	cfg.db_path = "/tmp";
+	cfg.allow_list.AddEntry(STRING("open"));
+	CoutCapture cap;
+	HandleFetch(cfg, "GET", nullptr);
+	std::string out = cap.str();
+	REQUIRE(out.find("Status: 404") != std::string::npos);
+	REQUIRE(out.find("not available") != std::string::npos);
 }

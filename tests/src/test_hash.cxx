@@ -123,3 +123,28 @@ TEST_CASE("HASH::AddEntry with an over-long name/value doesn't overflow its buff
 	h.AddEntry(Entry);
 	SUCCEED();
 }
+
+TEST_CASE("HASH keeps names apart that have the same letters", "[hash]") {
+	// BUGFIX #6 (docs/BUG_CATALOG.md#srchashcxx): both names gave the same
+	// number, and only the number was compared, so TRAIL got TRIAL's value.
+	HASH h;
+	h.AddEntry(STRING("TRIAL=db.001"));
+	h.AddEntry(STRING("TRAIL=db.002"));
+	STRING out;
+	h.GetValue(STRING("TRIAL"), &out);
+	REQUIRE(out == STRING("db.001"));
+	h.GetValue(STRING("TRAIL"), &out);
+	REQUIRE(out == STRING("db.002"));
+	h.GetValue(STRING("TLAIR"), &out);
+	REQUIRE(out == STRING(""));
+}
+
+TEST_CASE("HASH does not cut long values", "[hash]") {
+	// A value is the path of a field file. It used to be cut at 255.
+	const std::string Path(400, 'p');
+	HASH h;
+	h.AddEntry(STRING(("TITLE=" + Path).c_str()));
+	STRING out;
+	h.GetValue(STRING("TITLE"), &out);
+	REQUIRE(out == STRING(Path.c_str()));
+}

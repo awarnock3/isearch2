@@ -281,21 +281,20 @@ void
 DFDT::AddEntry(const DFD& DfdRecord) 
 {
   Changed = 1;
-  DFD Dfd;
-  Dfd = DfdRecord;
   INT x;
-  STRING f1, f2;
-  // linear!
+  // Linear, and called for every field of every record: compare in place
+  // and copy only what differs.
+  const STRING& Name = DfdRecord.AttributesRef().FieldNameRef();
   for (x=0; x<TotalEntries; x++) {
-    Table[x].GetFieldName(&f1);
-    Dfd.GetFieldName(&f2);
-    if (f1.Equals(f2)) {
-      Dfd.SetFileNumber(Table[x].GetFileNumber());
-      Table[x] = Dfd;
+    if (Table[x].AttributesRef().FieldNameRef().Equals(Name)) {
+      if (!Table[x].AttributesRef().Same(DfdRecord.AttributesRef()))
+	Table[x].SetAttributes(DfdRecord.AttributesRef());
       return;
     }
   }
   
+  DFD Dfd;
+  Dfd = DfdRecord;
   if (TotalEntries == MaxEntries)
     Expand();
   Dfd.SetFileNumber(GetNewFileNumber());

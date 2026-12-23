@@ -31,13 +31,19 @@
 namespace {
 
 // RAII helper: swaps cin's streambuf to read from a string, restoring
-// the original on destruction.
+// the original on destruction. It also clears CONTENT_LENGTH: Catch2 runs
+// the tests in random order, and a later POST test in another file would
+// otherwise wait for that many bytes from the real stdin, which hung
+// "make tests" at a terminal.
 struct StdinRedirect {
 	std::istringstream stream;
 	std::streambuf* saved;
 	explicit StdinRedirect(const std::string& body)
 	    : stream(body), saved(std::cin.rdbuf(stream.rdbuf())) {}
-	~StdinRedirect() { std::cin.rdbuf(saved); }
+	~StdinRedirect() {
+		std::cin.rdbuf(saved);
+		unsetenv("CONTENT_LENGTH");
+	}
 };
 
 }  // namespace
@@ -109,6 +115,42 @@ TEST_CASE("CGIAPP does not overflow on an overlong POST field with no '&'", "[cg
 	REQUIRE(value.size() > 0);
 }
 
+TEST_CASE("CGIAPP stops reading a POST body at CONTENT_LENGTH", "[cgi-util]") {
+	// BUGFIX #4: the last field was read up to end of file, so the program
+	// hung if the web server kept stdin open.
+	setenv("REQUEST_METHOD", "POST", 1);
+	std::string body = "a=1&b=2";
+	setenv("CONTENT_LENGTH", std::to_string(body.size()).c_str(), 1);
+	StdinRedirect redirect(body + "NOT PART OF THE BODY");
+	CGIAPP app;
+	REQUIRE(STRING(app.GetValueByName("a")) == "1");
+	REQUIRE(STRING(app.GetValueByName("b")) == "2");
+	REQUIRE(std::cin.peek() == 'N');
+}
+
+TEST_CASE("CGIAPP keeps an encoded & or = inside its value", "[cgi-util]") {
+	// BUGFIX #5: a GET query was decoded before it was split into fields,
+	// so "term=AT%26T" searched for "AT".
+	const std::string form = "term=AT%26T&expr=a%3Db&next=100%2525";
+	SECTION("GET") {
+		setenv("REQUEST_METHOD", "GET", 1);
+		setenv("QUERY_STRING", form.c_str(), 1);
+		CGIAPP app;
+		REQUIRE(STRING(app.GetValueByName("term")) == "AT&T");
+		REQUIRE(STRING(app.GetValueByName("expr")) == "a=b");
+		REQUIRE(STRING(app.GetValueByName("next")) == "100%25");
+	}
+	SECTION("POST") {
+		setenv("REQUEST_METHOD", "POST", 1);
+		setenv("CONTENT_LENGTH", std::to_string(form.size()).c_str(), 1);
+		StdinRedirect redirect(form);
+		CGIAPP app;
+		REQUIRE(STRING(app.GetValueByName("term")) == "AT&T");
+		REQUIRE(STRING(app.GetValueByName("expr")) == "a=b");
+		REQUIRE(STRING(app.GetValueByName("next")) == "100%25");
+	}
+}
+
 TEST_CASE("CGIAPP::GetValueByName rejects a null or empty field name", "[cgi-util]") {
 	setenv("REQUEST_METHOD", "GET", 1);
 	setenv("QUERY_STRING", "a=1", 1);
@@ -167,4 +209,24 @@ TEST_CASE("ExtractPathParam works without a leading slash", "[cgi-util]") {
 
 TEST_CASE("ExtractPathParam returns empty for a negative index", "[cgi-util]") {
 	REQUIRE(ExtractPathParam("/mydb/search", -1).GetLength() == 0);
+}
+
+TEST_CASE("CGIAPP::GetName and GetValue give nullptr after the last field", "[cgi-util]") {
+	// BUGFIX #6: with as many fields as fit, a loop up to nullptr went on
+	// past the end of the arrays.
+	std::string query;
+	for (int i = 0; i < CGI_MAXENTRIES + 20; i++)
+		query += "a=1&";
+	setenv("REQUEST_METHOD", "GET", 1);
+	setenv("QUERY_STRING", query.c_str(), 1);
+	CGIAPP cgi;
+	REQUIRE(cgi.GetName(CGI_MAXENTRIES - 1) != nullptr);
+	REQUIRE(cgi.GetName(CGI_MAXENTRIES) == nullptr);
+	REQUIRE(cgi.GetValue(CGI_MAXENTRIES) == nullptr);
+	REQUIRE(cgi.GetName(-1) == nullptr);
+}
+
+TEST_CASE("UrlEncode keeps separators in a value apart from those of the URL", "[cgi-util]") {
+	REQUIRE(UrlEncode("AT&T a=b \"x/y\"") == "AT%26T+a%3Db+%22x%2Fy%22");
+	REQUIRE(UrlEncode("") == "");
 }

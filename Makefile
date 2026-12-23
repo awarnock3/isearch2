@@ -117,6 +117,11 @@ CGI_DIR=Isearch-cgi
 # Where is the Terminal UI application?
 #
 TUI_DIR=Isearch-tui
+# isearch-tui has its own repository and may not be checked out here.
+HAVE_TUI=$(wildcard $(TUI_DIR)/Makefile)
+
+# Always "cd dir && $(MAKE)", never "cd dir; make": when dir is missing the
+# second form runs this same Makefile again, which does the same, without end.
 
 # 
 # That should be all you need to configure
@@ -140,21 +145,22 @@ isearch::
 	`if [ ! -f src/conf.h ] ; \
 		then echo ./configure ; \
 	fi`
-	+cd $(DOCTYPE_DIR); make "CC=$(CC)" \
+	cd $(DOCTYPE_DIR) && $(MAKE) "CC=$(CC)" \
 		CFLAGS="$(CFLAGS) -DVERS=\\\"$(VER)\\\" "
-	+cd $(SRC_DIR); make "BIN_DIR=../$(BIN_DIR)" \
+	cd $(SRC_DIR) && $(MAKE) "BIN_DIR=../$(BIN_DIR)" \
 			"DOCTYPE_DIR=../$(DOCTYPE_DIR)" \
 			CFLAGS="$(CFLAGS) -DVERS=\\\"$(VER)\\\" " \
 			"CC=$(CC)" "DOCLIB=$(DOCLIB)" "LDFLAGS=$(LDFLAGS)"
 
-isearch-cgi::
-	+cd $(CGI_DIR); make "BIN_DIR=../$(BIN_DIR)" "VER=$(VER)" \
+# Links against bin/libIsearch.a, so it has to wait for isearch (make -j).
+isearch-cgi:: isearch
+	cd $(CGI_DIR) && $(MAKE) "BIN_DIR=../$(BIN_DIR)" "VER=$(VER)" \
 			"LIB_DIR=../$(BIN_DIR)" "ISEARCH_DIR=.." \
 			CFLAGS="$(CFLAGS) -DVERS=\\\"$(VER)\\\"" \
 			"CC=$(CC)" "DOCLIB=$(DOCLIB)" "LDFLAGS=$(LDFLAGS)"
 
 isearch-tui::
-	+cd $(TUI_DIR); make build
+	cd $(TUI_DIR) && $(MAKE) build
 
 done:
 	@echo ""
@@ -167,40 +173,37 @@ clean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
 		$(BIN_DIR)/Iget $(BIN_DIR)/libIsearch.a $(BIN_DIR)/core \
 		$(BIN_DIR)/zsearch $(BIN_DIR)/zpresent
-	+cd $(SRC_DIR); make -i clean
-	+cd $(DOCTYPE_DIR); make -i clean
-	+cd $(CGI_DIR); make -i clean
-	+cd $(TUI_DIR); make clean
+	-cd $(SRC_DIR) && $(MAKE) -i clean
+	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
+	-cd $(CGI_DIR) && $(MAKE) -i clean
+	$(if $(HAVE_TUI),-cd $(TUI_DIR) && $(MAKE) clean)
 
 realclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
 		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
 		$(BIN_DIR)/Iget Makefile.all
-	+cd $(SRC_DIR); make -i realclean
-	+cd $(DOCTYPE_DIR); make -i clean
-	+cd $(CGI_DIR); make -i clean
-	+cd $(TUI_DIR); make clean
+	-cd $(SRC_DIR) && $(MAKE) -i realclean
+	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
+	-cd $(CGI_DIR) && $(MAKE) -i clean
+	$(if $(HAVE_TUI),-cd $(TUI_DIR) && $(MAKE) clean)
 
 distclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
 		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
 		$(BIN_DIR)/Iget Makefile.all
-	+cd $(SRC_DIR); make -i distclean
-	+cd $(DOCTYPE_DIR); make -i clean
-	+cd $(CGI_DIR); make -i clean
-	+cd $(TUI_DIR); make clean
+	-cd $(SRC_DIR) && $(MAKE) -i distclean
+	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
+	-cd $(CGI_DIR) && $(MAKE) -i clean
+	$(if $(HAVE_TUI),-cd $(TUI_DIR) && $(MAKE) clean)
 
 binclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
 		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core $(BIN_DIR)/Iget 
-	cd $(CGI_DIR);$(RM) isrch_fetch isrch_srch isrch_html search_form
+	cd $(CGI_DIR) && $(RM) isrch_fetch isrch_srch isrch_html search_form
 
 build:
-	`if [ -e src/conf.h ] ; \
-		then make -i realclean; \
-		else true; \
-	fi`
-	make all
+	if [ -e src/conf.h ] ; then $(MAKE) -i realclean ; fi
+	$(MAKE) all
 
 install:
 	@echo "*** Copying Isearch executables to $(INSTALL) ***"
@@ -210,8 +213,7 @@ install:
 	cp $(BIN_DIR)/Iget $(INSTALL)
 	cp $(BIN_DIR)/zsearch $(INSTALL)
 	cp $(BIN_DIR)/zpresent $(INSTALL)
-	@echo "*** Installing isearch-tui ***"
-	cd $(TUI_DIR); make install INSTALL_PATH=$(INSTALL)
+	$(if $(HAVE_TUI),cd $(TUI_DIR) && $(MAKE) install INSTALL_PATH=$(INSTALL),@echo "*** No $(TUI_DIR) directory here, so isearch-tui is not installed ***")
 	@echo ""
 	@echo "To install Isearch-cgi, cd into the Isearch-cgi directory"
 	@echo "Then run the configure script"
@@ -273,7 +275,8 @@ bindist:
 CATCH2_DIR := tests/vendor/catch2
 # tests/doctype/retired/ covers doctypes that are no longer built.
 TEST_SRCS  := $(shell find tests -name '*.cxx' -not -path 'tests/doctype/retired/*')
-TEST_CXXFLAGS      := -std=c++17 -Wall -Wextra -DUNIX -D_FILE_OFFSET_BITS=64 -DVERS=\"$(VER)\" -Isrc -Idoctype -IIsearch-cgi -I$(CATCH2_DIR)
+# -MMD -MP: note which headers each object used (read back below).
+TEST_CXXFLAGS      := -MMD -MP -std=c++17 -Wall -Wextra -DUNIX -D_FILE_OFFSET_BITS=64 -DVERS=\"$(VER)\" -Isrc -Idoctype -IIsearch-cgi -I$(CATCH2_DIR)
 TEST_CXXFLAGS_ASAN := $(TEST_CXXFLAGS) -fsanitize=address,undefined -g
 
 # Real engine sources that processed files' tests link against directly,
@@ -281,7 +284,7 @@ TEST_CXXFLAGS_ASAN := $(TEST_CXXFLAGS) -fsanitize=address,undefined -g
 # as each file's turn adds tests that need more of the engine; compiled
 # separately from the production build (tests/obj/, TEST_CXXFLAGS) so the
 # two builds never fight over the same .o.
-TEST_ENGINE_SRCS := src/fc.cxx src/fct.cxx src/vlist.cxx src/df.cxx src/dft.cxx src/string.cxx src/common.cxx src/record.cxx src/rcache.cxx src/irset.cxx src/operand.cxx src/opobj.cxx src/rset.cxx src/result.cxx src/iresult.cxx src/attr.cxx src/attrlist.cxx src/mdtrec.cxx src/mdt.cxx src/mdtsqlite.cxx src/mdtconvert.cxx src/dfd.cxx src/dfdt.cxx src/strlist.cxx src/defs.cxx src/opstack.cxx src/filemap.cxx src/hash.cxx src/termobj.cxx src/memcntl.cxx src/operator.cxx src/sterm.cxx src/marclib.cxx src/md5.cxx src/md5sum.cxx src/merge.cxx src/registry.cxx src/fprec.cxx src/reclist.cxx src/fpt.cxx src/nfield.cxx src/date.cxx src/intfield.cxx src/soundex.cxx src/squery.cxx src/mergeunit.cxx src/index.cxx src/numsearch.cxx src/datesearch.cxx src/geosearch.cxx src/multiterm.cxx src/tokengen.cxx src/thesaurus.cxx src/nlist.cxx src/intlist.cxx src/strstack.cxx src/infix2rpn.cxx src/glist.cxx src/marc.cxx src/gstack.cxx src/nfldmgr.cxx src/nlatlon.cxx src/stopword.cxx src/vidb.cxx src/idb.cxx src/dtreg.cxx src/iindex_prompt.cxx
+TEST_ENGINE_SRCS := src/fc.cxx src/fct.cxx src/vlist.cxx src/df.cxx src/dft.cxx src/string.cxx src/common.cxx src/record.cxx src/rcache.cxx src/irset.cxx src/operand.cxx src/opobj.cxx src/rset.cxx src/result.cxx src/iresult.cxx src/attr.cxx src/attrlist.cxx src/mdtrec.cxx src/mdt.cxx src/mdtsqlite.cxx src/mdtconvert.cxx src/dfd.cxx src/dfdt.cxx src/strlist.cxx src/defs.cxx src/opstack.cxx src/filemap.cxx src/hash.cxx src/termobj.cxx src/memcntl.cxx src/operator.cxx src/sterm.cxx src/marclib.cxx src/md5.cxx src/md5sum.cxx src/merge.cxx src/registry.cxx src/fprec.cxx src/reclist.cxx src/fpt.cxx src/nfield.cxx src/date.cxx src/intfield.cxx src/soundex.cxx src/squery.cxx src/mergeunit.cxx src/index.cxx src/ftsindex.cxx src/numsearch.cxx src/datesearch.cxx src/geosearch.cxx src/multiterm.cxx src/tokengen.cxx src/thesaurus.cxx src/nlist.cxx src/intlist.cxx src/strstack.cxx src/infix2rpn.cxx src/glist.cxx src/marc.cxx src/gstack.cxx src/nfldmgr.cxx src/nlatlon.cxx src/stopword.cxx src/vidb.cxx src/idb.cxx src/dtreg.cxx src/iindex_prompt.cxx
 TEST_ENGINE_OBJS      := $(patsubst src/%.cxx,tests/obj/%.o,$(TEST_ENGINE_SRCS))
 TEST_ENGINE_OBJS_ASAN := $(patsubst src/%.cxx,tests/obj-asan/%.o,$(TEST_ENGINE_SRCS))
 
@@ -328,13 +331,13 @@ $(CATCH2_DIR)/catch_amalgamated.o: $(CATCH2_DIR)/catch_amalgamated.cpp
 $(CATCH2_DIR)/catch_amalgamated-asan.o: $(CATCH2_DIR)/catch_amalgamated.cpp
 	$(CXX) $(TEST_CXXFLAGS_ASAN) -c $< -o $@
 
-tests/obj/sqlite3.o: vendor/sqlite/sqlite3.c vendor/sqlite/sqlite3.h
+tests/obj/sqlite3.o: vendor/sqlite/sqlite3.c vendor/sqlite/sqlite3.h Makefile
 	@mkdir -p tests/obj
-	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -c $< -o $@
+	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_ENABLE_FTS5 -c $< -o $@
 
-tests/obj-asan/sqlite3.o: vendor/sqlite/sqlite3.c vendor/sqlite/sqlite3.h
+tests/obj-asan/sqlite3.o: vendor/sqlite/sqlite3.c vendor/sqlite/sqlite3.h Makefile
 	@mkdir -p tests/obj-asan
-	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -c $< -o $@
+	cc -O2 -w -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_ENABLE_FTS5 -c $< -o $@
 
 tests/obj/%.o: src/%.cxx
 	@mkdir -p tests/obj
@@ -370,15 +373,19 @@ tests: $(TEST_OBJS)
 	@mkdir -p tests/reports
 	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) -o tests/run_tests
 	@REPORT=tests/reports/report-$$(date +%Y%m%d-%H%M%S).txt; \
-	tests/run_tests | tee $$REPORT; \
-	echo "Report saved to $$REPORT"
+	tests/run_tests >$$REPORT; STATUS=$$?; cat $$REPORT; \
+	echo "Report saved to $$REPORT"; \
+	[ $$STATUS -eq 0 ] || { echo "TESTS FAILED (exit status $$STATUS)"; exit 1; }
 
 tests-asan: $(TEST_OBJS_ASAN)
 	@mkdir -p tests/reports
 	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) -o tests/run_tests-asan
 	@REPORT=tests/reports/report-asan-$$(date +%Y%m%d-%H%M%S).txt; \
-	tests/run_tests-asan | tee $$REPORT; \
-	echo "Report saved to $$REPORT"
+	tests/run_tests-asan >$$REPORT; STATUS=$$?; cat $$REPORT; \
+	echo "Report saved to $$REPORT"; \
+	[ $$STATUS -eq 0 ] || { echo "TESTS FAILED (exit status $$STATUS)"; exit 1; }
+
+-include $(wildcard $(patsubst %.o,%.d,$(filter %.o,$(TEST_OBJS) $(TEST_OBJS_ASAN))) $(patsubst %.o.asan,%.o.d,$(filter %.o.asan,$(TEST_OBJS_ASAN))))
 
 .PHONY: tests tests-asan
 
@@ -419,3 +426,40 @@ smoke-test: isearch isearch-cgi
 	exit $$FAIL
 
 .PHONY: smoke-test
+
+mcp-test: isearch isearch-cgi
+	python3 mcp-search-server/test_isearch_mcp.py
+
+.PHONY: mcp-test
+
+# ---------------------------------------------------------------------------
+# HTML documentation of the source, in doc/html (which is in git). Run this
+# after changing code and commit the result by itself.
+#
+# Use the Doxygen version that made the pages in git: any other one changes
+# every page. If it is not the doxygen in the PATH:
+#   make docs DOXYGEN=/path/to/doxygen
+# ---------------------------------------------------------------------------
+DOXYGEN=doxygen
+DOXYGEN_VERSION=1.18.0
+
+docs:
+	@v=`$(DOXYGEN) --version 2>/dev/null | cut -d' ' -f1`; \
+	if [ -z "$$v" ]; then \
+	  echo "$(DOXYGEN) not found; get Doxygen $(DOXYGEN_VERSION) from https://www.doxygen.nl/"; \
+	  exit 1; \
+	elif [ "$$v" != "$(DOXYGEN_VERSION)" ] && [ -z "$(ANY_DOXYGEN)" ]; then \
+	  echo "This is Doxygen $$v, but doc/html was made with $(DOXYGEN_VERSION)."; \
+	  echo "To change every page anyway: make docs ANY_DOXYGEN=1"; \
+	  echo "(and set DOXYGEN_VERSION in the Makefile)"; \
+	  exit 1; \
+	fi
+	@if [ ! -f src/dtreg.hxx ] || [ ! -f src/conf.h ]; then \
+	  echo "Run ./configure and make first: some headers are generated."; \
+	  exit 1; \
+	fi
+	$(RM) -r doc/html
+	$(DOXYGEN) Isearch-doxygen.cfg >doc/doxygen.log 2>&1
+	@echo "doc/html: `ls doc/html/*.html | wc -l` pages; messages are in doc/doxygen.log"
+
+.PHONY: docs

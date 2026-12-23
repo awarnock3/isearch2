@@ -233,3 +233,22 @@ TEST_CASE("STRING XmlCleanup on an empty string stays empty", "[string]") {
 	s.XmlCleanup();
 	REQUIRE(s.GetLength() == 0);
 }
+
+TEST_CASE("Empty STRINGs share no contents and can be filled", "[string]") {
+	// An empty STRING owns no memory; writing to one must not show in others.
+	STRING a, b;
+	STRING c("text");
+	c = "";
+	STRING d = c;
+	REQUIRE(strcmp((const char*)d, "") == 0);
+	a.Cat("filled");
+	c.Cat("again");
+	REQUIRE(a == "filled");
+	REQUIRE(c == "again");
+	REQUIRE(b.GetLength() == 0);
+	REQUIRE(d.GetLength() == 0);
+	b = a;
+	b.SetChr(1, 'k');
+	REQUIRE(b == "killed");
+	REQUIRE(a == "filled");
+}

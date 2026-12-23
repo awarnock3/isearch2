@@ -4,6 +4,7 @@
 #ifndef API_REQUEST_HXX
 #define API_REQUEST_HXX
 
+#include <string>
 #include <vector>
 
 #include "cgi-util.hxx"

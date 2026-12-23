@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['zmd_5felement_0',['ZMD_Element',['../classZMD__Element.html',1,'']]]
+  ['usmarc_0',['USMARC',['../classUSMARC.html',1,'']]],
+  ['uspat_1',['USPAT',['../classUSPAT.html',1,'']]]
 ];

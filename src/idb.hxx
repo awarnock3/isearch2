@@ -67,6 +67,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "dictionary.hxx"
 #endif
 
+// The search engines, as named in the DbInfo file and after Iindex -engine.
+#define EngineIsearch "isearch"
+#define EngineFts5 "fts5"
+
 // The concrete, on-disk-filesystem database: owns MainIndex (the
 // inverted index), MainMdt (per-document metadata), MainDfdt (field
 // definitions), MainRegistry (the persisted DbInfo key/value store),
@@ -131,6 +135,21 @@ public:
     UINT4       GetIndexingMemory() const { return IndexingMemory; }
     IRSET      *AndSearch(const SQUERY& SearchQuery); // temporary!
     IRSET      *Search(const SQUERY& SearchQuery);
+    // FALSE, with a message for the user, if this database cannot do the
+    // query, such as one with NEAR.
+    GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
+    // The search engine: EngineIsearch or EngineFts5. It can only be set
+    // while the database is empty.
+    void        GetEngine(STRING *StringBuffer) const;
+    GDT_BOOLEAN SetEngine(const STRING& Name,
+			  const GDT_BOOLEAN Diacritics = GDT_FALSE);
+    // TRUE if accented letters are letters of their own, so that a word
+    // without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
+    GDT_BOOLEAN GetDiacritics() const;
+    // The languages whose common words are ignored, such as "en" (the default)
+    // or "de,fr". They can only be set while the database is empty.
+    void        GetLanguage(STRING *StringBuffer) const;
+    GDT_BOOLEAN SetLanguage(const STRING& Languages);
     void        DfdtGetFileName(const STRING& FieldName, 
 				STRING *StringBuffer) const;
     //	void GetRecordData(const RESULT& ResultRecord, PSTRING StringBuffer) const;
@@ -226,6 +245,7 @@ protected:
     MDT        *MainMdt;
 
 private:
+    void        OpenIndex();
     //    MDT*        GetMainMdt() { return MainMdt; }
     //    DFDT*       GetMainDfdt() { return MainDfdt; }
 
@@ -236,6 +256,7 @@ private:
     INT         DebugMode, DebugSkip;
     FPT         MainFpt;
     INT         TotalRecordsQueued;
+    PFILE       QueueFp;	// second indexing queue, while it is written
     REGISTRY   *MainRegistry;
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;

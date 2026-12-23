@@ -117,6 +117,32 @@ STRING query;
 // Randy.Wood@nau.edu
 PCHR cgiDir;
 
+// BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the "next" and
+// "prev" links of the JSON output had no query in them, and pointed at
+// /v1/api. This is the request again, with another START.
+static STRING PageLink(const INT Start, const INT MaxHits)
+{
+  const CHR *script = getenv("SCRIPT_NAME");
+  const CHR *path = getenv("PATH_INFO");
+  STRING Link = script ? script : "";
+  Link.Cat(path ? path : "");
+  Link.Cat("?");
+  for (INT4 i = 0; cgidata->GetName(i) != nullptr; i++) {
+    const CHR *name = cgidata->GetName(i);
+    if (*name == '\0' || strcmp(name, "START") == 0 ||
+	strcmp(name, "MAXHITS") == 0)
+      continue;
+    Link.Cat(UrlEncode(name));
+    Link.Cat("=");
+    Link.Cat(UrlEncode(cgidata->GetValue(i)));
+    Link.Cat("&");
+  }
+  CHR num[64];
+  snprintf(num, sizeof(num), "START=%d&MAXHITS=%d", Start, MaxHits);
+  Link.Cat(num);
+  return Link;
+}
+
 INT main(int argc, char **argv)
 {
   CHR *db, *term, *field, *weight, *p, *path;
@@ -693,6 +719,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     return -1;
   }
 
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(query, &QueryError)) {
+    if (JsonOutput)
+      PrintJsonError(QueryError);
+    else
+      cout << "<B>" << QueryError << "</B>" << endl;
+    delete pdb;
+    return -1;
+  }
+
   // Execute the search
   time(&StartTime);
   if (SEARCH_CLASS(type) == BOOLEAN_AND)
@@ -725,19 +762,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   HitCount = pirset->GetTotalEntries();
 //  pdb->BeginRsetPresent(RecordSyntax);
 
-  PRSET NewPrset;
-
-  NewPrset=pirset->GetRset(0,HitCount);
-  pirset->Fill(0,HitCount,NewPrset);
-  NewPrset->SetScoreRange(pirset->GetMaxScore(),
-			  pirset->GetMinScore());
-  prset = NewPrset;
-  HitCount = prset->GetTotalEntries();
-
   INT FetchCount = 0;
   if (Start <= HitCount) {
     FetchCount = HitCount > (Start + MaxHits - 1) ? MaxHits : (HitCount - Start + 1);
   }
+
+  // Look up only the documents on this page, not every match.
+  const INT First = Start - 1;
+  prset=pirset->GetRset(First,First + FetchCount);
+  pirset->Fill(First,First + FetchCount,prset);
+  prset->SetScoreRange(pirset->GetMaxScore(),
+		       pirset->GetMinScore());
 
   if (JsonOutput) {
     cout << "{";
@@ -755,18 +790,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     cout << "\"links\":{";
     cout << "\"next\":";
     if (Start + MaxHits <= HitCount) {
-      STRING NextUrl = "/v1/api/";
-      NextUrl.Cat(DBName);
-      NextUrl.Cat("/search?start=");
-      CHR num[32];
-      snprintf(num, sizeof(num), "%d", Start + MaxHits);
-      NextUrl.Cat(num);
-      NextUrl.Cat("&max_hits=");
-      snprintf(num, sizeof(num), "%d", MaxHits);
-      NextUrl.Cat(num);
-      cout << "\"";
-      cout << NextUrl;
-      cout << "\"";
+      PrintJsonEscaped(PageLink(Start + MaxHits, MaxHits));
     } else {
       cout << "null";
     }
@@ -774,18 +798,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     if (Start > 1) {
       INT PrevStart = Start - MaxHits;
       if (PrevStart < 1) PrevStart = 1;
-      STRING PrevUrl = "/v1/api/";
-      PrevUrl.Cat(DBName);
-      PrevUrl.Cat("/search?start=");
-      CHR num[32];
-      snprintf(num, sizeof(num), "%d", PrevStart);
-      PrevUrl.Cat(num);
-      PrevUrl.Cat("&max_hits=");
-      snprintf(num, sizeof(num), "%d", MaxHits);
-      PrevUrl.Cat(num);
-      cout << "\"";
-      cout << PrevUrl;
-      cout << "\"";
+      PrintJsonEscaped(PageLink(PrevStart, MaxHits));
     } else {
       cout << "null";
     }
@@ -826,7 +839,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   for (i=Start;i <= (Start + FetchCount - 1);i++) {
     // Fetch the first hit
-    prset->GetEntry(i, &RsRecord);
+    prset->GetEntry(i - First, &RsRecord);
     // Construct a headline for this hit in HTML
     //    pdb->Present(RsRecord, ESName, &Headline);
     pdb->Present(RsRecord, ESName, HtmlRecordSyntax, &Headline);
@@ -1112,33 +1125,11 @@ void  PutHTMLBodyEnd()
   cout << "</body></html>" << endl;
 }
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the output was not
+// valid for documents that are not in UTF-8.
 void PrintJsonEscaped(const STRING& Value)
 {
-  CHR* Text = Value.NewCString();
-  cout << "\"";
-  for (const unsigned char* p = (const unsigned char*)Text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': cout << "\\\""; break;
-      case '\\': cout << "\\\\"; break;
-      case '\b': cout << "\\b"; break;
-      case '\f': cout << "\\f"; break;
-      case '\n': cout << "\\n"; break;
-      case '\r': cout << "\\r"; break;
-      case '\t': cout << "\\t"; break;
-      default:
-	if (c < 0x20) {
-	  CHR buf[7];
-	  snprintf(buf, sizeof(buf), "\\u%04x", (unsigned int)c);
-	  cout << buf;
-	} else {
-	  cout << (CHR)c;
-	}
-	break;
-    }
-  }
-  cout << "\"";
-  delete [] Text;
+  cout << JsonQuoted(Value);
 }
 
 void PrintJsonError(const CHR* Message)

@@ -94,6 +94,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <filesystem>
+#include <set>
+#include <system_error>
 #include <strings.h>
 
 class IDBC : public IDB {
@@ -134,7 +137,9 @@ typedef IDBC* PIDBC;
 
 STRING Separator;
 STRING DocumentType;
-UINT4 MemoryUsage = 1;
+// In megabytes. Every load makes one index part, and a search has to look
+// in all of them.
+UINT4 MemoryUsage = 32;
 
 #if !defined(_MSDOS) && !defined(_WIN32)
 static void RemoveByPattern(const STRING& Pattern)
@@ -157,22 +162,75 @@ static void RemoveByPattern(const STRING& Pattern)
 }
 #endif
 
-static GDT_BOOLEAN IsSafeSystemArg(const CHR* value, const GDT_BOOLEAN allowWildcards)
+// The files in directory Dir and below, in order of name. Visited holds the
+// directories already read: a symbolic link can lead back to one of them.
+static void FilesBelow(const std::filesystem::path& Dir,
+		       std::set<std::filesystem::path>& Visited,
+		       std::vector<std::string>& Files)
 {
-  if (value == NULL || *value == '\0') {
-    return GDT_FALSE;
+  namespace fs = std::filesystem;
+  std::error_code Error;
+  const fs::path Real = fs::canonical(Dir, Error);
+  if (Error || !Visited.insert(Real).second) {
+    return;
   }
-  for (const CHR* p = value; *p != '\0'; ++p) {
-    const unsigned char c = static_cast<unsigned char>(*p);
-    if (isalnum(c) || c == '/' || c == '.' || c == '_' || c == '-' || c == '+') {
-      continue;
-    }
-    if (allowWildcards && (c == '*' || c == '?' || c == '[' || c == ']')) {
-      continue;
-    }
-    return GDT_FALSE;
+  std::vector<fs::path> Entries;
+  fs::directory_iterator Entry(Dir, Error);
+  for (; !Error && Entry != fs::directory_iterator(); Entry.increment(Error)) {
+    Entries.push_back(Entry->path());
   }
-  return GDT_TRUE;
+  if (Error) {
+    fprintf(stderr, "%s: %s\n", Dir.string().c_str(), Error.message().c_str());
+  }
+  std::sort(Entries.begin(), Entries.end());
+  for (const fs::path& Path : Entries) {
+    std::error_code Ignored;
+    if (fs::is_directory(Path, Ignored)) {
+      FilesBelow(Path, Visited, Files);
+    } else {
+      Files.push_back(Path.string());
+    }
+  }
+}
+
+
+// BUGFIX #4 (docs/BUG_CATALOG.md#srciindexcxx): -r and quoted wildcards ran
+// "find ... > DB.ii~" in a shell. A check for unsafe characters, added later,
+// refused the "~" of that name, so both always failed. No shell is used now.
+//
+// Expands Argument, a file, a directory or a pattern such as "*.txt", to the
+// names of files. A directory gives its files only if Recursive.
+static std::vector<std::string> ExpandArgument(const CHR* Argument,
+					       const GDT_BOOLEAN Recursive)
+{
+  namespace fs = std::filesystem;
+  std::vector<std::string> Names;
+  std::error_code Ignored;
+  if (strpbrk(Argument, "*?") == nullptr || fs::exists(Argument, Ignored)) {
+    Names.push_back(Argument);
+  } else {
+#if !defined(_MSDOS) && !defined(_WIN32)
+    glob_t Matches;
+    memset(&Matches, 0, sizeof(Matches));
+    if (glob(Argument, 0, NULL, &Matches) == 0) {
+      Names.assign(Matches.gl_pathv, Matches.gl_pathv + Matches.gl_pathc);
+    }
+    globfree(&Matches);
+#else
+    fprintf(stderr, "%s: wildcards are not supported here; use -r or -f.\n",
+	    Argument);
+#endif
+  }
+  std::vector<std::string> Files;
+  for (const std::string& Name : Names) {
+    if (!fs::is_directory(Name, Ignored)) {
+      Files.push_back(Name);
+    } else if (Recursive) {
+      std::set<fs::path> Visited;
+      FilesBelow(Name, Visited, Files);
+    }
+  }
+  return Files;
 }
 
 
@@ -356,7 +414,8 @@ static bool
 IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
-    "-r", "-V", "-debug", "-erase", "-syn", "-h", "--help", NULL
+    "-r", "-V", "-debug", "-erase", "-syn", "-engine",
+    "-diacritics", "-language", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -375,11 +434,19 @@ PrintUsage() {
     //cout << "       [-a]     // Add to existing database, instead of replacing it." << endl;
     fprintf(stderr,"-V  # Print the version number.\n");
     fprintf(stderr,"-m (X)  # Load (X) megabytes of data at a time for indexing\n");
-    fprintf(stderr,"        # (default=1).\n");
+    fprintf(stderr,"        # (default=32). More is used if a single record needs it.\n");
+    fprintf(stderr,"-engine (X)  # Make the database for search engine (X):\n");
+    fprintf(stderr,"        # isearch (default) or fts5, which has NEAR.\n");
+    fprintf(stderr,"-diacritics  # With -engine fts5: letters with and without accents are\n");
+    fprintf(stderr,"        # different. By default a word is found with or without them.\n");
+    fprintf(stderr,"-language (X)  # The language of the documents: de, en (default), fr,\n");
+    fprintf(stderr,"        # it or rm, or several, such as de,fr. Searches ignore its most\n");
+    fprintf(stderr,"        # common words.\n");
     fprintf(stderr,"-s (X)  # Treat (X) as a separator for multiple documents within\n");
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
     fprintf(stderr,"-f (X)  # Read list of file names to be indexed from file (X).\n");
+    fprintf(stderr,"-a      # Add to the database instead of replacing it.\n");
     fprintf(stderr,"-r      # Recursively descend subdirectories.\n");
     fprintf(stderr,"-meta (X)  # Read default metadata from XML file (X)\n");
     fprintf(stderr,"           # (default=./meta.xml).\n");
@@ -440,10 +507,6 @@ main(int argc, char** argv) {
   }
 
   STRLIST DocTypeOptions;
-  CHR Cwd[256];
-  if (!getcwd(Cwd, 255)) {
-    strcpy(Cwd, ".");
-  }
   STRING Flag;
   STRING DBName;
   STRING MetaFn;
@@ -457,6 +520,8 @@ main(int argc, char** argv) {
   INT x = 0;
   INT LastUsed = 0;
   STRING SynonymFileName;
+  STRING Engine, Language;
+  GDT_BOOLEAN Diacritics=GDT_FALSE;
   GDT_BOOLEAN Synonyms=GDT_FALSE;
 	
   while (x < argc) {
@@ -533,7 +598,19 @@ main(int argc, char** argv) {
 	  fprintf(stderr,"ERROR: No memory usage specified after -m.\n\n");
 	  RETURN_ZERO;
 	}
-	MemoryUsage = strtol(argv[x], (PCHR*)NULL, 10);
+	{
+	  // More than this would overflow the buffer size, which is in bytes.
+	  const long MaxMemoryUsage = MAXINDEXMEMORY / (1024*1024);
+	  long Megabytes = strtol(argv[x], (PCHR*)NULL, 10);
+	  if (Megabytes < 1)
+	    Megabytes = 1;
+	  if (Megabytes > MaxMemoryUsage) {
+	    fprintf(stderr,"-m %ld is more than Iindex can use; using -m %ld.\n",
+		    Megabytes, MaxMemoryUsage);
+	    Megabytes = MaxMemoryUsage;
+	  }
+	  MemoryUsage = (UINT4)Megabytes;
+	}
 	LastUsed = x;
       }
 			
@@ -559,6 +636,36 @@ main(int argc, char** argv) {
       if (Flag.Equals("-erase")) {
 	fprintf(stderr,"Please use Iutil for erasing databases; it is no longer supported in Iindex.\n");
 	RETURN_ZERO;
+      }
+      if (Flag.Equals("-engine")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: No search engine specified after -engine.\n\n");
+	  RETURN_ERROR;
+	}
+	Engine = argv[x];
+	if (!Engine.Equals(EngineIsearch) && !Engine.Equals(EngineFts5)) {
+	  fprintf(stderr,"ERROR: Unknown search engine. It can be %s or %s.\n\n",
+		  EngineIsearch, EngineFts5);
+	  RETURN_ERROR;
+	}
+	LastUsed = x;
+      }
+      if (Flag.Equals("-diacritics")) {
+	Diacritics = GDT_TRUE;
+	LastUsed = x;
+      }
+      if (Flag.Equals("-language")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: No language specified after -language.\n\n");
+	  RETURN_ERROR;
+	}
+	Language = argv[x];
+	if (!INDEX::IsLanguage(Language)) {
+	  fprintf(stderr,"ERROR: Unknown language. It can be de, en, fr, it or rm, or several\n"
+		  "with commas between them.\n\n");
+	  RETURN_ERROR;
+	}
+	LastUsed = x;
       }
       if (Flag.Equals("-syn")) {
         if (++x >= argc) {
@@ -655,8 +762,10 @@ main(int argc, char** argv) {
     if (!Cancelled) {
       STRING Db = DBName;
       std::string DbStr((const char *)Db);
-      std::string Existing = DbStr + ".mdt";
-      if (!AppendDb && access(Existing.c_str(), F_OK) == 0) {
+      // BUGFIX #3 (docs/BUG_CATALOG.md#srciindexcxx): this looked for .mdt
+      // only, so a database with the SQLite document table was replaced
+      // without asking.
+      if (!AppendDb && MDT::Exists(Db)) {
 	std::string Answer;
 	if (!PromptChoice(in, out,
 	      "Database " + DbStr + " already exists.",
@@ -737,6 +846,13 @@ main(int argc, char** argv) {
     RETURN_ZERO;
   }
 	
+  // The database is still untouched here.
+  if (Diacritics && !AppendDb && !Engine.Equals(EngineFts5)) {
+    fprintf(stderr,"ERROR: -diacritics needs -engine %s. With -engine %s, letters with and\n"
+	    "without accents are always different.\n", EngineFts5, EngineIsearch);
+    RETURN_ERROR;
+  }
+
   //	RECLIST reclist;
   //	RECORD record;
   STRING PathName, FileName;
@@ -762,20 +878,16 @@ main(int argc, char** argv) {
     StrUnlink(KillFile);
 		
     KillFile = DBName;
+    KillFile.Cat(DbExtFts);
+    StrUnlink(KillFile);
+    KillFile.Cat("-journal");
+    StrUnlink(KillFile);
+
+    KillFile = DBName;
     KillFile.Cat(".dfd");
     StrUnlink(KillFile);
 
-    KillFile = DBName;
-    KillFile.Cat(".mdg");
-    StrUnlink(KillFile);
-
-    KillFile = DBName;
-    KillFile.Cat(".mdk");
-    StrUnlink(KillFile);
-
-    KillFile = DBName;
-    KillFile.Cat(".mdt");
-    StrUnlink(KillFile);
+    MDT::DeleteFiles(DBName);
 
     KillFile = DBName;
     KillFile.Cat(".num");
@@ -839,7 +951,33 @@ main(int argc, char** argv) {
 
   if (!AppendDb) {
     pdb->KillAll();
+    if (Engine.GetLength() > 0)
+      pdb->SetEngine(Engine, Diacritics);
+    if (Language.GetLength() > 0)
+      pdb->SetLanguage(Language);
   } else {
+    STRING OldEngine;
+    pdb->GetEngine(&OldEngine);
+    if (Engine.GetLength() > 0 && !Engine.Equals(OldEngine)) {
+      fprintf(stderr,"ERROR: The database was made with -engine %s. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n", (const char *)OldEngine);
+      delete pdb;
+      RETURN_ERROR;
+    }
+    STRING OldLanguage;
+    pdb->GetLanguage(&OldLanguage);
+    if (Language.GetLength() > 0 && !Language.Equals(OldLanguage)) {
+      fprintf(stderr,"ERROR: The database was made with -language %s. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n", (const char *)OldLanguage);
+      delete pdb;
+      RETURN_ERROR;
+    }
+    if (Diacritics && !pdb->GetDiacritics()) {
+      fprintf(stderr,"ERROR: The database was made without -diacritics. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n");
+      delete pdb;
+      RETURN_ERROR;
+    }
     if (!pdb->IsDbCompatible()) {
       fprintf(stderr,"The specified database is not compatible with this version of Iindex.\n");
       fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
@@ -894,116 +1032,20 @@ main(int argc, char** argv) {
     }
   }
 	
-  STRING AppTemp;
-  CHR pAppTemp[80];
-  pdb->ComposeDbFn(&AppTemp, ".ii~");
-  AppTemp.GetCString(pAppTemp, 80);
-	
   if ( FileList.Equals("") ) {
-    INT y;
-    STRING TheFile;
     for (z=0; z<NumFiles; z++) {
-      TheFile = argv[z+x];
-      if ( (!(pdb->IsSystemFile(TheFile))) &&
-	   (strcmp(argv[z+x], "core") != 0) ) {
-	y = chdir(argv[z+x]);
-       if ((y == -1) 
-	    && (TheFile.Search("*") == 0) 
-	    && (TheFile.Search("?") == 0)) { 
-          //  do not add the file if it contains a wildcard!!
-	  PathName = argv[z+x];
-	  FileName = argv[z+x];
-	  RemovePath(&FileName);
-	  RemoveFileName(&PathName);
+      for (const std::string& File : ExpandArgument(argv[z+x], Recursive)) {
+	PathName = File.c_str();
+	FileName = File.c_str();
+	RemovePath(&FileName);
+	RemoveFileName(&PathName);
+	std::error_code Ignored;
+	const bool WithDatabase = std::filesystem::equivalent(
+	  PathName.Equals("") ? "." : (const CHR*)PathName,
+	  DBPathName.Equals("") ? "." : (const CHR*)DBPathName, Ignored);
+	if (!(WithDatabase && pdb->IsSystemFile(FileName)) &&
+	    !FileName.Equals("core")) {
 	  AddFile(pdb, PathName, FileName);
-	} else {
-	  if (chdir(Cwd) != 0) {
-	    perror(Cwd);
-	  }
-         if (Recursive 
-	      || (TheFile.Search("*") > 0) 
-	      || (TheFile.Search("?") > 0)) { 
-            // Check to see if we still have a wildcard
-           if (!IsSafeSystemArg(argv[z+x], GDT_TRUE) ||
-               !IsSafeSystemArg(pAppTemp, GDT_FALSE)) {
-             fprintf(stderr, "ERROR: Unsafe characters in file specification.\n");
-             continue;
-           }
-           const size_t command_len = strlen(argv[z+x]) + strlen(pAppTemp) + 128;
-           CHR *tempbuf = new CHR[command_len];
-           if (Recursive) {
-             // This is a recursive search for files.
-				
-#if defined(_MSDOS) || defined (_WIN32)
-           /* Use the DOS dir command to generate the file list */
-           snprintf(tempbuf, command_len, "dir /s /b %s > %s",
-		     argv[z+x], pAppTemp);
-#elif defined (ULTRIX)
-           /* Ultrix doesn''t seem to like -follow. */
-           snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		     argv[z+x], pAppTemp);
-#else
-           snprintf(tempbuf, command_len, "find %s -name \"*\" -follow -print > %s",
-		     argv[z+x], pAppTemp);
-#endif
-           } else { 
-             // This must be a non recursive wildcard search 
-#if defined(_MSDOS) || defined (_WIN32)
-             /* Use the DOS dir command to generate the file list */
-             snprintf(tempbuf, command_len, "dir /b %s > %s",
-		       argv[z+x], pAppTemp);
-#elif defined (ULTRIX)
-             /* Ultrix doesn''t seem to like -follow. */
-             snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		       argv[z+x], pAppTemp);
-#else
-             snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		       argv[z+x], pAppTemp);
-#endif
-           }
-           if (system(tempbuf) != 0) {
-             perror("system");
-           }
-           delete [] tempbuf;
-						
-	    
-	    PFILE fp = fopen(AppTemp, "r");
-	    CHR s[1024], t[1024];
-	    STRING v;
-	    if (!fp) {
-	      fprintf(stderr,"ERROR: Can't generate file list (-r).\n");
-	      delete pdb;
-	      RETURN_ZERO;
-	    }
-	    while (fgets(s, 1023, fp) != NULL) {
-	      if (s[strlen(s)-1] == '\n') {
-		s[strlen(s)-1] = '\0';
-	      }
-	      v = s;
-	      RemovePath(&v);
-	      v.GetCString(t, 1024);
-	      TheFile = t;
-	      if ( (!(pdb->IsSystemFile(TheFile))) &&
-		   (strcmp(t, pAppTemp) != 0) &&
-		   (strcmp(t, "core") != 0) &&
-		   (strlen(t) > 0) ) {
-		y = chdir(s);
-		if (y == -1) {
-		  PathName = s;
-		  FileName = s;
-		  RemovePath(&FileName);
-		  RemoveFileName(&PathName);
-		  AddFile(pdb, PathName, FileName);
-		} else {
-		  if (chdir(Cwd) != 0) {
-		    perror(Cwd);
-		  }
-		}
-	      }
-	    }
-	    fclose(fp);
-	    StrUnlink(AppTemp);
-	  }
 	}
       }
     }

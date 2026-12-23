@@ -22,6 +22,7 @@ var classIDBOBJ =
     [ "IndexingStatus", "classIDBOBJ.html#aaaede328f0d0fb3f27e31400215e3bda", null ],
     [ "IsStopWord", "classIDBOBJ.html#ae84dd3e369cfe172d1a4796e8c201a7d", null ],
     [ "FILEMAP", "classIDBOBJ.html#aa0d45235dba1dd823c57aa29832fe3ad", null ],
+    [ "FTSINDEX", "classIDBOBJ.html#af5f80bf88948732a088e73e4c7c7ba48", null ],
     [ "INDEX", "classIDBOBJ.html#ad460c421bc0b85e2c47dc3eac51fbc57", null ],
     [ "IRSET", "classIDBOBJ.html#a721c61f9881d33a9a0bb244ee4893c3f", null ],
     [ "MERGEUNIT", "classIDBOBJ.html#ac159166cca4b6df652630498c770f347", null ],

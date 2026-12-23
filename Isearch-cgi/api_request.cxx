@@ -13,6 +13,7 @@
 #include <string>
 
 #include "api_config.hxx"
+#include "common.hxx"
 
 ApiTerm::ApiTerm()
   : phrase(false)
@@ -242,21 +243,31 @@ static void AddGetTerms(CGIAPP *cgi, std::vector<ApiTerm> *terms_out)
     return;
   }
 
-  const CHR *single_term = cgi->GetValueByName("term");
-  if (single_term != nullptr && single_term[0] != '\0') {
-    ApiTerm term;
-    term.term = single_term;
-    const CHR *single_field = cgi->GetValueByName("field");
-    const CHR *single_weight = cgi->GetValueByName("weight");
-    const CHR *single_phrase = cgi->GetValueByName("phrase");
-    if (single_field != nullptr) term.field = single_field;
-    if (single_weight != nullptr) term.weight = single_weight;
-    if (single_phrase != nullptr) {
-      bool phrase = false;
-      if (ParseBoolean(single_phrase, &phrase)) {
-        term.phrase = phrase;
-      }
+  // BUGFIX #5 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+  // only the first term= was read, and the others were dropped without a
+  // word: "dust AND storm" answered "dust". The n'th field=, weight= and
+  // phrase= belong to the n'th term=. An empty one ("field=") keeps the place.
+  enum { TERM, FIELD, WEIGHT, PHRASE, KEYS };
+  static const CHR *const keys[KEYS] = { "term", "field", "weight", "phrase" };
+  std::vector<const CHR *> given[KEYS];
+  for (INT4 i = 0; cgi->GetName(i) != nullptr; i++) {
+    const CHR *name = cgi->GetName(i);
+    const CHR *value = cgi->GetValue(i);
+    if (name[0] == '\0') {  // no value: CGIAPP has the name in its place
+      name = value;
+      value = "";
     }
+    for (INT k = 0; k < KEYS; k++) {
+      if (strcmp(name, keys[k]) == 0) given[k].push_back(value);
+    }
+  }
+  for (size_t i = 0; i < given[TERM].size(); i++) {
+    if (given[TERM][i][0] == '\0') continue;
+    ApiTerm term;
+    term.term = given[TERM][i];
+    if (i < given[FIELD].size()) term.field = given[FIELD][i];
+    if (i < given[WEIGHT].size()) term.weight = given[WEIGHT][i];
+    if (i < given[PHRASE].size()) ParseBoolean(given[PHRASE][i], &term.phrase);
     terms_out->push_back(term);
   }
 
@@ -411,33 +422,13 @@ public:
           case 'n': result.push_back('\n'); break;
           case 'r': result.push_back('\r'); break;
           case 't': result.push_back('\t'); break;
-          // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx):
-          // this used to skip the 4 hex digits and push a literal '?'
-          // placeholder instead of actually decoding them -- silently
-          // corrupting every \uXXXX escape (a completely ordinary way
-          // to encode an accented character, or even just a quote, in
-          // JSON) into a question mark, while still reporting the
-          // parse as successful. Confirmed with a live repro:
-          // {"q":"café"} parsed to q="caf?" instead of "café".
-          // This codebase is single-byte (ISO-8859-1) throughout, so
-          // there's no lossless representation above 0xFF -- decode
-          // 0x00-0xFF to the matching Latin-1 byte, and fail the parse
-          // (loud, not silent corruption) for anything higher instead
-          // of guessing.
+          // BUGFIX #2 and #7 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+          // this put a '?' for every one of these, and later refused those
+          // that are not in ISO 8859-1.
           case 'u': {
-            if (pos + 4 > len) return false;
-            unsigned int code = 0;
-            for (int k = 0; k < 4; k++) {
-              CHR h = p[pos + k];
-              code <<= 4;
-              if (h >= '0' && h <= '9') code |= (unsigned int)(h - '0');
-              else if (h >= 'a' && h <= 'f') code |= (unsigned int)(h - 'a' + 10);
-              else if (h >= 'A' && h <= 'F') code |= (unsigned int)(h - 'A' + 10);
-              else return false;
-            }
-            pos += 4;
-            if (code > 0xFF) return false;
-            result.push_back((char)code);
+            const INT read = ReadJsonEscape(p + pos, len - pos, &result);
+            if (read == 0) return false;
+            pos += read;
             break;
           }
           default:
@@ -830,16 +821,6 @@ static bool ParsePostJson(const CHR *body, ApiRequest& out, STRING& error_detail
   return true;
 }
 
-static std::string ReadStdinBody()
-{
-  std::string body;
-  int c = 0;
-  while ((c = getchar()) != EOF) {
-    body.push_back((char)c);
-  }
-  return body;
-}
-
 static bool ContainsNoCase(const CHR *value, const CHR *needle)
 {
   if (value == nullptr || needle == nullptr || needle[0] == '\0') {
@@ -871,6 +852,13 @@ static bool PathProvidesDatabase(STRING *database_out)
   const CHR *path_info = getenv("PATH_INFO");
   if (path_info == nullptr || path_info[0] == '\0') {
     return false;
+  }
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+  // without a database, /api/v1/search was a search in a database named "v1".
+  if ((strncmp(path_info, "/api/v1", 7) == 0 ||
+       strncmp(path_info, "/v1/api", 7) == 0) &&
+      (path_info[7] == '/' || path_info[7] == '\0')) {
+    path_info += 7;
   }
 
   STRING endpoint = ExtractPathParam(path_info, 1);
@@ -1027,6 +1015,12 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
       return false;
     }
   }
+  // Repeated, as the OpenAPI file has it, or numbered.
+  for (INT4 i = 0; cgi->GetName(i) != nullptr; i++) {
+    if (strcmp(cgi->GetName(i), "doc_type_option") == 0) {
+      out.doc_type_options.push_back(STRING(cgi->GetValue(i)));
+    }
+  }
   for (INT i = 1; i <= 32; i++) {
     CHR key[32];
     snprintf(key, sizeof(key), "doc_type_option_%d", i);
@@ -1171,7 +1165,10 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
 
   std::string stdin_body;
   if (body == nullptr) {
-    stdin_body = ReadStdinBody();
+    // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+    // this used to read until end of file. A web server need not close stdin
+    // after the body (RFC 3875 section 4.2), and then the request never ended.
+    stdin_body = ReadRequestBody();
     body = stdin_body.c_str();
   }
 

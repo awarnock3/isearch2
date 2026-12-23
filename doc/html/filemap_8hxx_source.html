@@ -169,28 +169,37 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('filemap_8hxx_s
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="comment">// writes that file&#39;s path into *s, its length into *size, and its</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="comment">// local (within-file) start offset into *LS. Returns 0 (with a</span></div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="comment">// &quot;Lookup failed&quot; diagnostic to stdout) if gp isn&#39;t in any file.</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> <a class="code hl_function" href="classFILEMAP.html#a6ba9b5b9a32c1be382ab737321b1d35c">GetNameByGlobal</a>(<a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="code hl_typedef" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> s,INT *size, INT *LS);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> <a class="code hl_function" href="classFILEMAP.html#a6810badd0fe92e7b9b068a74ef5aaea1">GetNameByGlobal</a>(<a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="code hl_typedef" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> s,INT *size, <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *LS);</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <span class="comment">// Like GetNameByGlobal, but only returns the global start offset.</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> <a class="code hl_function" href="classFILEMAP.html#aedfa4998c00882d6352bb2c682cfd2ee">GetKeyByGlobal</a>(<a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp);</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <a class="code hl_function" href="classFILEMAP.html#a22a996afd25901af12afc5f78cb16c9b">~FILEMAP</a>();</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keyword">struct </span><a class="code hl_struct" href="struct__table.html">_table</a> *Items;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  INT MdtCount;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <a class="code hl_typedef" href="mdt_8hxx.html#af52c88fd9829b797628c1f410b891ded">PMDT</a> mdt;</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  <a class="code hl_typedef" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> Parent;</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>};</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="comment">// Reads the text at gp, at most Length characters and not beyond the end</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="comment">// of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="comment">// or the file cannot be opened (and prints why). The file stays open for</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="comment">// the next call.</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>  INT <a class="code hl_function" href="classFILEMAP.html#ac271d58eaad5ff322aa76b2d6b3b1627">GetText</a>(<a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, CHR *Buffer, INT Length);</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <a class="code hl_function" href="classFILEMAP.html#a22a996afd25901af12afc5f78cb16c9b">~FILEMAP</a>();</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  <span class="keyword">struct </span><a class="code hl_struct" href="struct__table.html">_table</a> *Items;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="keyword">struct </span><a class="code hl_struct" href="struct__table.html">_table</a> *Last;  <span class="comment">// the record GetText() used last</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  FILE *Fp;     <span class="comment">// ... and its file</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <a class="code hl_class" href="classSTRING.html">STRING</a> FpPath;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  INT MdtCount;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <a class="code hl_typedef" href="mdt_8hxx.html#af52c88fd9829b797628c1f410b891ded">PMDT</a> mdt;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>  <a class="code hl_typedef" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> Parent;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>};</div>
 </div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aattr_8hxx_html"><div class="ttname"><a href="attr_8hxx.html">attr.hxx</a></div></div>
 <div class="ttc" id="aattrlist_8hxx_html"><div class="ttname"><a href="attrlist_8hxx.html">attrlist.hxx</a></div></div>
-<div class="ttc" id="aclassFILEMAP_html_a22a996afd25901af12afc5f78cb16c9b"><div class="ttname"><a href="classFILEMAP.html#a22a996afd25901af12afc5f78cb16c9b">FILEMAP::FILEMAP</a></div><div class="ttdeci">FILEMAP(const PIDBOBJ p)</div><div class="ttdef"><b>Definition</b> filemap.cxx:84</div></div>
-<div class="ttc" id="aclassFILEMAP_html_a6ba9b5b9a32c1be382ab737321b1d35c"><div class="ttname"><a href="classFILEMAP.html#a6ba9b5b9a32c1be382ab737321b1d35c">FILEMAP::GetNameByGlobal</a></div><div class="ttdeci">GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, INT *LS)</div><div class="ttdef"><b>Definition</b> filemap.cxx:152</div></div>
-<div class="ttc" id="aclassFILEMAP_html_aedfa4998c00882d6352bb2c682cfd2ee"><div class="ttname"><a href="classFILEMAP.html#aedfa4998c00882d6352bb2c682cfd2ee">FILEMAP::GetKeyByGlobal</a></div><div class="ttdeci">GPTYPE GetKeyByGlobal(GPTYPE gp)</div><div class="ttdef"><b>Definition</b> filemap.cxx:125</div></div>
+<div class="ttc" id="aclassFILEMAP_html_a22a996afd25901af12afc5f78cb16c9b"><div class="ttname"><a href="classFILEMAP.html#a22a996afd25901af12afc5f78cb16c9b">FILEMAP::FILEMAP</a></div><div class="ttdeci">FILEMAP(const PIDBOBJ p)</div><div class="ttdef"><b>Definition</b> filemap.cxx:85</div></div>
+<div class="ttc" id="aclassFILEMAP_html_a6810badd0fe92e7b9b068a74ef5aaea1"><div class="ttname"><a href="classFILEMAP.html#a6810badd0fe92e7b9b068a74ef5aaea1">FILEMAP::GetNameByGlobal</a></div><div class="ttdeci">GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, GPTYPE *LS)</div><div class="ttdef"><b>Definition</b> filemap.cxx:155</div></div>
+<div class="ttc" id="aclassFILEMAP_html_ac271d58eaad5ff322aa76b2d6b3b1627"><div class="ttname"><a href="classFILEMAP.html#ac271d58eaad5ff322aa76b2d6b3b1627">FILEMAP::GetText</a></div><div class="ttdeci">INT GetText(GPTYPE gp, CHR *Buffer, INT Length)</div><div class="ttdef"><b>Definition</b> filemap.cxx:183</div></div>
+<div class="ttc" id="aclassFILEMAP_html_aedfa4998c00882d6352bb2c682cfd2ee"><div class="ttname"><a href="classFILEMAP.html#aedfa4998c00882d6352bb2c682cfd2ee">FILEMAP::GetKeyByGlobal</a></div><div class="ttdeci">GPTYPE GetKeyByGlobal(GPTYPE gp)</div><div class="ttdef"><b>Definition</b> filemap.cxx:128</div></div>
 <div class="ttc" id="aclassSTRING_html"><div class="ttname"><a href="classSTRING.html">STRING</a></div><div class="ttdef"><b>Definition</b> string.hxx:69</div></div>
 <div class="ttc" id="adefs_8hxx_html"><div class="ttname"><a href="defs_8hxx.html">defs.hxx</a></div></div>
-<div class="ttc" id="adefs_8hxx_html_ac96edbd64695a9b333589fa3a33c1ecf"><div class="ttname"><a href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></div><div class="ttdeci">UINT4 GPTYPE</div><div class="ttdef"><b>Definition</b> defs.hxx:71</div></div>
+<div class="ttc" id="adefs_8hxx_html_ac96edbd64695a9b333589fa3a33c1ecf"><div class="ttname"><a href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></div><div class="ttdeci">UINT4 GPTYPE</div><div class="ttdef"><b>Definition</b> defs.hxx:80</div></div>
 <div class="ttc" id="adf_8hxx_html"><div class="ttname"><a href="df_8hxx.html">df.hxx</a></div></div>
 <div class="ttc" id="adfd_8hxx_html"><div class="ttname"><a href="dfd_8hxx.html">dfd.hxx</a></div></div>
 <div class="ttc" id="adfdt_8hxx_html"><div class="ttname"><a href="dfdt_8hxx.html">dfdt.hxx</a></div></div>
@@ -198,11 +207,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('filemap_8hxx_s
 <div class="ttc" id="afc_8hxx_html"><div class="ttname"><a href="fc_8hxx.html">fc.hxx</a></div></div>
 <div class="ttc" id="afct_8hxx_html"><div class="ttname"><a href="fct_8hxx.html">fct.hxx</a></div><div class="ttdoc">Field Coordinate Table (FCT) — ordered list of field coordinates for indexed document terms.</div></div>
 <div class="ttc" id="aidbobj_8hxx_html"><div class="ttname"><a href="idbobj_8hxx.html">idbobj.hxx</a></div></div>
-<div class="ttc" id="aidbobj_8hxx_html_aec3adcc5aee6cef3dcfee75e5e8f136b"><div class="ttname"><a href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a></div><div class="ttdeci">IDBOBJ * PIDBOBJ</div><div class="ttdef"><b>Definition</b> idbobj.hxx:159</div></div>
+<div class="ttc" id="aidbobj_8hxx_html_aec3adcc5aee6cef3dcfee75e5e8f136b"><div class="ttname"><a href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a></div><div class="ttdeci">IDBOBJ * PIDBOBJ</div><div class="ttdef"><b>Definition</b> idbobj.hxx:160</div></div>
 <div class="ttc" id="aintfield_8hxx_html"><div class="ttname"><a href="intfield_8hxx.html">intfield.hxx</a></div></div>
 <div class="ttc" id="aintlist_8hxx_html"><div class="ttname"><a href="intlist_8hxx.html">intlist.hxx</a></div></div>
 <div class="ttc" id="amdt_8hxx_html"><div class="ttname"><a href="mdt_8hxx.html">mdt.hxx</a></div></div>
-<div class="ttc" id="amdt_8hxx_html_af52c88fd9829b797628c1f410b891ded"><div class="ttname"><a href="mdt_8hxx.html#af52c88fd9829b797628c1f410b891ded">PMDT</a></div><div class="ttdeci">MDT * PMDT</div><div class="ttdef"><b>Definition</b> mdt.hxx:123</div></div>
+<div class="ttc" id="amdt_8hxx_html_af52c88fd9829b797628c1f410b891ded"><div class="ttname"><a href="mdt_8hxx.html#af52c88fd9829b797628c1f410b891ded">PMDT</a></div><div class="ttdeci">MDT * PMDT</div><div class="ttdef"><b>Definition</b> mdt.hxx:169</div></div>
 <div class="ttc" id="amdtrec_8hxx_html"><div class="ttname"><a href="mdtrec_8hxx.html">mdtrec.hxx</a></div></div>
 <div class="ttc" id="anfield_8hxx_html"><div class="ttname"><a href="nfield_8hxx.html">nfield.hxx</a></div></div>
 <div class="ttc" id="anlist_8hxx_html"><div class="ttname"><a href="nlist_8hxx.html">nlist.hxx</a></div></div>
@@ -210,7 +219,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('filemap_8hxx_s
 <div class="ttc" id="aresult_8hxx_html"><div class="ttname"><a href="result_8hxx.html">result.hxx</a></div></div>
 <div class="ttc" id="asoundex_8hxx_html"><div class="ttname"><a href="soundex_8hxx.html">soundex.hxx</a></div></div>
 <div class="ttc" id="astring_8hxx_html"><div class="ttname"><a href="string_8hxx.html">string.hxx</a></div></div>
-<div class="ttc" id="astring_8hxx_html_a5ec94aadb53d4c45441b96dacfc08379"><div class="ttname"><a href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a></div><div class="ttdeci">STRING * PSTRING</div><div class="ttdef"><b>Definition</b> string.hxx:213</div></div>
+<div class="ttc" id="astring_8hxx_html_a5ec94aadb53d4c45441b96dacfc08379"><div class="ttname"><a href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a></div><div class="ttdeci">STRING * PSTRING</div><div class="ttdef"><b>Definition</b> string.hxx:218</div></div>
 <div class="ttc" id="astrlist_8hxx_html"><div class="ttname"><a href="strlist_8hxx.html">strlist.hxx</a></div></div>
 <div class="ttc" id="astruct__table_html"><div class="ttname"><a href="struct__table.html">_table</a></div><div class="ttdef"><b>Definition</b> filemap.hxx:31</div></div>
 <div class="ttc" id="astruct__table_html_a0749ae19440bebef5facf9151e013ac6"><div class="ttname"><a href="struct__table.html#a0749ae19440bebef5facf9151e013ac6">_table::LocalStart</a></div><div class="ttdeci">GPTYPE LocalStart</div><div class="ttdef"><b>Definition</b> filemap.hxx:33</div></div>

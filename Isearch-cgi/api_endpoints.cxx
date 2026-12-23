@@ -6,11 +6,15 @@
 #include <dirent.h>
 #include <string.h>
 
+#include <set>
+#include <string>
 #include <vector>
 
 #include "api_fetch.hxx"
 #include "api_response.hxx"
 #include "cgi-util.hxx"
+#include "defs.hxx"
+#include "dfdt.hxx"
 #include "vidb.hxx"
 
 static bool HasSuffix(const CHR *value, const CHR *suffix)
@@ -48,7 +52,7 @@ void HandleCapabilities(const ApiConfig& cfg)
   cout << "\"search_type\":\"simple\",";
   cout << "\"operator\":\"or\",";
   cout << "\"element_set\":\"B\",";
-  cout << "\"record_syntax\":\"SUTRS\",";
+  cout << "\"record_syntax\":\"HTML\",";
   cout << "\"start\":1,";
   cout << "\"max_hits\":" << API_DEFAULT_MAX_HITS << ",";
   cout << "\"score_scale\":100";
@@ -82,17 +86,28 @@ void HandleDatabases(const ApiConfig& cfg)
     return;
   }
 
-  std::vector<STRING> names;
+  // BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiapi_endpointshxx-isearch-cgiapi_endpointscxx):
+  // a database has either a .mdb (SQLite) or a .mdt document table; only
+  // .mdt was looked for, so new databases were not listed. Names left out
+  // of the allow list were. A std::set, because a database can have both
+  // files, and to give a fixed order.
+  std::set<std::string> found;
   for (dirent *entry = readdir(dir); entry != nullptr; entry = readdir(dir)) {
-    if (!HasSuffix(entry->d_name, ".mdt")) {
+    if (!HasSuffix(entry->d_name, DbExtMdt) &&
+        !HasSuffix(entry->d_name, DbExtMdtSqlite)) {
       continue;
     }
-    STRING stem = entry->d_name;
-    const STRINGINDEX len = stem.GetLength();
-    if (len > 4) {
-      stem.EraseAfter(len - 4);
-      names.push_back(stem);
+    const std::string file = entry->d_name;
+    if (file.size() > 4) {
+      const std::string stem = file.substr(0, file.size() - 4);
+      if (cfg.Allows(STRING(stem.c_str()))) {
+        found.insert(stem);
+      }
     }
+  }
+  std::vector<STRING> names;
+  for (const std::string& stem : found) {
+    names.push_back(STRING(stem.c_str()));
   }
   closedir(dir);
   delete [] db_path;
@@ -104,16 +119,22 @@ void HandleDatabases(const ApiConfig& cfg)
     if (i > 0) {
       cout << ",";
     }
-    // Best-effort doctype lookup: open each database with VIDB (same
-    // helper ExecuteFetch/ExecuteSearch use) just to read its configured
-    // global doctype. A database that fails to open (corrupt, missing
-    // files, etc.) still gets listed by name -- "doctype" is simply
-    // omitted for that entry rather than aborting the whole listing.
+    // A database that cannot be opened (corrupt, missing files, etc.) is
+    // still listed, by name only.
     STRING doctype;
+    INT4 records = 0;
+    DFDT fields;
+    GDT_BOOLEAN has_near = GDT_FALSE;
     VIDB *pdb = new VIDB(cfg.db_path, names[i]);
     if (pdb != nullptr) {
-      if (pdb->GetTotalRecords() > 0) {
+      records = pdb->GetTotalRecords();
+      if (records > 0) {
         pdb->GetGlobalDocType(&doctype);
+        pdb->GetDfdt(&fields);
+        SQUERY near_query;
+        STRING no_near;
+        near_query.SetRpnTerm("a b near");
+        has_near = pdb->CheckQuery(near_query, &no_near);
       }
       delete pdb;
     }
@@ -123,6 +144,19 @@ void HandleDatabases(const ApiConfig& cfg)
     if (doctype.GetLength() > 0) {
       cout << ",\"doctype\":";
       WriteJsonEscaped(doctype);
+    }
+    if (records > 0) {
+      cout << ",\"total_records\":" << records << ",\"fields\":[";
+      for (INT f = 1; f <= fields.GetTotalEntries(); f++) {
+        DFD field;
+        STRING field_name;
+        fields.GetEntry(f, &field);
+        field.GetFieldName(&field_name);
+        if (f > 1) cout << ",";
+        WriteJsonEscaped(field_name);
+      }
+      cout << "],\"operators\":[\"or\",\"and\",\"andnot\""
+	   << (has_near ? ",\"near\"]" : "]");
     }
     cout << "}";
   }

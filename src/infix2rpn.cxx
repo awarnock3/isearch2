@@ -49,6 +49,7 @@ Author:
 #include <string.h>
 
 #include "infix2rpn.hxx"
+#include "operator.hxx"
 
 
 INFIX2RPN::INFIX2RPN() : TermsWithNoOps(0) {
@@ -125,9 +126,12 @@ INFIX2RPN::Parse(const STRING &StrInput, STRING *StrOutput) {
       LastTokenWasTerm = GDT_FALSE;
       ProcessOp(BoolNOT, &TheStack, StrOutput);
     }
-    else if ( token ^= "NEAR" ) {
+    else if ( OPERATOR::IsNear(token) ) {
       LastTokenWasTerm = GDT_FALSE;
       ProcessOp(ProxNEAR, &TheStack, StrOutput);
+      // As it was written, since it may have a distance: near/5
+      TheStack.Pop(&TmpVal);
+      TheStack.Push(token);
     }
 #ifdef UNARYNOT
     else if ( (token ^= "NOT") || (token ^= "!") ) {
@@ -243,7 +247,8 @@ INFIX2RPN::ProcessOp(const operators op, STRSTACK *TheStack,
 #endif
     while ( (TheStack->Examine(&TmpVal)) && (TmpVal != "(") ) {
       TheStack->Pop(&TmpVal);
-      *result += StandardizeOpName(TmpVal);
+      *result += OPERATOR::IsNear(TmpVal) ? TmpVal
+	: STRING(StandardizeOpName(TmpVal));
       *result += " ";
       TermsWithNoOps--;
     }

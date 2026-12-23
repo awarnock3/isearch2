@@ -52,6 +52,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // lookup. See docs/BUG_CATALOG.md#srcmultitermcxx for the bugs found
 // and fixed here.
 
+#include <algorithm>
+#include <memory>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -99,7 +101,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifdef DICTIONARY
 #include "dictionary.hxx"
 #endif
-#define CACHELIMIT 50000	// 50,000 entries, at 8 bytes each
 
 
 PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm, 
@@ -162,6 +163,21 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     return(NumericSearch(fKey,FieldName,Relation));
   }
 
+  // The field's table and what is held of it. It is the same one for every
+  // chunk, so it is opened and read once.
+  struct CLOSEFILE { void operator()(FILE* f) const { fclose(f); } };
+  std::unique_ptr<FILE, CLOSEFILE> FieldFp;
+  std::unique_ptr<GPTYPE[]> FieldCache;
+  GPSIGNED Total=0;
+  INT CacheSize=0;
+  GPSIGNED CacheBase=0;
+
+  // Finding the term in a chunk takes about 50 steps. Each has to look up a
+  // document and its file name, which costs as much as 4 plain lookups. With
+  // many chunks it is quicker to read the table of documents first.
+  if (IndexNum > 1)
+    Parent->GetMainMdt()->ExpectLookups((SIZE_T)IndexNum * 50 * 4);
+
   // Search over each index chunk
   for(kk=1; kk<=IndexNum; kk++){
 
@@ -205,7 +221,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     INT PhraseEnd = OrigTermLength;
     INT n, PhraseBeg = 0, FoundBeg=0;
 
-    if (OrigTerm[OrigTermLength - 1] == '*')
+    if (OrigTermLength > 0 && OrigTerm[OrigTermLength - 1] == '*')
       PhraseEnd--;
 
     for (n=0; n < PhraseEnd; n++) {
@@ -220,6 +236,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     
     if (PhraseBeg >= OrigTermLength) {
       // only stop words. return an empty IRSET.
+      fclose(fpi);
       // BUGFIX #4 (docs/BUG_CATALOG.md#srcmultitermcxx): this
       // re-declared "PIRSET pirset" here, shadowing the outer
       // `pirset` allocated at function entry -- which, since nothing
@@ -277,9 +294,11 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     } while ( (!done) && (high >= low) );
     
     
-    if (!hit && kk==IndexNum) {
-      // no hits - return an empty irset
-      return pirset;
+    if (!hit) {
+      fclose(fpi);
+      // no hits - return what the other chunks gave
+      if (kk==IndexNum)
+	return pirset;
     }
     
     // bracket hits
@@ -377,7 +396,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       // Build result set
       IRESULT iresult;
       MDT*    ThisMdt;  
-      MDTREC  mdtrec;
+      MDTSPAN span;
       GPTYPE  GlobalRecEnd;
       PGPTYPE gplist = new GPTYPE[last-first+1];
       INT OK;
@@ -390,7 +409,10 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       fclose(fpi);
     
       // sort gplist
-      qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
+      SortGps(gplist, (SIZE_T)(last-first)+1);
+      // Room for every hit at once, instead of doubling and copying as
+      // the hits are added (index.cxx does the same).
+      pirset->Reserve(pirset->GetTotalEntries() + ExpectedResults(x));
 
 #ifdef VERBOSE
       printf("Got %i entries in pass %i\n", x, kk);
@@ -407,9 +429,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     
       Pfct = new FCT();
       INT CheckField;
-      GPSIGNED Total=0;
       INT Disk=0;
-      INT CacheSize=0;
       GPTYPE *Cache=nullptr;
       FILE *fpf=nullptr;
     
@@ -422,22 +442,43 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	Parent->DfdtGetFileName(FieldName, &Fn);
 	InCache=OutCache=Accesses=0;
 
-	fpf = Parent->ffopen(Fn, "rb");
+	if (!FieldFp) {
+	  FieldFp.reset(Parent->ffopen(Fn, "rb"));
+	  if (FieldFp) {
+	    Fseek64(FieldFp.get(), 0L, SEEK_END);
+	    Total = Ftell64(FieldFp.get()) / ( sizeof(GPTYPE) * 2 );
+	  }
+	}
+	fpf = FieldFp.get();
 	if (fpf) {
-	  Fseek64(fpf, 0L, SEEK_END);
-	  Total = Ftell64(fpf) / ( sizeof(GPTYPE) * 2 );
-	  rewind(fpf);
-	  CacheSize=CACHELIMIT;
-	  Cache=new GPTYPE[CacheSize*2];
-	  Parent->GpFread(Cache,sizeof(GPTYPE),CacheSize*2,fpf);
-	  Disk=0;
+	  Disk=(!FieldCache && (GPSIGNED)x < Total/FIELDCACHERATIO) ? 1 : 0;
+	  if (!Disk && Total>0 && !FieldCache) {
+	    CacheSize=(INT)((Total<=FIELDCACHEWHOLE) ? Total : FIELDCACHEWINDOW);
+	    FieldCache.reset(new GPTYPE[(size_t)CacheSize*2]);
+	    rewind(fpf);
+	    Parent->GpFread(FieldCache.get(),sizeof(GPTYPE),
+			    (SIZE_T)CacheSize*2,fpf);
+	  }
+	  Cache = FieldCache.get();
 	} else {
 	  // field file not found - return an empty irset
 	  cerr << "Field " << FieldName << " not present in this index." 
 	       << endl;
+	  delete Pfct;
+	  delete [] gplist;
 	  return pirset;
 	}
       }
+      // Only now: this may read a table of all documents, for nothing if
+      // the field does not exist.
+      // The chunks still to come will have about as many documents as the
+      // ones so far. Counting them in matters with many chunks: each may have
+      // too few to read the table for, and all together more than enough.
+      SIZE_T Expected = (SIZE_T)x;
+      if (kk > 1)
+	Expected += (SIZE_T)pirset->GetTotalEntries() * (SIZE_T)(IndexNum - kk)
+	  / (SIZE_T)(kk - 1);
+      Parent->GetMainMdt()->ExpectLookups(Expected);
     
       for (ip=0; ip<x; ip++) {
 	OK = 0;
@@ -456,7 +497,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	      OK=1;
 	    }
 	  } else if (ValidateInField(gplist[ip], fpf, Total, Disk, 
-				     Cache, CacheSize,0)) { 
+				     Cache, CacheSize, CacheBase)) { 
 	    OK = 1;
 	  }
 	} else
@@ -465,45 +506,40 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	if (OK) {
 	  // make sure that phrases do not go past the end of the local record.
 	  ThisMdt = Parent->GetMainMdt();
-          w = Parent->GetMainMdt()->GetMdtRecord(gplist[ip], &mdtrec);
-	  GlobalRecEnd = mdtrec.GetGlobalFileStart() + 
-	    mdtrec.GetLocalRecordEnd();
+          // GetSpan: the numbers GetMdtRecord gave, without its strings.
+          w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
+	  GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
 
 	  if  ( !((GlobalRecEnd - gplist[ip]) >= (TermLenNoStar - 1)) )
 	    continue;
 
 	  // Skip deleted records
-	  if (mdtrec.GetDeleted() == GDT_TRUE)
+	  if (span.Deleted == GDT_TRUE)
 	    continue;
+#ifndef DO_HIGHLIGHTING
+	  pirset->AddHit(w, *ThisMdt);
+#else
 	  iresult.SetMdtIndex(w);
 	  iresult.SetHitCount(1);
 	  iresult.SetScore(0);
 	  iresult.SetMdt(*ThisMdt);
+	  // The hit's place is only kept when highlighting is compiled in.
 	  Fc.SetFieldStart(gplist[ip]);
 	  //      Fc.SetFieldEnd(gplist[ip] + QueryLength - 1);
 	  Fc.SetFieldEnd(gplist[ip] + TermLength - 1);
 	  Pfct->Clear();
 	  Pfct->AddEntry(Fc);
-#ifdef DO_HIGHLIGHTING  
 	  iresult.SetHitTable(*Pfct);
-#endif
 	  pirset->FastAddEntry(iresult, 1);
+#endif
 	}
       }
-      if(CheckField==1 && fpf!=nullptr){
-	//  printf("%d Accesses, %d InCache, %d OutCache (%f Efficiency)\n",
-	//  Accesses,InCache,OutCache,(InCache/Accesses)*100);
-	fclose(fpf);
-      }
       delete Pfct;
-      // BUGFIX #1 (docs/BUG_CATALOG.md#srcmultitermcxx): Cache is
-      // allocated with array `new` (`new GPTYPE[CacheSize*2]` above)
-      // but was freed with scalar `delete` -- undefined behavior,
-      // confirmed under ASan as a real alloc-dealloc-mismatch.
-      // Reachable on any field-restricted search (CheckField==1),
-      // a mainline usage pattern, not an edge case.
-      if(CacheSize>0)
-	delete [] Cache;
+      // BUGFIX #1 (docs/BUG_CATALOG.md#srcmultitermcxx): the field table
+      // was allocated with array `new` but freed with scalar `delete` --
+      // undefined behavior, confirmed under ASan as a real
+      // alloc-dealloc-mismatch on any field-restricted search. FieldCache
+      // frees it now, on every way out of this function.
       delete [] gplist;
       pirset->SortByIndex();
       pirset->MergeEntries(1);

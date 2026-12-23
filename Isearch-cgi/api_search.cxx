@@ -78,7 +78,7 @@ static bool HasBooleanTokens(const STRING& query_text)
   for (INT i = 1; i <= total; i++) {
     token_gen.GetEntry(i, &token);
     if ((token ^= "AND") || (token ^= "OR") || (token ^= "ANDNOT") ||
-        (token == "||") || (token == "&&") || (token ^= "NEAR")) {
+        (token == "||") || (token == "&&") || OPERATOR::IsNear(token)) {
       return true;
     }
   }
@@ -125,7 +125,15 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
     return true;
   }
 
-  const bool force_rpn = req.infix || req.search_type == SEARCH_BOOLEAN;
+  // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+  // the operator was only used for "and" in a simple search, and between
+  // terms[] in a boolean one. Everywhere else "andnot" was an OR.
+  // A simple "and" is left to AndSearch(), in ExecuteSearch().
+  const bool several_terms = req.q.GetLength() == 0 && req.terms.size() > 1;
+  const bool use_operator = req.op != OP_OR &&
+      !(req.op == OP_AND && req.search_type == SEARCH_SIMPLE);
+  const bool force_rpn = req.infix || req.search_type == SEARCH_BOOLEAN ||
+      several_terms || use_operator;
 
   if (!force_rpn && req.search_type == SEARCH_SIMPLE) {
     search_query->SetTerm(query_text);
@@ -151,7 +159,9 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
 
   STRING processed;
   INFIX2RPN parser;
-  parser.SetDefaultOp("AND");
+  // Between words with no operator of their own.
+  parser.SetDefaultOp(req.op == OP_ANDNOT ? "ANDNOT" :
+                      req.op == OP_NEAR ? "NEAR" : "AND");
   parser.Parse(query_text, &processed);
   if (!parser.InputParsedOK()) {
     error_detail = "The query was unparseable.";
@@ -211,7 +221,11 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   }
   meta.interpreted_query = interpreted_query;
 
-  VIDB *pdb = new VIDB(db_path, req.database);
+  STRLIST options;
+  for (size_t i = 0; i < req.doc_type_options.size(); i++) {
+    options.AddEntry(req.doc_type_options[i]);
+  }
+  VIDB *pdb = new VIDB(db_path, req.database, options);
   if (pdb == nullptr) {
     error_detail = "Failed to open database.";
     return 500;
@@ -221,6 +235,19 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     error_detail = "Database does not exist or is corrupted.";
     delete pdb;
     return 404;
+  }
+
+  if (req.synonyms) {
+    query.OpenThesaurus(db_path, req.database);
+    query.ExpandQuery();
+    query.CloseThesaurus();
+  }
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+  // NEAR gave an empty list.
+  if (!pdb->CheckQuery(query, &error_detail)) {
+    delete pdb;
+    return 422;
   }
 
   const time_t start_time = time(nullptr);
@@ -249,17 +276,17 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     const INT ranged = req.end_doc - present_start + 1;
     if (ranged < present_limit) present_limit = ranged;
   }
-  PRSET prset = pirset->GetRset(0, hit_count);
-  pirset->Fill(0, hit_count, prset);
-  prset->SetScoreRange(pirset->GetMaxScore(), pirset->GetMinScore());
-  hit_count = (INT)prset->GetTotalEntries();
-
   INT fetch_count = 0;
   if (present_start <= hit_count) {
     fetch_count = hit_count > (present_start + present_limit - 1)
                   ? present_limit
                   : (hit_count - present_start + 1);
   }
+  // Look up only the documents on this page, not every match.
+  const INT first = present_start - 1;
+  PRSET prset = pirset->GetRset(first, first + fetch_count);
+  pirset->Fill(first, first + fetch_count, prset);
+  prset->SetScoreRange(pirset->GetMaxScore(), pirset->GetMinScore());
 
   meta.matching_record_count = hit_count;
   meta.total_retrieved = fetch_count;
@@ -273,7 +300,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   STRING headline;
 
   for (INT i = present_start; i <= (present_start + fetch_count - 1); i++) {
-    prset->GetEntry(i, &rs_record);
+    prset->GetEntry(i - first, &rs_record);
     pdb->Present(rs_record, req.element_set, req.record_syntax, &headline);
     rs_record.GetFullFileName(&full_name);
     rs_record.GetFileName(&file);

@@ -98,6 +98,27 @@ public:
   // entry with the same MdtIndex -- callers are responsible for later
   // sorting (SortByIndex) and deduplicating (MergeEntries) themselves.
   void    FastAddEntry(const IRESULT& ResultRecord, const INT AddHitCounts);
+#ifndef DO_HIGHLIGHTING
+  // Adds one hit, with no score, in document MdtIndex. Hits in the same
+  // document that follow each other are counted in one entry, as
+  // SortByIndex() and MergeEntries(1) would do later. A search finds its
+  // hits in the order of the documents, so this leaves one entry for each
+  // document to sort, where there used to be one for each hit.
+  void    AddHit(const INT MdtIndex, MDT& Mdt) {
+    if (TotalEntries > 0 && Table[TotalEntries-1].GetMdtIndex() == MdtIndex) {
+      Table[TotalEntries-1].IncHitCount(1);
+      return;
+    }
+    if (TotalEntries == MaxEntries)
+      Expand();
+    IRESULT& New = Table[TotalEntries++];
+    New.SetMdtIndex(MdtIndex);
+    New.SetHitCount(1);
+    New.SetScore(0);
+    New.SetDbNum(0);
+    New.SetMdt(Mdt);
+  }
+#endif
   // Consolidates consecutive entries sharing the same MdtIndex; Table
   // must already be sorted by index (SortByIndex) for this to work.
   void    MergeEntries(const INT AddHitCounts);
@@ -112,9 +133,12 @@ public:
   void    Expand();
   void    CleanUp();
   void    Resize(const INT Entries);
+  // Makes room for at least Entries entries without shrinking.
+  void   Reserve(const INT Entries) { if (Entries > MaxEntries) Resize(Entries); }
   INT     GetTotalEntries() const;
   INT     GetHitTotal() const;
   void    ComputeScores(const INT TermWeight);
+  void    MultiplyScores(const DOUBLE Factor);
   void    Or(const OPOBJ& OtherIrset);
   void    And(const OPOBJ& OtherIrset);
   void    AndNot(const OPOBJ& OtherIrset);
@@ -126,6 +150,11 @@ public:
 #endif
   void    SortByScore();
   void    SortByIndex();
+  // Marks the result of a word that is too common to be in the index. It
+  // says nothing about which documents match, so INDEX::Search() leaves it
+  // out of an "and" instead of finding nothing.
+  void    SetIgnored(const GDT_BOOLEAN NewIgnored) { Ignored = NewIgnored; }
+  GDT_BOOLEAN IsIgnored() const { return Ignored; }
   void    SetParent(PIDBOBJ const NewParent);
   DOUBLE  GetMaxScore();
   DOUBLE  GetMinScore();
@@ -145,6 +174,7 @@ private:
   IDBOBJ*  Parent;
   INT      ScoreSort;
   DOUBLE   MaxScore,MinScore;
+  GDT_BOOLEAN Ignored = GDT_FALSE;
   // Add date & time of search
 };
 

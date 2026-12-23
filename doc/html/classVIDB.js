@@ -5,6 +5,7 @@ var classVIDB =
     [ "~VIDB", "classVIDB.html#a293779115ab33ac1a7d011d390ce7352", null ],
     [ "AndSearch", "classVIDB.html#acdf0d0b119d6fc7be2972ba0c9531d34", null ],
     [ "BeginRsetPresent", "classVIDB.html#a6c0a2ed832ea30b3272291225058856b", null ],
+    [ "CheckQuery", "classVIDB.html#a4470ebb3474eebf7dd58fdcb9d0cb642", null ],
     [ "DebugModeOn", "classVIDB.html#af8dd0f5077b88c4b546ad7d446fa02b4", null ],
     [ "EndRsetPresent", "classVIDB.html#a26e00e0fcadba00b86f29013dd78bbbf", null ],
     [ "GetDbNameByNumber", "classVIDB.html#a16d10e8ff79c8d100828361f8964d332", null ],

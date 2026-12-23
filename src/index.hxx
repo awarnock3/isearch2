@@ -48,6 +48,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef INDEX_HXX
 #define INDEX_HXX
 
+#include <memory>
+#include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
 #include "string.hxx"
@@ -67,6 +69,38 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // change -- just what lets this header compile standalone, e.g. for
 // tests/src/test_index.cxx, without pulling in the whole doctype/ tree.
 class DOCTYPE;
+
+// The most text, in bytes, that Iindex can load at once: positions in the
+// buffer are INTs.
+#define MAXINDEXMEMORY 2147483647
+
+// How a search holds a field's (start,end) table while it checks hits.
+// Tables of up to FIELDCACHEWHOLE entries (16 bytes each) are read in whole.
+// Larger ones go through a window of FIELDCACHEWINDOW entries that slides
+// along with the hits. With fewer than one hit per FIELDCACHERATIO entries
+// it is quicker to read just the entries needed straight from the file.
+#ifndef FIELDCACHEWHOLE
+#define FIELDCACHEWHOLE 4000000
+#endif
+#ifndef FIELDCACHEWINDOW
+#define FIELDCACHEWINDOW 50000
+#endif
+#ifndef FIELDCACHERATIO
+#define FIELDCACHERATIO 4000
+#endif
+
+void SortGps(GPTYPE* List, const SIZE_T Count);
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
+
+// A place in the indexer's memory where a record ends and the text after it
+// is not the text that follows it in its file.
+struct TEXTBREAK {
+  GPTYPE End;				// position after the record
+  CHR    After[StringCompLength + 1];	// what follows in the file, cleaned
+  void   SetAfter(const CHR* Text, const INT Length);
+};
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
+		   const std::vector<TEXTBREAK>& Breaks);
 
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
@@ -95,7 +129,9 @@ public:
   void        AddRecordList(PFILE RecordListFp);
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
-			      GPSIGNED CacheBase );
+			      GPSIGNED& CacheBase );
+  void        ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS,
+			 GPTYPE* GpE) const;
   GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   PIRSET      Search(const SQUERY& SearchQuery);
@@ -144,8 +180,8 @@ public:
 
   // Text Searching
   PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName);
-  PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName,
-		    INT4 Relation);
+  virtual PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName,
+			    INT4 Relation);
   PIRSET MultiTermSearch(const STRING& SearchTerm, 
 			 const STRING& FieldName, INT4 Relation);
   PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName);
@@ -171,15 +207,63 @@ public:
 			   DOUBLE EastBC);
 
   void   SetMergeStatus(GDT_BOOLEAN a) { MergeStatus=a; }
-  void   DumpIndex(INT DebugSkip);
+  virtual void DumpIndex(INT DebugSkip);
   void   WriteCentroid(FILE* fp);
+
+  // What another search engine does in its own way (see FTSINDEX). It has to
+  // provide TermSearch() above as well.
+
+  // Gets a query ready for Search(). Stack gives the query in RPN order.
+  // FALSE, with a message for the user, if this engine cannot do it.
+  virtual GDT_BOOLEAN PrepareQuery(OPSTACK* Stack, STRING* Error) const;
+  // Gives the result of TermSearch() its scores.
+  virtual void ScoreTerm(PIRSET Set, const INT TermWeight) const {
+    Set->ComputeScores(TermWeight); }
+  // AddRecordList() calls this with the text of each record as it is in the
+  // file, before it is changed ...
+  virtual void KeepText(const CHR* Text, const INT Length) { }
+  // ... and this when it is changed. Start is the record's first global
+  // position, and Words has the positions, plus Offset, of the words to
+  // index. Returns how many of Words the list in memory has to keep.
+  virtual INT  AddText(const RECORD& Record, const GPTYPE Start,
+		       const CHR* Text, const INT Length, const GPTYPE* Words,
+		       const INT WordCount, const GPTYPE Offset) {
+    return WordCount; }
+  // True if records must keep their global positions when others are removed.
+  virtual GDT_BOOLEAN KeepsPositions() const { return GDT_FALSE; }
+  // Removes the records that begin at these positions.
+  virtual void RemoveRecords(const std::vector<GPTYPE>& Starts) { }
+  static GDT_BOOLEAN IsLanguage(const STRING& Languages);
+  // The languages whose common words are ignored. The default is "en".
+  GDT_BOOLEAN SetLanguage(const STRING& Languages);
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
+  GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
                           DocTypePtr = NewDocTypePtr; }
   DOCTYPE *GetDocTypePtr() { return DocTypePtr; }
-  ~INDEX();
+  virtual ~INDEX();
+
+protected:
+  STRING  IndexFileName;
+  PIDBOBJ Parent;
 
 private:
+  std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
+  // Writes each word and how often it occurs, for WriteCentroid().
+  virtual void WriteWords(FILE* fp);
+  // One open field file during indexing (see GetFieldFile()).
+  struct FIELDFILE {
+    STRING Name;
+    STRING Type;
+    PFILE  Fp = nullptr;
+    UINT8  Used = 0;
+  };
+  enum { MaxFieldFiles = 64 };
+  std::vector<FIELDFILE> FieldFiles;
+  UINT8       FieldFileUse = 0;
+  const FIELDFILE& GetFieldFile(const STRING& FieldName);
+  void        CloseFieldFile(const FIELDFILE& File);
+  void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer, 
@@ -195,14 +279,16 @@ private:
 		      CHR *MemoryData, INT MemoryDataLength, 
 		      GPTYPE *MemoryIndex, INT MemoryIndexLength);
   //  void MergeIndex(PCHR MemoryData, INT MemoryDataLength,
-  void    FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
+  virtual void FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
 			  GPTYPE *MemoryIndex, INT MemoryIndexLength,
 			  GPTYPE GlobalStart);
-  void    MergeIndexFiles(INT MemMB);
-  void    CollapseIndexFiles(INT MemMB);
+  STRING  PartName(const INT Number) const;
+  INT     ReadPartCount() const;
+  GDT_BOOLEAN MergeParts(const INT First, const INT Last,
+			 const STRING& OutName, const INT Memory);
+  virtual void MergeIndexFiles(INT MemMB);
+  virtual void CollapseIndexFiles(INT MemMB);
   PFILE   GetFilePointer(const GPTYPE gp) const;
-  STRING  IndexFileName;
-  PIDBOBJ Parent;
   INT     IndexNum; // count of indexes to merge
 //  UINT4 DataMemorySize, IndexMemorySize;
 //  PGPTYPE MemoryIndex;
@@ -214,6 +300,24 @@ private:
   INT         Accesses, InCache, OutCache;
   DOCTYPE    *DocTypePtr;
   THESAURUS  *TheThesaurus;
+  // GetIndirectBuffer() keeps the last source file open: a search reads
+  // 32 bytes from it at every step of its binary search.
+  STRING      SourceName;
+  FILE       *SourceFp;
+  SIZE_T      SourceFile;	// its MDTSPAN::File, or 0
+  GPTYPE      SourceStart;	// its GlobalFileStart, if SourceFile is not 0
+  GPTYPE      SourceLow, SourceHigh;	// positions known to be in it, then
+
+  // How many results to make room for, with Hits hits: no more than there
+  // are documents, as AddHit() counts the hits in one document together.
+  INT ExpectedResults(const GPSIGNED Hits) const {
+#ifndef DO_HIGHLIGHTING
+    const GPSIGNED Docs = (GPSIGNED)Parent->GetMainMdt()->GetTotalEntries();
+    return (INT)(Hits < Docs ? Hits : Docs);
+#else
+    return (INT)Hits;
+#endif
+  }
 };
 
 typedef INDEX* PINDEX;

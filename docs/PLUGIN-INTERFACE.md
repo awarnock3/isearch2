@@ -1,6 +1,42 @@
 # Backend plugin interface (design note, Option B)
 
-Status: proposal for review. No code written yet.
+Status: the FTS5 engine is written, in a smaller way than this note proposed.
+The next section says what was built and why. The rest is the proposal as it
+was, for Amberfish and other engines that may follow.
+
+## What was built (December 2026)
+
+`Iindex -engine fts5` makes a database whose index of words is an SQLite FTS5
+table. The seam is one level lower than proposed: not `IDB` as a whole, but
+only its word index. `FTSINDEX` (`src/ftsindex.cxx`) is a subclass of `INDEX`
+and replaces what `INDEX` keeps in `.inx`.
+
+The reason is what the two engines have in common. FTS5 finds words. It knows
+nothing of document types, brief records, searches in numbers, dates and
+places, synonyms or keys, and a plugin at the level of `IDB` would have had to
+do all of that again, or call the old code for it. This way there is one copy,
+and the front ends did not have to change, except for one new question,
+`CheckQuery()`: can this database answer this query?
+
+| Topic | What it does |
+|---|---|
+| Choosing | `Iindex -engine isearch` (the default) or `fts5`, for a new database. `Engine` in `.dbi` records it, and every program reads it from there. A database without that entry is an old one |
+| File | `<stem>.fts`: the FTS5 table `words`, contentless; `extent`, the places of the text fields of each record, counted in words; `field`, their names |
+| Record | The row number is the first global position of the record, by which the document table finds it |
+| Fields | FTS5's own columns are fixed when the table is made, while Isearch finds fields as it reads. So all text is one column, and matches are compared with `extent` |
+| `near` | FTS5's `NEAR(a b, n)`. `a near b` is 10 words, `a near/3 b` is 3. The sides are words or phrases; anything else gets an error message |
+| Scores | BM25 with FTS5's constants for each word, except that a word in more than half of the records still counts for something; then combined by the same `IRSET` code as in the other engine |
+| Common words | They are in the table, so that phrases are exact, but a search ignores them, as in the other engine. `Iindex -language` chooses the list, for both engines; `Language` in `.dbi` records it |
+| Character sets | UTF-8. Text that is not valid UTF-8 is taken as Windows-1252, which has all the letters of ISO 8859-1 |
+| Accents | Folded: `cafe` finds `café`. FTS5 does not fold œ, æ and ß, so `FTSINDEX` writes them as two letters first. `Iindex -diacritics` turns both off; `Diacritics` in `.dbi` records it |
+| Removing | `Iutil -c` deletes the rows and leaves the positions of the others as they are |
+| `Iutil -optimize` | FTS5's own `optimize` |
+
+The two questions at the end of this note were answered as proposed: results
+of different engines in one virtual database are not merged by any common
+scale, and a flag chooses the engine when the database is made.
+
+`Iconvert` does not exist. To change the engine, index again.
 
 ## Decision being implemented
 
@@ -103,6 +139,13 @@ Each plugin fills those. The rules:
 - Right truncation maps to `term*`. Left truncation is not supported by
   either engine.
 - Fielded search maps to FTS5 column filters when fields are declared.
+- `near` maps to FTS5's own `NEAR(a b, n)`; `Caps()` has `Proximity`. The
+  Isearch engine has no `near`: it never worked there, and now gives an error
+  message. FTS5 counts the distance in words, 10 unless told otherwise, not in
+  characters as the unused code in `IRSET::CharProx` does. The operands must
+  be words or phrases, so `(a or b) near c` has to be written out, or refused.
+- The SQLite in `vendor/` has FTS5 in it, but has to be compiled with
+  `-DSQLITE_ENABLE_FTS5`.
 - No `snippet()`/`highlight()` in contentless mode; `Caps()` says so, and
   presentation reads text from the collection file as Isearch does today.
 

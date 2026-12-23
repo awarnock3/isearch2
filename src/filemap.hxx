@@ -55,10 +55,18 @@ class FILEMAP{
   GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s,INT *size, GPTYPE *LS);
   // Like GetNameByGlobal, but only returns the global start offset.
   GPTYPE GetKeyByGlobal(GPTYPE gp);
+  // Reads the text at gp, at most Length characters and not beyond the end
+  // of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record
+  // or the file cannot be opened (and prints why). The file stays open for
+  // the next call.
+  INT GetText(GPTYPE gp, CHR *Buffer, INT Length);
   ~FILEMAP();
 
  private:
   struct _table *Items;
+  struct _table *Last;	// the record GetText() used last
+  FILE *Fp;		// ... and its file
+  STRING FpPath;
   INT MdtCount;
   PMDT mdt;
   PIDBOBJ Parent;

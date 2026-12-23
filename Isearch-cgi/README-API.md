@@ -9,6 +9,10 @@ The API endpoints are:
 - `/api/v1/capabilities`
 - `/api/v1/databases`
 - `/api/v1/search` (GET and POST JSON)
+- `/api/v1/{database}/search`: the same, with the database in the path
+- `/api/v1/{database}/fetch` (GET and POST JSON)
+
+`/v1/api/...` works as well.
 
 ## Databases response
 
@@ -18,15 +22,19 @@ bare string:
 ```json
 {
   "databases": [
-    { "name": "XMLtest", "doctype": "xml" },
-    { "name": "patents", "doctype": "usmarc" }
+    { "name": "XMLtest", "doctype": "SGMLNORM", "total_records": 5, "fields": ["TITLE", "BODY"] },
+    { "name": "broken" }
   ]
 }
 ```
 
 `doctype` reflects the database's configured global Isearch document type
-(`IDB`/`VIDB::GetGlobalDocType`) and is omitted for a database entry that
-could not be opened to determine it; `name` is always present.
+(`IDB`/`VIDB::GetGlobalDocType`), `total_records` is the number of records,
+and `fields` has the names of the fields that can be searched. A database that
+is empty or cannot be opened has only a `name`.
+
+AI agents can use the API through the
+[MCP server](../mcp-search-server/README.md).
 
 ## Search request options
 
@@ -38,7 +46,8 @@ Core fields:
 - `database` (required when not supplied by path)
 - `q` or `terms[]`
 - `search_type` (`simple|advanced|boolean`)
-- `operator` (`and|or|andnot|near`)
+- `operator` (`and|or|andnot|near`; `near` only with databases made with
+  `Iindex -engine fts5`, others answer with status 422)
 - `element_set`
 - `record_syntax` (`TEXT|SUTRS|USMARC|HTML|SGML|XML|GRS-1` and supported OIDs)
 - `start`, `max_hits`
@@ -50,10 +59,11 @@ Additional option fields:
 - `rpn`, `infix`, `and_mode` (mutually exclusive controls)
 - `synonyms`
 - `doc_type_option` (GET repeatable) / `doc_type_options` (POST array)
-- `highlight_prefix`, `highlight_suffix`
 - `byte_range` (include structured byte offsets in response hits)
 - `start_doc`, `end_doc`
-- `rect` (north,south,west,east)
+
+Accepted, but without effect in this version: `highlight_prefix`,
+`highlight_suffix` and `rect` (north,south,west,east).
 
 Byte range response fields:
 
@@ -90,7 +100,9 @@ path argument.
 
 - `ISEARCH_DB_PATH` (recommended): base directory for database roots
 - `ISEARCH_API_MAX_HITS`: ceiling for `max_hits`
-- `ISEARCH_API_ALLOWLIST`: comma-separated allowed database names
+- `ISEARCH_API_ALLOWLIST`: comma-separated allowed database names. It applies
+  to `/databases`, `/search` and `/fetch`. Without it, any database under
+  `ISEARCH_DB_PATH` can be used. A name containing `..` is always refused.
 
 Example:
 

@@ -344,3 +344,54 @@ TEST_CASE("IRSET And's TotalEntries matches its Table when OtherIrset has duplic
 	a.GetEntry(1, &out);
 	REQUIRE(out.GetMdtIndex() == 5);
 }
+
+TEST_CASE("IRSET AddHit counts consecutive hits in one document together", "[irset]") {
+	char tmpl[] = "/tmp/isearch2_test_addhit_XXXXXX";
+	int fd = mkstemp(tmpl);
+	close(fd);
+	remove(tmpl);
+	{
+		MdtFlat Mdt(STRING(tmpl), GDT_FALSE);
+		IRSET irset(nullptr);
+		for (const INT Doc : {3, 3, 3, 5, 3})
+			irset.AddHit(Doc, Mdt);
+		REQUIRE(irset.GetTotalEntries() == 3);
+		REQUIRE(irset.GetHitTotal() == 5);
+		irset.SortByIndex();
+		irset.MergeEntries(1);
+		REQUIRE(irset.GetTotalEntries() == 2);
+		REQUIRE(irset.GetHitTotal() == 5);
+	}
+	for (const char* Ext : {".mdt", ".mdg", ".mdk"})
+		remove((std::string(tmpl) + Ext).c_str());
+}
+
+TEST_CASE("The best result scores 100, whatever ANDNOT and AND removed", "[irset]") {
+	// BUGFIX #8: MaxScore was the highest score met on the way. After
+	// ANDNOT that was a score of the removed documents.
+	IRSET removed(nullptr), kept(nullptr);
+	IRESULT r1, r2;
+	MakeIresult(&r1, 1, 1.0);
+	removed.FastAddEntry(r1, 0);
+	removed.SortByScore();
+	MakeIresult(&r2, 5, 1.3);
+	kept.FastAddEntry(r2, 0);
+	removed.AndNot(kept);  // the entries of kept that are not in removed
+	removed.SortByScore();
+	REQUIRE(removed.GetTotalEntries() == 1);
+	REQUIRE(removed.GetMaxScore() == 1.3);
+
+	// A high score of a document that AND removes does not count either.
+	IRSET a(nullptr), b(nullptr);
+	IRESULT high, low;
+	MakeIresult(&high, 1, 9.0);
+	MakeIresult(&low, 2, 1.0);
+	a.FastAddEntry(high, 0);
+	a.FastAddEntry(low, 0);
+	a.SortByScore();
+	b.FastAddEntry(low, 0);
+	a.And(b);
+	a.SortByScore();
+	REQUIRE(a.GetTotalEntries() == 1);
+	REQUIRE(a.GetMaxScore() == 2.0);
+}

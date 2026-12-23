@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['listdigest_0',['LISTDIGEST',['../classLISTDIGEST.html',1,'']]],
-  ['litmed_1',['LITMED',['../classLITMED.html',1,'']]]
+  ['jsonreader_0',['JsonReader',['../classJsonReader.html',1,'']]]
 ];

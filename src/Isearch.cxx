@@ -54,8 +54,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // manual trace-through, including reading VIDB::Search()/AndSearch()'s
 // own implementation in src/vidb.cxx to confirm a real (not
 // hypothetical) nullptr-return path; see docs/BUG_CATALOG.md for the
-// full note, including a documented-but-unimplemented `-RECT{...}`
-// flag left as-is rather than guessed-at. Reopened 2026-08-31 for a
+// full note, including the `-RECT{...}` flag, which the usage text named
+// but which never existed. Reopened 2026-08-31 for a
 // user-reported bug in the very argument-parsing loop this turn's own
 // audit covered but missed -- see `BUGFIX #2`.
 
@@ -77,30 +77,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "vidb.hxx"
 #include "thesaurus.hxx"
 
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcisearchcxx): the output was not valid for
+// documents that are not in UTF-8.
 static void PrintJsonEscaped(const STRING& Value) {
-  CHR* text = Value.NewCString();
-  putchar('"');
-  for (const unsigned char* p = (const unsigned char*)text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': fputs("\\\"", stdout); break;
-      case '\\': fputs("\\\\", stdout); break;
-      case '\b': fputs("\\b", stdout); break;
-      case '\f': fputs("\\f", stdout); break;
-      case '\n': fputs("\\n", stdout); break;
-      case '\r': fputs("\\r", stdout); break;
-      case '\t': fputs("\\t", stdout); break;
-      default:
-        if (c < 0x20) {
-          printf("\\u%04x", (unsigned int)c);
-        } else {
-          putchar((int)c);
-        }
-        break;
-    }
-  }
-  putchar('"');
-  delete [] text;
+  fputs(JsonQuoted(Value).c_str(), stdout);
 }
 
 /// Parses search flags (-d/-p/-f/-json/-and/-rpn/-infix/-syn/...) and a
@@ -145,8 +125,6 @@ int main(int argc, char** argv) {
     fprintf(stderr,"              # document in the list.\n");
     fprintf(stderr,"-enddoc (X)   # Display result set ending with the (X)th document\n");
     fprintf(stderr,"              # in the list.\n");
-    fprintf(stderr,"-RECT{North South West East}  # Find targets that overlap\n");
-    fprintf(stderr,"                              # this geographic rectangle.\n");
     fprintf(stderr,"(X) (Y) (...)  # Search for words (X), (Y), etc.\n");
     fprintf(stderr,"               # [fieldname/]searchterm[*][:n]\n");
     fprintf(stderr,"               # Prefix with fieldname/ for fielded searching.\n");
@@ -499,6 +477,15 @@ int main(int argc, char** argv) {
       S.Print();
       printf("\n");
     }
+  }
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(squery, &QueryError)) {
+    fprintf(stderr,"ERROR: %s\n", (const char *)QueryError);
+    delete [] WordList;
+    delete pdb;
+    RETURN_ERROR;
   }
 
   if (BooleanAnd) {

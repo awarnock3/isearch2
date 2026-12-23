@@ -16,6 +16,8 @@
 // definitions; see docs/BUG_CATALOG.md#srchashhxx.
 #include "gdt.h"
 #include "string.hxx"
+#include <string>
+#include <unordered_map>
 
 // typedef your hash table parameters
 // these should be changed for your application
@@ -111,6 +113,8 @@ NULL on failure.*/
 deletes all data referenced by Table->Block!!}
 */
 private:
+  // The name=value entries (BUGFIX #6, docs/BUG_CATALOG.md#srchashcxx).
+  mutable std::unordered_map<std::string,std::string> Names;
   Item_type *H; // 997 is a nice prime number
   INT TableSize;
   INT HashFunction(Key_type item) const;

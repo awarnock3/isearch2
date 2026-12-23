@@ -140,7 +140,39 @@ GDT_BOOLEAN DBExists(const STRING FileSpec);
 INT         rename(const STRING From, const STRING To);
 // GDT_TRUE for any character that isn't whitespace, control, or
 // punctuation, plus '_' -- a Unicode-tolerant alternative to isalnum().
-GDT_BOOLEAN IsAlnum(int c);
+// IsAlnum() of every character, and what each one becomes in the text that
+// is indexed: lower case, or a space if it is not a letter or digit.
+// Indexing asks this billions of times. Built at the first use, so call
+// setlocale() before that; every program does so when it starts.
+struct CHARTABLE {
+  UCHR Alnum[256];
+  UCHR Clean[256];
+  CHARTABLE();
+};
+
+inline const CHARTABLE& CharTable() {
+  static const CHARTABLE Table;
+  return Table;
+}
+
+inline GDT_BOOLEAN IsAlnum(int c) {
+  return CharTable().Alnum[(UCHR)c] ? GDT_TRUE : GDT_FALSE;
+}
+// The number of bytes of the UTF-8 character at Text, which has Length bytes,
+// or 0 if there is none.
+INT         Utf8Length(const CHR* Text, const size_t Length);
+void        AppendUtf8(const UINT4 Character, std::string* Text);
+// The character that a byte stands for in Windows-1252, which has all the
+// letters of ISO 8859-1 and a few more, such as the French oe.
+UINT4       Windows1252(const UCHR Byte);
+// Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken
+// for Windows-1252, since JSON has to be UTF-8.
+std::string JsonQuoted(const STRING& Value);
+// Reads the digits after a \u in JSON, and adds the character to Text in UTF-8.
+// Returns how many characters it read: 4, or 10 for two halves of one
+// character. 0 if it is not valid.
+INT         ReadJsonEscape(const CHR* Digits, const size_t Length,
+			   std::string* Text);
 // Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
 // Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")

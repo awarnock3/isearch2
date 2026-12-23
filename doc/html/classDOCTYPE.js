@@ -9,6 +9,7 @@ var classDOCTYPE =
     [ "BeforeIndexing", "classDOCTYPE.html#a8234386931a772c6cb0686931bd1b555", null ],
     [ "BeforeRset", "classDOCTYPE.html#aa43d94244fe85e43827431e16c909c63", null ],
     [ "BeforeSearching", "classDOCTYPE.html#a6a3a66efbad243f97da45ccfce9f4144", null ],
+    [ "FillMissingElement", "classDOCTYPE.html#acfffcbcdc37a45a28cfd31c5e7651ee3", null ],
     [ "GetMetadata", "classDOCTYPE.html#afc548fc7cdada2fee333d30b97c35654", null ],
     [ "LoadFieldTable", "classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c", null ],
     [ "ParseComputed", "classDOCTYPE.html#ae64cd28b05a9da0bae6469114c5a74a1", null ],
@@ -26,6 +27,7 @@ var classDOCTYPE =
     [ "Present", "classDOCTYPE.html#a5220ea1b6aceeb59553ab90cb63065d1", null ],
     [ "Present", "classDOCTYPE.html#a3c55620e00b602dfc9184f7ea3246805", null ],
     [ "Present", "classDOCTYPE.html#a4d0da5afb7337389ed48a563b07d7567", null ],
+    [ "PresentBriefDefault", "classDOCTYPE.html#a574656511b34bcd55d047b7170bcb3ea", null ],
     [ "ReplaceWithSpace", "classDOCTYPE.html#a799e3d60cf701ff90c9680b8a0983f2e", null ],
     [ "UsefulSearchField", "classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238", null ],
     [ "Db", "classDOCTYPE.html#ab9e9480bfd2c023f0820303f34c5d17d", null ]

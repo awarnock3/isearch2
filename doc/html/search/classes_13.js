@@ -1,5 +1,16 @@
 var searchData=
 [
-  ['usmarc_0',['USMARC',['../classUSMARC.html',1,'']]],
-  ['uspat_1',['USPAT',['../classUSPAT.html',1,'']]]
+  ['sgmlnorm_0',['SGMLNORM',['../classSGMLNORM.html',1,'']]],
+  ['sgmltag_1',['SGMLTAG',['../classSGMLTAG.html',1,'']]],
+  ['simple_2',['SIMPLE',['../classSIMPLE.html',1,'']]],
+  ['soif_3',['SOIF',['../classSOIF.html',1,'']]],
+  ['sortword_4',['SORTWORD',['../structSORTWORD.html',1,'']]],
+  ['squery_5',['SQUERY',['../classSQUERY.html',1,'']]],
+  ['srch_5fdate_6',['SRCH_DATE',['../classSRCH__DATE.html',1,'']]],
+  ['sterm_7',['STERM',['../classSTERM.html',1,'']]],
+  ['stophash_8',['STOPHASH',['../structSTOPHASH.html',1,'']]],
+  ['stopword_9',['STOPWORD',['../classSTOPWORD.html',1,'']]],
+  ['string_10',['STRING',['../classSTRING.html',1,'']]],
+  ['strlist_11',['STRLIST',['../classSTRLIST.html',1,'']]],
+  ['strstack_12',['STRSTACK',['../classSTRSTACK.html',1,'']]]
 ];

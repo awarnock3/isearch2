@@ -9,7 +9,9 @@ var searchData=
   ['lenstartf_6',['LenStartF',['../structmarc__leader__over.html#aa73355923ccbefa8c190e50105cf28fa',1,'marc_leader_over']]],
   ['linebuffer_7',['linebuffer',['../marc_8cxx.html#af9b0286e9e4663f40b3841d177de019f',1,'marc.cxx']]],
   ['localend_8',['LocalEnd',['../struct__table.html#afbe408fbe8744cdeff2bd1c828f8bd62',1,'_table']]],
-  ['localstart_9',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
-  ['loose_5fmatch_10',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
-  ['lrecl_11',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
+  ['localrecordend_9',['LocalRecordEnd',['../structMDTSPAN.html#af7aca04608a08da862f93d38b6bfec70',1,'MDTSPAN']]],
+  ['localrecordstart_10',['LocalRecordStart',['../structMDTSPAN.html#a6f41a274b0b538ee499425240b78952b',1,'MDTSPAN']]],
+  ['localstart_11',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
+  ['loose_5fmatch_12',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
+  ['lrecl_13',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
 ];

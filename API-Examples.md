@@ -1,29 +1,43 @@
 # Isearch API Examples
 
-## Health
-- curl -sS http://localhost/v1/api/health
+The guide is [API-User-Guide.md](API-User-Guide.md). These use a database
+`XMLtest`; the first one shows what your server has.
 
-## Identity
-- curl -sS http://localhost/v1/api/identity
+## The server
 
-## Capabilities
-- curl -sS http://localhost/v1/api/capabilities
-
-## Databases
-- curl -sS http://localhost/v1/api/databases
+```bash
+curl -sS http://localhost/api/v1/databases
+curl -sS http://localhost/api/v1/capabilities
+curl -sS http://localhost/api/v1/health
+```
 
 ## Search (GET)
-- curl -sS 'http://localhost/v1/api/Markdown/search?q=Features'
-- curl -sS 'http://localhost/v1/api/Markdown/search?q=Features&ElementSet=S'
-- curl -sS 'http://localhost/v1/api/Isite/search?q=test&element_set=B&max_hits=5'
-- curl -sS 'http://localhost/v1/api/Isite/search?q=test&element_set=B&start=6&max_hits=5'
-- curl -sS 'http://localhost/v1/api/Isite/search?q=test&element_set=S&record_syntax=SUTRS&start=6&max_hits=5'
-- curl -sS 'http://localhost/v1/api/Isite/search?q=test&element_set=F&start=6&max_hits=1'
+
+```bash
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=dust'
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=dust+wind&operator=and'
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=%22satellite+images%22'
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=TITLE/dust&element_set=TITLE'
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=(dust+or+wind)+andnot+ice&search_type=boolean'
+curl -sS 'http://localhost/api/v1/XMLtest/search?q=data&start=3&max_hits=2'
+```
 
 ## Search (POST)
-- curl -sS -X POST -H "Content-Type: application/json" -d '{"q" : "test"}'  http://localhost/v1/api/Isite/search | jq
 
-## Fetch (GET)
-- curl -sS 'http://localhost/v1/api/Markdown/fetch?record_key=29903'
+```bash
+curl -sS -X POST http://localhost/api/v1/XMLtest/search \
+  -H 'Content-Type: application/json' -d '{"q": "dust"}' | jq
+curl -sS -X POST http://localhost/api/v1/XMLtest/search \
+  -H 'Content-Type: application/json' \
+  -d '{"operator": "and", "terms": [{"term": "dust"}, {"term": "California", "field": "TITLE"}]}' | jq
+```
 
-## Fetch (POST)
+## Fetch
+
+Use a `record_key` from a search.
+
+```bash
+curl -sS 'http://localhost/api/v1/XMLtest/fetch?record_key=10'
+curl -sS -X POST http://localhost/api/v1/XMLtest/fetch \
+  -H 'Content-Type: application/json' -d '{"record_key": "10", "element_set": "B"}' | jq
+```

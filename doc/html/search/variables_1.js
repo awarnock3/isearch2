@@ -10,5 +10,6 @@ var searchData=
   ['blanks1_7',['blanks1',['../structmarc__leader__over.html#ac6fdcae0ca788749fdff6aa530636f75',1,'marc_leader_over']]],
   ['block_8',['Block',['../structitem__tag.html#af310732b7ed73ff8eae04c0290efdd23',1,'item_tag']]],
   ['buf_9',['buf',['../structMD5Context.html#a36b1288167ba08fff254430f9a63517d',1,'MD5Context']]],
-  ['buffer_10',['Buffer',['../structtagPATO__OUTPUT.html#af82554b3246422a95d651c1092724c40',1,'tagPATO_OUTPUT']]]
+  ['buffer_10',['Buffer',['../structtagPATO__OUTPUT.html#af82554b3246422a95d651c1092724c40',1,'tagPATO_OUTPUT']]],
+  ['byte_5frange_11',['byte_range',['../structApiRequest.html#ae89f465017085c9ae8529f325f43e658',1,'ApiRequest']]]
 ];

@@ -143,8 +143,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a4d0da5afb7337389ed48a563b07d7567" id="r_a4d0da5afb7337389ed48a563b07d7567"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4d0da5afb7337389ed48a563b07d7567">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a3c55620e00b602dfc9184f7ea3246805" id="r_a3c55620e00b602dfc9184f7ea3246805"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a3c55620e00b602dfc9184f7ea3246805">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a5220ea1b6aceeb59553ab90cb63065d1" id="r_a5220ea1b6aceeb59553ab90cb63065d1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5220ea1b6aceeb59553ab90cb63065d1">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax, GDT_BOOLEAN HighlightTerms, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
+<tr class="memitem:acfffcbcdc37a45a28cfd31c5e7651ee3" id="r_acfffcbcdc37a45a28cfd31c5e7651ee3"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#acfffcbcdc37a45a28cfd31c5e7651ee3">FillMissingElement</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a9fd69a6632cdce9ed80cc175e5d3b238" id="r_a9fd69a6632cdce9ed80cc175e5d3b238"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9fd69a6632cdce9ed80cc175e5d3b238">UsefulSearchField</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Field)</td></tr>
 <tr class="memitem:a3ff7047808b90a2b8a9f71300d776b31" id="r_a3ff7047808b90a2b8a9f71300d776b31"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a3ff7047808b90a2b8a9f71300d776b31">~DOCTYPE</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a574656511b34bcd55d047b7170bcb3ea" id="r_a574656511b34bcd55d047b7170bcb3ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a574656511b34bcd55d047b7170bcb3ea">PresentBriefDefault</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -377,6 +382,40 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="acfffcbcdc37a45a28cfd31c5e7651ee3" name="acfffcbcdc37a45a28cfd31c5e7651ee3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfffcbcdc37a45a28cfd31c5e7651ee3">&#9670;&#160;</a></span>FillMissingElement()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DOCTYPE::FillMissingElement </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRESULT.html">RESULT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ResultRecord</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ElementSet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>StringBufferPtr</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="afc548fc7cdada2fee333d30b97c35654" name="afc548fc7cdada2fee333d30b97c35654"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afc548fc7cdada2fee333d30b97c35654">&#9670;&#160;</a></span>GetMetadata()</h2>
 
@@ -434,7 +473,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZLIC.html#ad414654b03b16b4f1cf17cb07c95a2ac">ANZLIC</a>, <a class="el" href="classANZMETA.html#aa2cc50264e4e33264b57cf225ce649dd">ANZMETA</a>, <a class="el" href="classCIPC.html#a65c281962b09073934f62aa9e8662eb7">CIPC</a>, <a class="el" href="classCIPP.html#a4bdd5fb59291805355f8fcf2a3b91fa6">CIPP</a>, <a class="el" href="classDIF.html#ab7bf1db69378b446427c30c660b90fd3">DIF</a>, <a class="el" href="classFGDC.html#ab0a0bdb9e601ded59ac005c8e0cd2959">FGDC</a>, <a class="el" href="classFGDCSITE.html#a09435886ccbcaba76a8253a4536d64fb">FGDCSITE</a>, and <a class="el" href="classSGMLNORM.html#a93330344b390036959870d1777d8e0a9">SGMLNORM</a>.</p>
+<p>Reimplemented in <a class="el" href="classSGMLNORM.html#a93330344b390036959870d1777d8e0a9">SGMLNORM</a>.</p>
 
 </div>
 </div>
@@ -464,8 +503,6 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a5f88bb72d2274a47c2fe7d1afe0930fb">ANZMETA</a>, and <a class="el" href="classFGDC.html#a19742a74a500ad564e4981c74b5b7811">FGDC</a>.</p>
 
 </div>
 </div>
@@ -501,8 +538,6 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#ac1d4bd6779e5a2d247d76474b91a9fa7">ANZMETA</a>, <a class="el" href="classCIPC.html#afbc30f2225e89442ce5e608ab28ac0cd">CIPC</a>, <a class="el" href="classCIPP.html#a7a0474f0131d70887575d16493aafc10">CIPP</a>, <a class="el" href="classDIF.html#a19c04945c386f361bd99741a7bfd46de">DIF</a>, and <a class="el" href="classFGDC.html#a057ec1dddcbbcf3aa5cdf1ac86d62460">FGDC</a>.</p>
-
 </div>
 </div>
 <a id="ac5217bb54c80bc325403591893561e4e" name="ac5217bb54c80bc325403591893561e4e"></a>
@@ -536,8 +571,6 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a5ca0a10ac54963abed9397fe24d4f36c">ANZMETA</a>, <a class="el" href="classCIPC.html#a25fd3e8c0a0520f5a0f69e4201bb009c">CIPC</a>, <a class="el" href="classCIPP.html#acebb6b0f9c0e6c58c8959a7fe16e888d">CIPP</a>, and <a class="el" href="classFGDC.html#a23a2160cae6b25ef1b99e162b6497bf6">FGDC</a>.</p>
 
 </div>
 </div>
@@ -573,8 +606,6 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a58759fefd7e4604a7625b20e6a6155cb">ANZMETA</a>, <a class="el" href="classCIPC.html#ae1293018514d42a5003d0fba8c78a996">CIPC</a>, <a class="el" href="classCIPP.html#acf866c45f530bbaaaabf3adf2eae9d79">CIPP</a>, <a class="el" href="classDIF.html#a5548efbe430dc715b6d7bc2a0615d4c2">DIF</a>, and <a class="el" href="classFGDC.html#a787217cde2dc00e4a44c183fe407494e">FGDC</a>.</p>
-
 </div>
 </div>
 <a id="a13b9f5c6dc47124d79382283faea345c" name="a13b9f5c6dc47124d79382283faea345c"></a>
@@ -609,8 +640,6 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#adc615d42963978e3f95b9348ad4adec5">ANZMETA</a>, <a class="el" href="classCIPC.html#a48e349e101e826cbc61ee09f82158e41">CIPC</a>, <a class="el" href="classCIPP.html#aa00e2f2b473da3a110e70d35b439de58">CIPP</a>, and <a class="el" href="classFGDC.html#a3b26a8457c59ff72a8bce98493a8dcd5">FGDC</a>.</p>
-
 </div>
 </div>
 <a id="ad7a1f85c44416f989bc022bb8f18886f" name="ad7a1f85c44416f989bc022bb8f18886f"></a>
@@ -636,7 +665,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a7754d38e5aee9972b40e443eb775681b">ANZMETA</a>, <a class="el" href="classCIPC.html#a24b5f398c8a923fb6a32c820481f3dbf">CIPC</a>, <a class="el" href="classCIPP.html#a831120e395fbe15658e4d1d29ee5060a">CIPP</a>, <a class="el" href="classFGDC.html#acec0824b8307ab763c72019e732ef1bc">FGDC</a>, <a class="el" href="classMARCDUMP.html#ad3a0e7f0ae14e5cb33e68b607eb205bf">MARCDUMP</a>, and <a class="el" href="classUSPAT.html#a2a4ac0f93afa6ce2161f5f641deec132">USPAT</a>.</p>
+<p>Reimplemented in <a class="el" href="classMARCDUMP.html#ad3a0e7f0ae14e5cb33e68b607eb205bf">MARCDUMP</a>, and <a class="el" href="classUSPAT.html#a2a4ac0f93afa6ce2161f5f641deec132">USPAT</a>.</p>
 
 </div>
 </div>
@@ -667,8 +696,6 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a647f26bc192c0c1c09c45b3fafa85833">ANZMETA</a>, <a class="el" href="classCIPC.html#a25425f7d098bd5959ad723b2e582e770">CIPC</a>, <a class="el" href="classCIPP.html#ab1277c2aae119dc71de01240369987a3">CIPP</a>, and <a class="el" href="classFGDC.html#a92aa296cb6a02f8cc24233bd224856f2">FGDC</a>.</p>
-
 </div>
 </div>
 <a id="aa0f4079e0f7736c7a9dd99fff226eafb" name="aa0f4079e0f7736c7a9dd99fff226eafb"></a>
@@ -693,8 +720,6 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>Reimplemented in <a class="el" href="classDIF.html#a9e260b75e9cbabff01a24c8d4dadaeb5">DIF</a>.</p>
 
 </div>
 </div>
@@ -789,7 +814,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZLIC.html#aab4014d22098ec5ac6f964ad31a7728b">ANZLIC</a>, <a class="el" href="classANZMETA.html#a10d03646a1455ecf8a62275fd94ef114">ANZMETA</a>, <a class="el" href="classBIBTEX.html#aab3663cf30cd4290963f433d3d57ac39">BIBTEX</a>, <a class="el" href="classCIPC.html#a150ee838cfdcd2659fbdccbb869b25fb">CIPC</a>, <a class="el" href="classCIPP.html#a9609174034f9fd21f5e4780d4a03e382">CIPP</a>, <a class="el" href="classCOLONDOC.html#acddfe00a6e1755809cbce234b9920996">COLONDOC</a>, <a class="el" href="classEMACSINFO.html#aaaf1836a4db09d44c6c290bf1cf2cdbf">EMACSINFO</a>, <a class="el" href="classFGDC.html#ab3f08454784790019cee339a33f9d298">FGDC</a>, <a class="el" href="classFILENAME.html#a50176920dd2c814384fdd28c45693476">FILENAME</a>, <a class="el" href="classHTML.html#a87962cf1424409be5c366493695600c6">HTML</a>, <a class="el" href="classIRLIST.html#a5223e88f17a047ee840d8b543efb3e2d">IRLIST</a>, <a class="el" href="classLISTDIGEST.html#a7e6f28e3f8190be0ad2a53194ff55f4b">LISTDIGEST</a>, <a class="el" href="classLITMED.html#a5c9d860786adfde6fa209bf302cec394">LITMED</a>, <a class="el" href="classMAILDIGEST.html#a908feb99e6f92c50ab049b99648c198d">MAILDIGEST</a>, <a class="el" href="classMAILFOLDER.html#a6bd024944808d5b3e3aa7ec2774f81d8">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#add958b78116098591e617839210cc000">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#a8c1aa0ae820c94dad572eaefe2731d72">MEDLINE</a>, <a class="el" href="classMEMODOC.html#a993759a52d176b07b0619147a71fd39a">MEMODOC</a>, <a class="el" href="classONELINE.html#a6d37b3986a63e7165e0696f071817ec9">ONELINE</a>, <a class="el" href="classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942">PARA</a>, <a class="el" href="classREFERBIB.html#a8e17763eec7ad46db6c339d7cd17322b">REFERBIB</a>, <a class="el" href="classSGMLNORM.html#adda53bb075ac653f26a0de522c5f9e7c">SGMLNORM</a>, <a class="el" href="classSOIF.html#a9e3b6888c2434c74ed78e146fb83a763">SOIF</a>, <a class="el" href="classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe">USMARC</a>, and <a class="el" href="classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6">USPAT</a>.</p>
+<p>Reimplemented in <a class="el" href="classBIBTEX.html#aab3663cf30cd4290963f433d3d57ac39">BIBTEX</a>, <a class="el" href="classCOLONDOC.html#acddfe00a6e1755809cbce234b9920996">COLONDOC</a>, <a class="el" href="classEMACSINFO.html#aaaf1836a4db09d44c6c290bf1cf2cdbf">EMACSINFO</a>, <a class="el" href="classFILENAME.html#a50176920dd2c814384fdd28c45693476">FILENAME</a>, <a class="el" href="classHTML.html#a87962cf1424409be5c366493695600c6">HTML</a>, <a class="el" href="classLISTDIGEST.html#a7e6f28e3f8190be0ad2a53194ff55f4b">LISTDIGEST</a>, <a class="el" href="classMAILDIGEST.html#a908feb99e6f92c50ab049b99648c198d">MAILDIGEST</a>, <a class="el" href="classMAILFOLDER.html#a6bd024944808d5b3e3aa7ec2774f81d8">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#add958b78116098591e617839210cc000">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#a8c1aa0ae820c94dad572eaefe2731d72">MEDLINE</a>, <a class="el" href="classMEMODOC.html#a993759a52d176b07b0619147a71fd39a">MEMODOC</a>, <a class="el" href="classONELINE.html#a6d37b3986a63e7165e0696f071817ec9">ONELINE</a>, <a class="el" href="classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942">PARA</a>, <a class="el" href="classREFERBIB.html#a8e17763eec7ad46db6c339d7cd17322b">REFERBIB</a>, <a class="el" href="classSGMLNORM.html#adda53bb075ac653f26a0de522c5f9e7c">SGMLNORM</a>, <a class="el" href="classSOIF.html#a9e3b6888c2434c74ed78e146fb83a763">SOIF</a>, <a class="el" href="classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe">USMARC</a>, and <a class="el" href="classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6">USPAT</a>.</p>
 
 </div>
 </div>
@@ -920,7 +945,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classANZMETA.html#a103c5265b092c4860131085affd3b8f0">ANZMETA</a>, <a class="el" href="classCIPC.html#a4d998e2ab55f1351c155bc776e8ae200">CIPC</a>, <a class="el" href="classCIPP.html#a711423cd010e9257e1788811602d550f">CIPP</a>, <a class="el" href="classEOS__GUIDE.html#a46a12e47a00bffc7fef8153f0f6bd36d">EOS_GUIDE</a>, <a class="el" href="classFGDC.html#a402a3372fc80f47f30d9d09e0f1b6e81">FGDC</a>, <a class="el" href="classFGDCSITE.html#a6be820883dce49c6f2ab2a42c016ab33">FGDCSITE</a>, <a class="el" href="classGILSXML.html#a6fd91e0a75785e3cf2d9a32e09888229">GILSXML</a>, <a class="el" href="classMAILFOLDER.html#a701cd0603f12c232d2dee7aa110b021c">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#a3580bfa48d4a75863aa2d2e52dbb42a7">MARCDUMP</a>, <a class="el" href="classUSMARC.html#a1fa767b5508b43cdcca0dbd57485eddd">USMARC</a>, and <a class="el" href="classUSPAT.html#a2073443fa5e2134ba7a3854c1227ed41">USPAT</a>.</p>
+<p>Reimplemented in <a class="el" href="classMAILFOLDER.html#a701cd0603f12c232d2dee7aa110b021c">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#a3580bfa48d4a75863aa2d2e52dbb42a7">MARCDUMP</a>, <a class="el" href="classUSMARC.html#a1fa767b5508b43cdcca0dbd57485eddd">USMARC</a>, and <a class="el" href="classUSPAT.html#a2073443fa5e2134ba7a3854c1227ed41">USPAT</a>.</p>
 
 </div>
 </div>
@@ -956,7 +981,36 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented in <a class="el" href="classGILSXML.html#a5bb324534d018de6a72eb4bcbba0e480">GILSXML</a>, <a class="el" href="classHTMLTAG.html#a24a8ff469a8cb5a82d915e8c22cf0fa9">HTMLTAG</a>, <a class="el" href="classMARCDUMP.html#ae4b13e380cb39e13ec832cfa628ad175">MARCDUMP</a>, <a class="el" href="classSGMLNORM.html#ae7aec957e0a0f8ba597fb14ba48d67e1">SGMLNORM</a>, and <a class="el" href="classUSMARC.html#a309ed7135d37ad0e6a11c610beaf5255">USMARC</a>.</p>
+<p>Reimplemented in <a class="el" href="classHTMLTAG.html#a24a8ff469a8cb5a82d915e8c22cf0fa9">HTMLTAG</a>, <a class="el" href="classMARCDUMP.html#ae4b13e380cb39e13ec832cfa628ad175">MARCDUMP</a>, <a class="el" href="classSGMLNORM.html#ae7aec957e0a0f8ba597fb14ba48d67e1">SGMLNORM</a>, and <a class="el" href="classUSMARC.html#a309ed7135d37ad0e6a11c610beaf5255">USMARC</a>.</p>
+
+</div>
+</div>
+<a id="a574656511b34bcd55d047b7170bcb3ea" name="a574656511b34bcd55d047b7170bcb3ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a574656511b34bcd55d047b7170bcb3ea">&#9670;&#160;</a></span>PresentBriefDefault()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DOCTYPE::PresentBriefDefault </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRESULT.html">RESULT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ResultRecord</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>StringBufferPtr</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

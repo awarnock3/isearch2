@@ -162,3 +162,18 @@ TEST_CASE("DFT Write/Read round-trips every entry through a file", "[dft]") {
 	REQUIRE(NameOf(restored, 1) == "ALPHA");
 	REQUIRE(NameOf(restored, 2) == "BETA");
 }
+
+TEST_CASE("DFT Swap exchanges the entries", "[dft]") {
+	DFT a, b;
+	DF Field;
+	Field.SetFieldName(STRING("one"));
+	a.AddEntry(Field);
+	Field.SetFieldName(STRING("two"));
+	b.AddEntry(Field);
+	b.AddEntry(Field);
+	a.Swap(&b);
+	REQUIRE(a.GetTotalEntries() == 2);
+	REQUIRE(b.GetTotalEntries() == 1);
+	REQUIRE(a.EntryRef(2).FieldNameRef() == STRING("TWO"));
+	REQUIRE(b.EntryRef(1).FieldNameRef() == STRING("ONE"));
+}

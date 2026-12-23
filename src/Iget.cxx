@@ -260,22 +260,30 @@ main(int argc, char** argv) {
     RecordSyntax = SgmlRecordSyntax;
 
   RecordKey = "";
+  INT ExitStatus = 0;
   for (INT i=1;i<=n_keys;i++) {
 
     RecordKeyList.GetEntry(i,&RecordKey);
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srcigetcxx): a key that is not in the
+    // database went on to Present(), which stopped the program with "No such
+    // file or directory", also when more keys followed.
+    RsRecord = RESULT();
+    Record = "";
     pdb->KeyLookup(RecordKey, &RsRecord);
-    pdb->Present(RsRecord, ESet, RecordSyntax, &Record);
-    if (Record.GetLength() > 0) {
+    STRING FoundKey;
+    RsRecord.GetKey(&FoundKey);
+    if (FoundKey.GetLength() > 0) {
+      pdb->Present(RsRecord, ESet, RecordSyntax, &Record);
       Record.Print();
-
     } else {
-      error_message.Cat("ERROR: Record ");
+      error_message = "ERROR: Record ";
       error_message.Cat(RecordKey);
       error_message.Cat(" not found.\n");
       error_message.Print(stderr);
+      ExitStatus = 1;
     }
   }
 
   delete pdb;
-  fflush(stdout); fflush(stderr); exit (0);
+  fflush(stdout); fflush(stderr); exit (ExitStatus);
 }

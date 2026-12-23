@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['numblock_0',['NumBlock',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11f',1,'nlist.hxx']]]
+  ['intblock_0',['IntBlock',['../intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669',1,'intlist.hxx']]],
+  ['inttype_1',['IntType',['../nlist_8hxx.html#ab5b2eeac230a658259cf105702f447db',1,'nlist.hxx']]]
 ];

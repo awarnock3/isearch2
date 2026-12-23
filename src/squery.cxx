@@ -46,6 +46,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // ISEARCH2-CLEANUP: processed 2026-08-09
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
+#include <ctype.h>
 #include "squery.hxx"
 
 /// Constructs an empty query with no synonym thesaurus open.
@@ -101,6 +102,36 @@ SQUERY::GetOpstack(POPSTACK OpstackBuffer) const {
 }
 
 
+// Removes the quotes around a phrase. Returns GDT_FALSE, and changes
+// nothing, if there is not one at each end.
+static GDT_BOOLEAN
+StripQuotes(STRING *Term) {
+  const STRINGINDEX Length = Term->GetLength();
+  if (Length < 2 || Term->GetChr(1) != '"' || Term->GetChr(Length) != '"')
+    return GDT_FALSE;
+  Term->EraseAfter(Length - 1);
+  Term->EraseBefore(2);
+  return GDT_TRUE;
+}
+
+
+// Moves the :weight that follows a phrase ("a b":5) to Weight. Returns
+// GDT_FALSE, and changes nothing, if there is none.
+static GDT_BOOLEAN
+SplitPhraseWeight(STRING *Term, STRING *Weight) {
+  const STRINGINDEX Colon = Term->SearchReverse(':');
+  if (Colon < 2 || Colon == Term->GetLength() || Term->GetChr(Colon - 1) != '"')
+    return GDT_FALSE;
+  for (STRINGINDEX i = Colon + 1; i <= Term->GetLength(); i++)
+    if (!isdigit((unsigned char)Term->GetChr(i)))
+      return GDT_FALSE;
+  *Weight = *Term;
+  Weight->EraseBefore(Colon + 1);
+  Term->EraseAfter(Colon - 1);
+  return GDT_TRUE;
+}
+
+
 void 
 SQUERY::SetTerm(const STRING& NewTerm) {
   STRLIST   ListTemp;
@@ -111,7 +142,7 @@ SQUERY::SetTerm(const STRING& NewTerm) {
   TOKENGEN *TermList;
   INT       x, y, ListLen;
   ATTRLIST *AttrlistPtr;
-  GDT_BOOLEAN IsPhrase = GDT_FALSE;
+  GDT_BOOLEAN IsPhrase;
 
   TermList = new TOKENGEN(NewTerm);
   //  TermList->SetQuoteStripping(GDT_TRUE);
@@ -122,14 +153,21 @@ SQUERY::SetTerm(const STRING& NewTerm) {
   for (x=1; x<=y; x++) {
     AttrlistPtr = new ATTRLIST();
     TermList->GetEntry(x, &StrTemp);
+    // BUGFIX #6 (docs/BUG_CATALOG.md#srcsquerycxx): this was set once for the
+    // whole query, so terms after a phrase lost their weights.
+    IsPhrase = GDT_FALSE;
+
+    // BUGFIX #5, continued: a phrase with a weight kept both its quotes.
+    STRING Weight;
+    if (SplitPhraseWeight(&StrTemp, &Weight))
+      AttrlistPtr->AttrSetTermWeight(Weight);
 
     // Check to see if we are parsing a phrase, and if the quotes are
     // on the whole term
-    if ((StrTemp.GetChr(1) == '"') 
-	&& (StrTemp.GetChr(StrTemp.GetLength()) == '"')) {
+    // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
+    // left on here.
+    if (StripQuotes(&StrTemp))
       IsPhrase = GDT_TRUE;
-      StrTemp.EraseBefore(2);
-    }
 
     /*
       ListTemp.Split("/", StrTemp);
@@ -142,11 +180,13 @@ SQUERY::SetTerm(const STRING& NewTerm) {
     */
 
     // Only grab the first / for a field delimiter
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srcsquerycxx): not in a quoted phrase:
+    // "and/or" was a search for "or" in a field named "and".
     STRINGINDEX ptr;
     STRING TmpTerm;
     TmpTerm = StrTemp;
     ptr = TmpTerm.Search("/");
-    if (ptr > 0) {
+    if (!IsPhrase && ptr > 0) {
       TmpTerm.EraseAfter(ptr-1);
       AttrlistPtr->AttrSetFieldName(TmpTerm);
       //    cerr << "Field is " << TmpTerm << endl;
@@ -155,11 +195,8 @@ SQUERY::SetTerm(const STRING& NewTerm) {
     }
     // Check to see if we are parsing a phrase, and if the quotes are
     // on the separated term
-    if ((StrTemp.GetChr(1) == '"') && (StrTemp.GetChr(StrTemp.GetLength()) == '"')) {
+    if (StripQuotes(&StrTemp))
       IsPhrase = GDT_TRUE;
-      StrTemp.EraseBefore(2);
-      StrTemp.EraseAfter(StrTemp.GetLength() - 1);
-    }
 
     if (!(IsPhrase)) {
       ListTemp.Split(":", StrTemp);
@@ -200,7 +237,7 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
   OPSTACK   Stack;
   OPERATOR  Operator;
   ATTRLIST *AttrlistPtr;
-  GDT_BOOLEAN IsPhrase = GDT_FALSE;
+  GDT_BOOLEAN IsPhrase;
 
   TermList = new TOKENGEN(NewTerm);
   //  TermList->SetQuoteStripping(GDT_TRUE);
@@ -213,7 +250,7 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       continue;
 
     if ( (StrTemp ^= "OR") || (StrTemp ^= "AND") 
-	 || (StrTemp ^= "ANDNOT") || (StrTemp ^= "NEAR") ) {
+	 || (StrTemp ^= "ANDNOT") || OPERATOR::IsNear(StrTemp) ) {
       if (StrTemp ^= "OR") {
 	Operator.SetOperatorType(OperatorOr);
       }
@@ -223,21 +260,27 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       if (StrTemp ^= "ANDNOT") {
 	Operator.SetOperatorType(OperatorAndNot);
       }
-      if (StrTemp ^= "NEAR") {
+      INT Distance;
+      if (OPERATOR::IsNear(StrTemp, &Distance)) {
 	Operator.SetOperatorType(OperatorNear);
+	Operator.SetDistance(Distance);
       }	
       Stack << Operator;
 
     } else {
       AttrlistPtr = new ATTRLIST();
+      IsPhrase = GDT_FALSE;	// BUGFIX #6: for each term
+
+      STRING Weight;	// BUGFIX #5, continued
+      if (SplitPhraseWeight(&StrTemp, &Weight))
+	AttrlistPtr->AttrSetTermWeight(Weight);
 
       // Check to see if we are parsing a phrase, and if the quotes are
       // on the whole term
-      if ((StrTemp.GetChr(1) == '"') 
-	  && (StrTemp.GetChr(StrTemp.GetLength()) == '"')) {
+      // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
+      // left on here.
+      if (StripQuotes(&StrTemp))
 	IsPhrase = GDT_TRUE;
-	StrTemp.EraseBefore(2);
-      }
       /*
       ListTemp.Split("/", StrTemp);
       if (ListTemp.GetTotalEntries() >= 2) {
@@ -252,7 +295,7 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       STRING TmpTerm;
       TmpTerm = StrTemp;
       ptr = TmpTerm.Search("/");
-      if (ptr > 0) {
+      if (!IsPhrase && ptr > 0) {	// BUGFIX #7
 	TmpTerm.EraseAfter(ptr-1);
 	AttrlistPtr->AttrSetFieldName(TmpTerm);
 	//    cerr << "Field is " << TmpTerm << endl;
@@ -261,12 +304,8 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       }
       // Check to see if we are parsing a phrase, and if the quotes are
       // on the separated term
-      if ((StrTemp.GetChr(1) == '"') 
-	  && (StrTemp.GetChr(StrTemp.GetLength()) == '"')) {
+      if (StripQuotes(&StrTemp))
 	IsPhrase = GDT_TRUE;
-	StrTemp.EraseBefore(2);
-	StrTemp.EraseAfter(StrTemp.GetLength() - 1);
-      }
 
       if (!(IsPhrase)) {
 	ListTemp.Split(":", StrTemp);

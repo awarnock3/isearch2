@@ -36,7 +36,7 @@ RM= rm -f
 
 all: $(OBJ) dtconf ../src/dtreg.hxx
 
-../src/dtreg.hxx: dtconf.inf
+../src/dtreg.hxx: dtconf dtconf.inf
 	./dtconf
 
 dtconf.o:$(H) dtconf.cxx

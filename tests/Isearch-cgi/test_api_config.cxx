@@ -103,3 +103,22 @@ TEST_CASE("API_VERSION/API_DEFAULT_MAX_HITS/API_HARD_MAX_HITS are sane", "[api_c
 	REQUIRE(API_DEFAULT_MAX_HITS > 0);
 	REQUIRE(API_HARD_MAX_HITS >= API_DEFAULT_MAX_HITS);
 }
+
+TEST_CASE("ApiConfig::Allows applies the allow list, ignoring case", "[api_config]") {
+	ApiConfig cfg;
+	REQUIRE(cfg.Allows("anything"));
+	cfg.allow_list = STRLIST();
+	cfg.allow_list.AddEntry(STRING("OpenDb"));
+	REQUIRE(cfg.Allows("opendb"));
+	REQUIRE_FALSE(cfg.Allows("private"));
+	REQUIRE_FALSE(cfg.Allows(""));
+}
+
+TEST_CASE("ApiConfig::Allows refuses names that leave the database directory", "[api_config]") {
+	ApiConfig cfg;
+	REQUIRE_FALSE(cfg.Allows(".."));
+	REQUIRE_FALSE(cfg.Allows("../other/db"));
+	REQUIRE_FALSE(cfg.Allows("sub/../../db"));
+	REQUIRE(cfg.Allows("sub/db"));
+	REQUIRE(cfg.Allows("v1..2"));
+}

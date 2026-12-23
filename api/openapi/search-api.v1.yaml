@@ -182,7 +182,8 @@ paths:
       summary: List configured databases
       description: >-
         Returns known database roots available for querying, each with its
-        configured Isearch document type (doctype) when determinable.
+        configured Isearch document type (doctype), number of records and
+        field names when determinable.
       security: []
       responses:
         '200':
@@ -283,6 +284,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerErrorProblem'
 
+components:
   headers:
     XRequestId:
       description: Correlation identifier assigned to this request.
@@ -330,7 +332,10 @@ paths:
       name: operator
       in: query
       required: false
-      description: Boolean operator mode.
+      description: >-
+        Put between terms, and between words of q that have no operator of
+        their own. `near` needs a database that was made with
+        `Iindex -engine fts5`; with others the answer is status 422.
       schema:
         type: string
         enum: [and, or, andnot, near]
@@ -382,7 +387,7 @@ paths:
       name: field
       in: query
       required: false
-      description: Repeated fields aligned by index with term.
+      description: Repeated fields aligned by index with term. Give an empty one for a term without a field.
       style: form
       explode: true
       schema:
@@ -460,14 +465,14 @@ paths:
       name: highlight_prefix
       in: query
       required: false
-      description: Prefix inserted before highlighted matched terms (CLI -prefix).
+      description: Prefix for matched terms. Accepted, but without effect in this version.
       schema:
         type: string
     highlightSuffix:
       name: highlight_suffix
       in: query
       required: false
-      description: Suffix inserted after highlighted matched terms (CLI -suffix).
+      description: Suffix for matched terms. Accepted, but without effect in this version.
       schema:
         type: string
     byteRange:
@@ -478,7 +483,6 @@ paths:
       schema:
         type: boolean
         default: false
->>>>>>> api-refactor
     start:
       name: start
       in: query
@@ -518,7 +522,7 @@ paths:
       name: rect
       in: query
       required: false
-      description: Geographic rectangle filter corresponding to CLI -RECT {North South West East}.
+      description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
       style: form
       explode: false
       schema:
@@ -725,10 +729,10 @@ paths:
             type: string
         highlight_prefix:
           type: string
-          description: Prefix inserted before highlighted matched terms (CLI -prefix).
+          description: Prefix for matched terms. Accepted, but without effect in this version.
         highlight_suffix:
           type: string
-          description: Suffix inserted after highlighted matched terms (CLI -suffix).
+          description: Suffix for matched terms. Accepted, but without effect in this version.
         byte_range:
           type: boolean
           default: false
@@ -752,7 +756,7 @@ paths:
           description: Last document rank to present (CLI -enddoc). Must be greater than or equal to start_doc.
         rect:
           type: array
-          description: Geographic rectangle filter corresponding to CLI -RECT {North South West East}.
+          description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
           minItems: 4
           maxItems: 4
           items:
@@ -784,7 +788,7 @@ paths:
         field:
           type: string
         weight:
-          type: string
+          type: [string, number]
         phrase:
           type: boolean
           default: false
@@ -856,8 +860,9 @@ paths:
         record_key:
           type: string
         url:
-          type: string
-          format: uri
+          type: [string, "null"]
+          format: uri-reference
+          description: Path below the web server's document root, or null.
         record_start:
           type: integer
           description: Byte offset where record starts in source file. Present when byte_range=true.
@@ -871,10 +876,10 @@ paths:
       properties:
         next:
           type: [string, "null"]
-          format: uri
+          format: uri-reference
         prev:
           type: [string, "null"]
-          format: uri
+          format: uri-reference
     CapabilitiesResponse:
       type: object
       additionalProperties: false
@@ -966,8 +971,28 @@ paths:
           type: string
           description: >-
             The database's configured global Isearch document type (e.g.
-            `html`, `usmarc`, `mailfolder`). Omitted if the database could
-            not be opened to determine its doctype.
+            `HTML`, `USMARC`, `MAILFOLDER`). Omitted if it has none.
+        total_records:
+          type: integer
+          minimum: 1
+          description: >-
+            Number of records. Omitted if the database is empty or cannot be
+            opened.
+        fields:
+          type: array
+          items:
+            type: string
+          description: >-
+            Names of the fields that can be searched. Omitted if the database
+            is empty or cannot be opened.
+        operators:
+          type: array
+          items:
+            type: string
+            enum: [and, or, andnot, near]
+          description: >-
+            The operators the database has. Omitted if the database is empty
+            or cannot be opened.
     Problem:
       type: object
       additionalProperties: false

@@ -11,6 +11,7 @@
 
 #include "api_response.hxx"
 #include "cgi-util.hxx"
+#include "common.hxx"
 #include "defs.hxx"
 #include "vidb.hxx"
 #include "result.hxx"
@@ -37,16 +38,6 @@ static STRING GetParam(CGIAPP* cgi, const CHR* name)
   }
   const CHR *raw = cgi->GetValueByName(name);
   return (raw != nullptr) ? raw : "";
-}
-
-static std::string ReadStdinBody()
-{
-  std::string body;
-  int c;
-  while ((c = fgetc(stdin)) != EOF) {
-    body.push_back((char)c);
-  }
-  return body;
 }
 
 static STRING GetJsonField(const CHR* body, const CHR* field)
@@ -82,49 +73,18 @@ static STRING GetJsonField(const CHR* body, const CHR* field)
         case 'n':  result.Cat("\n"); break;
         case 'r':  result.Cat("\r"); break;
         case 't':  result.Cat("\t"); break;
-        // BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
-        // this had no 'u' case at all, so it fell into `default:`, which
-        // appends the byte *after* the backslash literally and then keeps
-        // walking the string one character at a time -- a `10`
-        // escape (meant to decode to "10") came out as the literal text
-        // "u0031u0030" instead, six garbage characters in place of two
-        // real ones. Confirmed with a live repro through the real
-        // isrch_api binary before this fix: a POST /fetch body with
-        // record_key given as `"10"` (a \uXXXX-escaped "10")
-        // failed to match the real record ("10") at all, returning 404
-        // "Record not found" instead of the expected 200. Fixed the same
-        // way as the identical gap in api_request.cxx's JsonReader
-        // (BUGFIX #2 there): decode 0x00-0xFF to the matching Latin-1
-        // byte (this codebase is single-byte/ISO-8859-1 throughout, per
-        // every CGI file's own Content-Type declaration). Unlike
-        // JsonReader, this function has no way to fail the parse and
-        // report an error back to its caller (it just returns a STRING),
-        // so a codepoint above 0xFF -- for which there's no lossless
-        // single-byte representation -- is silently dropped (nothing
-        // appended) rather than guessed at with a placeholder; still
-        // strictly better than emitting garbage that looks like real
-        // (wrong) data.
+        // BUGFIX #1 and #4 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+        // this was missing, and later left out what is not in ISO 8859-1.
         case 'u': {
-          if (*(start + 1) && *(start + 2) && *(start + 3) && *(start + 4)) {
-            unsigned int code = 0;
-            bool valid = true;
-            for (int k = 1; k <= 4; k++) {
-              const CHR h = *(start + k);
-              code <<= 4;
-              if (h >= '0' && h <= '9') code |= (unsigned int)(h - '0');
-              else if (h >= 'a' && h <= 'f') code |= (unsigned int)(h - 'a' + 10);
-              else if (h >= 'A' && h <= 'F') code |= (unsigned int)(h - 'A' + 10);
-              else { valid = false; break; }
-            }
-            if (valid) {
-              start += 4;
-              if (code <= 0xFF) {
-                result.Cat((UCHR)code);
-              }
-              break;
-            }
+          std::string character;
+          const INT read = ReadJsonEscape(start + 1, strlen(start + 1),
+                                          &character);
+          if (read > 0) {
+            result.Cat(character.c_str());
+            start += read;
+          } else {
+            result.Cat(*start);
           }
-          result.Cat(*start);
           break;
         }
         default:   result.Cat(*start); break;
@@ -181,7 +141,7 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
   if (is_post) {
     std::string stdin_body;
     if (body == nullptr) {
-      stdin_body = ReadStdinBody();
+      stdin_body = ReadRequestBody();
       body = stdin_body.c_str();
     }
     if (body == nullptr || body[0] == '\0') {
@@ -189,6 +149,11 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
       return false;
     }
     out.database      = GetJsonField(body, "database");
+    // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+    // the database named in the path was ignored for POST.
+    if (out.database.GetLength() == 0) {
+      out.database = GetParam(nullptr, "database");
+    }
     out.record_key    = GetJsonField(body, "record_key");
     out.element_set   = GetJsonField(body, "element_set");
     out.record_syntax = GetJsonField(body, "record_syntax");
@@ -234,6 +199,14 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
                  ApiFetchResult& result, STRING& error_detail)
 {
   result = ApiFetchResult();
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+  // only /search checked the allow list, so records could be fetched from
+  // any database.
+  if (!cfg.Allows(req.database)) {
+    error_detail = "Requested database is not available.";
+    return 404;
+  }
 
   STRING db_path = cfg.db_path;
   if (db_path.GetLength() == 0) {

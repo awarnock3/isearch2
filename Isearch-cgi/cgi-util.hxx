@@ -54,6 +54,7 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 #include <stdio.h>
 #include <stdlib.h>
 #include <iostream>
+#include <string>
 
 #define CGI_MAXENTRIES 100
 #define POST 0
@@ -63,8 +64,8 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 // picked via REQUEST_METHOD) into up to CGI_MAXENTRIES name/value
 // pairs at construction time, decoding %XX escapes and '+'-as-space
 // along the way. See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx for
-// three confirmed, externally-reachable crashes fixed in GetInput()
-// this turn (a client fully controls REQUEST_METHOD, CONTENT_LENGTH,
+// the confirmed, externally-reachable faults fixed in GetInput()
+// (a client fully controls REQUEST_METHOD, CONTENT_LENGTH,
 // QUERY_STRING, and the POST body).
 class CGIAPP {
   PCHR name[CGI_MAXENTRIES];
@@ -76,17 +77,19 @@ class CGIAPP {
 public:
   CGIAPP();
   void Display();
-  // No bounds checking against the actual entry count -- there's no
-  // public accessor for it either, so these are only really safe to
-  // call from a loop this class itself controls (see Display()).
-  // GetValueByName() below is the safe, bounds-checked way to look up
-  // a specific field.
+  // The i'th field (from 0) in the order it was sent, or nullptr after the
+  // last. A field without a value ("a=") has an empty name, and its name as
+  // the value.
   PCHR GetName(INT4 i);
   PCHR GetValue(INT4 i);
   PCHR GetValueByName(const CHR *name);
   ~CGIAPP();
 
 };
+
+// Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives
+// a length, otherwise everything up to end of file.
+std::string ReadRequestBody();
 
 void plustospace(PCHR p);
 void unescape_url(PCHR p);
@@ -99,6 +102,9 @@ void unescape_url(PCHR p);
 void escape_url(PCHR url, PCHR out);
 void spacetoplus(PCHR str);
 CHR x2c(PCHR p);
+
+// Encodes Text for use in a URL's query string.
+STRING UrlEncode(const STRING& Text);
 
 // Path parameter extraction
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex);

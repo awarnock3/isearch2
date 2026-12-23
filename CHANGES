@@ -5,6 +5,43 @@ Version 2.00
 - Port to C++17
 - Add Markdown doctype
 - Review security issues with Github Copilot
+- Faster searching and indexing (docs/SEARCH-PERFORMANCE.md).  Iindex and
+  Iutil use 32 MB by default instead of 1; see the -m option.
+- Fixed phrase searches that missed documents.  INDEX DATABASES AGAIN if
+  they hold more than one file, were merged (Iindex -merge, Iutil
+  -optimize), or were cleaned up (Iutil -c) while in several parts.
+- A / in a quoted phrase no longer names a field: "and/or" is a phrase.
+  Put the field before the quotes: TITLE/"read/write".
+- New make target docs, for the Doxygen pages in doc/html
+- New guide for users: TUTORIAL.md
+- Iindex -r works again (since the security fixes of July 2026 it indexed
+  nothing), also with spaces in names.
+- New search engine that keeps the index of words in SQLite FTS5 and has
+  NEAR: Iindex -engine fts5.  The old one stays the default (TUTORIAL.md).
+- With that engine, words are found with or without their accents: "cafe"
+  finds "café", and "strasse" also finds it written with a sharp s.  Iindex
+  -diacritics makes them different.
+- Iindex -language chooses which common words searches ignore: those of
+  German, English (the default), French, Italian or Romansh, or several.
+- NEAR has never worked in the old engine and returned an empty list.  It
+  is an error there now.
+- The best result always has a score of 100; after ANDNOT it could be more.
+- Iindex -syn works for a database in the current directory.  INDEX AGAIN
+  if you made one there with synonyms.
+- Iget reports a key that does not exist and goes on with the next.
+- Iutil -erase and -replace also remove the synonym files.
+- Search API: every term= of a request counts, operator works in all types
+  of search, synonyms and doc_type_options are used, and links.next and
+  links.prev can be followed.
+- A phrase that begins with a common word no longer matches the end of a
+  longer one: "on service" found "information service".
+- Searches for all words ignore very common ones, such as "the".  They
+  made the result empty.
+- JSON requests can have any letter written as \uXXXX; those outside ISO
+  8859-1, such as the French oe, were refused.  JSON output is always UTF-8.
+- New MCP server, so that AI agents can search and read databases
+  (mcp-search-server/README.md)
+- Search API: /databases also gives the number of records and the fields
 
 Version 1.47k
 - First port in 20 years

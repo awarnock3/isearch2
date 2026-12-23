@@ -22,6 +22,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #define FCT_HXX
 
 #include <iostream>
+#include <vector>
 #include "defs.hxx"  // BUGFIX #1: was commented out; INT/PFILE/GPTYPE below need it.
 #include "fc.hxx"    // BUGFIX #1: was commented out; FC is used below.
 #include "vlist.hxx" // BUGFIX #1: was commented out; base class.
@@ -42,6 +43,10 @@ public:
 
 	/// @brief Retrieves the Index'th entry (1-based) into the provided FC pointer.
 	void GetEntry(const INT Index, FC* FcRecord) const;
+
+	/// @brief Copies all entries, in order, into Buffer. GetEntry() walks
+	/// the list from its start every time; this walks it once.
+	void GetAll(std::vector<FC>* Buffer) const;
 
 	/// @brief Sorts entries in place by field start position.
 	void SortByFc();

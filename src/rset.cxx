@@ -286,13 +286,16 @@ RSET::GetScaledScore(const DOUBLE UnscaledScore, const INT ScaleFactor) {
     //		Diff=1;
     return ScaleFactor;
   }
-  return ( (INT)( ((UnscaledScore - LowScore) * ScaleFactor) / Diff ) );
+  // Rounding made the best result 99.99999999999999, and so 99.
+  return ( (INT)( ((UnscaledScore - LowScore) * ScaleFactor) / Diff + 1e-9 ) );
 }
 
 
 void 
 RSET::Expand() {
-  Resize(TotalEntries+100);
+  // Doubles. It used to add 100 at a time, copying every entry each time:
+  // 400 copies of a list of 40,000 results.
+  Resize(TotalEntries < 100 ? 200 : TotalEntries*2);
 }
 
 

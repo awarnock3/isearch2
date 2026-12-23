@@ -1,6 +1,6 @@
 # TODO
 
-Current tracker status: **8 done / 4 pending**.
+Current tracker status: **9 done / 3 pending**.
 
 Latest project update: **`iso` branch has been merged into `main`**.
 
@@ -15,7 +15,6 @@ Latest project update: **`iso` branch has been merged into `main`**.
 - [ ] Design collection monitoring for auto-indexing (`collection-monitoring-design`)
 - [ ] Design indexing API with authentication (`index-api-auth-design`)
 - [ ] Harden integration and rollout (`integration-rollout-hardening`)
-- [ ] Design Search API (`search-api-design`)
 
 ## Completed
 
@@ -27,3 +26,4 @@ Latest project update: **`iso` branch has been merged into `main`**.
 - [x] Establish modernization baseline (`modernization-baseline`)
 - [x] Regenerate and expand README (`readme-regeneration`)
 - [x] Design JSON search result contract (`json-results-design`)
+- [x] Design Search API (`search-api-design`); it is built, see `API-User-Guide.md`

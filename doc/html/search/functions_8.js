@@ -1,10 +1,15 @@
 var searchData=
 [
-  ['hash_0',['HASH',['../classHASH.html#ac24b03b2e12d49ccf21a780cfdb250e0',1,'HASH::HASH(INT Size)'],['../classHASH.html#ad95e14d4b7ed8455064dc89d996a55f6',1,'HASH::HASH()']]],
-  ['hassubfield_1',['HasSubfield',['../marcdump_8cxx.html#a5a7305ee6d0802404ef0b00a35fb624c',1,'marcdump.cxx']]],
-  ['hassubfieldtag_2',['HasSubfieldTag',['../marcdump_8cxx.html#a421d21ba1775c4a06a3fe787e5de3f3e',1,'marcdump.cxx']]],
-  ['hex_5fdigit_3',['hex_digit',['../md5sum_8cxx.html#ab21b3d06ab94d87d0e8b785ca41de354',1,'md5sum.cxx']]],
-  ['hsort_4',['hsort',['../merge_8cxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx'],['../merge_8hxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx']]],
-  ['html_5',['HTML',['../classHTML.html#aa3997a930a4d6f1300803398e4e0059c',1,'HTML']]],
-  ['htmltag_6',['HTMLTAG',['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG']]]
+  ['handlecapabilities_0',['HandleCapabilities',['../api__endpoints_8cxx.html#a6163a865adccec7387d3b224a6310f15',1,'HandleCapabilities(const ApiConfig &amp;cfg):&#160;api_endpoints.cxx'],['../api__endpoints_8hxx.html#a6163a865adccec7387d3b224a6310f15',1,'HandleCapabilities(const ApiConfig &amp;cfg):&#160;api_endpoints.cxx']]],
+  ['handledatabases_1',['HandleDatabases',['../api__endpoints_8cxx.html#af8cd1e2da4d39a86a880a11293b7fedc',1,'HandleDatabases(const ApiConfig &amp;cfg):&#160;api_endpoints.cxx'],['../api__endpoints_8hxx.html#af8cd1e2da4d39a86a880a11293b7fedc',1,'HandleDatabases(const ApiConfig &amp;cfg):&#160;api_endpoints.cxx']]],
+  ['handlefetch_2',['HandleFetch',['../api__endpoints_8cxx.html#a886cb50e5cbd5f2afddd42abe457b9a2',1,'HandleFetch(const ApiConfig &amp;cfg, const CHR *method, const CHR *body):&#160;api_endpoints.cxx'],['../api__endpoints_8hxx.html#a886cb50e5cbd5f2afddd42abe457b9a2',1,'HandleFetch(const ApiConfig &amp;cfg, const CHR *method, const CHR *body):&#160;api_endpoints.cxx']]],
+  ['handlehealth_3',['HandleHealth',['../api__endpoints_8cxx.html#aa5d68212d0e2f7cc058d80b08a3db110',1,'HandleHealth():&#160;api_endpoints.cxx'],['../api__endpoints_8hxx.html#aa5d68212d0e2f7cc058d80b08a3db110',1,'HandleHealth():&#160;api_endpoints.cxx']]],
+  ['hash_4',['HASH',['../classHASH.html#ac24b03b2e12d49ccf21a780cfdb250e0',1,'HASH::HASH(INT Size)'],['../classHASH.html#ad95e14d4b7ed8455064dc89d996a55f6',1,'HASH::HASH()']]],
+  ['hash_5',['Hash',['../structSTOPHASH.html#a337cd6d5d9fb252872342ef06946ce8a',1,'STOPHASH']]],
+  ['hassubfield_6',['HasSubfield',['../marcdump_8cxx.html#a5a7305ee6d0802404ef0b00a35fb624c',1,'marcdump.cxx']]],
+  ['hassubfieldtag_7',['HasSubfieldTag',['../marcdump_8cxx.html#a421d21ba1775c4a06a3fe787e5de3f3e',1,'marcdump.cxx']]],
+  ['hex_5fdigit_8',['hex_digit',['../md5sum_8cxx.html#ab21b3d06ab94d87d0e8b785ca41de354',1,'md5sum.cxx']]],
+  ['hsort_9',['hsort',['../merge_8cxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx'],['../merge_8hxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx']]],
+  ['html_10',['HTML',['../classHTML.html#aa3997a930a4d6f1300803398e4e0059c',1,'HTML']]],
+  ['htmltag_11',['HTMLTAG',['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG']]]
 ];

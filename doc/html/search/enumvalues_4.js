@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['fieldtype_0',['fieldType',['../classDIF.html#acfd3ea8c9e6c13a6e284a8853d97629ea080c96016979f86d20fea46bb4162599',1,'DIF']]],
-  ['fldwocolontype_1',['fldWOcolonType',['../classDIF.html#acfd3ea8c9e6c13a6e284a8853d97629eaa31f8750bf164ce25377967475166b0f',1,'DIF']]]
+  ['gp_5fblock_0',['GP_BLOCK',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11fa88edf1281b550dc0276436b8dec9cecb',1,'nlist.hxx']]]
 ];

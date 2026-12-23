@@ -93,21 +93,27 @@ protected:
 typedef IDBC* PIDBC;
 
 /**
- * @brief Removes the .mdt/.num files IDB::KillAll() leaves behind for
- * database @p db (worked around here rather than in ~IDB(), per the
- * comment below).
+ * @brief Removes the synonym files, document table and .num that
+ * IDB::KillAll() leaves behind for database @p db (worked around here
+ * rather than in ~IDB(), per the comment below).
  * @param db Database root name/path passed to KillAll().
  */
 void
 cleanupAfterKillAll(const STRING& db) {
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srciutilcxx): the synonym files stayed
+  // behind after -erase, and -replace put them next to the new database.
+  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx"};
+  for (const CHR* Extension : SynonymFiles) {
+    STRING Fn = db;
+    Fn.Cat(Extension);
+    StrUnlink(Fn);
+  }
   // for some reason these files are not getting deleted
   // by KillAll() or are being written out again,
   // probably in ~IDB().
 #if !defined(_MSDOS) && !defined (WIN32)
+  MDT::DeleteFiles(db);
   STRING temp = db;
-  temp.Cat(".mdt");
-  StrUnlink(temp);
-  temp = db;
   temp.Cat(".num");
   StrUnlink(temp);
 #endif
@@ -139,8 +145,8 @@ main(int argc, char** argv) {
     fprintf(stderr,"-vf          # View list of fields defined in the database.\n");
     fprintf(stderr,"-v           # View list of documents in the database.\n");
     fprintf(stderr,"-newpaths    # Prompt for new pathnames for files.\n");
-    fprintf(stderr,"-del         # Mark individual documents (by key) to be deleted from database.\n");
-    fprintf(stderr,"-undel       # Unmark documents (by key) that were marked for deletion.\n");
+    fprintf(stderr,"-del (X) (Y) # Mark the documents with keys (X), (Y), etc. as deleted.\n");
+    fprintf(stderr,"-undel (X) (Y) # Remove that mark again.\n");
 #ifdef DICTIONARY
     fprintf(stderr,"-dict        # Generate a search dictionary for the index.\n");
     fprintf(stderr,"-centroid    # Create a centroid document for the database.\n");
@@ -152,9 +158,10 @@ main(int argc, char** argv) {
     fprintf(stderr,"-gt0         # Clear the global document type for the database.\n");
     fprintf(stderr,"-optimize    # Optimize database indexes.\n");
     fprintf(stderr,"-m (X)       # Load (X) megabytes of data at a time for optimizing\n");
+    fprintf(stderr,"             # (default=32).\n");
     fprintf(stderr,"-gilsdocs    # Generate GILS metadata records in XML format for each document\n");
-    fprintf(stderr,"-meta (X)    # Read default metadata from XML file (X)\n");
     fprintf(stderr,"-gilsindex   # Generate GILS metadata records in XML format for the database\n");
+    fprintf(stderr,"-meta (X)    # Read default metadata from XML file (X)\n");
     fprintf(stderr,"             # (default=./meta.xml).\n");
     fprintf(stderr,"-replace (X) # Replace database (X) with the database specified by -d.\n");
     fprintf(stderr,"-state       # Print the state of the database.\n");
@@ -211,7 +218,7 @@ main(int argc, char** argv) {
   INT Gils = 0;
   INT GilsIndex = 0;
   INT DbState = 0;
-  INT OptimizerMemory=1; // 1 MB by default
+  INT OptimizerMemory=32; // 32 MB by default
 			      INT View = 0;
   INT ViewInfo = 0;
   INT ViewFields = 0;
@@ -427,8 +434,10 @@ main(int argc, char** argv) {
     pdb->DebugModeOn();
   }
   if (Optimize) {
+    STRING Engine;
+    pdb->GetEngine(&Engine);
     IndexFile = DBName;
-    IndexFile.Cat(".inx.1");
+    IndexFile.Cat(Engine == EngineFts5 ? DbExtFts : ".inx.1");
     PCHR CheckName;
     CheckName = IndexFile.NewCString();
     if (stat(CheckName, &info) !=0) {
@@ -480,6 +489,17 @@ main(int argc, char** argv) {
     printf("Global document type: ");
     S.Print();
     printf("\n");
+    pdb->GetEngine(&S);
+    printf("Search engine: ");
+    S.Print();
+    printf("\n");
+    pdb->GetLanguage(&S);
+    printf("Language: ");
+    S.Print();
+    printf("\n");
+    printf("Accented letters: %s\n", pdb->GetDiacritics()
+	   ? "different from those without accents"
+	   : "the same as those without accents");
     y = pdb->GetTotalRecords();
     printf("Total number of documents: %i\n", y);
     z = 0;

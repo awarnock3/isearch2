@@ -12,20 +12,26 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - `src/` - core engine and CLI entry points.
 - `doctype/` - pluggable document parsers and presentation logic.
 - `Isearch-cgi/` - CGI frontends (`isrch_srch`, `isrch_fetch`, `isrch_html`, `search_form`).
+- `mcp-search-server/` - lets AI agents search the databases (MCP).
 - `data/` - sample text corpus for local smoke tests.
 - `bin/` - build output binaries and static library.
-- `doc/`, `html/`, `TUTORIAL*`, `CHANGES`, `COPYRIGHT` - reference docs and history.
+- `TUTORIAL.md` - the user's guide: start here to use Isearch.
+- `API-User-Guide.md`, `API-Examples.md`, `api/openapi/` - the HTTP API.
+- `docs/` - for developers: [bug catalog](docs/BUG_CATALOG.md), [search performance](docs/SEARCH-PERFORMANCE.md), design notes.
+- `doc/html/` - the source documentation, made by Doxygen.
+- `CHANGES`, `COPYRIGHT` - history.
 
 ## Build prerequisites
 
 - Linux/Unix-like environment
 - `make`
-- C/C++ toolchain (`gcc`/`g++` or compatible)
+- C/C++ toolchain with C++17 (`gcc`/`g++` or compatible)
 - shell tools used by the build system
 
 ## Build and clean
 
 ```bash
+./configure
 make
 ```
 
@@ -41,6 +47,17 @@ make clean
 make realclean
 ```
 
+`make realclean` also removes the generated `src/Makefile` and `src/conf.h`;
+the next `make` runs `./configure` again by itself.
+
+`make -j4` (or however many CPUs you have) builds in parallel. Changing a
+header rebuilds everything that includes it. The first time you update to a
+version with this feature, run `make clean` once so the old objects are
+rebuilt too.
+
+isearch-tui has its own repository. If it is checked out as `Isearch-tui/`
+here, `make clean` and `make install` include it; if not, they skip it.
+
 ## Install
 
 Default install path:
@@ -54,6 +71,12 @@ Custom install path:
 ```bash
 make install INSTALL=/your/bin/path
 ```
+
+## Source documentation
+
+`doc/html/index.html` is the HTML documentation of the source. After
+changing code, `make docs` generates it again; this needs the Doxygen
+version named in the Makefile.
 
 ## Quick start (local smoke test)
 
@@ -89,6 +112,8 @@ Doctypes determine how documents are parsed, indexed, and presented. Enabled doc
 
 - `doctype/dtconf.inf`
 
+[TUTORIAL.md](TUTORIAL.md#fields-and-document-types) lists them.
+
 The doctype config generator (`doctype/dtconf`) creates build artifacts in `src/`:
 
 - `src/dtreg.cxx`
@@ -105,14 +130,41 @@ Treat those generated files as outputs; edit `doctype/dtconf.inf` and templates 
 2. Build CGI binaries (`cd Isearch-cgi && make` or from top-level `make`).
 3. Configure/deploy CGI scripts per your web server setup.
 
-See `Isearch-cgi/README` for legacy CGI deployment details and parameters.
+See [Isearch-cgi/README.md](Isearch-cgi/README.md) for the web forms and
+[Isearch-cgi/README-API.md](Isearch-cgi/README-API.md) for the HTTP API.
 
 To request JSON from `isrch_srch`, send `OUTPUT=JSON` (or `FORMAT=JSON`) in CGI parameters.
 `search_form` now exposes this as a result format selector.
 
+## AI agents (MCP)
+
+`mcp-search-server/isearch_mcp.py` lets AI agents such as Claude search and
+read your databases, through the Model Context Protocol. It needs Python 3.8
+and no web server. For Claude Code:
+
+```bash
+claude mcp add isearch --scope user --env ISEARCH_DB_PATH=/srv/isearch/db -- \
+    python3 /home/you/isearch2/mcp-search-server/isearch_mcp.py
+```
+
+See [mcp-search-server/README.md](mcp-search-server/README.md) for other
+programs and the settings. `make mcp-test` tests it.
+
 ## Database model
 
-Commands use a database root via `-d` (path + stem), and Isearch manages related files (`.mdt`, `.inx*`, `.dfd`, etc.) using that root name.
+Commands use a database root via `-d` (path + stem), and Isearch manages related files using that root name:
+
+| File | Holds |
+|---|---|
+| `.dbi` | general information, such as the version and the document type |
+| `.mdb` | the table of documents, in SQLite (`.mdt`, `.mdk` and `.mdg` in older databases) |
+| `.inx`, or `.inx.1`, `.inx.2`, ... with `.num` | the index of words, in one part or several |
+| `.fts` | the index of words in SQLite FTS5, in place of `.inx` and only with `Iindex -engine fts5` |
+| `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
+| `.sta` | whether the database is ready or busy |
+| `.syn`, `.spx`, `.scx` | synonyms, if any |
+
+The text itself stays in the original files.
 
 ## Historical credits
 

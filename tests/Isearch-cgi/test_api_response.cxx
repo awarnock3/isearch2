@@ -76,6 +76,23 @@ TEST_CASE("WriteJsonEscaped escapes low control characters as \\u00XX", "[api_re
 	REQUIRE(cap.str() == "\"\\u0001\"");
 }
 
+TEST_CASE("WriteJsonEscaped always writes UTF-8", "[api_response]") {
+	// BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx)
+	const struct { const CHR *Text, *Json; } Cases[] = {
+		{ "caf\xC3\xA9", "\"caf\xC3\xA9\"" },		// UTF-8 stays
+		{ "caf\xE9", "\"caf\xC3\xA9\"" },		// ISO 8859-1
+		{ "c\x9Cur", "\"c\xC5\x93ur\"" },		// Windows-1252
+		{ "\xF0\x9F\x98\x80", "\"\xF0\x9F\x98\x80\"" },
+		{ "\xED\xA0\x80", "\"\xC3\xAD\xC2\xA0\xE2\x82\xAC\"" },	// not a character
+		{ "\xC3", "\"\xC3\x83\"" }
+	};
+	for (const auto& Case : Cases) {
+		CoutCapture cap;
+		WriteJsonEscaped(Case.Text);
+		REQUIRE(cap.str() == Case.Json);
+	}
+}
+
 TEST_CASE("BeginSearchResponse uses the caller-supplied request_id when given", "[api_response]") {
 	CoutCapture cap;
 	ApiSearchMeta meta;
