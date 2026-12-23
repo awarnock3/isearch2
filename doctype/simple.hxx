@@ -57,11 +57,15 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // AfterRset() are overridden.
 class SIMPLE : public DOCTYPE {
 public:
+	/// A document type for plain text. The option LINES sets how many
+	/// lines B has. The usual number is 1.
 	SIMPLE(PIDBOBJ DbParent);
         void BeforeRset(const STRING& RecordSyntax);
+	/// B is the first lines of the text, without line ends.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet, 
 		PSTRING StringBuffer);
         void AfterRset(const STRING& RecordSyntax);
+	/// Nothing to free.
 	~SIMPLE();
 private:
 	INT NumLines;

@@ -325,6 +325,8 @@ const CHR *REFERBIB::UnifiedName(const CHR *tag) const
 }
 
 // Forward reference
+/// Finds the tags, such as "%A", at the starts of lines. The caller frees
+/// the array, which ends with a null.
 static PCHR *parse_tags (PCHR b, GPTYPE len);
 
 // Reads NewRecord's bytes off disk (or, if RecordEnd is unset, treats

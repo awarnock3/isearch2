@@ -24,14 +24,20 @@ Copyright:	Basis Systeme netzwerk, Munich
 // to full field names via a fixed table.
 class REFERBIB :  public DOCTYPE {
 public:
+	/// A document type for the bibliographies of refer.
 	REFERBIB(PIDBOBJ DbParent);
 	void AddFieldDefs();
 	void ParseRecords(const RECORD& FileRecord);
+	/// Makes a field of each tag and its value.
 	void ParseFields(PRECORD NewRecord);
+	/// B is the title or the book, and the author or the editor.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~REFERBIB();
 // hooks into the guts of the field parser
+	/// The name of the field for a tag such as "%A", or null for a tag
+	/// that is left out.
 	virtual const CHR *UnifiedName (const CHR *tag) const; // for children to play with
 };
 typedef REFERBIB* PREFERBIB;

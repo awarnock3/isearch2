@@ -24,10 +24,13 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // from DOCTYPE -- only Present() is customized.
 class FTP : public DOCTYPE {
 public:
+   /// A document type for files with a description in the first line.
    FTP(PIDBOBJ DbParent);
    //void ParseRecords(const RECORD& FileRecord);
+   /// B is the first line, F everything after it.
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~FTP();
 };
 

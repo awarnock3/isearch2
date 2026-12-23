@@ -132,6 +132,8 @@ Distribution:   Isite modifications by A. Warnock (warnock@clark.net)
 #define XXXX 0 /* set to 1 to NOT allow white space before field names */
 
 // Local prototypes
+/// Finds the tags at the starts of lines. Each ends in ':', which becomes a
+/// 0 byte. The caller frees the array, which ends with a null.
 static PCHR *parse_tags (PCHR b, GPTYPE len);
 
 COLONDOC::COLONDOC (PIDBOBJ DbParent): DOCTYPE (DbParent)

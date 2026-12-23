@@ -20,6 +20,8 @@ MARKDOWN::MARKDOWN(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
 // prefixed line, stripped of the leading '#' run and surrounding
 // whitespace), or, if no heading is found anywhere in the text, its
 // first non-empty line. Leaves BriefBuffer empty for a blank record.
+/// Gets the first heading that is not empty, without its "#", or else the
+/// first line with text.
 static void
 ExtractMarkdownBrief(const STRING& RecordText, PSTRING BriefBuffer) {
   *BriefBuffer = "";
@@ -86,6 +88,7 @@ ExtractMarkdownBrief(const STRING& RecordText, PSTRING BriefBuffer) {
 // summary; "S" returns ExtractMarkdownHeaders()'s "#"-prefixed heading
 // lines; every other element set (including "F") returns the raw
 // record text unchanged.
+/// Gets all headings, one on each line.
 static void
 ExtractMarkdownHeaders(const STRING& RecordText, PSTRING HeaderBuffer) {
   *HeaderBuffer = "";

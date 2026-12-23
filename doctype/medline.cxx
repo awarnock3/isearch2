@@ -140,6 +140,8 @@ Copyright:	Basis Systeme netzwerk, Munich
 #endif
 
 // Local prototypes
+/// Finds the tags of two to four letters at the starts of lines. The caller
+/// frees the array, which ends with a null.
 static PCHR *parse_tags (PCHR b, GPTYPE len);
 
 MEDLINE::MEDLINE (PIDBOBJ DbParent): DOCTYPE (DbParent)

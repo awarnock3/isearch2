@@ -25,8 +25,10 @@ Copyright:	Basis Systeme netzwerk, Munich
 // inherited unchanged from MAILFOLDER.
 class LISTDIGEST :  public MAILFOLDER {
 public:
+	/// A document type for the digests of mailing lists.
 	LISTDIGEST(PIDBOBJ DbParent);
 	void ParseRecords(const RECORD& FileRecord);
+	/// Nothing to free.
 	~LISTDIGEST();
 };
 

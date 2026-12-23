@@ -24,10 +24,13 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // element set, which is the line itself.
 class ONELINE : public DOCTYPE {
 public:
+   /// A document type for files with one record on each line.
    ONELINE(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
+   /// B is the line, without the line end.
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~ONELINE();
 };
 

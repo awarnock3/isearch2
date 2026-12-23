@@ -67,6 +67,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 static char DtName[MAXDT][MAXSTR];
 static char DtFn[MAXDT][MAXSTR];
 
+/// Reads dtconf.inf, the list of document types, and writes src/Makefile,
+/// dtreg.hxx and dtreg.cxx for them.
 int main() {
   printf("\nConfiguring Isearch for the following document types (see dtconf.inf):");
 
