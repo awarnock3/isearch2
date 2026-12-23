@@ -269,6 +269,39 @@ TEST_CASE("two readers and a writer can share a SQLite table", "[mdtb]") {
 	RemoveFiles(Stem);
 }
 
+TEST_CASE("GetSpan tells which documents are in the same file", "[mdtb]") {
+	STRING Stem = NewStem();
+	{
+		MdtSqlite m(Stem);
+		m.AddEntry(Rec("a1", 0, 0, 9));
+		m.AddEntry(Rec("a2", 0, 10, 19));
+		// As after Iutil -c: another file with the same global start.
+		m.AddEntry(Rec("b1", 0, 20, 29, "/data/", "b.txt"));
+		m.AddEntry(Rec("c1", 0, 30, 39, "/other/", "b.txt"));
+		m.AddEntry(Rec("a3", 0, 40, 49));
+		MDTSPAN Span;
+		REQUIRE(m.GetSpan(5, &Span) == 1);
+		REQUIRE(Span.File == 0);	// a single lookup does not tell
+		m.ExpectLookups(1000000);
+		SIZE_T File[5];
+		for (int i = 0; i < 5; i++) {
+			REQUIRE(m.GetSpan((GPTYPE)(i * 10 + 5), &Span) == (SIZE_T)(i + 1));
+			REQUIRE(Span.LocalRecordStart == (GPTYPE)(i * 10));
+			REQUIRE(Span.LocalRecordEnd == (GPTYPE)(i * 10 + 9));
+			REQUIRE(Span.File != 0);
+			File[i] = Span.File;
+		}
+		REQUIRE(File[0] == File[1]);
+		REQUIRE(File[1] != File[2]);
+		REQUIRE(File[2] != File[3]);
+		REQUIRE(File[3] != File[4]);
+		REQUIRE(File[4] != File[0]);	// a.txt again, but others in between
+		REQUIRE(m.GetSpan(50, &Span) == 0);
+		REQUIRE(Span.File == 0);
+	}
+	RemoveFiles(Stem);
+}
+
 TEST_CASE("MDT::Exists and MDT::DeleteFiles handle both kinds of table", "[mdtb]") {
 	const Kind kind = GENERATE(Flat, Sqlite);
 	CAPTURE(kind == Sqlite ? "sqlite" : "flat");

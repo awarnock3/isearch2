@@ -48,6 +48,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef INDEX_HXX
 #define INDEX_HXX
 
+#include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
 #include "string.hxx"
@@ -88,6 +89,7 @@ class DOCTYPE;
 #endif
 
 void SortGps(GPTYPE* List, const SIZE_T Count);
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
 
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
@@ -203,6 +205,19 @@ public:
   ~INDEX();
 
 private:
+  // One open field file during indexing (see GetFieldFile()).
+  struct FIELDFILE {
+    STRING Name;
+    STRING Type;
+    PFILE  Fp = nullptr;
+    UINT8  Used = 0;
+  };
+  enum { MaxFieldFiles = 64 };
+  std::vector<FIELDFILE> FieldFiles;
+  UINT8       FieldFileUse = 0;
+  const FIELDFILE& GetFieldFile(const STRING& FieldName);
+  void        CloseFieldFile(const FIELDFILE& File);
+  void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer, 
@@ -221,6 +236,10 @@ private:
   void    FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
 			  GPTYPE *MemoryIndex, INT MemoryIndexLength,
 			  GPTYPE GlobalStart);
+  STRING  PartName(const INT Number) const;
+  INT     ReadPartCount() const;
+  GDT_BOOLEAN MergeParts(const INT First, const INT Last,
+			 const STRING& OutName, const INT Memory);
   void    MergeIndexFiles(INT MemMB);
   void    CollapseIndexFiles(INT MemMB);
   PFILE   GetFilePointer(const GPTYPE gp) const;
@@ -241,7 +260,9 @@ private:
   // 32 bytes from it at every step of its binary search.
   STRING      SourceName;
   FILE       *SourceFp;
-  GPTYPE      SourceStart;	// its GlobalFileStart, unique to each file
+  SIZE_T      SourceFile;	// its MDTSPAN::File, or 0
+  GPTYPE      SourceStart;	// its GlobalFileStart, if SourceFile is not 0
+  GPTYPE      SourceLow, SourceHigh;	// positions known to be in it, then
 
   // How many results to make room for, with Hits hits: no more than there
   // are documents, as AddHit() counts the hits in one document together.

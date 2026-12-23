@@ -76,6 +76,7 @@ private:
 	struct Row {
 		GPTYPE GStart, GEnd, Gfs;
 		SIZE_T IdAndDeleted;                 // the id times 2, plus 1 if deleted
+		SIZE_T File;                         // see MDTSPAN; only in AllRows
 		SIZE_T Id() const { return IdAndDeleted >> 1; }
 		bool Deleted() const { return (IdAndDeleted & 1) != 0; }
 	};
@@ -91,6 +92,7 @@ private:
 	bool AllLoaded;
 	SIZE_T LastRow;                            // in AllRows: where FindRow() was
 	SIZE_T Lookups;
+	SIZE_T LastFile;                           // the last file number given
 	sqlite3_stmt* StmtRowByGp;
 	sqlite3_stmt* StmtAllRows;
 	mutable std::unordered_map<SIZE_T, MDTREC> EntryCache;

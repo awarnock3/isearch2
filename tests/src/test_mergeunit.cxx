@@ -65,24 +65,12 @@ TEST_CASE("MERGEUNIT is non-copyable", "[mergeunit]") {
 	STATIC_REQUIRE_FALSE(std::is_copy_assignable<MERGEUNIT>::value);
 }
 
-TEST_CASE("MERGEUNIT constructs and destroys without a delete/delete[] mismatch", "[mergeunit]") {
-	// BUGFIX #2 (most severe finding in this file): list/Tag/Start were
-	// freed with scalar `delete` in ~MERGEUNIT() despite being allocated
-	// via array `new` in the constructor -- confirmed under ASan
-	// (alloc-dealloc-mismatch) on exactly this basic construct-then-
-	// destroy usage, matching the live `MERGEUNIT A[2];` at
-	// src/index.cxx:2438. Also exercises BUGFIX #3 (Parent/fp/Map/ID/Gp
-	// left indeterminate): since Initialize() is never called here, the
-	// destructor's `if(fp)` check runs against whatever the constructor
-	// left fp as -- must not crash.
+TEST_CASE("MERGEUNIT can be destroyed without Initialize()", "[mergeunit]") {
+	// BUGFIX #2 and #3: the arrays were freed with the wrong delete, and
+	// the pointers were left without a value. integration_tests.sh covers
+	// real merges.
 	MERGEUNIT Unit;
-	SUCCEED();
-}
-
-TEST_CASE("MERGEUNIT array construction/destruction does not trigger a delete/delete[] mismatch", "[mergeunit]") {
-	// Same as above, but via array new/delete (MERGEUNIT's actual live
-	// usage pattern at src/index.cxx:2438: `MERGEUNIT A[2];`).
+	REQUIRE(Unit.Empty());
 	MERGEUNIT* Units = new MERGEUNIT[2];
 	delete [] Units;
-	SUCCEED();
 }

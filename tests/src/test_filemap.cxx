@@ -132,3 +132,29 @@ TEST_CASE("FILEMAP GetNameByGlobal returns the file's path, size, and local star
 	REQUIRE(Size == 50);
 	REQUIRE(LocalStart == 0);
 }
+
+TEST_CASE("FILEMAP GetText reads within one record", "[filemap]") {
+	char Name[] = "/tmp/isearch2_test_filemap_text_XXXXXX";
+	int fd = mkstemp(Name);
+	REQUIRE(write(fd, "first second", 12) == 12);
+	close(fd);
+	{
+		TempMdt Tmp;
+		Tmp.AddDoc(100, 0, 5, "/tmp/", Name + 5);
+		Tmp.AddDoc(100, 6, 11, "/tmp/", Name + 5);
+		Tmp.AddDoc(200, 0, 9, "/tmp/", "isearch2_no_such_file");
+		TESTIDBOBJ Idb(Tmp.Mdt);
+		FILEMAP Map(&Idb);
+
+		CHR b[33];
+		REQUIRE(Map.GetText(106, b, 32) == 6);
+		REQUIRE(memcmp(b, "second", 6) == 0);
+		REQUIRE(Map.GetText(102, b, 32) == 4);	// not into the next record
+		REQUIRE(memcmp(b, "rst ", 4) == 0);
+		REQUIRE(Map.GetText(100, b, 3) == 3);
+		REQUIRE(Map.GetText(50, b, 32) == -1);	// in no record
+		REQUIRE(Map.GetText(200, b, 32) == -1);	// no such file
+		REQUIRE(Map.GetText(201, b, 32) == -1);
+	}
+	remove(Name);
+}

@@ -470,6 +470,7 @@ SIZE_T MDT::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
   Span->LocalRecordStart = Rec.GetLocalRecordStart();
   Span->LocalRecordEnd = Rec.GetLocalRecordEnd();
   Span->Deleted = Rec.GetDeleted();
+  Span->File = 0;
   return x;
 }
 

@@ -48,6 +48,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #include <algorithm>
 #include <memory>
+#include <vector>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -132,7 +133,8 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
   // indeterminate values. See docs/BUG_CATALOG.md#srcindexcxx.
   SetCache = nullptr;
   SourceFp = nullptr;
-  SourceStart = 0;
+  SourceFile = 0;
+  SourceStart = SourceLow = SourceHigh = 0;
   DocTypePtr = nullptr;
   TheThesaurus = nullptr;
   MergeStatus = GDT_FALSE;
@@ -171,10 +173,91 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
   }
 */
 
-int 
-MemIndexCompare(const void* x, const void* y) {
-  return strncmp(MemoryData + (*((PGPTYPE)x)),
-		 MemoryData + (*((PGPTYPE)y)), StringCompLength);
+// A word position with the next characters of its text as one number.
+struct SORTWORD {
+  UINT8  Key;
+  GPTYPE Gp;
+};
+
+
+// Sorts Words, which agree in their first Depth characters and come in
+// ascending order of position, by the rest of the StringCompLength
+// characters that count.
+static void
+SortWords(SORTWORD* Words, const INT Count, const UCHR* Text,
+	  const INT Depth)
+{
+  const INT KeyLength = 8;
+  const INT Length = std::min(KeyLength, StringCompLength - Depth);
+  INT x, y;
+  for (x=0; x<Count; x++) {
+    const UCHR* p = Text + Words[x].Gp + Depth;
+    UINT8 Key = 0;
+    for (y=0; y<Length && p[y]; y++)
+      Key |= (UINT8)p[y] << (8*(KeyLength-1-y));
+    Words[x].Key = Key;
+  }
+  std::sort(Words, Words + Count,
+	    [](const SORTWORD& a, const SORTWORD& c) {
+	      return a.Key != c.Key ? a.Key < c.Key : a.Gp < c.Gp;
+	    });
+  if (Depth + KeyLength >= StringCompLength)
+    return;
+  for (x=0; x<Count; x=y) {
+    for (y=x+1; y<Count && Words[y].Key == Words[x].Key; y++)
+      ;
+    // Equal so far; if the key ends in a zero, so did the text.
+    if (y - x > 1 && (Words[x].Key & 0xff))
+      SortWords(Words + x, y - x, Text, Depth + KeyLength);
+  }
+}
+
+
+// Sorts Index, the word positions in Data, by the first StringCompLength
+// characters at each position as strncmp() orders them; equal words stay
+// in the order of their positions. Data[DataLength] must be '\0', and
+// Index must come in ascending order.
+//
+// The first two characters choose a bucket. Within a bucket the following
+// characters are compared eight at a time, as numbers, and only words that
+// are still equal are looked up in the text again.
+void
+SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data)
+{
+  const INT Buckets = 65536;
+  if (Count < 2)
+    return;
+
+  const UCHR* Text = (const UCHR*)Data;
+  auto Bucket = [Text](const GPTYPE Gp) -> INT {
+    return Text[Gp] ? ((INT)Text[Gp] << 8) | Text[Gp+1] : 0;
+  };
+  std::vector<INT> Start(Buckets + 1, 0);
+  INT b, x;
+  for (x=0; x<Count; x++)
+    Start[Bucket(Index[x]) + 1]++;
+  for (b=0; b<Buckets; b++)
+    Start[b+1] += Start[b];
+  {
+    std::vector<GPTYPE> Unsorted(Index, Index + Count);
+    std::vector<INT> Next(Start.begin(), Start.end() - 1);
+    for (x=0; x<Count; x++)
+      Index[Next[Bucket(Unsorted[x])]++] = Unsorted[x];
+  }
+
+  std::vector<SORTWORD> Words;
+  for (b=0; b<Buckets; b++) {
+    const INT First = Start[b], Total = Start[b+1] - First;
+    // Where the second character is the end of the text, all are equal.
+    if (Total < 2 || (b & 0xff) == 0)
+      continue;
+    Words.resize(Total);
+    for (x=0; x<Total; x++)
+      Words[x].Gp = Index[First + x];
+    SortWords(Words.data(), Total, Text, 2);
+    for (x=0; x<Total; x++)
+      Index[First + x] = Words[x].Gp;
+  }
 }
 
 
@@ -215,22 +298,15 @@ INDEX::CreateCentroid(void) {
 void
 INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
 {
-  DFT dft;
-  Record.GetDft(&dft);
+  const DFT& dft = Record.DftRef();
   INT total = dft.GetTotalEntries();
-  SIZE_T ytotal;
-  INT x, y;
-  DF df;
-  FCT fct;
-  FC fc;
+  INT x;
   PFILE fp=nullptr;
-  STRING FieldName, FileName;
-  STRING FieldType;
+  std::vector<FC> Fcs;
   GPTYPE gp;
   CHR *Buffer;
   INT4 fLen;
   INT4 Val;
-  GDT_BOOLEAN doClose;
   DOUBLE fVal;
   DOUBLE fStartVal, fEndVal;
  
@@ -244,29 +320,13 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
   DocTypePtr = GetDocTypePtr();
  
   for (x=1; x<=total; x++) {
-    dft.GetEntry(x, &df);
-    df.GetFieldName(&FieldName);
-   
-    Parent->FieldTypes.GetValue(FieldName, &FieldType);
-    Parent->DfdtGetFileName(FieldName, &FileName);
+    const STRING& FieldName = dft.EntryRef(x).FieldNameRef();
+    const FIELDFILE& Field = GetFieldFile(FieldName);
+    const STRING& FieldType = Field.Type;
+    fp = Field.Fp;
     
-    // do a simple test cache here...
-    
-    doClose=GDT_FALSE;
-    fp=nullptr;
-
-    if (fp==nullptr) {
-      fp = Parent->ffopen(FileName, "ab");
-      if (!fp) {
-	perror(FileName);    
-	EXIT_ERROR;
-      }
-    }
-    
-    df.GetFct(&fct);
-    ytotal = fct.GetTotalEntries();
-    for (y=1; y<=ytotal; y++) {
-      fct.GetEntry(y, &fc);
+    dft.EntryRef(x).FctRef().GetAll(&Fcs);
+    for (FC& fc : Fcs) {
       
       if (FieldType.CaseEquals("text")) {
 	gp = fc.GetFieldStart() + GpOffset;
@@ -443,10 +503,61 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
 #endif
       }
     } 
-    
-    Parent->ffclose(fp);
-    
   }
+}
+
+
+// Returns FieldName's open field file and its type. Nearly every record
+// has the same fields, so the files stay open from one record to the next;
+// beyond MaxFieldFiles the one used longest ago is closed.
+const INDEX::FIELDFILE&
+INDEX::GetFieldFile(const STRING& FieldName)
+{
+  FIELDFILE* Oldest = nullptr;
+  for (FIELDFILE& File : FieldFiles) {
+    if (File.Name.Equals(FieldName)) {
+      File.Used = ++FieldFileUse;
+      return File;
+    }
+    if (!Oldest || File.Used < Oldest->Used)
+      Oldest = &File;
+  }
+  if (FieldFiles.size() >= MaxFieldFiles) {
+    CloseFieldFile(*Oldest);
+  } else {
+    FieldFiles.emplace_back();
+    Oldest = &FieldFiles.back();
+  }
+  STRING FileName;
+  Oldest->Name = FieldName;
+  Parent->FieldTypes.GetValue(FieldName, &Oldest->Type);
+  Parent->DfdtGetFileName(FieldName, &FileName);
+  Oldest->Used = ++FieldFileUse;
+  Oldest->Fp = fopen(FileName, "ab");
+  if (!Oldest->Fp) {
+    perror(FileName);
+    EXIT_ERROR;
+  }
+  return *Oldest;
+}
+
+
+void
+INDEX::CloseFieldFile(const FIELDFILE& File)
+{
+  if (fclose(File.Fp) != 0) {
+    perror("Error writing field data");
+    EXIT_ERROR;
+  }
+}
+
+
+void
+INDEX::CloseFieldFiles()
+{
+  for (const FIELDFILE& File : FieldFiles)
+    CloseFieldFile(File);
+  FieldFiles.clear();
 }
 
 /*
@@ -725,8 +836,8 @@ INDEX::AddRecordList(PFILE RecordListFp)
     if (Error == 0) {
       Parent->IndexingStatus(IndexingStatusIndexing, 0,
 			     MemoryIndexLength);
-      qsort(MemoryIndex, MemoryIndexLength, sizeof(GPTYPE),
-	    MemIndexCompare);
+      MemoryData[MemoryDataLength] = '\0';
+      SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData);
     //  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
       FlushIndexFiles(MemoryData, MemoryDataLength, MemoryIndex,
 		 MemoryIndexLength, OldGlobalStart);
@@ -743,6 +854,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
   delete [] MemoryData;
   delete [] MemoryIndex;
   
+  // The field files must be complete on disk before they are read back.
+  CloseFieldFiles();
+
   // Now that we're done with the main index we need to sort the numeric
   // field tables.
   SortNumericFieldData();
@@ -789,118 +903,129 @@ INDEX::AddRecordList(PFILE RecordListFp)
 }
 
 
-// K-way merges all IndexNum numbered sub-index files (".1".."IndexNum")
-// produced by AddRecordList()/FlushIndexFiles() into the single final
-// IndexFileName, using one MERGEUNIT per sub-index to repeatedly pick
-// and write the smallest remaining entry, then deletes the now-merged
-// sub-index files.
+// The name of index part Number, counted from 1.
+STRING
+INDEX::PartName(const INT Number) const
+{
+  CHR Tmp[32];
+  STRING Name = IndexFileName;
+  snprintf(Tmp, sizeof(Tmp), ".%d", Number);
+  Name.Cat(Tmp);
+  return Name;
+}
+
+
+// The number of index parts according to the .num file, or 0.
+INT
+INDEX::ReadPartCount() const
+{
+  STRING CheckName;
+  CHR Tmp[256];
+  INT Count = 0;
+  Parent->ComposeDbFn(&CheckName, ".num");
+  FILE *fa = fopen(CheckName, "r");
+  if (fa) {
+    if (fgets(Tmp, sizeof(Tmp), fa))
+      Count = atoi(Tmp);
+    fclose(fa);
+  }
+  return Count;
+}
+
+
+// Merges index parts First to Last into one file, OutName, which replaces
+// them; Memory is in bytes. The parts are deleted only after the new file
+// is complete, so a merge that fails leaves the database as it was.
+GDT_BOOLEAN
+INDEX::MergeParts(const INT First, const INT Last, const STRING& OutName,
+		  const INT Memory)
+{
+  const INT Count = Last - First + 1;
+  FILEMAP Map(Parent);
+  std::vector<MERGEUNIT> Units(Count);
+  std::vector<INT> Heap;	// the units that have entries left
+  const SIZE_T Limit =
+    std::max((SIZE_T)256,
+	     (SIZE_T)std::max(Memory, 0) / Count / MERGEUNIT::EntrySize);
+
+  STRING TmpName = IndexFileName;
+  TmpName.Cat(".tmp");
+  FILE *Out = fopen(TmpName, "wb");
+  if (!Out) {
+    perror(TmpName);
+    return GDT_FALSE;
+  }
+
+  // Smallest text on top, and the earliest part first where they are equal.
+  auto After = [&Units](const INT a, const INT b) {
+    const INT d = strcmp(Units[a].GetKey(), Units[b].GetKey());
+    return d != 0 ? d > 0 : a > b;
+  };
+  GDT_BOOLEAN Good = GDT_TRUE;
+  INT i;
+  for (i=0; i<Count && Good; i++) {
+    Units[i].SetLoadLimit(Limit);
+    Good = Units[i].Initialize(PartName(First + i), Parent, &Map);
+    if (Good && !Units[i].Empty())
+      Heap.push_back(i);
+  }
+  if (Good)
+    std::make_heap(Heap.begin(), Heap.end(), After);
+  while (Good && Heap.size() > 1) {
+    std::pop_heap(Heap.begin(), Heap.end(), After);
+    MERGEUNIT& Unit = Units[Heap.back()];
+    GPTYPE Gp = Unit.GetGp();
+    Good = Parent->GpFwrite(&Gp, 1, sizeof(GPTYPE), Out) == sizeof(GPTYPE) &&
+      Unit.Next() ? GDT_TRUE : GDT_FALSE;
+    if (Good) {
+      if (Unit.Empty())
+	Heap.pop_back();
+      else
+	std::push_heap(Heap.begin(), Heap.end(), After);
+    }
+  }
+  if (Good && !Heap.empty())
+    Good = Units[Heap[0]].CopyRest(Out);
+  if (fclose(Out) != 0) {
+    perror(TmpName);
+    Good = GDT_FALSE;
+  }
+  if (!Good) {
+    fprintf(stderr, "The index parts were not merged.\n");
+    StrUnlink(TmpName);
+    return GDT_FALSE;
+  }
+
+  for (i=First; i<=Last; i++)
+    StrUnlink(PartName(i));
+#if defined(_MSDOS) || defined(_WIN32)
+  StrUnlink(OutName);		// rename() does not replace a file there
+#endif
+  if (rename(TmpName, OutName) != 0) {
+    perror(OutName);
+    return GDT_FALSE;
+  }
+  return GDT_TRUE;
+}
+
+
+// Merges all index parts into one, IndexFileName. MemMB is in bytes.
 void
 INDEX::MergeIndexFiles(INT MemMB)
 {
-
-  STRING TmpIndexFileName;
-  CHR Tmp[256];
-  INT i,j,k,CurrSmallest;
-  STRING Current;
-  GDT_BOOLEAN val;
-  FILEMAP map(Parent);
-
-  STRING CheckName;
-  Parent->ComposeDbFn(&CheckName, ".num");
-  FILE *fa=Parent->ffopen(CheckName,"r");
-  if (!fgets(Tmp,256,fa)) {
-    Parent->ffclose(fa);
+  const INT Count = ReadPartCount();
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srcindexcxx): one part already has its
+  // final name. It used to be opened for writing, which emptied it, and
+  // then the program crashed because there was no part 1 to read.
+  if (Count < 2)
     return;
+  if (MergeParts(1, Count, IndexFileName, MemMB)) {
+    // Without a .num file there is one part.
+    STRING CheckName;
+    Parent->ComposeDbFn(&CheckName, ".num");
+    StrUnlink(CheckName);
   }
-  IndexNum=atoi(Tmp);
-
-  //  MERGEUNIT A[IndexNum];
-  //  MERGEUNIT A[MAXINDEXNUM];
-  MERGEUNIT *A;
-  // BUGFIX #6: this allocated sizeof(MERGEUNIT)*IndexNum *elements*,
-  // i.e. sizeof(MERGEUNIT) times more than needed (only indices
-  // 0..IndexNum-1 are ever used, below). Not out-of-bounds -- the
-  // over-sized array still covers every access -- but it wasted
-  // memory proportional to MERGEUNIT's size for every merge. See
-  // docs/BUG_CATALOG.md#srcindexcxx.
-  A = new MERGEUNIT[IndexNum];
-
-  Parent->ffclose(fa); 
-#ifdef VERBOSE
-  printf("%i Sub-Indexes to Merge\n", IndexNum);
-#endif
-//  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
-  FILE *fj=fopen(IndexFileName,"w");
-  
-  INT MCount;
-  
-  MemMB/=IndexNum;
-  MemMB/=(sizeof(GPTYPE)+sizeof(INT)+StringCompLength+sizeof(CHR)); //size of a sistring record
-#ifdef VERBOSE
-  printf("%i Optimizer Entries\n", MemMB);
-#endif
-  
-  for(i=1; i<=IndexNum; i++){
-    snprintf(Tmp, sizeof(Tmp), ".%d",i);
-    TmpIndexFileName=IndexFileName;
-    TmpIndexFileName.Cat(Tmp);
-    A[i-1].SetLoadLimit(MemMB);
-    A[i-1].Initialize(TmpIndexFileName,Parent,&map,i-1);
-//    A[i-1].Initialize(TmpIndexFileName,Parent,&map);
-  }
-  
-  INT ActiveCount=0,ActiveItem=0;
-
-  for(;;){
-    ActiveCount=0;
-    for(j=0; j<IndexNum; j++){	// count active items
-      if(A[j].Empty()==GDT_FALSE){
-	++ActiveCount;
-	ActiveItem=j;
-      }
-    }
-    if(ActiveCount==1){	// if only 1 is left, we are done.  Flush it.
-      A[ActiveItem].Flush(fj);
-      break;			// go do cleanup and close files
-    }
-    
-    // find first active item of remaining several
-    for(k=0; k<IndexNum; k++)
-      if(A[k].Empty()==GDT_FALSE)
-	break;
-    // k is number of first active item
-    A[k].GetSistring(&Current);
-    CurrSmallest=k;
-    for(++k;k<IndexNum; k++){	// loop through other active items
-      if(A[k].Empty()==GDT_FALSE){
-	val=A[k].Smallest(&Current); // if true, current was smaller
-	if(val==GDT_FALSE)
-	  CurrSmallest=k;
-      }
-      
-    }
-    // at this point, CurrSmallest is the one to write and reload
-    
-    A[CurrSmallest].Write(fj);
-    
-  }				// loop
-  // clean up old files
-  for(i=1; i<=IndexNum; i++){
-    snprintf(Tmp, sizeof(Tmp), ".%d",i);
-    TmpIndexFileName=IndexFileName;
-    TmpIndexFileName.Cat(Tmp);
-    CHR *p=TmpIndexFileName.NewCString();
-#ifdef VERBOSE
-    printf("Deleting %s\n", p);
-#endif
-    unlink(p);
-    delete [] p;
-  }
-  fclose(fj);
-  
-  StrUnlink(CheckName);
-  delete [] A;
-}				// end function
+}
 
 
 void 
@@ -1508,6 +1633,15 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
   INT x;
   FOFF FileOffset;
 
+  // A file covers one unbroken range of positions. A position between two
+  // that are known to be in the open file is in it too, and a binary search
+  // of the index needs no more than that.
+  if (Offset == 0 && SourceFile != 0 && Gp >= SourceLow && Gp <= SourceHigh) {
+    x = ReadAt(SourceFp, Buffer, BufferLen, (FOFF)(Gp - SourceStart));
+    Buffer[x] = '\0';
+    return(x);
+  }
+
   if (Parent->GetMainMdt()->GetSpan(Gp, &Span) == 0)
     return(0);
   if (Offset != 0) {
@@ -1518,8 +1652,10 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
       return(0);
   }
 
-  if (SourceFp && Span.GlobalFileStart == SourceStart) {
+  if (SourceFile != 0 && Span.File == SourceFile) {
     Fp = SourceFp;
+    if (Gp < SourceLow) SourceLow = Gp;
+    if (Gp > SourceHigh) SourceHigh = Gp;
   } else {
     MDTREC Mdtrec;
     STRING FileName;
@@ -1541,10 +1677,13 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
         RETURN_ZERO;
       }
       if (SourceFp) fclose(SourceFp);
+      SourceFile = 0;
       SourceFp = Fp;
       SourceName = FileName;
     }
+    SourceFile = Span.File;
     SourceStart = Span.GlobalFileStart;
+    SourceLow = SourceHigh = Gp;
   }
 
   // Calculate it explicitly so I can see it when debugging
@@ -2607,124 +2746,38 @@ INDEX::WriteCentroid(FILE* fp)
 }
 
 
-// Final-pass merge: 2-way merges just the last two numbered sub-index
-// files (IndexNum-1 and IndexNum) into a ".tmp" file the same way
-// MergeIndexFiles() merges all of them, then renames the result back
-// over the earlier of the two and decrements IndexNum -- used to fold
-// one incremental update's new sub-index into the previous merged
-// state without redoing the full merge.
+// Merges the last two index parts into one -- used to join what was added
+// last with what was added before it, without merging everything again.
+// MemMB is in bytes.
 void
 INDEX::CollapseIndexFiles(INT MemMB)
 {
-  
-  STRING TmpIndexFileName,OutFile;
-  CHR Tmp[256];
-  INT i,j,k,CurrSmallest,LocalIndexNum,First,Second;
-  STRING Current;
-  
-  GDT_BOOLEAN val;
-  FILEMAP map(Parent);
-  
+  const INT Count = ReadPartCount();
+  if (Count < 2)
+    return;
+  printf("Collapsing Final Sub-Indexes\n");
+  // BUGFIX #10 (docs/BUG_CATALOG.md#srcindexcxx): the parts were counted
+  // from 0 here, but their files are numbered from 1. With three parts the
+  // first two were merged and the third was no longer read, or found; with
+  // two parts there was no part 0, and the program crashed.
+  // One part alone has no number.
+  const STRING OutName = Count == 2 ? IndexFileName : PartName(Count - 1);
+  if (!MergeParts(Count - 1, Count, OutName, MemMB))
+    return;
+  printf("Creating ");
+  OutName.Print();
+  printf("\n");
+  IndexNum = Count - 1;
   STRING CheckName;
   Parent->ComposeDbFn(&CheckName, ".num");
-  FILE *fa=Parent->ffopen(CheckName,"r");
-  if (!fgets(Tmp,256,fa)) {
-    Parent->ffclose(fa);
+  FILE *fa = fopen(CheckName, "w");
+  if (!fa) {
+    perror(CheckName);
     return;
   }
-  LocalIndexNum=atoi(Tmp);
-  First=LocalIndexNum-2;
-  Second=LocalIndexNum-1;
-  
-  
-  MERGEUNIT A[2];
-  
-  Parent->ffclose(fa); 
-  printf("Collapsing Final Sub-Indexes\n");
-  // Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
-  OutFile=IndexFileName;
-  OutFile.Cat(".tmp");
-  FILE *fj=fopen(OutFile,"w");
-  
-  INT MCount;
-  
-  MemMB/=2;
-  MemMB/=(sizeof(GPTYPE)+sizeof(INT)+StringCompLength+sizeof(CHR)); //size of a sistring record
-  printf("%i Optimizer Entries\n", MemMB);
-  for(i=First; i<=Second; i++){
-    snprintf(Tmp, sizeof(Tmp), ".%d",i);
-    TmpIndexFileName=IndexFileName;
-    TmpIndexFileName.Cat(Tmp);
-     A[i-First].SetLoadLimit(MemMB);
-    A[i-First].Initialize(TmpIndexFileName,Parent,&map,i-First);
-  }
-  
-  for(;;){
-    INT ActiveCount=0,ActiveItem=0;
-    for(j=0; j<2; j++){ // count active items
-      if(A[j].Empty()==GDT_FALSE){
-        ++ActiveCount;
-        ActiveItem=j;
-      }
-    }
-    if(ActiveCount==1){         // if only 1 is left, we are done.  Flush it.
-      A[ActiveItem].Flush(fj);
-      break;                    // go do cleanup and close files
-    }
-    
-    // find first active item of remaining several
-    for(k=0; k<2; k++)
-      if(A[k].Empty()==GDT_FALSE)
-        break;
-    // k is number of first active item
-    A[k].GetSistring(&Current);
-    CurrSmallest=k;
-    // BUGFIX #4: this loop bound was `k<IndexNum` (the member tracking
-    // the *whole* index's sub-index count), copy-pasted from the
-    // analogous loop in MergeIndexFiles() where A is sized IndexNum.
-    // Here A is `MERGEUNIT A[2]` -- only 2 elements -- so whenever
-    // IndexNum > 2 this read A[k] past the end of the stack array and
-    // called member functions on whatever garbage followed it. See
-    // docs/BUG_CATALOG.md#srcindexcxx.
-    for(++k;k<2; k++){   // loop through other active items
-      if(A[k].Empty()==GDT_FALSE){
-        val=A[k].Smallest(&Current);    // if true, current was smaller
-        if(val==GDT_FALSE)
-          CurrSmallest=k;
-      }
-
-    }
-    // at this point, CurrSmallest is the one to write and reload
-    
-    A[CurrSmallest].Write(fj);
-    
-  }                             // loop
-  // clean up old files
-  for(i=First; i<=Second; i++){
-    snprintf(Tmp, sizeof(Tmp), ".%d",i);
-    TmpIndexFileName=IndexFileName;
-    TmpIndexFileName.Cat(Tmp);
-    CHR *p=TmpIndexFileName.NewCString();
-#ifdef VERBOSE
-    printf("Deleting %s\n", p);
-#endif
-    unlink(p);
-    delete [] p;
-  }
-  fclose(fj);
-  TmpIndexFileName=IndexFileName;
-  snprintf(Tmp, sizeof(Tmp), ".%d",First);
-  TmpIndexFileName.Cat(Tmp);
-  printf("Creating ");
-  TmpIndexFileName.Print();
-  printf("\n");
-  rename(OutFile,TmpIndexFileName);
-  fa=Parent->ffopen(CheckName,"w");
-  IndexNum--;
-  fprintf(fa,"%d\n",IndexNum);
+  fprintf(fa, "%d\n", IndexNum);
   fclose(fa);
-
-}               
+}
 
 
 INDEX::~INDEX() {

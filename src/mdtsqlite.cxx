@@ -59,7 +59,7 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   : Db(0), StmtAdd(0), StmtGet(0), StmtByKey(0), StmtByGp(0), StmtSet(0),
     StmtPathFind(0), StmtPathAdd(0), TotalEntries(0), Changed(GDT_FALSE),
     ReadOnly(GDT_FALSE), CreatedHere(false), InTransaction(false), LastPathId(0),
-    AllLoaded(false), LastRow(0), Lookups(0), StmtRowByGp(0), StmtAllRows(0) {
+    AllLoaded(false), LastRow(0), Lookups(0), LastFile(0), StmtRowByGp(0), StmtAllRows(0) {
   STRING Fn;
   Fn = DbFileStem;
   Fn += DbExtMdtSqlite;
@@ -336,7 +336,7 @@ SIZE_T MdtSqlite::LookupByKey(const STRING& Key) {
 
 // Read cache: see mdtsqlite.hxx.
 
-// A row of "SELECT id,gfs,deleted,gstart,gend".
+// A row of "SELECT id,gfs,deleted,gstart,gend...".
 MdtSqlite::Row MdtSqlite::GetRow(sqlite3_stmt* Stmt) {
   Row R;
   R.IdAndDeleted = (SIZE_T)sqlite3_column_int64(Stmt, 0) * 2
@@ -344,6 +344,7 @@ MdtSqlite::Row MdtSqlite::GetRow(sqlite3_stmt* Stmt) {
   R.Gfs = (GPTYPE)sqlite3_column_int64(Stmt, 1);
   R.GStart = (GPTYPE)sqlite3_column_int64(Stmt, 3);
   R.GEnd = (GPTYPE)sqlite3_column_int64(Stmt, 4);
+  R.File = 0;
   return R;
 }
 
@@ -359,11 +360,25 @@ void MdtSqlite::DropCache() {
 // the gstart index and fetch each row from the table; sorting here is
 // cheaper.
 void MdtSqlite::LoadAllRows() {
-  Prepare(&StmtAllRows, "SELECT id,gfs,deleted,gstart,gend FROM docs");
+  Prepare(&StmtAllRows, "SELECT id,gfs,deleted,gstart,gend,path,filename FROM docs");
   AllRows.clear();
   AllRows.reserve(TotalEntries);
+  // A document gets the file number of the one before it if it has the same
+  // file name and file start. Numbers are not used again after DropCache().
+  std::string FileName;
+  long long Path = -1;
   while (HaveRow(StmtAllRows)) {
-    AllRows.push_back(GetRow(StmtAllRows));
+    Row R = GetRow(StmtAllRows);
+    const long long NewPath = sqlite3_column_int64(StmtAllRows, 5);
+    const char* Name = (const char*)sqlite3_column_text(StmtAllRows, 6);
+    if (!Name) Name = "";
+    if (AllRows.empty() || R.Gfs != AllRows.back().Gfs || NewPath != Path || FileName != Name) {
+      LastFile++;
+      Path = NewPath;
+      FileName = Name;
+    }
+    R.File = LastFile;
+    AllRows.push_back(R);
   }
   sqlite3_finalize(StmtAllRows);
   StmtAllRows = 0;
@@ -373,6 +388,7 @@ void MdtSqlite::LoadAllRows() {
   // Documents are normally in this order already.
   if (!std::is_sorted(AllRows.begin(), AllRows.end(), Before)) {
     std::sort(AllRows.begin(), AllRows.end(), Before);
+    for (Row& R : AllRows) R.File = 0;  // there may be others in between
   }
   LastRow = 0;
   SeenRows.clear();
@@ -437,10 +453,12 @@ SIZE_T MdtSqlite::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
     Span->LocalRecordStart = R->GStart - R->Gfs;
     Span->LocalRecordEnd = R->GEnd - R->Gfs;
     Span->Deleted = R->Deleted() ? GDT_TRUE : GDT_FALSE;
+    Span->File = R->File;
   } else {
     Span->Index = 0;
     Span->GlobalFileStart = Span->LocalRecordStart = Span->LocalRecordEnd = 0;
     Span->Deleted = GDT_FALSE;
+    Span->File = 0;
   }
   return Span->Index;
 }

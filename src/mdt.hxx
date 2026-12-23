@@ -70,6 +70,11 @@ struct MDTSPAN {
 	GPTYPE LocalRecordStart;
 	GPTYPE LocalRecordEnd;
 	GDT_BOOLEAN Deleted;
+	// Two documents with the same number, unless 0, are in the same file,
+	// and so is every document between them. 0 when that is not known.
+	// (GlobalFileStart does not tell: Iutil -c can make it the same for
+	// two files.)
+	SIZE_T File;
 };
 
 // The Multiple Document Table: one entry per indexed document. MDT is the

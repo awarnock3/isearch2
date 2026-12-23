@@ -37,7 +37,11 @@
 #include "idbobj.hxx"
 #include "index.hxx"
 
+#include <algorithm>
+#include <cstdlib>
 #include <cstring>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -88,4 +92,76 @@ TEST_CASE("INDEX::IsStopWord returns 0 for ordinary words", "[index]") {
 
 	char w[] = "aardvark";
 	REQUIRE(index.IsStopWord(w, (INT)strlen(w)) == 0);
+}
+
+TEST_CASE("INDEX::IsStopWord finds every word of the list and nothing that only resembles one", "[index]") {
+	// The list is searched through a hash table now.
+	TESTIDBOBJ db;
+	INDEX index(&db, STRING("/tmp/isearch2_test_index_stoplist"));
+	for (const char* Word : {"about", "and", "of", "with", "you", "z"}) {
+		std::string w(Word);
+		CAPTURE(w);
+		REQUIRE(index.IsStopWord(&w[0], (INT)w.size()) == 1);
+		std::string longer = w + "qq";
+		REQUIRE(index.IsStopWord(&longer[0], (INT)longer.size()) == 0);
+	}
+	char next[] = "the end";	// the word ends at the space
+	REQUIRE(index.IsStopWord(next, 7) == 1);
+	char none[] = " the";
+	REQUIRE(index.IsStopWord(none, 4) == 0);
+}
+
+TEST_CASE("SortGps sorts like std::sort, for short and long lists", "[index]") {
+	srand(12345);
+	for (const size_t Count : {0, 1, 2, 100, 5000, 200000}) {
+		for (const int Shift : {0, 20}) {
+			std::vector<GPTYPE> a(Count);
+			for (GPTYPE& g : a)
+				g = ((GPTYPE)rand() << Shift) + 7;
+			std::vector<GPTYPE> b = a;
+			std::sort(b.begin(), b.end());
+			SortGps(a.data(), a.size());
+			REQUIRE(a == b);
+		}
+	}
+}
+
+TEST_CASE("SortWordIndex orders words as strncmp does, equal ones by position", "[index]") {
+	// Few different letters and short words, so that many words are equal
+	// for a while and some for all of the characters that count.
+	srand(4711);
+	for (const int Letters : {1, 2, 26}) {
+		std::string Text;
+		std::vector<GPTYPE> Index;
+		while (Text.size() < 60000) {
+			Index.push_back((GPTYPE)Text.size());
+			const int Length = 1 + rand() % 6;
+			for (int i = 0; i < Length; i++)
+				Text += (char)('a' + rand() % Letters);
+			Text += rand() % 50 ? ' ' : '\0';
+			if (rand() % 20 == 0)
+				Text += (char)0xe9;	// above 127
+		}
+		std::vector<GPTYPE> Expected = Index;
+		std::stable_sort(Expected.begin(), Expected.end(),
+				 [&Text](GPTYPE a, GPTYPE b) {
+			return strncmp(Text.c_str() + a, Text.c_str() + b,
+				       StringCompLength) < 0;
+		});
+		SortWordIndex(Index.data(), (INT)Index.size(), Text.c_str());
+		REQUIRE(Index == Expected);
+	}
+}
+
+TEST_CASE("SortWordIndex copes with no words, one word and words at the end", "[index]") {
+	SortWordIndex(nullptr, 0, "");
+	GPTYPE one[] = {0};
+	SortWordIndex(one, 1, "x");
+	REQUIRE(one[0] == 0);
+	GPTYPE some[] = {0, 2, 4, 6};
+	SortWordIndex(some, 4, "b a b a");	// "a" ends the text
+	REQUIRE(some[0] == 6);
+	REQUIRE(some[1] == 2);
+	REQUIRE(some[2] == 4);
+	REQUIRE(some[3] == 0);
 }

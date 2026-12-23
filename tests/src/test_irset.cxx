@@ -344,3 +344,24 @@ TEST_CASE("IRSET And's TotalEntries matches its Table when OtherIrset has duplic
 	a.GetEntry(1, &out);
 	REQUIRE(out.GetMdtIndex() == 5);
 }
+
+TEST_CASE("IRSET AddHit counts consecutive hits in one document together", "[irset]") {
+	char tmpl[] = "/tmp/isearch2_test_addhit_XXXXXX";
+	int fd = mkstemp(tmpl);
+	close(fd);
+	remove(tmpl);
+	{
+		MdtFlat Mdt(STRING(tmpl), GDT_FALSE);
+		IRSET irset(nullptr);
+		for (const INT Doc : {3, 3, 3, 5, 3})
+			irset.AddHit(Doc, Mdt);
+		REQUIRE(irset.GetTotalEntries() == 3);
+		REQUIRE(irset.GetHitTotal() == 5);
+		irset.SortByIndex();
+		irset.MergeEntries(1);
+		REQUIRE(irset.GetTotalEntries() == 2);
+		REQUIRE(irset.GetHitTotal() == 5);
+	}
+	for (const char* Ext : {".mdt", ".mdg", ".mdk"})
+		remove((std::string(tmpl) + Ext).c_str());
+}

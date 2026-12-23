@@ -51,8 +51,7 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
-#include <sys/types.h>
-#include <sys/stat.h>
+#include <algorithm>
 
 #include "defs.hxx"
 #include "string.hxx"
@@ -94,317 +93,107 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
 #include "filemap.hxx"
 #include "mergeunit.hxx"
 
-/// Constructs an empty unit; Initialize() must be called before use.
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcmergeunithxx): every unit used to keep
+// its index part open, so a merge of more parts than a process may have
+// open files crashed. A part is now open only while a block of it is read.
+
 MERGEUNIT::MERGEUNIT()
+  : Parent(nullptr), Map(nullptr), Limit(1), Position(0), Offset(0)
 {
-  sistring="";
-  CachePosition=LoadLim=LIM;
-
-  list = new GPTYPE[1];
-  Start = new GPTYPE[1];
-  sistrings = new STRING[1];
-  Tag = new CHR[1];
-  CacheWritten=FlushWritten=CacheFlush=0;
-  ItemsToMerge=TotalLoaded=0;
-  // BUGFIX #3 (docs/BUG_CATALOG.md#srcmergeunithxx): Parent/fp/Map/ID/Gp
-  // were left indeterminate here; ~MERGEUNIT() already dereferences
-  // Parent (via `Parent->ffclose(fp)`) guarded only by `if(fp)`, so a
-  // MERGEUNIT destroyed without Initialize() having been called first
-  // would read fp/Parent as indeterminate values. Matches the same
-  // "indeterminate member" category fixed in nlist.cxx's BUGFIX #2.
-  Parent = nullptr;
-  fp = nullptr;
-  Map = nullptr;
-  ID = 0;
-  Gp = 0;
 }
 
-static void LocalGetSistring(STRING *s, INT Gp, CHR *buf)
+
+void
+MERGEUNIT::SetLoadLimit(const SIZE_T NewLimit)
 {
-  CHR *p,Buffer[StringCompLength+1];
-  CHR c='\0';
-  INT z,len;
-
-  p=&buf[Gp];
-  len=strlen(p);
-  if(len>=StringCompLength){
-    c=p[StringCompLength];
-    p[StringCompLength]='\0';
-  }
-  strcpy(Buffer,p);
-  if(len>=StringCompLength)
-    p[StringCompLength]=c;
-  for (z = 0; Buffer[z]; z++){
-    Buffer[z]=tolower(Buffer[z]);
-    //    if (!isalnum(Buffer[z]))
-    if (!IsAlnum(Buffer[z]))
-      Buffer[z] = ' ';
-  }
-  *s=Buffer;
-
+  Limit = NewLimit > 0 ? NewLimit : 1;
 }
 
-/// Refills the cache (`list`/`Start`/`sistrings`/`Tag`) from `fp`, up to
-/// LoadLim entries, then resolves each entry's sort-comparison string.
-GDT_BOOLEAN MERGEUNIT::CacheLoad()
+
+GDT_BOOLEAN
+MERGEUNIT::Initialize(const STRING& NewFileName, const PIDBOBJ DbParent,
+		      FILEMAP *NewMap)
 {
-
-  INT i,j,k,found=0;
-  GPTYPE fe;
-  
-
-  STRING Fn;
-  int namecount=0;
-  FILE *fq;
-
-  CachePosition=0;
-#ifdef VERBOSE
-  printf("===== Load Unit %i =====\n", ID);
-#endif
- 
-  if(feof(fp)){
-    LoadLim=0;
-    return(GDT_FALSE);
-  }
-  for(i=0; i<LoadLim; i++){
-#ifndef __SUNPRO_CC
-    found+=fread((void*)&fe,sizeof(GPTYPE),1,fp); // explicit cast
-#else
-    found+=fread((char*)&fe,sizeof(GPTYPE),1,fp); // explicit cast
-#endif
-    list[i]=fe;
-  }
-  TotalLoaded+=found;
-  if(found==0){
-    LoadLim=0;
-    return(GDT_FALSE);
-  }
-  if(found<LoadLim)
-    LoadLim=found;
-#ifdef VERBOSE
-  printf("Build Starting Keys..(got %i)\n", LoadLim);
-#endif
-  for(i=0; i<LoadLim; i++){
-    Tag[i]=0;
-    Start[i]=Map->GetKeyByGlobal(list[i]);
-  }
-#ifdef VERBOSE
-  printf("Key Build Complete - Commence Merge Load...\n");
-  printf("(%i of %i) Complete\n",
-	 TotalLoaded - found, ItemsToMerge);
-#endif
-
-  INT size,offset;
-  GPTYPE gp,tmpgp;
-  CHR *p;
-  STRING x;
-  INT q=LoadLim,count=0,ncount=0;
-  GPTYPE LocalStart;
-  struct stat sb;
-
-  for(i=0; i<LoadLim; i++){
-    if(Tag[i]==0){
-      // gp is Global Position of start of record (*not* file)
-      gp=Map->GetNameByGlobal(list[i],&Fn,&size,&LocalStart);
-    
-      p=new CHR[size+1];
-      fq=Parent->ffopen(Fn,"rb");
-      //      fseek(fq,LocalStart,0);
-      Fseek64(fq, (FOFF)LocalStart, SEEK_SET);
-      size=fread(p,1,size, fq);
-      p[size]='\0';
-      fclose(fq);
-      LocalGetSistring(&sistrings[i],(INT)(list[i]-gp),p);
-      Tag[i]=1;
-      count++;
-      for(j=i; j<LoadLim; j++){ // inside loop - find all later entries 
-	// from same record
-	if(Tag[j]==0){ // not visited already
-	  tmpgp=Start[j];
-	  if(tmpgp==gp){		// same record
-	    LocalGetSistring(&sistrings[j],(INT)(list[j]-gp),p);
-	    Tag[j]=1;
-	    count++;
-	    ncount++;
-	  }
-	}
-      }
-      if(ncount>(LoadLim/5)){
-#ifdef VERBOSE
-	printf("Finished %i of %i\n", count, q);
-#endif
-	ncount=0;
-      }
-      // BUGFIX #2 (docs/BUG_CATALOG.md#srcmergeunithxx): `p` is
-      // allocated via `new CHR[size+1]` above but was freed with scalar
-      // `delete` -- undefined behavior, confirmed under ASan as a real
-      // alloc-dealloc-mismatch.
-      delete [] p;
-    }
-  }
-  return(GDT_TRUE);
+  FileName = NewFileName;
+  Parent = DbParent;
+  Map = NewMap;
+  Offset = 0;
+  return Load();
 }
 
-// flush entire unit to file
-GDT_BOOLEAN MERGEUNIT::Flush(FILE *fout)
-{ 
-  INT i;
-#ifdef VERBOSE
-  printf("Flush..\n");
-#endif
-//  Parent->GpFwrite(&Gp,1,sizeof(GPTYPE),fout);
-//  ++FlushWritten;
-  // flush cache here
-  for(i=CachePosition; i<LoadLim; i++){
-    Parent->GpFwrite(&list[i],1,sizeof(GPTYPE),fout);
-    ++CacheFlush;
+
+// Reads word positions into Gps, at most Limit of them.
+GDT_BOOLEAN
+MERGEUNIT::LoadGps()
+{
+  Position = 0;
+  Gps.resize(Limit);
+  FILE *fp = fopen(FileName, "rb");
+  if (!fp || Fseek64(fp, Offset, SEEK_SET) != 0) {
+    perror(FileName);
+    if (fp)
+      fclose(fp);
+    Gps.clear();
+    return GDT_FALSE;
   }
-  while(Parent->GpFread(&Gp,1,sizeof(GPTYPE),fp)){
-    //  cout << Gp <<endl;
-    ++FlushWritten;
-    Parent->GpFwrite(&Gp,1,sizeof(GPTYPE),fout);
+  const SIZE_T Bytes = Parent->GpFread(Gps.data(), 1, Limit*sizeof(GPTYPE), fp);
+  const GDT_BOOLEAN Good = ferror(fp) ? GDT_FALSE : GDT_TRUE;
+  fclose(fp);
+  Gps.resize(Bytes / sizeof(GPTYPE));
+  Offset += (FOFF)(Gps.size() * sizeof(GPTYPE));
+  return Good;
+}
+
+
+// Reads the next word positions and the text at each of them. The text is
+// read in the order of the source files, not in that of the index.
+GDT_BOOLEAN
+MERGEUNIT::Load()
+{
+  if (!LoadGps())
+    return GDT_FALSE;
+  const SIZE_T Count = Gps.size();
+  const CHARTABLE& Chars = CharTable();
+  SIZE_T x;
+  Order.resize(Count);
+  Keys.resize(Count);
+  for (x=0; x<Count; x++)
+    Order[x] = x;
+  std::sort(Order.begin(), Order.end(),
+	    [this](const SIZE_T a, const SIZE_T b) { return Gps[a] < Gps[b]; });
+  for (const SIZE_T n : Order) {
+    CHR *Key = Keys[n].Text;
+    const INT Length = Map->GetText(Gps[n], Key, StringCompLength);
+    if (Length < 0)
+      return GDT_FALSE;
+    INT k;
+    for (k=0; k<Length && Key[k]; k++)
+      Key[k] = (CHR)Chars.Clean[(UCHR)Key[k]];
+    Key[k] = '\0';
   }
-  CachePosition=LoadLim;
   return GDT_TRUE;
 }
 
-// write item in Gp to disk
-void MERGEUNIT::Write(FILE *fout)
+
+GDT_BOOLEAN
+MERGEUNIT::Next()
 {
-  // cout <<"|"<<sistring<<"|"<<endl;
-  ++CacheWritten;
-  Parent->GpFwrite(&list[CachePosition++],1,sizeof(GPTYPE),fout);
-  Load();
-  
-}
-
-
-GDT_BOOLEAN MERGEUNIT::Smallest(STRING *Current)
-{
-  CHR a[256],b[256];
-  Current->GetCString(a,256);
-  sistrings[CachePosition].GetCString(b,256);
-  if(strcmp(a,b)<=0)
-    return(GDT_TRUE); 
-  *Current=b;
-  return(GDT_FALSE);
-}
-
-
-// signify whether entire unit is empty
-
-GDT_BOOLEAN MERGEUNIT::Empty()
-{
-
-  if(feof(fp)&&(CacheEmpty()==GDT_TRUE)){
-    return(GDT_TRUE);
-  }
-  else
-    return(GDT_FALSE);
-
-}
-
-GPTYPE MERGEUNIT::GetGp()
-{
-  return(list[CachePosition]);
-}
-
-void MERGEUNIT::GetSistring(STRING *a)
-{
-  *a=sistrings[CachePosition];
-}
-
-GDT_BOOLEAN MERGEUNIT::CacheEmpty()
-{
-  // note - we have a good value in Gp!!
-  if(CachePosition==LoadLim)
-    return(GDT_TRUE);
-  else
-    return(GDT_FALSE);
-}
-
-void MERGEUNIT::SetLoadLimit(INT v)
-{
-  CachePosition=LoadLim=v;
-
-  delete [] list;
-  delete [] Start;
-  delete [] sistrings;
-  delete [] Tag;
-  
-  list = new GPTYPE[LoadLim+1];
-  Start = new GPTYPE[LoadLim+1];
-  sistrings = new STRING[LoadLim+1];
-  Tag = new CHR[LoadLim+1];
-}
-
-
-// get top item in cache and put in Gp/sistring
-// reload cache if necessary
-// returns TRUE if cache is empty (nothing left)
-
-GDT_BOOLEAN MERGEUNIT::Load()
-{
-  GDT_BOOLEAN val=GDT_TRUE;
-  
-  if( CacheEmpty()==GDT_TRUE)
-    val=CacheLoad();
-  if (val==GDT_FALSE)
+  if (++Position < Gps.size())
     return GDT_TRUE;
- // Gp=list[CachePosition];
-//  sistring=sistrings[CachePosition++];
-  return(GDT_FALSE);
-  
+  return Load();
 }
 
 
-GDT_BOOLEAN MERGEUNIT::Initialize(STRING& FileName,const PIDBOBJ DbParent, FILEMAP *m, INT value)
+// The last unit left needs no more comparing, so no more text either.
+GDT_BOOLEAN
+MERGEUNIT::CopyRest(FILE *Out)
 {
-  CHR Tmp[256];
-  GDT_BOOLEAN val;
-  struct stat sb;
-  
-  FileName.GetCString(Tmp,256);
-  stat(Tmp,&sb);
-  ItemsToMerge=sb.st_size/sizeof(GPTYPE);
-  Parent = DbParent;
-  ID=value;
-  Map=m;
-  fp=Parent->ffopen(FileName,"rb");
-  if(!fp)
-    return GDT_FALSE;
-  val=Load();
-  // Gp=list[CachePosition];
-  //  sistring=sistrings[CachePosition++];
-  return(val);
-  
-}
-
-
-
-/// Closes the source file (if Initialize() was called) and frees the
-/// four owned arrays.
-MERGEUNIT::~MERGEUNIT()
-{
-
-  if(fp)
-    Parent->ffclose(fp);
-  //  delete names;
-  // BUGFIX #2 (docs/BUG_CATALOG.md#srcmergeunithxx): `list`, `Tag`, and
-  // `Start` are each allocated with array `new` (see the constructor
-  // and SetLoadLimit()) but were freed here with scalar `delete` --
-  // undefined behavior, confirmed under ASan as a real
-  // alloc-dealloc-mismatch, firing on the most basic construct-then-
-  // destroy usage of this class (e.g. `MERGEUNIT A[2];`). Only
-  // `sistrings` was already correct.
-  delete [] list;
-  delete [] sistrings;
-  delete [] Tag;
-  delete [] Start;
-#ifdef VERBOSE
-  printf("=== Unit %i ===\n", ID);
-  printf("Written From Cache: %i\n", CacheWritten);
-  printf("Remaining Items Flushed From Cache: %i\n", CacheFlush);
-  printf("Remaining Items Flushed From Disk: %i\n", FlushWritten);
-#endif  
+  while (!Empty()) {
+    const SIZE_T Bytes = (Gps.size() - Position) * sizeof(GPTYPE);
+    if (Parent->GpFwrite(&Gps[Position], 1, Bytes, Out) != Bytes)
+      return GDT_FALSE;
+    if (!LoadGps())
+      return GDT_FALSE;
+  }
+  return GDT_TRUE;
 }

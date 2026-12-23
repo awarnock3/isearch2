@@ -69,6 +69,9 @@ public:
   void GetFieldName(STRING *StringBuffer) const;
   void SetFct(const FCT& NewFct);
   void GetFct(FCT *FctBuffer) const;
+  // The same without a copy.
+  const STRING& FieldNameRef() const { return FieldName; }
+  const FCT& FctRef() const { return Fct; }
   // Serializes as text: field name, a newline, then FCT::Write's own
   // format.
   void Write(FILE *fp) const;

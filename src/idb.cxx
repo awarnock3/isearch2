@@ -80,6 +80,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
 		const STRLIST& NewDocTypeOptions) {
   DebugMode = 0;
   DebugSkip = 0;
+  QueueFp = nullptr;
   TotalRecordsQueued = 0;
   DbPathName = NewPathName;
   AddTrailingSlash(&DbPathName);
@@ -923,18 +924,20 @@ IDB::AddRecord(const RECORD& NewRecord) {
 
 void 
 IDB::DocTypeAddRecord(const RECORD& NewRecord) {
-  STRING IndexingQueueFn;
-  ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
-  PFILE fp;
-  fp = IDB::ffopen(IndexingQueueFn, "a");
-  if (!fp) {
-    perror(IndexingQueueFn);
-    //    EXIT_ERROR;
-    exit(1);
+  // Stays open until Index() reads the queue back: one file can hold
+  // hundreds of thousands of records.
+  if (!QueueFp) {
+    STRING IndexingQueueFn;
+    ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
+    QueueFp = fopen(IndexingQueueFn, "a");
+    if (!QueueFp) {
+      perror(IndexingQueueFn);
+      //    EXIT_ERROR;
+      exit(1);
+    }
   }
-  fprintf(fp, "#\n");
-  NewRecord.Write(fp);
-  IDB::ffclose(fp);
+  fprintf(QueueFp, "#\n");
+  NewRecord.Write(QueueFp);
   TotalRecordsQueued++;
 }
 
@@ -1037,6 +1040,13 @@ IDB::Index() {
   StrUnlink(IqFn);
   MainMdt->Resize(MainMdt->GetTotalEntries() + TotalRecordsQueued);
   ComposeDbFn(&IqFn, DbExtIndexQueue2);
+  if (QueueFp) {
+    if (fclose(QueueFp) != 0) {
+      perror(IqFn);
+      exit(1);
+    }
+    QueueFp = nullptr;
+  }
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateReady);
@@ -1580,6 +1590,9 @@ IDB::~IDB() {
 
   //  FlushFiles();
 
+  if (QueueFp) {
+    fclose(QueueFp);
+  }
   if (MainIndex) {
     delete MainIndex;
   }

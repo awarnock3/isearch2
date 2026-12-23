@@ -103,6 +103,15 @@ void FCT::GetEntry(const INT Index, FC* FcRecord) const {
 	}
 }
 
+void FCT::GetAll(std::vector<FC>* Buffer) const {
+	Buffer->clear();
+	const FCT* p = (const FCT*)(this->GetNextNodePtr());
+	while (p != this) {
+		Buffer->push_back(p->Fc);
+		p = (const FCT*)(p->GetNextNodePtr());
+	}
+}
+
 /**
  * @brief Comparison function for qsort; compares two FC objects by field start position.
  *

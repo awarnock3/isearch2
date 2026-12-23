@@ -99,6 +99,10 @@ public:
 
   void        AttrSetTermWeight(const STRING& TermWeight);
   GDT_BOOLEAN AttrGetTermWeight(PSTRING StringBuffer) const;
+  // The field name without a copy; an empty string if there is none.
+  const STRING& FieldNameRef() const;
+  // True if both lists hold the same attributes in the same order.
+  GDT_BOOLEAN Same(const ATTRLIST& Other) const;
   ~ATTRLIST();
 
 private:

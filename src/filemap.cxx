@@ -80,11 +80,14 @@ Description:	Class FILEMAP
 #include "registry.hxx"
 #include "idb.hxx"
 #include "filemap.hxx"
+#include "largefile.hxx"
 
 FILEMAP::FILEMAP(const PIDBOBJ DbParent)
 {
   INT i;
   Parent=DbParent;
+  Last=nullptr;
+  Fp=nullptr;
   MDTREC Mdtrec;
 
   mdt=Parent->GetMainMdt();
@@ -177,8 +180,41 @@ GPTYPE FILEMAP::GetNameByGlobal(GPTYPE gp, PSTRING s, INT *size, GPTYPE *LS)
 }
   
 
+INT FILEMAP::GetText(GPTYPE gp, CHR *Buffer, INT Length)
+{
+  struct _table key;
+  key.GpStart=gp;
+  if (!Last || TableCompareKeys(&key, Last) != 0) {
+    Last = (struct _table *)bsearch(&key, Items, MdtCount,
+				    sizeof(_table), TableCompareKeys);
+    if (!Last) {
+      fprintf(stderr, "No document at position %llu\n",
+	      (unsigned long long)gp);
+      return -1;
+    }
+    if (!Fp || !FpPath.Equals(Last->Path)) {
+      if (Fp)
+	fclose(Fp);
+      FpPath = Last->Path;
+      Fp = fopen(FpPath, "rb");
+    }
+  }
+  if (!Fp) {
+    perror(FpPath);
+    return -1;
+  }
+  const GPTYPE Local = gp - Last->GpStart;
+  const GPTYPE Left = Last->LocalEnd - Local + 1;
+  if ((GPTYPE)Length > Left)
+    Length = (INT)Left;
+  return ReadAt(Fp, Buffer, Length, (FOFF)Local);
+}
+
+
 FILEMAP::~FILEMAP()
 {
+  if (Fp)
+    fclose(Fp);
   delete [] Items;
 }
 

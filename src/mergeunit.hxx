@@ -50,68 +50,59 @@ Author:		Jim Fullton, MCNC/CNIDR
 #ifndef MERGEUNIT_HXX
 #define MERGEUNIT_HXX
 
+#include <vector>
 #include "defs.hxx"
+#include "largefile.hxx"
 #include "filemap.hxx"
 #include "idbobj.hxx"
 
-#define LIM 10000
-
-/// One index-merge participant: wraps a sorted run of GP/key entries
-/// read from disk (`list`/`Start`/`sistrings`/`Tag`, all owned,
-/// heap-allocated arrays) and hands them out smallest-first via
-/// Smallest()/Load() during an N-way merge. Non-copyable: no live call
-/// site ever copies one (see BUGFIX #1), so the copy constructor and
-/// operator= are both deleted.
+/// One part of an index during a merge: hands out the part's word
+/// positions in order, each with the text it is sorted by. Positions and
+/// texts are read in blocks of SetLoadLimit() entries.
+///
+/// Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md#srcmergeunithxx).
 class MERGEUNIT{
 
  public:
   MERGEUNIT();
-  // BUGFIX #1 (docs/BUG_CATALOG.md#srcmergeunithxx): MERGEUNIT owns
-  // four separate heap-allocated arrays with no user-declared copy
-  // constructor or operator= -- the compiler-generated ones
-  // shallow-copied all four, confirmed to cause real heap corruption on
-  // copy (an alloc-dealloc-mismatch fired even before the double-free
-  // could be observed directly -- see BUGFIX #2 below). No live call
-  // site ever copies a MERGEUNIT (only default/array construction), so
-  // it's made explicitly non-copyable rather than given deep-copy
-  // semantics.
   MERGEUNIT(const MERGEUNIT&) = delete;
   MERGEUNIT& operator=(const MERGEUNIT&) = delete;
-  GDT_BOOLEAN Smallest(STRING *small);
-  GDT_BOOLEAN Initialize(STRING& FileName,const PIDBOBJ DbParent,
-			 FILEMAP *map, INT IDValue); // true = success
-  GDT_BOOLEAN Empty();				     // true = no more entries
-  GPTYPE      GetGp(); // returns the GP
-  void        GetSistring (STRING *a);
-  GDT_BOOLEAN Flush(FILE *fout);
-  GDT_BOOLEAN Load();		// get more items
-  void        Write(FILE *fout);
-  GDT_BOOLEAN CacheLoad();	// Load Cache From Disk
-  void        SetLoadLimit(INT lim);
-  
-  ~MERGEUNIT();
-  
+
+  /// Memory used per entry, to choose a load limit by.
+  enum { EntrySize = sizeof(GPTYPE) + StringCompLength + 1 + sizeof(SIZE_T) };
+  void        SetLoadLimit(const SIZE_T NewLimit);
+
+  /// Starts at the beginning of FileName. This, Next() and CopyRest()
+  /// return false if a file could not be read or written; the reason has
+  /// been printed then.
+  GDT_BOOLEAN Initialize(const STRING& FileName, const PIDBOBJ DbParent,
+			 FILEMAP *NewMap);
+  /// True if there are no more entries.
+  GDT_BOOLEAN Empty() const {
+    return Position >= Gps.size() ? GDT_TRUE : GDT_FALSE;
+  }
+  /// The current entry, unless Empty().
+  GPTYPE      GetGp() const { return Gps[Position]; }
+  const CHR  *GetKey() const { return Keys[Position].Text; }
+  GDT_BOOLEAN Next();
+  /// Writes the current entry and all after it.
+  GDT_BOOLEAN CopyRest(FILE *Out);
+
 private:
-  GDT_BOOLEAN CacheEmpty();
-  GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, STRING *Buffer); 
+  struct KEY {
+    CHR Text[StringCompLength + 1];
+  };
+  GDT_BOOLEAN LoadGps();
+  GDT_BOOLEAN Load();
   PIDBOBJ     Parent;
-  FILE       *fp;			// file of GP's to read from
-  STRING      sistring;
-  GPTYPE      Gp;
   FILEMAP    *Map;
-  INT         CachePosition;
-  INT         LoadLim,ID,CacheWritten,FlushWritten,CacheFlush;
-  INT         ItemsToMerge,TotalLoaded;
-  
-  GPTYPE     *list;
-  GPTYPE     *Start;
-  
-  STRING     *sistrings;
-  // STRING *names;
-  CHR        *Tag;
+  STRING      FileName;
+  SIZE_T      Limit, Position;
+  FOFF        Offset;			// of the next block in the file
+  std::vector<GPTYPE> Gps;
+  std::vector<KEY>    Keys;
+  std::vector<SIZE_T> Order;
 };
-
-
 
 typedef MERGEUNIT *PMERGEUNIT;
 #endif

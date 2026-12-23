@@ -172,6 +172,12 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
   INT CacheSize=0;
   GPSIGNED CacheBase=0;
 
+  // Finding the term in a chunk takes about 50 steps. Each has to look up a
+  // document and its file name, which costs as much as 4 plain lookups. With
+  // many chunks it is quicker to read the table of documents first.
+  if (IndexNum > 1)
+    Parent->GetMainMdt()->ExpectLookups((SIZE_T)IndexNum * 50 * 4);
+
   // Search over each index chunk
   for(kk=1; kk<=IndexNum; kk++){
 
@@ -465,7 +471,14 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       }
       // Only now: this may read a table of all documents, for nothing if
       // the field does not exist.
-      Parent->GetMainMdt()->ExpectLookups(x);
+      // The chunks still to come will have about as many documents as the
+      // ones so far. Counting them in matters with many chunks: each may have
+      // too few to read the table for, and all together more than enough.
+      SIZE_T Expected = (SIZE_T)x;
+      if (kk > 1)
+	Expected += (SIZE_T)pirset->GetTotalEntries() * (SIZE_T)(IndexNum - kk)
+	  / (SIZE_T)(kk - 1);
+      Parent->GetMainMdt()->ExpectLookups(Expected);
     
       for (ip=0; ip<x; ip++) {
 	OK = 0;

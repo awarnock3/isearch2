@@ -315,3 +315,18 @@ TEST_CASE("RSET SaveTable/LoadTable round-trips every field through a file", "[r
 
 	remove(tmpl);
 }
+
+TEST_CASE("RSET keeps its entries in order while it grows", "[rset]") {
+	RSET Set;
+	for (int i = 0; i < 1000; i++) {
+		RESULT r;
+		r.SetRecordStart((GPTYPE)i);
+		Set.AddEntry(r);
+	}
+	REQUIRE(Set.GetTotalEntries() == 1000);
+	for (int i = 0; i < 1000; i++) {
+		RESULT r;
+		Set.GetEntry(i + 1, &r);
+		REQUIRE(r.GetRecordStart() == (GPTYPE)i);
+	}
+}

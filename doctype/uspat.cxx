@@ -184,15 +184,18 @@ USPAT::ParseFields(PRECORD NewRecord)
   GB *gb;
   gb = new GB(RecBuffer, ActualLength);
 
-  STRLIST FieldNames;
-  STRLIST Hierarchies;
-  FieldNames.Split(",", FIELD_NAMES);
-  Hierarchies.Split(",", HIERARCHIES);
+  // The same for every patent, so split them once.
+  static STRLIST FieldNames;
+  static STRLIST Hierarchies;
+  if (FieldNames.GetTotalEntries() == 0) {
+    FieldNames.Split(",", FIELD_NAMES);
+    Hierarchies.Split(",", HIERARCHIES);
+  }
   pdft = gb->BuildDft(Db, FieldNames, Hierarchies);
   /*
     COUT << "Document " << xx << " completed." << endl;
   */
-  NewRecord->SetDft(*pdft);
+  NewRecord->SwapDft(pdft);
   //COUT << "DFT set." << endl;
   delete pdft;
   delete gb;
