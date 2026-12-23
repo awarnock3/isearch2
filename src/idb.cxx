@@ -1439,15 +1439,36 @@ IDB::CleanupDb() {
     }
   }
   // Remove deleted GPs from index and field files, also collapsing GP space
+  //
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcidbhxx): only .inx was rewritten, and
+  // skipped if there was none. An index in several parts (.inx.1, .inx.2,
+  // ...) kept the old GPs, so words were found in the wrong document or not
+  // at all.
   INT FileNum;
   INT DfdtTotalEntries = MainDfdt->GetTotalEntries();
   DFD Dfd;
-  STRING S, Fn, TempFn;
+  STRING S, Fn, TempFn, IndexFn;
+  ComposeDbFn(&IndexFn, DbExtIndex);
+  INT Parts = 0;
+  for (;;) {
+    Fn = IndexFn;
+    Fn += ".";
+    Fn += STRING(Parts + 1);
+    if (!IsFile(Fn))
+      break;
+    Parts++;
+  }
   ComposeDbFn(&TempFn, DbExtTemp);
   PFILE Fpo, Fpn;
-  for (FileNum=0; FileNum<=DfdtTotalEntries; FileNum++) {
-    if (FileNum == 0) {
-      ComposeDbFn(&Fn, DbExtIndex);
+  MainMdt->ExpectLookups(MdtTotalEntries);
+  // The parts have the numbers from -Parts to -1.
+  for (FileNum=-Parts; FileNum<=DfdtTotalEntries; FileNum++) {
+    if (FileNum < 0) {
+      Fn = IndexFn;
+      Fn += ".";
+      Fn += STRING(-FileNum);
+    } else if (FileNum == 0) {
+      Fn = IndexFn;
     } else {
       MainDfdt->GetEntry(FileNum, &Dfd);
       Dfd.GetFieldName(&S);
@@ -1468,10 +1489,9 @@ IDB::CleanupDb() {
     //should I bail if this doesnt work? -jem.
     GPTYPE Gp;
     while (GpFread(&Gp, 1, sizeof(GPTYPE), Fpo)) {
-      x = MainMdt->LookupByGp(Gp);
-      MainMdt->GetEntry(x, &Mdtrec);
-      if (Mdtrec.GetDeleted() == GDT_FALSE) {
-	Gp -= GpList[x-1];
+      MDTSPAN Span;
+      if (MainMdt->GetSpan(Gp, &Span) != 0 && Span.Deleted == GDT_FALSE) {
+	Gp -= GpList[Span.Index-1];
 	GpFwrite(&Gp, 1, sizeof(GPTYPE), Fpn);
       }
     }
