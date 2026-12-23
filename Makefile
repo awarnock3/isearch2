@@ -373,15 +373,17 @@ tests: $(TEST_OBJS)
 	@mkdir -p tests/reports
 	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) -o tests/run_tests
 	@REPORT=tests/reports/report-$$(date +%Y%m%d-%H%M%S).txt; \
-	tests/run_tests | tee $$REPORT; \
-	echo "Report saved to $$REPORT"
+	tests/run_tests >$$REPORT; STATUS=$$?; cat $$REPORT; \
+	echo "Report saved to $$REPORT"; \
+	[ $$STATUS -eq 0 ] || { echo "TESTS FAILED (exit status $$STATUS)"; exit 1; }
 
 tests-asan: $(TEST_OBJS_ASAN)
 	@mkdir -p tests/reports
 	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) -o tests/run_tests-asan
 	@REPORT=tests/reports/report-asan-$$(date +%Y%m%d-%H%M%S).txt; \
-	tests/run_tests-asan | tee $$REPORT; \
-	echo "Report saved to $$REPORT"
+	tests/run_tests-asan >$$REPORT; STATUS=$$?; cat $$REPORT; \
+	echo "Report saved to $$REPORT"; \
+	[ $$STATUS -eq 0 ] || { echo "TESTS FAILED (exit status $$STATUS)"; exit 1; }
 
 -include $(wildcard $(patsubst %.o,%.d,$(filter %.o,$(TEST_OBJS) $(TEST_OBJS_ASAN))) $(patsubst %.o.asan,%.o.d,$(filter %.o.asan,$(TEST_OBJS_ASAN))))
 

@@ -10547,6 +10547,15 @@ this `/sync-upstream` — every file reopened or newly added by the
    being complete. Trees built before this change have no `.d` files, so
    run `make clean` once after updating.
 
+6. **`make tests` succeeds when the tests fail** -- the recipe piped the
+   test program into `tee`, and the shell reports the status of `tee`, not
+   of the tests. The same went for `make tests-asan`. A failed check, a
+   crash or a memory leak could only be noticed by reading the output.
+   Confirmed with a branch whose tests stopped partway through, without a
+   summary: `make tests` returned 0. Fixed by keeping the test program's
+   own exit status: both targets now end with `TESTS FAILED` and an error.
+   The output is shown when the tests end, no longer line by line.
+
 Checked on Linux with GNU make: `make clean` before `./configure`; a
 `make -j3` build from clean; `make install` with no `Isearch-tui/`; a
 second `make`, which compiles nothing; a touched `mdtsqlite.hxx`, which
