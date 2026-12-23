@@ -94,6 +94,8 @@ public:
 
   // Needed by SAPI
   INT         GetTotalRecords() const;
+  // TRUE if a word also finds its other forms in all of the databases.
+  GDT_BOOLEAN GetStemming() const;
   void        GetGlobalDocType(STRING *StringBuffer) const;
   void        GetDfdt(DFDT *DfdtBuffer) const;
   void        GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const;

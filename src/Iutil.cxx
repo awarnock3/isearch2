@@ -500,6 +500,8 @@ main(int argc, char** argv) {
     printf("Accented letters: %s\n", pdb->GetDiacritics()
 	   ? "different from those without accents"
 	   : "the same as those without accents");
+    printf("Other forms of a word: %s\n", pdb->GetStemming()
+	   ? "found too, unless the word is in quotes" : "not found");
     y = pdb->GetTotalRecords();
     printf("Total number of documents: %i\n", y);
     z = 0;

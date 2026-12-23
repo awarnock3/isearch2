@@ -55,7 +55,8 @@ RANLIB_TEST = [ -f /usr/bin/ranlib -o -f /bin/ranlib ]
 OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
         opstack.o squery.o fprec.o fpt.o strlist.o dtreg.o idb.o \
         string.o common.o result.o rset.o iresult.o irset.o record.o \
-        reclist.o mdt.o mdtsqlite.o mdtconvert.o sqlite3.o mdtrec.o index.o ftsindex.o attr.o attrlist.o dfd.o \
+        reclist.o mdt.o mdtsqlite.o mdtconvert.o sqlite3.o mdtrec.o index.o ftsindex.o stem.o stemfts.o \
+        snowball.o snowball_api.o snowball_de.o snowball_en.o snowball_fr.o snowball_it.o attr.o attrlist.o dfd.o \
         dfdt.o dft.o df.o fc.o fct.o tokengen.o strstack.o \
         infix2rpn.o glist.o gstack.o rcache.o merge.o multiterm.o \
         nfield.o nlist.o intfield.o intlist.o mergeunit.o vidb.o \
@@ -195,8 +196,29 @@ reclist.o:$(H) reclist.cxx
 mdt.o:$(H) mdt.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdt.cxx
 
-ftsindex.o:$(H) ftsindex.hxx ftsindex.cxx
+ftsindex.o:$(H) ftsindex.hxx stemfts.hxx ftsindex.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c ftsindex.cxx
+
+stem.o:stem.hxx stem.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c stem.cxx
+
+stemfts.o:stem.hxx stemfts.hxx stemfts.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c stemfts.cxx
+
+# The Snowball stemmers (BSD licence), compiled as C.
+SNOWBALL=../vendor/snowball
+snowball.o:$(SNOWBALL)/runtime/snowball_runtime.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/runtime/snowball_runtime.c
+snowball_api.o:$(SNOWBALL)/runtime/api.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/runtime/api.c
+snowball_de.o:$(SNOWBALL)/src_c/stem_UTF_8_german.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/src_c/stem_UTF_8_german.c
+snowball_en.o:$(SNOWBALL)/src_c/stem_UTF_8_english.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/src_c/stem_UTF_8_english.c
+snowball_fr.o:$(SNOWBALL)/src_c/stem_UTF_8_french.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/src_c/stem_UTF_8_french.c
+snowball_it.o:$(SNOWBALL)/src_c/stem_UTF_8_italian.c
+	cc -O2 -w -o $@ -c $(SNOWBALL)/src_c/stem_UTF_8_italian.c
 
 mdtsqlite.o:$(H) mdtsqlite.hxx mdtsqlite.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c mdtsqlite.cxx

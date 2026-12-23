@@ -22,7 +22,7 @@ bare string:
 ```json
 {
   "databases": [
-    { "name": "XMLtest", "doctype": "SGMLNORM", "total_records": 5, "fields": ["TITLE", "BODY"] },
+    { "name": "XMLtest", "doctype": "SGMLNORM", "total_records": 5, "fields": ["TITLE", "BODY"], "operators": ["or", "and", "andnot"], "stemming": false },
     { "name": "broken" }
   ]
 }
@@ -30,7 +30,9 @@ bare string:
 
 `doctype` reflects the database's configured global Isearch document type
 (`IDB`/`VIDB::GetGlobalDocType`), `total_records` is the number of records,
-and `fields` has the names of the fields that can be searched. A database that
+`fields` has the names of the fields that can be searched, `operators` those of
+boolean searches, and `stemming` says whether a word also finds its other forms
+(`Iindex -stem`). A database that
 is empty or cannot be opened has only a `name`.
 
 AI agents can use the API through the

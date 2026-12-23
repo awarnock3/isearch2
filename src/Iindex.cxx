@@ -415,7 +415,7 @@ IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
     "-r", "-V", "-debug", "-erase", "-syn", "-engine",
-    "-diacritics", "-language", "-h", "--help", NULL
+    "-diacritics", "-stem", "-language", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -439,6 +439,8 @@ PrintUsage() {
     fprintf(stderr,"        # isearch (default) or fts5, which has NEAR.\n");
     fprintf(stderr,"-diacritics  # With -engine fts5: letters with and without accents are\n");
     fprintf(stderr,"        # different. By default a word is found with or without them.\n");
+    fprintf(stderr,"-stem   # With -engine fts5: a word also finds its other forms, such as act\n");
+    fprintf(stderr,"        # and acts, by the rules of -language. Not for rm.\n");
     fprintf(stderr,"-language (X)  # The language of the documents: de, en (default), fr,\n");
     fprintf(stderr,"        # it or rm, or several, such as de,fr. Searches ignore its most\n");
     fprintf(stderr,"        # common words.\n");
@@ -522,6 +524,7 @@ main(int argc, char** argv) {
   STRING SynonymFileName;
   STRING Engine, Language;
   GDT_BOOLEAN Diacritics=GDT_FALSE;
+  GDT_BOOLEAN Stemming=GDT_FALSE;
   GDT_BOOLEAN Synonyms=GDT_FALSE;
 	
   while (x < argc) {
@@ -652,6 +655,10 @@ main(int argc, char** argv) {
       }
       if (Flag.Equals("-diacritics")) {
 	Diacritics = GDT_TRUE;
+	LastUsed = x;
+      }
+      if (Flag.Equals("-stem")) {
+	Stemming = GDT_TRUE;
 	LastUsed = x;
       }
       if (Flag.Equals("-language")) {
@@ -852,6 +859,15 @@ main(int argc, char** argv) {
 	    "without accents are always different.\n", EngineFts5, EngineIsearch);
     RETURN_ERROR;
   }
+  if (Stemming && !AppendDb && !Engine.Equals(EngineFts5)) {
+    fprintf(stderr,"ERROR: -stem needs -engine %s. With -engine %s, a word never finds its\n"
+	    "other forms.\n", EngineFts5, EngineIsearch);
+    RETURN_ERROR;
+  }
+  if (Stemming && Language.Equals("rm")) {
+    fprintf(stderr,"ERROR: There is no -stem for Romansh.\n");
+    RETURN_ERROR;
+  }
 
   //	RECLIST reclist;
   //	RECORD record;
@@ -951,10 +967,11 @@ main(int argc, char** argv) {
 
   if (!AppendDb) {
     pdb->KillAll();
-    if (Engine.GetLength() > 0)
-      pdb->SetEngine(Engine, Diacritics);
+    // The language first, because -stem depends on it
     if (Language.GetLength() > 0)
       pdb->SetLanguage(Language);
+    if (Engine.GetLength() > 0)
+      pdb->SetEngine(Engine, Diacritics, Stemming);
   } else {
     STRING OldEngine;
     pdb->GetEngine(&OldEngine);
@@ -974,6 +991,12 @@ main(int argc, char** argv) {
     }
     if (Diacritics && !pdb->GetDiacritics()) {
       fprintf(stderr,"ERROR: The database was made without -diacritics. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n");
+      delete pdb;
+      RETURN_ERROR;
+    }
+    if (Stemming && !pdb->GetStemming()) {
+      fprintf(stderr,"ERROR: The database was made without -stem. That can only be changed\n"
 	      "by indexing all documents again, without -a.\n");
       delete pdb;
       RETURN_ERROR;

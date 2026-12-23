@@ -214,7 +214,8 @@ curl -s http://localhost/api/v1/databases
       "doctype": "SGMLNORM",
       "total_records": 5,
       "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"],
-      "operators": ["or", "and", "andnot"]
+      "operators": ["or", "and", "andnot"],
+      "stemming": false
     }
   ]
 }
@@ -227,6 +228,7 @@ curl -s http://localhost/api/v1/databases
 | `databases[].total_records` | integer          | Number of records                                                 |
 | `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
 | `databases[].operators`     | array of strings | The operators it has: `near` only if it was made with `Iindex -engine fts5` |
+| `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 
 A database that is empty or cannot be opened has only a `name`.
 

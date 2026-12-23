@@ -138,6 +138,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(entry['total_records'], 14)
         self.assertIn('TITLE', entry['fields'])
         self.assertEqual(entry['operators'], ['or', 'and', 'andnot'])
+        self.assertIs(entry['stemming'], False)
 
     def test_search(self):
         def search(query, **more):
