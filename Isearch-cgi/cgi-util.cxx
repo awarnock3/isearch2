@@ -51,9 +51,24 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 #include <string.h>
 #include <ctype.h>
 #include <limits>
+#include <sstream>
 #include "cgi-util.hxx"
 
 using namespace std;
+
+std::string ReadRequestBody()
+{
+  std::string body;
+  const CHR *length = getenv("CONTENT_LENGTH");
+  const bool limited = (length != nullptr && length[0] != '\0');
+  // strtoll() gives 0 for text that is not a number: no body is read.
+  long long left = limited ? strtoll(length, nullptr, 10) : 0;
+  CHR c;
+  while ((!limited || left-- > 0) && cin.get(c)) {
+    body.push_back(c);
+  }
+  return body;
+}
 
 /*
 # Class: CGIAPP
@@ -62,18 +77,16 @@ using namespace std;
 */
 
 void CGIAPP::GetInput() {
-  INT ContentLen=0, x, y, z, len, nn;
+  INT x, y, z, len, nn;
   CHR temp1[256], temp2[256], temp3[256];
   CHR EmptyQuery[1] = "";
-  CHR *meth, *p, *query=nullptr;
+  CHR *meth, *query=nullptr;
 
   if ((meth = (char *)getenv("REQUEST_METHOD"))==nullptr) {
     cout << "Unable to get request_method" << endl;
     exit(1);
   }
   if (!strcmp(meth,"POST")) {
-    if ((p=(char *)getenv("CONTENT_LENGTH")))
-      ContentLen = atoi(p);
     Method=POST;
   } else {
     if (!strcmp(meth,"GET")) {
@@ -104,7 +117,16 @@ void CGIAPP::GetInput() {
   // Build the list of cgi entries
   if (Method==POST) {
     entry_count=0;
-    for (x = 0; ContentLen>0; x++) {
+    // BUGFIX #4: the fields were read straight from cin, up to the next
+    // '&'. No '&' follows the last field, so that read went on past
+    // CONTENT_LENGTH until the web server closed the pipe, which it need
+    // not do (RFC 3875, section 4.2): the program and the browser then
+    // waited for each other. Read exactly the body first, then split it.
+    // See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
+    const CHR *length = getenv("CONTENT_LENGTH");
+    std::istringstream body(length != nullptr && length[0] != '\0'
+                            ? ReadRequestBody() : std::string());
+    for (x = 0; body.peek() != EOF; x++) {
       if (x >= CGI_MAXENTRIES) {
         break;
       }
@@ -122,16 +144,16 @@ void CGIAPP::GetInput() {
       // real '&' is discarded here to keep the parser aligned with the
       // stream instead of misreading the leftover bytes as the next
       // field. See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
-      cin.getline(temp1,sizeof(temp1),'&');
-      if (cin.fail()) {
-        if (cin.eof())
+      body.getline(temp1,sizeof(temp1),'&');
+      // An empty field ("a=1&&b=2") sets no error flag here.
+      if (body.fail()) {
+        if (body.eof())
           break;
-        cin.clear();
-        cin.ignore(std::numeric_limits<std::streamsize>::max(), '&');
+        body.clear();
+        body.ignore(std::numeric_limits<std::streamsize>::max(), '&');
       }
       entry_count++;
       len=strlen(temp1);
-      ContentLen=ContentLen-(len+1);
       for (y=0;temp1[y]!='=' && y<len;y++) {
         temp2[y]=temp1[y];
       }
@@ -162,8 +184,6 @@ void CGIAPP::GetInput() {
     entry_count=0;
     y=0;
     z=0;
-    plustospace(query);
-    unescape_url(query);
     len=strlen(query);
     for (x=0;y<len;x++) {
       if (x >= CGI_MAXENTRIES) {
@@ -200,6 +220,15 @@ void CGIAPP::GetInput() {
       }
       y++;
       temp2[z]='\0';
+      // BUGFIX #5: the whole query string used to be decoded before it was
+      // split, so an encoded '&' or '=' inside a value was taken for a
+      // separator: "term=AT%26T" searched for "AT". Split first, then
+      // decode each part, as the POST branch does. See
+      // docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
+      plustospace(temp1);
+      unescape_url(temp1);
+      plustospace(temp2);
+      unescape_url(temp2);
       z = 0;  // dtw patch for GET ?
       if (temp2[0]=='\0') {
         name[x]=new CHR[1];

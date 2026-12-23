@@ -187,3 +187,19 @@ TEST_CASE("ExecuteFetch falls back to '.' when ApiConfig.db_path is empty", "[ap
 	remove("./isearch2_test_api_fetch_definitely_does_not_exist.mdt");
 	remove(".isearch2_test_api_fetch_definitely_does_not_exist.mdt");
 }
+
+TEST_CASE("ParseFetchRequest takes the database from the path for POST too", "[api_fetch]") {
+	setenv("REQUEST_METHOD", "POST", 1);
+	setenv("ISEARCH_API_DB_FROM_PATH", "pathdb", 1);
+	ApiFetchRequest req;
+	STRING error_detail;
+	REQUIRE(ParseFetchRequest(nullptr, "POST", "{\"record_key\":\"10\"}", req, error_detail));
+	REQUIRE(req.database == "pathdb");
+	REQUIRE(req.record_key == "10");
+
+	// A database in the body is used if there is one, as in /search.
+	REQUIRE(ParseFetchRequest(nullptr, "POST", "{\"database\":\"bodydb\",\"record_key\":\"10\"}",
+	                          req, error_detail));
+	REQUIRE(req.database == "bodydb");
+	unsetenv("ISEARCH_API_DB_FROM_PATH");
+}

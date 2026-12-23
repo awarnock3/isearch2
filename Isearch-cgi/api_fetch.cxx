@@ -39,16 +39,6 @@ static STRING GetParam(CGIAPP* cgi, const CHR* name)
   return (raw != nullptr) ? raw : "";
 }
 
-static std::string ReadStdinBody()
-{
-  std::string body;
-  int c;
-  while ((c = fgetc(stdin)) != EOF) {
-    body.push_back((char)c);
-  }
-  return body;
-}
-
 static STRING GetJsonField(const CHR* body, const CHR* field)
 {
   if (body == nullptr || field == nullptr) {
@@ -181,7 +171,7 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
   if (is_post) {
     std::string stdin_body;
     if (body == nullptr) {
-      stdin_body = ReadStdinBody();
+      stdin_body = ReadRequestBody();
       body = stdin_body.c_str();
     }
     if (body == nullptr || body[0] == '\0') {
@@ -189,6 +179,11 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
       return false;
     }
     out.database      = GetJsonField(body, "database");
+    // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+    // the database named in the path was ignored for POST.
+    if (out.database.GetLength() == 0) {
+      out.database = GetParam(nullptr, "database");
+    }
     out.record_key    = GetJsonField(body, "record_key");
     out.element_set   = GetJsonField(body, "element_set");
     out.record_syntax = GetJsonField(body, "record_syntax");
@@ -234,6 +229,14 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
                  ApiFetchResult& result, STRING& error_detail)
 {
   result = ApiFetchResult();
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+  // only /search checked the allow list, so records could be fetched from
+  // any database.
+  if (!cfg.Allows(req.database)) {
+    error_detail = "Requested database is not available.";
+    return 404;
+  }
 
   STRING db_path = cfg.db_path;
   if (db_path.GetLength() == 0) {

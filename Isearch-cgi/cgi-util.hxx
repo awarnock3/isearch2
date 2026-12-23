@@ -54,6 +54,7 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 #include <stdio.h>
 #include <stdlib.h>
 #include <iostream>
+#include <string>
 
 #define CGI_MAXENTRIES 100
 #define POST 0
@@ -63,8 +64,8 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 // picked via REQUEST_METHOD) into up to CGI_MAXENTRIES name/value
 // pairs at construction time, decoding %XX escapes and '+'-as-space
 // along the way. See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx for
-// three confirmed, externally-reachable crashes fixed in GetInput()
-// this turn (a client fully controls REQUEST_METHOD, CONTENT_LENGTH,
+// the confirmed, externally-reachable faults fixed in GetInput()
+// (a client fully controls REQUEST_METHOD, CONTENT_LENGTH,
 // QUERY_STRING, and the POST body).
 class CGIAPP {
   PCHR name[CGI_MAXENTRIES];
@@ -87,6 +88,10 @@ public:
   ~CGIAPP();
 
 };
+
+// Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives
+// a length, otherwise everything up to end of file.
+std::string ReadRequestBody();
 
 void plustospace(PCHR p);
 void unescape_url(PCHR p);

@@ -7,7 +7,7 @@
 # Exercises the four CLI binaries (Iindex, Isearch, Iget, Iutil) against
 # freshly-built indexes of the SGML, HTML, and Markdown documents under
 # testdocs/, and exercises the HTTP JSON API (Isearch-cgi/isrch_api) with
-# curl by running it as a CGI script under Python's built-in CGI HTTP
+# curl by running it as a CGI script under a small Python CGI HTTP
 # server.
 #
 # Usage:
@@ -294,7 +294,7 @@ out=$("$IUTIL" -d "$GT_DB" -gt0 2>&1)
 assert_exit_zero "$?" "Iutil -gt0 (clear global document type)"
 
 # ---------------------------------------------------------------------------
-# HTTP API: start isrch_api under Python's CGI HTTP server and drive it
+# HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it
 # with curl.
 # ---------------------------------------------------------------------------
 
@@ -310,7 +310,7 @@ exec "$CGI_BIN/isrch_api" "$DB_DIR"
 EOF
 chmod +x "$CGI_BIN/isrch_api" "$CGI_BIN/isearch_api"
 
-( cd "$CGI_ROOT" && exec python3 -m http.server --cgi "$API_PORT" ) \
+python3 "$ROOT_DIR/tests/Isearch-cgi/cgi_server.py" "$API_PORT" "$CGI_BIN/isearch_api" \
   > "$WORK_DIR/api_server.log" 2>&1 &
 API_PID=$!
 
@@ -370,7 +370,7 @@ else
   fail "POST /api/v1/search (JSON body) did not return the expected record: $out"
 fi
 
-POST_MULTI="{\"database\":\"HTMLtest\",\"terms\":[\"tutorial\",\"guide\"],\"operator\":\"or\"}"
+POST_MULTI="{\"database\":\"HTMLtest\",\"terms\":[{\"term\":\"tutorial\"},{\"term\":\"guide\"}],\"operator\":\"or\"}"
 out=$(curl_api -sS --max-time "$CURL_TIMEOUT" -X POST "$API_BASE/api/v1/search" \
   -H 'Content-Type: application/json' \
   -d "$POST_MULTI" 2>&1)
@@ -400,17 +400,31 @@ else
   fail "GET /api/v1/search should return 404 for unknown database, got $status"
 fi
 
-out=$(curl_api -sS "$API_BASE/api/v1/HTMLtest/fetch?id=10")
-assert_contains "$out" '"status"' "GET /api/v1/{database}/fetch returns a JSON response"
+KEY=$("$IUTIL" -d "$HTML_DB" -v 2>/dev/null | sed -n 's/.*\[\([^]]*\)\].*IsearchTutorial.html.*/\1/p' | head -n 1)
+out=$(curl_api -sS "$API_BASE/api/v1/HTMLtest/fetch?record_key=$KEY")
+assert_contains "$out" 'IsearchTutorial.html' "GET /api/v1/{database}/fetch returns the record"
 
 out=$(curl_api -sS -X POST "$API_BASE/api/v1/HTMLtest/fetch" \
   -H 'Content-Type: application/json' \
-  -d '{"id":"10"}' 2>&1)
-if printf '%s' "$out" | grep -Eq 'timed out|Operation timed out|curl: \(28\)'; then
-  fail "POST /api/v1/{database}/fetch timed out after ${CURL_TIMEOUT}s"
+  -d "{\"record_key\":\"$KEY\"}" 2>&1)
+assert_contains "$out" 'IsearchTutorial.html' "POST /api/v1/{database}/fetch returns the record"
+
+# GT_DB is not on the allow list, so nothing may give access to it.
+out=$(curl_api -sS "$API_BASE/api/v1/databases")
+if printf '%s' "$out" | grep -q HTMLgttest; then
+  fail "GET /api/v1/databases lists a database that is not on the allow list"
 else
-  pass "POST /api/v1/{database}/fetch (bounded request does not hang)"
+  pass "GET /api/v1/databases leaves out a database that is not on the allow list"
 fi
+for url in "search?database=HTMLgttest&q=isearch" "HTMLgttest/fetch?record_key=$KEY" \
+           "search?database=../HTMLtest&q=tutorial"; do
+  status=$(curl_api -sS -o /dev/null -w '%{http_code}' "$API_BASE/api/v1/$url")
+  if [ "$status" = "404" ]; then
+    pass "GET /api/v1/$url is refused (404)"
+  else
+    fail "GET /api/v1/$url should be refused with 404, got $status"
+  fi
+done
 
 # ---------------------------------------------------------------------------
 # Summary

@@ -18,6 +18,11 @@ struct ApiConfig {
   STRLIST allow_list;
 
   ApiConfig();
+
+  // Whether the API may use this database: true for any if there is no
+  // allow list. Case is ignored. A name with a ".." in its path never may:
+  // it would lead outside ISEARCH_DB_PATH.
+  bool Allows(const STRING& database) const;
 };
 
 ApiConfig LoadApiConfig();

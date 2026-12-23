@@ -205,13 +205,21 @@ curl -s http://localhost/api/v1/databases
 
 ```json
 {
-  "databases": ["XMLtest", "MDtest", "FullCollection"]
+  "databases": [
+    { "name": "FullCollection" },
+    { "name": "MDtest", "doctype": "MARKDOWN" },
+    { "name": "XMLtest", "doctype": "SGMLNORM" }
+  ]
 }
 ```
 
-| Field       | Type             | Description                                        |
-| ----------- | ---------------- | -------------------------------------------------- |
-| `databases` | array of strings | List of database root names available for querying |
+| Field                 | Type   | Description                                                 |
+| --------------------- | ------ | ----------------------------------------------------------- |
+| `databases[].name`    | string | Database name, for the `database` parameter                 |
+| `databases[].doctype` | string | The database's global document type; left out if it has none |
+
+If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
+are returned, and only those can be searched or fetched from.
 
 ---
 

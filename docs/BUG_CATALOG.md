@@ -4103,8 +4103,30 @@ just a crafted key or a rare edge case.
    CGIAPP::GetInput`. Fixed by pointing `query` at a local mutable
    buffer (`CHR EmptyQuery[1] = "";`) instead of a literal. `BUGFIX #3`
    in source.
+4. **POST: the program could hang on the last field** — the fields were
+   read straight from `cin` up to the next `&`. No `&` follows the last
+   field, so that read went on past `CONTENT_LENGTH` until the web server
+   closed the pipe. A server need not do that (RFC 3875, section 4.2), and
+   then the program and the browser waited for each other. Reproduced by
+   sending `a=1&b=hello+world` and holding stdin open for 5 seconds: the
+   program took 5 seconds. This affected the older web forms
+   (`isrch_srch`, `isrch_html`); the JSON API had the same fault in its
+   own code. Fixed by reading exactly `CONTENT_LENGTH` bytes first, with
+   `ReadRequestBody()`, which the JSON API now shares. `BUGFIX #4` in
+   source.
+5. **GET: an encoded `&` or `=` broke the query** — the whole query
+   string was decoded before it was split into fields, so an encoded
+   separator inside a value was taken for a real one. Reproduced with
+   `term=AT%26T`, which searched for `AT`; the same form sent by POST
+   was right. Fixed by splitting first and decoding each part afterwards.
+   `BUGFIX #5` in source.
 
-All three are covered by dedicated regression tests in
+The tests had a related fault. `test_cgi-util.cxx` left `CONTENT_LENGTH`
+set, and Catch2 runs the tests in random order, so a later POST test in
+another file waited for that many bytes from the real stdin. `make tests`
+could therefore hang at a terminal. The test helper now clears the variable.
+
+All five are covered by dedicated regression tests in
 `tests/Isearch-cgi/test_cgi-util.cxx`; `make tests-asan` is what
 actually re-verifies each one, the same as the standalone repros used
 to confirm them before fixing.
@@ -9809,6 +9831,19 @@ up from 745/2850, the 16-assertion increase being this new file's own
 coverage). `make isearch-cgi` also confirmed to still build clean
 (`api_config.cxx` links into `isrch_api`).
 
+**Added 2026-12-23:**
+
+3. **A database name with `..` in it reached outside `ISEARCH_DB_PATH`** --
+   the name in a request was joined to the path as it was. Confirmed with
+   the real `isrch_api`: `database=../db/PRIVATE` was searched and its
+   records returned. It only opens Isearch databases, and only where there
+   was no allow list for `/search` (`/fetch` had no such check at all, see
+   [`Isearch-cgi/api_fetch.hxx`](#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx)),
+   but an API should not leave the directory it was given. The allow-list
+   check moved here from `isrch_api.cxx` as `ApiConfig::Allows()`, which
+   all three endpoints now use, and it refuses any name with a `..`
+   component. A subdirectory (`sub/db`) still works. `BUGFIX #3` in source.
+
 ## Isearch-cgi/api_response.hxx, Isearch-cgi/api_response.cxx
 
 **Processed together**, same pairing convention as
@@ -10023,6 +10058,21 @@ default-construction test. `make tests`/`make tests-asan`: 817 test
 cases, 3042 assertions, clean (up from 808/3006). `make isearch-cgi`:
 clean.
 
+**Added 2026-12-23:**
+
+4. **POST requests never finished on some web servers** -- the body was
+   read until end of file, ignoring `CONTENT_LENGTH`. The CGI standard
+   (RFC 3875, section 4.2) says a server need not signal the end of the
+   body, and a program must not read past the length it was given. With a
+   server that leaves stdin open, `isrch_api` waited for more until the
+   client gave up. Confirmed by three of the POST checks in
+   `integration_tests.sh` timing out after 10 seconds, and by a request
+   whose stdin was held open for 6 seconds: the answer took 6 seconds.
+   Fixed by reading `CONTENT_LENGTH` bytes when it is set. Without it, the
+   body is still read to end of file, which `Isearch-cgi/test_api.sh`
+   relies on. `api_fetch.cxx` had its own copy of the function; both now
+   use `ReadRequestBody()`, in `cgi-util.cxx`. `BUGFIX #4` in source.
+
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -10120,6 +10170,20 @@ precedent as `tests/Isearch-cgi/test_api_search.cxx`. `make tests`/
 817/3042); confirmed stable across 3 runs under `--order rand` given
 this session's earlier discovery of `CGIAPP`'s `REQUEST_METHOD`
 ordering fragility. `make isearch-cgi`/`make smoke-test`: clean.
+
+**Added 2026-12-23:**
+
+1. **`/databases` did not list new databases** -- it looked for files
+   ending in `.mdt`, but a database now has a SQLite document table,
+   `.mdb`, unless it was made with the old format. Confirmed by the "GET
+   /api/v1/databases" check in `integration_tests.sh`, which got an empty
+   list from a directory with three databases in it. Fixed by accepting
+   either; a database that has both files is listed once. The list is now
+   sorted (it was in whatever order the directory gave) and leaves out
+   databases that are not on `ISEARCH_API_ALLOWLIST`, as
+   `API-User-Guide.md` says ("available for searching"). That guide also
+   showed the old shape of the answer, without `doctype`; corrected.
+   `BUGFIX #1` in source.
 
 ## Isearch-cgi/api_search.hxx, Isearch-cgi/api_search.cxx
 
@@ -10489,3 +10553,30 @@ This was the last `pending` row in `docs/PROCESSING_STATUS.md` after
 this `/sync-upstream` — every file reopened or newly added by the
 2026-08-16 merge has now been reprocessed.
 
+**Added 2026-12-23:**
+
+2. **The POST example in the user guide did not work** --
+   `POST /api/v1/{database}/fetch` answered "Missing required parameter:
+   database" unless the database was repeated in the body, because only
+   GET looked at the path. Confirmed with the guide's own example. Fixed
+   by using the one in the path if the body has none, as `/search` does.
+   `BUGFIX #2` in source.
+3. **`/fetch` ignored the allow list** (the most serious of these) --
+   `ISEARCH_API_ALLOWLIST` was checked for `/search` only. Confirmed with
+   the real `isrch_api`: with the list set to `OPEN`, a search of
+   `PRIVATE` was refused with 404, but `/api/v1/PRIVATE/fetch?record_key=10`
+   returned the record in full. Record keys are small numbers by default,
+   so they are easy to guess. Fixed by checking the list in
+   `ExecuteFetch()`; the answer is the same 404 as for a search. **A server
+   that relied on the list to keep a database private should be updated.**
+   `BUGFIX #3` in source.
+
+The six failing checks in `integration_tests.sh` led to these. Two of the
+six were the test's own fault: it ran the API under Python's built-in CGI
+server, which answers 200 whatever the program says, so the checks for 404
+and 415 could not pass. It now uses `tests/Isearch-cgi/cgi_server.py`, which
+passes the status on, and leaves stdin open as real servers may. The two
+`/fetch` checks used a parameter that does not exist (`id`) and accepted any
+answer; they now check that the record comes back.
+The POST check with several terms sent plain strings, where the user guide
+asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
