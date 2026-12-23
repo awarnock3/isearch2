@@ -39,7 +39,7 @@ CGIBIN_PATH=/usr/local/etc/httpd/cgi-bin
 # Thats all!  Type 'make'
 #
 LDFLAGS=
-INC=-I$(ISEARCH_DIR)/src -I$(ISEARCH_DIR)/doctype
+INC=-I$(ISEARCH_DIR)/src -I$(ISEARCH_DIR)/doctype -MMD -MP
 LIB=-lIsearch -lm
 OBJ=cgi-util.o config.o
 H=config.hxx
@@ -93,11 +93,11 @@ isrch_srch:isrch_srch.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_srch.o $(OBJ) \
 		-L$(LIB_DIR) $(LIB)
 
-isrch_fetch:isrch_fetch.o $(H) $(OBJ)
+isrch_fetch:isrch_fetch.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_fetch.o $(OBJ) \
 		-L$(LIB_DIR) $(LIB)
 
-isrch_html:isrch_html.o $(H) $(OBJ)
+isrch_html:isrch_html.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_html.o $(OBJ) \
 		-L$(LIB_DIR) $(LIB)
 
@@ -105,7 +105,7 @@ isrch_api:isrch_api.o api_config.o api_response.o api_request.o api_search.o api
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_api.o api_config.o api_response.o api_request.o api_search.o api_fetch.o api_endpoints.o cgi-util.o config.o \
 		-L$(LIB_DIR) $(LIB)
 
-search_form:search_form.o $(H) $(OBJ) # $(LIB_DIR)/$(ISEARCH_LIB)
+search_form:search_form.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ search_form.o $(OBJ) \
 		-L$(LIB_DIR) $(LIB)
 
@@ -127,7 +127,7 @@ srcdist:
 		cd ..;tar cvf $(DIST).tar $(DIST);gzip $(DIST).tar
 
 clean:
-	rm -f *.o *~ isrch_srch isrch_fetch isrch_html isrch_api search_form \
+	rm -f *.o *.d *~ isrch_srch isrch_fetch isrch_html isrch_api search_form \
 		isearch ifetch ihtml isearch_api *.html
 
 realclean: clean
@@ -138,3 +138,5 @@ install:
 	@echo "Run the Configure script in the Isearch-cgi subdirectory"
 	@echo "to generate the CGI scripts."
 	@echo ""
+
+-include $(wildcard *.d)

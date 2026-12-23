@@ -10489,3 +10489,68 @@ This was the last `pending` row in `docs/PROCESSING_STATUS.md` after
 this `/sync-upstream` — every file reopened or newly added by the
 2026-08-16 merge has now been reprocessed.
 
+## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
+
+1. **`make clean` calls itself without end when `Isearch-tui/` is not
+   there** -- the top-level `clean`, `realclean`, `distclean` and
+   `install` targets used `cd $(TUI_DIR); make clean`. isearch-tui has
+   its own repository and is not part of this one, so in an ordinary
+   checkout the `cd` fails, the `;` carries on regardless, and `make
+   clean` runs again in the *same* directory, which does the same.
+   Confirmed on a configured checkout of `dev`: more than 5,000 `make`
+   and `sh` processes after five minutes, still growing until killed. A
+   checkout that was never configured escapes, because `make -i clean`
+   in `src/` stops first (`src/Makefile` does not exist yet). `make
+   install` has the same line, after its `cp` commands. Fixed by writing
+   `cd dir && $(MAKE)` everywhere, so a failed `cd` stops the line, and
+   by skipping the isearch-tui step when `Isearch-tui/Makefile` is
+   absent (`HAVE_TUI`); `install` prints a line saying so. The clean
+   steps now start with `-`, so `make clean` also works before
+   `./configure`. `Makefile-dist`, `Makefile.asf` and `Makefile.mac` had
+   the same `cd dir; make` pattern on directories that do exist; changed
+   the same way, checked only with `make -n clean`.
+
+2. **`make clean` in `src/` runs `zsearch` instead of deleting it** -- the
+   `clean` recipe was missing a `\` at the end of its second line, so
+   the third line, `$(BIN_DIR)/zsearch $(BIN_DIR)/zpresent`, was a
+   command of its own. Confirmed by putting a script in place of
+   `bin/zsearch`: it was run, with `../bin/zpresent` as its argument. The
+   top-level `clean` hides this by deleting both files first. Fixed by
+   adding the `\`.
+
+3. **`make build` executes the output of `make realclean`** -- the recipe
+   wrapped its `if` in backquotes, so the shell took whatever the inner
+   `make` printed and ran that as a command. Confirmed: it stops with
+   `make[1]:: not found`, error 127, on any configured tree. Fixed by
+   removing the backquotes.
+
+4. **`make -j` can link the CGI programs before the library exists** --
+   `isearch-cgi` did not depend on `isearch`, so a parallel build could
+   fail with `cannot find -lIsearch`. Confirmed with `make -j2`. Fixed by
+   making `isearch-cgi` depend on `isearch`. In `Isearch-cgi/Makefile`,
+   `isrch_fetch`, `isrch_html` and `search_form` did not list the library
+   either, so they were not relinked when it changed; they do now. In
+   `doctype/Makefile`, `dtreg.hxx` is written by running `./dtconf` but
+   did not depend on `dtconf`; it does now.
+
+5. **Changing a header does not rebuild everything that includes it** --
+   `src/Makefile` relies on a list of headers (`H`) kept by hand, and it
+   misses some. Confirmed with `make -n -W`: a change to `mdtsqlite.hxx`
+   rebuilt only `mdtsqlite.o`, though `mdt.cxx` and `mdtconvert.cxx`
+   include it too. The CGI objects did not depend on any header in
+   `src/`, and the test objects depended on no headers at all. If the
+   change adds or moves a class member, objects built with the old and
+   the new layout are linked together, which can corrupt memory with no
+   warning from the compiler or linker. Fixed by having the compiler
+   record the headers each object used (`-MMD -MP`) and reading those
+   `.d` files back in. `H` is still there but nothing depends on its
+   being complete. Trees built before this change have no `.d` files, so
+   run `make clean` once after updating.
+
+Checked on Linux with GNU make: `make clean` before `./configure`; a
+`make -j3` build from clean; `make install` with no `Isearch-tui/`; a
+second `make`, which compiles nothing; a touched `mdtsqlite.hxx`, which
+rebuilds `mdt.o`, `mdtsqlite.o` and `mdtconvert.o` in `src/`, the
+matching test objects, and relinks the programs; `make -j3 build`; `make
+realclean` followed by `make`; `make distclean`; and `make tests` (763
+test cases, 3059 assertions, all passing).
