@@ -278,6 +278,26 @@ IDB::CheckQuery(const SQUERY& Query, STRING *Error) const {
   OPSTACK Stack;
   Query.GetOpstack(&Stack);
   Stack.Reverse();
+
+  // BUGFIX #6 (docs/BUG_CATALOG.md#srcidbhxx): "Isearch -rpn patent or" and
+  // "-rpn patent office" gave some result, without an error.
+  OPSTACK Copy;
+  Copy = Stack;
+  POPOBJ Op;
+  INT Results = 0;
+  GDT_BOOLEAN Ok = GDT_TRUE;
+  while (Copy >> Op) {
+    if (Op->GetOpType() != TypeOperator)
+      Results++;
+    else if (Results-- < 2)
+      Ok = GDT_FALSE;
+    delete Op;
+  }
+  if (!Ok || Results > 1) {
+    *Error = !Ok ? "An operator needs two words before it."
+      : "There are not enough operators for the words.";
+    return GDT_FALSE;
+  }
   return MainIndex->PrepareQuery(&Stack, Error);
 }
 

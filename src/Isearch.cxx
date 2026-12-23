@@ -438,24 +438,17 @@ int main(int argc, char** argv) {
   if (RpnQuery || InfixQuery) {
     if (InfixQuery) {
       STRING TempString;
-      INFIX2RPN *Parser;
-      Parser = new INFIX2RPN(QueryString, &TempString);
-      if (Parser->InputParsedOK()) {
-	QueryString = TempString;
-	delete Parser;
+      INFIX2RPN Parser(QueryString, &TempString);
+      if (!Parser.InputParsedOK()) {
+	Parser.GetErrorMessage(&TempString);
+	fprintf(stderr,"INFIX QUERY ERROR: ");
+	TempString.Print(stderr);
+	fprintf(stderr,"\n");
+	delete [] WordList;
+	delete pdb;
+	RETURN_ERROR;
       }
-      else {
-	if (Parser->GetErrorMessage(&TempString)) {
-	  fprintf(stderr,"INFIX QUERY ERROR : ");
-	  TempString.Print(stderr);
-	  fprintf(stderr,"\n");
-	  RETURN_ERROR;
-	}
-	else {
-	  fprintf(stderr,"INFIX QUERY ERROR: Unable to parse\n");
-	  RETURN_ERROR;
-	}
-      }
+      QueryString = TempString;
     }
     squery.SetRpnTerm(QueryString);
   } else {

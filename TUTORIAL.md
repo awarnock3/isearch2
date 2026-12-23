@@ -141,11 +141,18 @@ Isearch -d MAIL -infix '(patent and search) andnot tapes'
 |---|---|---|
 | `and` | `&&` | both |
 | `or` | <code>&#124;&#124;</code> | either, or both |
-| `andnot` | `&!` | the first but not the second |
+| `andnot` | `and not`, `&!` | the first but not the second |
 
-`andnot` is one word. Without parentheses the query is read from left to
-right, whatever the operators are. Two words with no operator between them
-mean `and`.
+Without parentheses the query is read from left to right, whatever the
+operators are. Where there is no operator, `and` is meant:
+`patent (tape or disk)` is `patent and (tape or disk)`. To search for one of
+the operators as a word, put it in quotes: `"near"`.
+
+If something is missing, Isearch says what:
+
+```
+INFIX QUERY ERROR: There must be a word after "or".
+```
 
 `-rpn` takes the same query with each operator after its two operands:
 

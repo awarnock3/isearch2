@@ -33,6 +33,23 @@ static const CHR *OperatorToken(const BoolOperator op)
   }
 }
 
+// True for one word that would be an operator or a parenthesis in a query.
+// BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+// term=not&term=whale is about two words, whatever they mean elsewhere.
+static bool IsSyntax(const STRING& term)
+{
+  const std::string text = (const char *)term;
+  if (text.find_first_of(" \t\r\n\"") != std::string::npos) {
+    return false;
+  }
+  STRING word = term;
+  return (word ^= "AND") || (word ^= "OR") || (word ^= "ANDNOT") ||
+      (word ^= "NOT") || OPERATOR::IsNear(word) ||
+      text.find_first_of("()!") != std::string::npos ||
+      text.find("&&") != std::string::npos ||
+      text.find("||") != std::string::npos;
+}
+
 static void BuildQueryFromTerms(const ApiRequest& req, STRING *query)
 {
   if (query == nullptr || req.terms.empty()) {
@@ -55,7 +72,7 @@ static void BuildQueryFromTerms(const ApiRequest& req, STRING *query)
       query->Cat("/");
     }
 
-    if (t.phrase) {
+    if (t.phrase || IsSyntax(t.term)) {
       query->Cat("\"");
       query->Cat(t.term);
       query->Cat("\"");
@@ -78,7 +95,8 @@ static bool HasBooleanTokens(const STRING& query_text)
   for (INT i = 1; i <= total; i++) {
     token_gen.GetEntry(i, &token);
     if ((token ^= "AND") || (token ^= "OR") || (token ^= "ANDNOT") ||
-        (token == "||") || (token == "&&") || OPERATOR::IsNear(token)) {
+        (token == "||") || (token == "&&") || (token == "&!") ||
+         OPERATOR::IsNear(token)) {
       return true;
     }
   }
@@ -147,7 +165,7 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
       parser.SetDefaultOp("AND");
       parser.Parse(query_text, &processed);
       if (!parser.InputParsedOK()) {
-        error_detail = "The query was unparseable.";
+        parser.GetErrorMessage(&error_detail);
         return false;
       }
       search_query->SetRpnTerm(processed);
@@ -164,7 +182,7 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
                       req.op == OP_NEAR ? "NEAR" : "AND");
   parser.Parse(query_text, &processed);
   if (!parser.InputParsedOK()) {
-    error_detail = "The query was unparseable.";
+    parser.GetErrorMessage(&error_detail);
     return false;
   }
   search_query->SetRpnTerm(processed);

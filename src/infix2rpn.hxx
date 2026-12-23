@@ -50,31 +50,31 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 #define MAX_OP_LEN 8
 
-enum operators { NOP, LeftParen, BoolOR, BoolAND, BoolNOT, ProxNEAR
-#ifdef UNARYNOT
-, UnNOT
-#endif
-, DEFAULT};
-
-// Translates an infix boolean query string (terms, AND/OR/ANDNOT/NEAR,
-// parens) into space-separated RPN (via the shunting-yard algorithm,
-// STRSTACK as the operator stack) suitable for SQUERY's RPN-based
-// OPSTACK. Two adjacent terms with no operator between them get an
-// implicit DefaultOp inserted (see ProcessOp(DEFAULT, ...)).
+// Translates a query with operators between the terms (AND, OR, ANDNOT, NEAR
+// and parentheses) into RPN, as SQUERY::SetRpnTerm() takes it: "a and (b or
+// c)" becomes "a b c OR AND". The query syntax was known as KWAQS, Kevin's
+// Wacky Assed Query Syntax.
+//
+//   query    = operand { [operator] operand }
+//   operand  = term | "(" query ")"
+//   operator = AND | && | OR | || | ANDNOT | AND NOT | &! | NEAR | NEAR/n
+//
+// It is read from left to right: no operator goes before another. Where there
+// is no operator, the default one is meant. The words may be in any case; in
+// quotes they are terms.
 class INFIX2RPN {
 
 public:
   INFIX2RPN();
   INFIX2RPN(const STRING &StrInput, STRING *StrOutput);
-  // Op sets the default operator (see DefaultOp/SetDefaultOp) used
-  // between two adjacent terms with no explicit operator between them;
-  // longer than MAX_OP_LEN-1 falls back to "AND" (see SetDefaultOp()).
+  // Op is the default operator, see SetDefaultOp().
   INFIX2RPN(const STRING &StrInput, STRING *StrOutput, const CHR *Op);
+  // StrOutput is empty if the query has an error.
   void        Parse(const STRING &StrInput, STRING *StrOutput);
-  // n-1 operators for n terms is the only balance check performed (no
-  // unary NOT/other exotic operators); true right after a Parse() that
-  // balanced that way, meaningless before any Parse() call.
+  // True if the last Parse() found no error.
   GDT_BOOLEAN InputParsedOK(void);
+  // What was wrong, for the user. It may repeat words of the query: escape
+  // it before you put it in HTML or XML. GDT_FALSE if nothing was.
   GDT_BOOLEAN GetErrorMessage(STRING *Error) const;
   // Op longer than MAX_OP_LEN-1 (7) characters falls back to "AND"
   // rather than truncating or overflowing DefaultOp.
@@ -83,16 +83,11 @@ public:
   void        GetDefaultOp(CHR *Op);
 
 private:
-  void        ProcessOp(const operators op, STRSTACK *TheStack,  
-			STRING *result);
   void        RegisterError(const STRING &Error);
-  const CHR  *op2string(const operators op);
-  const CHR  *StandardizeOpName(const STRING op);
-  INT         TermsWithNoOps;
+  GDT_BOOLEAN ParsedOK;
   STRING      ErrorMessage;
   CHR         DefaultOp[MAX_OP_LEN];
 };
 
 
 #endif //INFIX2RPN_HXX
-

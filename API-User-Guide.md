@@ -450,7 +450,7 @@ noted otherwise.
 | ---------- | ------------------------------------------------------------------------------ |
 | `simple`   | Default free-text ranking search. Terms are tokenized and ranked by relevance. |
 | `advanced` | The same, but `and`, `or`, `andnot` and parentheses in `q` are operators.     |
-| `boolean`  | Always read as a boolean query. Two words with nothing between them mean `and`. |
+| `boolean`  | Always read as a boolean query. Two words with nothing between them mean `and`. A query that is not complete gives status `422` with a message that says what is wrong. |
 
 #### `operator` values
 

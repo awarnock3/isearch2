@@ -37,6 +37,12 @@ Version 2.00
   longer one: "on service" found "information service".
 - Searches for all words ignore very common ones, such as "the".  They
   made the result empty.
+- Queries with parentheses: "patent (neural or fuzzy)" was read as "(patent
+  and neural) or fuzzy".  "and not" now means andnot, and a query that is
+  not complete is refused with a message that says what is wrong.
+- Words with punctuation next to them are found: "patent, trademark" looked
+  for "trademark" only.
+- Only a number after a colon is a weight: "re:invent" looked for "re".
 - JSON requests can have any letter written as \uXXXX; those outside ISO
   8859-1, such as the French oe, were refused.  JSON output is always UTF-8.
 - New MCP server, so that AI agents can search and read databases

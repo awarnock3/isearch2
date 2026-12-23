@@ -269,6 +269,17 @@ fi
 out=$("$ISEARCH" -d "$HTML_DB" -t -infix '(tutorial and isearch) andnot zzznosuchword' 2>&1 | head -1)
 assert_contains "$out" "100 | " "Isearch: the best result scores 100 after ANDNOT"
 
+for q in 'tutorial and' 'tutorial isearch' 'and tutorial isearch'; do
+  # shellcheck disable=SC2086
+  if out=$("$ISEARCH" -d "$HTML_DB" -t -rpn $q 2>&1); then
+    fail "Isearch -rpn: refused with a message: $q ($out)"
+  else
+    assert_contains "$out" "ERROR: " "Isearch -rpn: refused with a message: $q"
+  fi
+done
+out=$("$ISEARCH" -d "$HTML_DB" -t -infix 'tutorial (isearch or' 2>&1)
+assert_contains "$out" 'INFIX QUERY ERROR: There must be a word after "or".' "Isearch -infix: says what is wrong"
+
 # A database in the current directory: its synonyms used to go to "/".
 mkdir -p "$WORK_DIR/here"
 echo "manual = tutorial + guidebook" > "$WORK_DIR/here/words"
@@ -604,13 +615,21 @@ check() {
 }
 for q in whale 'whal*' patent TITLE/whale TITLE/office TITLE/patent '"patent office"' \
          '"the patent office"' '"office patent"' 'BODY/"main office"' 'patent and office' \
-         'whale or rules' 'office andnot patent' 'the and whale' the 'TITLE/"the white"'; do
+         'whale or rules' 'office andnot patent' 'the and whale' the 'TITLE/"the white"' \
+         'whale (rules or patent)' 'patent and not whale' 'patent, whale.' '"patent office,"' \
+         '-patent' 'nosuchword:whale'; do
   a=$(found "$O" "$q"); b=$(found "$D" "$q")
   if [ "$a" = "$b" ]; then
     pass "Isearch: both engines find the same: $q"
   else
     fail "Isearch: both engines find the same: $q (isearch: $a, fts5: $b)"
   fi
+done
+for db in "$O" "$D"; do
+  got="$(found "$db" 'office (whale or chairs)')/$(found "$db" 'office and (whale or chairs)')/$(found "$db" '(office and whale) or chairs')/$(found "$db" 'office,')/$(found "$db" office)"
+  echo "$got" | awk -F/ '$1 != $2 || $1 == "" || $4 != $5 || $4 == "" {exit 1}' &&
+    pass "Isearch: no operator before a parenthesis means and ($(basename "$db"))" ||
+    fail "Isearch: no operator before a parenthesis means and ($(basename "$db"): $got)"
 done
 check 'patent near office' '1 2 3 '
 check 'body/patent near office' '1 3 '
@@ -868,6 +887,12 @@ assert_contains "$out" '"matching_record_count":0' "GET /api/v1/search (every te
 
 both=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=andnot")
 assert_contains "$both" '"matching_record_count":0' "GET /api/v1/search (andnot in a simple search)"
+
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=(tutorial&search_type=boolean")
+assert_contains "$out" 'without a \")\"' "GET /api/v1/search (says what is wrong with a query)"
+
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&term=tutorial&term=not&operator=and")
+assert_contains "$out" 'IsearchTutorial.html' "GET /api/v1/search (an operator as a term= is a word)"
 
 out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=near")
 assert_contains "$out" "This database has no NEAR" "GET /api/v1/search (near is refused, not empty)"

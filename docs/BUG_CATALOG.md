@@ -3484,6 +3484,16 @@ Items 7 and 8 are covered by checks in `integration_tests.sh`.
     one more character. `BUGFIX #16` in source; covered by
     `integration_tests.sh`. This needs no new index.
 
+15. **A word with punctuation after it is not found** -- `patent, trademark`
+    found only the documents with "trademark", and `patent.`, `"patent
+    office,"` and `'patent'` found nothing. Punctuation in a term is looked
+    for as a space, and what follows a term must not be a letter or a digit,
+    so `patent,` was only found before two spaces or the like. This is what
+    happens with any text that is pasted into a search form. Fixed by leaving
+    out what is not a letter or a digit at both ends of a term. The FTS5
+    engine did not have this fault. `BUGFIX #17` in source; covered by
+    `integration_tests.sh`. **This changes search results**: more is found.
+
 Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
 phrases with `grep` and compares, and item 9 also by a unit test.
 
@@ -3706,6 +3716,32 @@ inserted between two adjacent terms with no explicit operator.
    ASan-catchable case — reading an uninitialized `INT` isn't something
    `-fsanitize=address,undefined` flags without MemorySanitizer, which
    this tree doesn't build with).
+
+3. **A query with a parenthesis after a word was read wrongly** (most severe
+   finding in this file) -- with no operator before the `(`, `Parse()` put
+   none there. `patent (neural or fuzzy)` became `patent neural AND fuzzy
+   OR`, which is `(patent and neural) or fuzzy`, and
+   `(a or b) (c or d)` became `((a or b) and c) or d`. Two words without an
+   operator, and a word after a `)`, were right.
+
+   There was no real check of the query either: only that there was one
+   operator less than there were terms. So `(a or) b` and `a ()` were
+   accepted, `title/(a or b)` looked for an empty word in the title, and
+   `a and not b` looked for the word "not", which is a common word that
+   searches ignore, so that it found the documents *with* b. What was
+   refused got the message "Unable to parse".
+
+   `Parse()` is written again, with the same reading from left to right. It
+   knows at each place whether a word or an operator can come next. `and not`
+   is now `andnot`, and every error has a message that says what is wrong,
+   which `Isearch`, `zsearch`, the search API and `isearch`'s JSON output
+   show. **This changes search results** for queries with a parenthesis
+   after a word, and queries that are not complete are refused. `BUGFIX #3`
+   in source. Covered by three tests in `tests/src/test_infix2rpn.cxx` and by
+   `integration_tests.sh`; also compared with a separate evaluation in Python
+   on 1,000 random queries with up to three levels of parentheses.
+
+The note that follows is about the old `Parse()`:
 
 Not otherwise pursued: `Parse()`'s `")"`/`ProcessOp()`'s "pop until
 left-paren" loops don't distinguish "found `(`" from "stack ran empty
@@ -4158,6 +4194,12 @@ the new one.
    which is not true of the numeric and date fields that the retired
    document types had. No document type that is built today makes such a
    field.
+
+6. **`-rpn` accepted queries that are not complete** -- `Isearch -rpn patent
+   or` and `Isearch -rpn patent office` gave some result, or none, without an
+   error; the search API with `rpn` too. `CheckQuery()` now counts the words
+   and operators, and says what is missing. `BUGFIX #6` in source; covered by
+   `integration_tests.sh`.
 
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
@@ -8954,6 +8996,16 @@ phrases (numbered on from the four above, which are in the same file):
    are not in the index. To search in a field, put its name before the
    quotes: `"TITLE/neural network"` no longer does that.
 
+8. **Anything after a colon was taken for a weight** -- `re:invent` looked for
+   `re` with the weight "invent", which is 0, and `wheel:invent` found every
+   document with "wheel". And a phrase could not have a negative weight,
+   though a word could: `"patent office":-1` kept its quotes and found
+   nothing with the default engine. Only a whole number is a weight now, for
+   words and phrases alike. `BUGFIX #8` in source.
+
+`SetTerm()` and `SetRpnTerm()` each had a copy of the code that reads a term,
+which is why items 5 to 7 had to be fixed twice. Both now call `ParseTerm()`.
+
 Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
 empty term, such as `""`: they looked at the character before its start.
 Covered by tests in `tests/src/test_squery.cxx`, and item 7 also by a check
@@ -10821,6 +10873,11 @@ instead of `422` proves the RPN query was accepted). `make tests`/
    every type of search. `BUGFIX #2` in source.
 3. **`near` returned an empty list** -- now status 422, "The operator near is
    not supported." `BUGFIX #3` in source.
+4. **A `term` that is an operator or has a parenthesis broke the query** --
+   the entries of `terms` are joined into one query, so with
+   `term=not&term=whale` or a term such as `f(x)` they became part of its
+   syntax, and the answer was "unparseable". A single word like that is now
+   put in quotes. `BUGFIX #4` in source; covered by `integration_tests.sh`.
 
 `synonyms` and `doc_type_options` were read and then not used; now they are.
 Tests in `tests/Isearch-cgi/test_api_search.cxx` and `integration_tests.sh`.

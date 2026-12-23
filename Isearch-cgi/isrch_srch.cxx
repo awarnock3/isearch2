@@ -679,7 +679,9 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       
       if (!Parser.InputParsedOK()) {
 	if (JsonOutput) {
-	  PrintJsonError("The query was unparseable.");
+	  STRING Message;
+	  Parser.GetErrorMessage(&Message);
+	  PrintJsonError(Message);
 	  return -1;
 	}
 	cout << "The Query <i>" << query_str << "</i>\n";

@@ -2148,26 +2148,50 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 
 
 
+// Removes what is not a letter or a digit from both ends of Term, unless there
+// is nothing else in it. BUGFIX #17 (docs/BUG_CATALOG.md#srcindexcxx): the
+// comma in "patent, trademark" was looked for as a space with another one, or
+// other punctuation, after it, so that "patent," was found nowhere.
+static void
+TrimPunctuation(STRING *Term) {
+  const CHARTABLE& Chars = CharTable();
+  STRINGINDEX First = 1, Last = Term->GetLength();
+  while (First <= Last && !Chars.Alnum[(UCHR)Term->GetChr(First)])
+    First++;
+  if (First > Last)
+    return;
+  // The * of "paten*" stays.
+  while (Term->GetChr(Last) != '*' && !Chars.Alnum[(UCHR)Term->GetChr(Last)])
+    Last--;
+  Term->EraseAfter(Last);
+  Term->EraseBefore(First);
+}
+
+
 PIRSET 
-INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName, 
+INDEX::TermSearch(const STRING& Query, const STRING& FieldName, 
 		  INT4 Relation) 
 {				// binary search
   
-  STRING FieldType, CheckName;
+  STRING FieldType, CheckName, QueryTerm;
   INT w;
   FILE *fx=nullptr;
   
   Parent->ComposeDbFn(&CheckName, ".num");
   
+  Parent->FieldTypes.GetValue(FieldName,&FieldType);
+  if (FieldType.GetLength() == 0)
+    FieldType = "TEXT";
+  QueryTerm = Query;
+  if (FieldType.CaseEquals("TEXT"))
+    TrimPunctuation(&QueryTerm);
+
   fx=Parent->ffopen(CheckName,"r");
   if(fx){
     Parent->ffclose(fx);
     return(MultiTermSearch(QueryTerm, FieldName, Relation));
   }
   
-  Parent->FieldTypes.GetValue(FieldName,&FieldType);
-  if (FieldType.GetLength() == 0)
-    FieldType = "TEXT";
   if(FieldType!="TEXT"){
     DOUBLE fKey;
     CHR TmpBuf[256];
