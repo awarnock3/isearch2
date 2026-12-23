@@ -526,6 +526,8 @@ FTSINDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
     Done.back()->GetAttributes(&Attributes);
     if (Fields[0].GetLength() == 0 && Fields[1].GetLength() > 0)
       Attributes.AttrSetFieldName(Fields[1]);
+    // Each word in the group has its own * already.
+    Attributes.AttrSetRightTruncation(GDT_FALSE);
     STERM* Group = new STERM();
     Group->SetTerm((NearMark + std::to_string(Distance) + Parts).c_str());
     Group->SetAttributes(Attributes);

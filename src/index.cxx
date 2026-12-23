@@ -1645,6 +1645,8 @@ INDEX::Search(const SQUERY& SearchQuery)
         TempStack >> Op2;
 #endif
 	Op1->AndNot(*Op2);
+	// The mark of "the" in "patent andnot the" is not for the result.
+	((PIRSET)Op1)->SetIgnored(GDT_FALSE);
 	Stack << Op1;
       }
       // delete Op1;
