@@ -168,6 +168,10 @@ specify with `-m`, depending on a wide range of data-specific
 variables.  The `-m` option specifies the amount of data to load, not
 the total amount of memory to use.
 
+If a single record is larger than the `-m` value, Iindex raises the value
+to fit it and says so.  The largest value is `-m 2047`, and a single record
+must be smaller than 2 GB.
+
 
 ## INDEXING A LIST OF FILES (-f)
 

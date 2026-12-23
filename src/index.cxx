@@ -560,15 +560,31 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    
 	  }
 	  
+	  // BUGFIX #8 (docs/BUG_CATALOG.md#srcindexcxx): a record that did
+	  // not fit used to end the run here, perhaps hours into it, and
+	  // leave a database that could not be opened. Make room instead.
 	  if ( DataFileSize >= DataMemorySize ) {
-	    fprintf(stderr,"One of the document records you are indexing ");
-	    fprintf(stderr,"is too large for the amount\n");
-	    fprintf(stderr,"of memory allocated by Iindex.  Use the `-m' ");
-	    fprintf(stderr,"option to set a value\n");
-	    fprintf(stderr,"greater than the largest document record you ");
-	    fprintf(stderr,"are indexing.  For example,\n");
-	    fprintf(stderr,"use `-m 2' if the largest document is 1.5 MB.\n");
-	    EXIT_ERROR;
+	    if (MemoryDataLength > 0) {
+	      // Write out what is loaded, then come back to this record.
+	      Break = GDT_TRUE;
+	      break;
+	    }
+	    if (DataFileSize >= MAXINDEXMEMORY) {
+	      // Offsets within the buffer are INTs.
+	      fprintf(stderr,"The document record in ");
+	      DataFileName.Print(stderr);
+	      fprintf(stderr," is too large to index (2 GB or more).\n");
+	      EXIT_ERROR;
+	    }
+	    DataMemorySize = (UINT4)DataFileSize + 1;
+	    IndexMemorySize = (UINT4)(DataMemorySize / 3);
+	    delete [] MemoryIndex;
+	    delete [] MemoryData;
+	    MemoryIndex = new GPTYPE[IndexMemorySize+1];
+	    MemoryData = new CHR[DataMemorySize];
+	    MemoryData[0] = '\0';
+	    printf("   Using %u MB of indexing memory, for a large record\n",
+		   (unsigned)(DataMemorySize / (1024*1024) + 1));
 	  }
 	  
 	  if ( (DataFileSize + MemoryDataLength) >= DataMemorySize ) {

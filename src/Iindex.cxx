@@ -375,7 +375,7 @@ PrintUsage() {
     //cout << "       [-a]     // Add to existing database, instead of replacing it." << endl;
     fprintf(stderr,"-V  # Print the version number.\n");
     fprintf(stderr,"-m (X)  # Load (X) megabytes of data at a time for indexing\n");
-    fprintf(stderr,"        # (default=1).\n");
+    fprintf(stderr,"        # (default=1). More is used if a single record needs it.\n");
     fprintf(stderr,"-s (X)  # Treat (X) as a separator for multiple documents within\n");
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
@@ -533,7 +533,19 @@ main(int argc, char** argv) {
 	  fprintf(stderr,"ERROR: No memory usage specified after -m.\n\n");
 	  RETURN_ZERO;
 	}
-	MemoryUsage = strtol(argv[x], (PCHR*)NULL, 10);
+	{
+	  // More than this would overflow the buffer size, which is in bytes.
+	  const long MaxMemoryUsage = MAXINDEXMEMORY / (1024*1024);
+	  long Megabytes = strtol(argv[x], (PCHR*)NULL, 10);
+	  if (Megabytes < 1)
+	    Megabytes = 1;	// the default
+	  if (Megabytes > MaxMemoryUsage) {
+	    fprintf(stderr,"-m %ld is more than Iindex can use; using -m %ld.\n",
+		    Megabytes, MaxMemoryUsage);
+	    Megabytes = MaxMemoryUsage;
+	  }
+	  MemoryUsage = (UINT4)Megabytes;
+	}
 	LastUsed = x;
       }
 			

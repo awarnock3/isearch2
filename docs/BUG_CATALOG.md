@@ -3325,6 +3325,22 @@ this turn, though all five now had to be added to `TEST_ENGINE_SRCS`
    checks `GetDocTypePtr() == nullptr` right after construction.
    `BUGFIX #3` in source.
 
+6. **`Iindex` gives up on a record larger than the `-m` value, and leaves
+   a database that cannot be opened** -- `AddRecordList()` loads text into
+   a buffer of `-m` megabytes (default 1). On meeting a single record that
+   did not fit, it printed "One of the document records you are indexing is
+   too large" and exited, wherever in the run that was. Nothing was closed
+   properly, so all the work up to then was lost too. Confirmed by indexing
+   a small file and a 2.8 MB one with the default `-m`: `Iindex` exits with
+   status 1, and `Isearch` then says the database does not exist. Fixed by
+   writing out what is already loaded, enlarging the buffer to fit the
+   record, and carrying on; `Iindex` prints a line when it does this. A
+   record of 2 GB or more is still an error, because positions in the
+   buffer are `INT`s. For the same reason `Iindex` now limits `-m` to 2047:
+   the value in bytes used to overflow, so `-m 4096` came out as 0 and was
+   silently replaced by the minimum. `BUGFIX #8` in source. Covered by two
+   checks in `integration_tests.sh`.
+
 Also removed (this turn, `index.cxx` only): the file-scope globals
 `FILE *flist[40]; STRING Names[40]; INT fcount=0;` were declared but
 never read or written anywhere in the tree (confirmed by grep, and
