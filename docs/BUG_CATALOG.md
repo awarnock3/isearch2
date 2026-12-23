@@ -10573,8 +10573,9 @@ this `/sync-upstream` — every file reopened or newly added by the
 
 The published API description, `api/openapi/search-api.v1.yaml`, had a
 merge conflict marker left in it (`>>>>>>> api-refactor`), so no YAML parser
-could read the file. The line is removed; the file parses and all its
-references resolve.
+could read the file. The same merge had lost the `components:` line, so
+none of its 50 references led anywhere. Both are corrected: the file parses
+and every reference resolves.
 
 The six failing checks in `integration_tests.sh` led to these. Two of the
 six were the test's own fault: it ran the API under Python's built-in CGI
