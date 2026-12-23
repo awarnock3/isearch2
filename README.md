@@ -66,6 +66,12 @@ Custom install path:
 make install INSTALL=/your/bin/path
 ```
 
+## Source documentation
+
+`doc/html/index.html` is the HTML documentation of the source. After
+changing code, `make docs` generates it again; this needs the Doxygen
+version named in the Makefile.
+
 ## Quick start (local smoke test)
 
 `make smoke-test` builds `isearch`/`isearch-cgi`, indexes the sample

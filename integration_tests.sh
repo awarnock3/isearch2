@@ -461,6 +461,16 @@ else
   fail "Isearch: phrases are found up to the end of a file (wrong:$wrong)"
 fi
 
+# A slash in a phrase is not a field.
+echo 'The read/write memory, and/or a disk.' > "$PARTS_DIR/slash.txt"
+"$IINDEX" -d "$PARTS_DIR/slash" "$PARTS_DIR/slash.txt" >/dev/null 2>&1
+out=$("$ISEARCH" -d "$PARTS_DIR/slash" -q '"and/or"' 2>&1 </dev/null)
+if [ "$(hits "$PARTS_DIR/slash" '"read/write memory"')" = 1 ] && ! echo "$out" | grep -aq "not present"; then
+  pass "Isearch: a slash in a quoted phrase is part of the phrase"
+else
+  fail "Isearch: a slash in a quoted phrase is part of the phrase"
+fi
+
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
 "$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1
@@ -483,6 +493,30 @@ if [ "$(echo "$all" | wc -l)" = 4 ] && [ "$page" = "$(echo "$all" | sed -n 2,3p)
 else
   fail "Isearch: page 2-3 of two databases shows the right titles (got: $page)"
 fi
+
+# ---------------------------------------------------------------------------
+# The HTML documentation of the source (make docs), as a real set of pages
+# ---------------------------------------------------------------------------
+
+section "HTML doctype: doc/html"
+
+DOC_HTML="$(dirname "$ISEARCH")/../doc/html"
+D="$PARTS_DIR/dochtml"
+"$IINDEX" -d "$D" -t HTML "$DOC_HTML"/*.html >/dev/null 2>&1
+assert_exit_zero "$?" "Iindex: index the pages in doc/html"
+pages=$(ls "$DOC_HTML"/*.html | wc -l)
+assert_contains "$("$IUTIL" -d "$D" -vi 2>&1)" "Total number of documents: $pages" "Iutil: all $pages pages are there"
+sed -n 's/.*<title>\(.*\)<\/title>.*/\1/p' "$DOC_HTML"/*.html | sort > "$PARTS_DIR/titles"
+"$ISEARCH" -d "$D" -q -p B TITLE/isearch2 2>/dev/null </dev/null | grep -a '^Isearch2: ' | sort > "$PARTS_DIR/briefs"
+if [ "$(wc -l < "$PARTS_DIR/briefs")" -gt 100 ] &&
+   [ "$(grep -c '^Isearch2: ' "$PARTS_DIR/titles")" = "$(wc -l < "$PARTS_DIR/briefs")" ] &&
+   grep '^Isearch2: ' "$PARTS_DIR/titles" | cmp -s - "$PARTS_DIR/briefs"; then
+  pass "Isearch: a brief record shows the title of each page"
+else
+  fail "Isearch: a brief record shows the title of each page"
+fi
+out=$("$ISEARCH" -d "$D" -q -p B 'TITLE/"FILEMAP Class Reference"' 2>/dev/null </dev/null)
+assert_contains "$out" "classFILEMAP.html" "Isearch: find a class by the title of its page"
 
 # ---------------------------------------------------------------------------
 # Searching a database one may not write to, and several searches at once

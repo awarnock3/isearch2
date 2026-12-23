@@ -5,6 +5,14 @@ Version 2.00
 - Port to C++17
 - Add Markdown doctype
 - Review security issues with Github Copilot
+- Faster searching and indexing (docs/SEARCH-PERFORMANCE.md).  Iindex and
+  Iutil use 32 MB by default instead of 1; see the -m option.
+- Fixed phrase searches that missed documents.  INDEX DATABASES AGAIN if
+  they hold more than one file, were merged (Iindex -merge, Iutil
+  -optimize), or were cleaned up (Iutil -c) while in several parts.
+- A / in a quoted phrase no longer names a field: "and/or" is a phrase.
+  Put the field before the quotes: TITLE/"read/write".
+- New make target docs, for the Doxygen pages in doc/html
 
 Version 1.47k
 - First port in 20 years

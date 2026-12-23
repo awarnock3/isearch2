@@ -426,3 +426,35 @@ smoke-test: isearch isearch-cgi
 	exit $$FAIL
 
 .PHONY: smoke-test
+
+# ---------------------------------------------------------------------------
+# HTML documentation of the source, in doc/html (which is in git). Run this
+# after changing code and commit the result by itself.
+#
+# Use the Doxygen version that made the pages in git: any other one changes
+# every page. If it is not the doxygen in the PATH:
+#   make docs DOXYGEN=/path/to/doxygen
+# ---------------------------------------------------------------------------
+DOXYGEN=doxygen
+DOXYGEN_VERSION=1.18.0
+
+docs:
+	@v=`$(DOXYGEN) --version 2>/dev/null | cut -d' ' -f1`; \
+	if [ -z "$$v" ]; then \
+	  echo "$(DOXYGEN) not found; get Doxygen $(DOXYGEN_VERSION) from https://www.doxygen.nl/"; \
+	  exit 1; \
+	elif [ "$$v" != "$(DOXYGEN_VERSION)" ] && [ -z "$(ANY_DOXYGEN)" ]; then \
+	  echo "This is Doxygen $$v, but doc/html was made with $(DOXYGEN_VERSION)."; \
+	  echo "To change every page anyway: make docs ANY_DOXYGEN=1"; \
+	  echo "(and set DOXYGEN_VERSION in the Makefile)"; \
+	  exit 1; \
+	fi
+	@if [ ! -f src/dtreg.hxx ] || [ ! -f src/conf.h ]; then \
+	  echo "Run ./configure and make first: some headers are generated."; \
+	  exit 1; \
+	fi
+	$(RM) -r doc/html
+	$(DOXYGEN) Isearch-doxygen.cfg >doc/doxygen.log 2>&1
+	@echo "doc/html: `ls doc/html/*.html | wc -l` pages; messages are in doc/doxygen.log"
+
+.PHONY: docs
