@@ -162,7 +162,7 @@ out=$("$IINDEX" -d "$MTUNE_DB" -t HTML -m 4 "$TESTDOCS_DIR"/html/*.html 2>&1)
 status=$?
 assert_exit_zero "$status" "Iindex -m (load batch size in MB)"
 
-# A record larger than the -m value (default 1 MB), with a small file on
+# A record larger than the -m value (here 1 MB), with a small file on
 # either side: Iindex has to enlarge its buffer and carry on.
 BIG_DIR="$WORK_DIR/bigrecord"
 mkdir -p "$BIG_DIR"
@@ -170,7 +170,7 @@ echo "alphabefore" > "$BIG_DIR/a.txt"
 { echo "alphabigstart"; yes "filler words here" | head -n 150000; echo "alphabigend"; } > "$BIG_DIR/b.txt"
 echo "alphaafter" > "$BIG_DIR/c.txt"
 BIG_DB="$DB_DIR/BIGRECORD"
-out=$("$IINDEX" -d "$BIG_DB" "$BIG_DIR"/a.txt "$BIG_DIR"/b.txt "$BIG_DIR"/c.txt 2>&1)
+out=$("$IINDEX" -d "$BIG_DB" -m 1 "$BIG_DIR"/a.txt "$BIG_DIR"/b.txt "$BIG_DIR"/c.txt 2>&1)
 status=$?
 assert_exit_zero "$status" "Iindex: record larger than the -m value"
 out=$(for w in alphabefore alphabigstart alphabigend alphaafter; do
@@ -284,11 +284,11 @@ out=$("$IUTIL" -d "$HTML_DB" -urn 2>&1)
 assert_exit_zero "$?" "Iutil -urn (generate URN table)"
 
 if [ -n "$DOC_KEY" ]; then
-  out=$(echo "$DOC_KEY" | "$IUTIL" -d "$HTML_DB" -del 2>&1)
-  assert_exit_zero "$?" "Iutil -del (mark document deleted)"
+  out=$("$IUTIL" -d "$HTML_DB" -del "$DOC_KEY" 2>&1)
+  assert_contains "$out" "1 document(s) marked as deleted" "Iutil -del (mark document deleted)"
 
-  out=$(echo "$DOC_KEY" | "$IUTIL" -d "$HTML_DB" -undel 2>&1)
-  assert_exit_zero "$?" "Iutil -undel (unmark document deleted)"
+  out=$("$IUTIL" -d "$HTML_DB" -undel "$DOC_KEY" 2>&1)
+  assert_contains "$out" "Deletion mark removed for 1 document(s)" "Iutil -undel (unmark document deleted)"
 fi
 
 out=$("$IUTIL" -d "$HTML_DB" -c 2>&1)
@@ -350,6 +350,139 @@ for kind in sqlite flat; do
     pass "Iutil -erase leaves no files behind ($kind)"
   fi
 done
+
+# ---------------------------------------------------------------------------
+# Index parts: merging and collapsing them
+# ---------------------------------------------------------------------------
+
+section "Iindex/Iutil: index parts"
+
+# hits DB QUERY: the number of matches, or nothing if the search fails.
+hits() {
+  "$ISEARCH" -d "$1" -q -json "$2" 2>&1 | grep -ao '"total_matches":[0-9]*' | cut -d: -f2
+}
+
+PARTS_DIR="$WORK_DIR/parts"
+mkdir -p "$PARTS_DIR"
+for w in one two three four; do
+  echo "common word$w" > "$PARTS_DIR/$w.txt"
+done
+printf '!!! ???\n' > "$PARTS_DIR/nothing.txt"
+for n in 2 3 4; do
+  D="$PARTS_DIR/c$n"
+  set -- one two three four
+  "$IINDEX" -d "$D" "$PARTS_DIR/$1.txt" >/dev/null 2>&1
+  for i in $(seq 2 "$n"); do
+    shift
+    "$IINDEX" -d "$D" -a "$PARTS_DIR/$1.txt" >/dev/null 2>&1
+  done
+  out=$("$IUTIL" -d "$D" -collapse 2>&1)
+  assert_exit_zero "$?" "Iutil -collapse with $n parts"
+  assert_contains "$(hits "$D" common) $(hits "$D" wordone) $(hits "$D" "word$1")" \
+    "$n 1 1" "Isearch: finds everything after collapsing $n parts"
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/one.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -optimize >/dev/null 2>&1
+  assert_contains "$(hits "$D" common) $(hits "$D" wordone) $(hits "$D" "word$1")" \
+    "$((n + 1)) 2 1" "Isearch: finds everything after adding a file and merging"
+done
+out=$("$IINDEX" -d "$PARTS_DIR/m1" -merge "$PARTS_DIR/one.txt" 2>&1)
+assert_exit_zero "$?" "Iindex -merge with one part"
+assert_contains "$(hits "$PARTS_DIR/m1" common)" "1" "Isearch: finds the document after that"
+out=$("$IINDEX" -d "$PARTS_DIR/m0" -merge "$PARTS_DIR/nothing.txt" 2>&1)
+assert_exit_zero "$?" "Iindex -merge without a single word"
+yes "filler words here" | head -n 400000 > "$PARTS_DIR/big.txt"
+awk '{ print (NR % 40000 == 0) ? "filler words here.\f" : $0 ". " NR }' "$PARTS_DIR/big.txt" > "$PARTS_DIR/big2.txt"
+"$IINDEX" -d "$PARTS_DIR/many" -m 1 -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+"$IINDEX" -d "$PARTS_DIR/merged" -m 1 -merge -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+if [ -f "$PARTS_DIR/many.inx.2" ] && [ ! -f "$PARTS_DIR/merged.inx.1" ] &&
+   [ "$(hits "$PARTS_DIR/many" filler)" -gt 2 ] &&
+   [ "$(hits "$PARTS_DIR/many" filler)" = "$(hits "$PARTS_DIR/merged" filler)" ] &&
+   [ "$(hits "$PARTS_DIR/merged" 123456)" = "1" ]; then
+  pass "Isearch: the same matches with many parts and merged"
+else
+  fail "Isearch: the same matches with many parts and merged"
+fi
+
+# A merge gives the index that a single load would have given.
+"$IINDEX" -d "$PARTS_DIR/single" -m 100 -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+if cmp -s "$PARTS_DIR/single.inx" "$PARTS_DIR/merged.inx"; then
+  pass "Iindex -merge: the same index as from a single load"
+else
+  fail "Iindex -merge: the same index as from a single load"
+fi
+
+# Removing a document from an index in several parts.
+doc_key() { "$IUTIL" -d "$1" -v 2>&1 | grep -a "$2" | sed 's/^[^[]*\[\([^]]*\)\].*/\1/' | sed -n "${3:-1}p"; }
+mkdir -p "$PARTS_DIR/del"
+echo "wordone is common" > "$PARTS_DIR/del/one.txt"
+echo "a common example with wordtwo in it" > "$PARTS_DIR/del/two.txt"
+echo "here wordthree and common" > "$PARTS_DIR/del/three.txt"
+for n in one two three; do
+  D="$PARTS_DIR/del$n"
+  "$IINDEX" -d "$D" "$PARTS_DIR/del/one.txt" >/dev/null 2>&1
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/del/two.txt" >/dev/null 2>&1
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/del/three.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -del "$(doc_key "$D" "$n.txt")" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -c >/dev/null 2>&1
+  out="$(hits "$D" common)"
+  for w in one two three; do
+    [ "$w" = "$n" ] || out="$out $(hits "$D" "word$w")"
+  done
+  assert_contains "$out $(hits "$D" "word$n")" "2 1 1 0" "Iutil -c: removes only $n.txt from an index in 3 parts"
+done
+
+# After this, both files start at the same global position.
+printf 'fox red one#fox two red' > "$PARTS_DIR/s1.txt"
+printf 'one red fox and two red#the red cat' > "$PARTS_DIR/s2.txt"
+D="$PARTS_DIR/start"
+"$IINDEX" -d "$D" -s '#' "$PARTS_DIR/s1.txt" "$PARTS_DIR/s2.txt" >/dev/null 2>&1
+"$IUTIL" -d "$D" -del "$(doc_key "$D" s2.txt)" >/dev/null 2>&1
+"$IUTIL" -d "$D" -c >/dev/null 2>&1
+out="$(hits "$D" cat) $(hits "$D" '"red cat"') $(hits "$D" '"the red cat"') $(hits "$D" red) $(hits "$D" '"fox two red"')"
+assert_contains "$out" "1 1 1 3 1" "Iutil -c: two files with the same start position are kept apart"
+
+# Phrases of the last words of a file, and of the first ones.
+awk -v dir="$PARTS_DIR" 'BEGIN { split("red car dog sky", w, " "); x = 7
+  for (f = 1; f <= 60; f++) {
+    x = (x * 1103 + 12345) % 65536; n = 1 + int(x / 64) % 9; s = f % 5 ? "" : "the "
+    for (i = 1; i <= n; i++) { x = (x * 1103 + 12345) % 65536; s = s (i > 1 ? " " : "") w[1 + int(x / 256) % 4] }
+    printf "%s%s", s, (f % 3 ? "\n" : "") > (dir "/ph" f ".txt") } }'
+"$IINDEX" -d "$PARTS_DIR/ph" "$PARTS_DIR"/ph*.txt >/dev/null 2>&1
+wrong=""
+for a in red car dog sky the; do
+  for b in red car dog sky; do
+    right=$(grep -lwF "$a $b" "$PARTS_DIR"/ph*.txt | wc -l)
+    [ "$(hits "$PARTS_DIR/ph" "\"$a $b\"")" = "$right" ] || wrong="$wrong '$a $b'"
+  done
+done
+if [ -z "$wrong" ]; then
+  pass "Isearch: phrases are found up to the end of a file"
+else
+  fail "Isearch: phrases are found up to the end of a file (wrong:$wrong)"
+fi
+
+# Fields whose names have the same letters.
+echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
+"$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1
+out="$(hits "$PARTS_DIR/names" TRIAL/apple) $(hits "$PARTS_DIR/names" TRIAL/banana)"
+out="$out $(hits "$PARTS_DIR/names" TRAIL/apple) $(hits "$PARTS_DIR/names" TRAIL/banana)"
+assert_contains "$out" "1 0 0 1" "Isearch: fields TRIAL and TRAIL are kept apart"
+
+# A page of results from two databases together.
+for d in a b; do
+  for i in 1 2; do
+    echo "<HTML><HEAD><TITLE>$d title $i</TITLE></HEAD><BODY>pageword</BODY></HTML>" > "$PARTS_DIR/$d$i.html"
+  done
+  "$IINDEX" -d "$PARTS_DIR/v$d" -t HTML "$PARTS_DIR/$d"[12].html >/dev/null 2>&1
+done
+printf '%s\n' "$PARTS_DIR/va" "$PARTS_DIR/vb" > "$PARTS_DIR/both.vdb"
+all=$("$ISEARCH" -d "$PARTS_DIR/both" -q -p title pageword 2>&1 </dev/null | grep -a " title ")
+page=$("$ISEARCH" -d "$PARTS_DIR/both" -q -p title -startdoc 2 -enddoc 3 pageword 2>&1 </dev/null | grep -a " title ")
+if [ "$(echo "$all" | wc -l)" = 4 ] && [ "$page" = "$(echo "$all" | sed -n 2,3p)" ]; then
+  pass "Isearch: page 2-3 of two databases shows the right titles"
+else
+  fail "Isearch: page 2-3 of two databases shows the right titles (got: $page)"
+fi
 
 # ---------------------------------------------------------------------------
 # Searching a database one may not write to, and several searches at once

@@ -962,6 +962,18 @@ bug (see `src/fct.cxx` above) — no demonstrated failure, left as-is
 per this project's "don't claim a bug without a reproduced failure"
 standard.
 
+7. **`Fill()` takes the database number from the wrong result** -- for a
+   search in several databases at once (a `.vdb` file), each result carries
+   the number of its database. `Fill()` read that number back from entry
+   `x+1` of the output list, where `x` counts from the first match of the
+   search. The output list starts at the first result asked for, so for any
+   page but the first this was the number of another result, or of none.
+   Confirmed with two databases and `-startdoc 2 -enddoc 3 -p title`: one of
+   the documents was looked up in the wrong database and shown by its file
+   name instead of its title. Fixed by taking the number from the match
+   itself. `BUGFIX #7` in source. Covered by a check in
+   `integration_tests.sh`.
+
 ## src/opstack.hxx
 
 1. **Header not self-contained** — same defect as `src/fc.hxx`
@@ -1097,6 +1109,23 @@ search-request path.
    `GetNameByGlobal` are index-time-only), but a one-token fix directly
    in the file being processed. Fixed both occurrences to `%u`. See
    `BUGFIX #2` in source.
+
+3. **A merged index loses matches for some phrases** -- a merge compared
+   the text at two positions only up to the end of the document, while the
+   parts had been sorted by the text that goes on after it. The two orders
+   do not agree, so the last words of nearly every document were put in the
+   wrong place: 7,192 entries with 10,000 patents. A search that meets one
+   stops too early. Confirmed on those patents by comparing an index merged
+   from 11 parts with one made in a single load. Of 1,946 phrases taken from
+   around the misplaced entries, 1,028 found fewer documents in the merged
+   index, for example 5 instead of 6 for `"100, or"`. For the 150 of them
+   that were checked against the text itself, the single load was right. The
+   patents end in a full stop, so there only phrases with punctuation after
+   the first word are affected. Fixed by reading on to the end of the file.
+   `BUGFIX #3` in source. **An index that was merged with `Iindex -merge` or
+   `Iutil -optimize` must be made again to profit from this.** A merged
+   index is now byte for byte the one that a single load gives, which
+   `integration_tests.sh` checks.
 
 Also removed: a genuinely dead `STRING a;` local (declared, never used)
 and two stale commented-out lines in the constructor, plus commented-out
@@ -1570,6 +1599,26 @@ found one more.
    `Insert()` still fails (table overflow). See `BUGFIX #5` in source;
    regression test in `tests/src/test_hash.cxx`. `make tests`/`make
    tests-asan` pass clean (713 test cases, 2379 assertions).
+
+2. **Fields with the same letters share one field file** (most severe
+   finding in this file) -- `HASH` turned a name into a number and compared
+   only the numbers. The number is a sum over the letters, so after the
+   first one their order does not matter: `TRIAL` and `TRAIL` were the same
+   entry. `IDB::DfdtGetFileName()` keeps the names of the field files in
+   such a table, so the second field's data went into the first one's file.
+   Confirmed with one SGML document,
+   `<TRIAL>apple</TRIAL><TRAIL>banana</TRAIL>`: `TRIAL/banana` found it,
+   and `TRAIL/banana` said "Field TRAIL not present in this index". A
+   field's type (`HASH FieldTypes`) could be mixed up in the same way.
+   Fixed by looking names up in full. **A database that has two such fields
+   must be indexed again.** The patent fields have no such pair. `BUGFIX #6`
+   in source. Covered by a unit test and a check in `integration_tests.sh`.
+
+   The same change ends a limit of 255 characters on the value, which here
+   is the path of a field file.
+
+`IndexStr2Num()` had no other use and is gone. `Insert()`, `Find()` and
+`Check()` still work with number keys, as before.
 
 ## src/idbobj.hxx
 
@@ -3327,7 +3376,7 @@ this turn, though all five now had to be added to `TEST_ENGINE_SRCS`
 
 6. **`Iindex` gives up on a record larger than the `-m` value, and leaves
    a database that cannot be opened** -- `AddRecordList()` loads text into
-   a buffer of `-m` megabytes (default 1). On meeting a single record that
+   a buffer of `-m` megabytes (default 1 then, 32 now). On meeting a single record that
    did not fit, it printed "One of the document records you are indexing is
    too large" and exited, wherever in the run that was. Nothing was closed
    properly, so all the work up to then was lost too. Confirmed by indexing
@@ -3340,6 +3389,68 @@ this turn, though all five now had to be added to `TEST_ENGINE_SRCS`
    the value in bytes used to overflow, so `-m 4096` came out as 0 and was
    silently replaced by the minimum. `BUGFIX #8` in source. Covered by two
    checks in `integration_tests.sh`.
+
+7. **`-merge` destroys a database that has one index part** -- `Iindex
+   -merge` on anything smaller than the `-m` value makes one part, which
+   already has its final name, `.inx`. `MergeIndexFiles()` opened `.inx` for
+   writing, which emptied it, and then looked for a part 1 that was not
+   there. Confirmed with one file of three words: `Iindex` crashes and
+   leaves an empty `.inx`. Merging documents without a single word crashed
+   too. Fixed by leaving a single part alone. `BUGFIX #9` in source.
+
+8. **`Iutil -collapse` merges the wrong parts and loses the last one** --
+   the parts were counted from 0, but their files are numbered from 1.
+   Confirmed with small databases. With two parts, `Iutil` looked for part
+   0 and crashed. With three, it merged parts 1 and 2 instead of 2 and 3,
+   then recorded that there are two parts: part 3 was no longer read, part
+   2 was missing, and the next search crashed. Fixed by counting from 1. If
+   one part is left, it now gets the name that the search expects.
+   `BUGFIX #10` in source.
+
+Both commands now use one function, `MergeParts()`, which replaces the two
+copies of the merge loop that items 2 and 4 are about. It writes a new file
+and deletes the parts only when that file is complete, so a merge that fails
+(a full disk, a source file that is gone) leaves the database as it was.
+Items 7 and 8 are covered by checks in `integration_tests.sh`.
+
+9. **Phrases are not found when a word is among the last ones of a file**
+   (most severe finding in this file) -- the index is a list of word
+   positions, sorted by the 32 characters of text at each position, and a
+   search finds its place in that list by halving. `Iindex` sorted the last
+   words of a file by the text that came after them in memory, which is the
+   next file. A search reads the text from the file, where nothing comes
+   after them. To the search, those entries were in the wrong place, and
+   when it met one it went the wrong way. Confirmed with nine files of one
+   to four words: `"red dog"` finds nothing, though one of the files is
+   `one red dog`. With 60 files of up to 12 words and 1,536 phrases, 362
+   searches gave a wrong number of documents (together with item 10). A
+   single word is not affected, as all its entries are next to each other
+   in either order. Fixed by sorting those words by the text in their own
+   file. `BUGFIX #11` in source. **A database of more than one file must be
+   indexed again to profit from this.**
+
+   Merging had the same fault with every document, not only every file: see
+   entry 3 under [`src/filemap.hxx`](#srcfilemaphxx).
+
+10. **A search compares text left over from another word** -- when fewer
+    than 32 characters were left in the file, `GetIndirectBuffer()` filled
+    only a part of the buffer, but `BufferClean()` turned the `'\0'` after
+    it into a space, and the rest of the buffer, from an earlier step of the
+    search, was compared as well. Confirmed with the test of item 9 after
+    fixing that: 91 of the 1,536 phrases were still wrong, for example
+    `"sky red"`, 0 documents instead of 6. Fixed by clearing the rest of the
+    buffer; none is wrong now. `BUGFIX #12` in source. This needs no new
+    index.
+
+11. **A phrase that begins with a stop word is not found at the start of a
+    document** -- for `"the red"` the search looks up `red` and then checks
+    what is before it. `GetIndirectBuffer()` refused a position equal to the
+    start of the document. Confirmed with random files: 21 of 2,316 searches
+    were wrong, all of this kind. Fixed by allowing the first position, and
+    the last one. `BUGFIX #13` in source. This needs no new index.
+
+Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
+phrases with `grep` and compares, and item 9 also by a unit test.
 
 Also removed (this turn, `index.cxx` only): the file-scope globals
 `FILE *flist[40]; STRING Names[40]; INT fcount=0;` were declared but
@@ -3991,11 +4102,34 @@ the new one.
    150,000 documents. A table file with nothing in it, which a run that
    stopped early can leave behind, counts as a table with no documents;
    opening it for reading does not change it. `BUGFIX #4` in source.
+5. **`Iutil -c` makes documents impossible to find if the index is in
+   several parts** (most severe finding in this file, and as old as the
+   parts) -- `CleanupDb()` removes the deleted documents and moves the
+   positions of all later ones down. It did that in the field files and in
+   `.inx`, but an index in parts has no `.inx`, only `.inx.1`, `.inx.2` and
+   so on, and those were left as they were. The words of every document
+   after a deleted one were then looked for in the wrong place. Confirmed
+   with three small files, each added with `-a`: after deleting the first
+   and running `Iutil -c`, a word of the third found nothing, and a word
+   that both remaining files have found only one of them. With the old
+   default of 1 MB for `-m`, any larger database was in parts. Fixed by
+   going through all the parts. `BUGFIX #5` in source. **A database that
+   this happened to must be indexed again.** Confirmed with 10,000 patents
+   in 11 parts and 1,429 of them deleted: the parts now hold the same
+   positions as a single index cleaned up in the same way. It is also
+   quicker, as it no longer asks the document table twice for every word.
+
+   Not fixed: `CleanupDb()` takes every field file for a list of positions,
+   which is not true of the numeric and date fields that the retired
+   document types had. No document type that is built today makes such a
+   field.
 
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
-"rebuilding a database" and "read-only databases" sections of
-`integration_tests.sh`. See also entry 3 under
+"rebuilding a database", "index parts" and "read-only databases" sections of
+`integration_tests.sh`. That script's own test of `Iutil -del` had never
+deleted anything: it gave the key on standard input, not as an argument, and
+only looked at the exit status. It now looks at the result. See also entry 3 under
 [`src/Iindex.cxx`](#srciindexcxx).
 
 ## src/vidb.hxx
@@ -8242,6 +8376,19 @@ only call it inside a loop already gated by `Empty()==GDT_FALSE` on a
 unit that's already been through `SetLoadLimit()`+`Initialize()`, so
 this isn't reachable today.
 
+4. **A merge of many parts crashes** -- every `MERGEUNIT` kept its part
+   open until the end, and a failed `ffopen()` was not noticed. Confirmed
+   with 82 parts and a limit of 60 open files: `Iindex -merge` crashes. With
+   the usual limit of 1,024 files and the old default of 1 MB for `-m`, that
+   is a collection of 1 GB. Fixed by opening a part only while a block of it
+   is read. `BUGFIX #4` in source.
+
+The class was rewritten for this and for speed (see
+`docs/SEARCH-PERFORMANCE.md`), so the arrays that items 1 to 3 are about,
+and `CacheLoad()`, `Smallest()` and `Flush()`, no longer exist. The merged
+index was byte for byte the same as before (10,000 patents, 82 parts),
+until entry 3 under [`src/filemap.hxx`](#srcfilemaphxx) was fixed.
+
 ## src/thesaurus.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
@@ -9069,6 +9216,14 @@ via standalone repros reproducing the exact allocation/deallocation
 patterns with the real classes involved. `make tests`/`make tests-asan`
 pass clean (729 test cases, 2823 assertions, unchanged from before this
 turn since no new tests were added).
+
+5. **A search leaves an index part open if the word is not in it** -- the
+   part's file was closed only after a hit. Confirmed with an index of 82
+   parts and a limit of 40 open files: a search for a word that does not
+   occur ends with "Too many open files", and so does a phrase of rare
+   words. With the usual limit of 1,024 files this takes that many parts: a
+   collection of 1 GB, with the old default of 1 MB for `-m`. Fixed by
+   closing it in both cases.
 
 ## src/numsearch.cxx
 
