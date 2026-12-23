@@ -8727,6 +8727,15 @@ tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
    was printed, and `Isearch -syn` found no synonyms. Fixed in both
    constructors with `SynonymStem()`. `BUGFIX #10` in source; tests in
    `tests/src/test_thesaurus.cxx` and `integration_tests.sh`.
+6. **`Isearch -syn` crashed when a database had more than 100 synonyms** --
+   both `LoadTable()` functions read as many entries as the file says into
+   the table from the constructor, which has room for 100. `BUGFIX #1` had
+   made `AddEntry()` grow the table, but these two do not use it. Confirmed
+   with a synonym file of 400 lines: a segmentation fault, and a
+   heap-buffer-overflow in `TH_PARENT_LIST::LoadTable()` under
+   AddressSanitizer. Fixed by making room for all entries first. `BUGFIX #11`
+   in source; tests in `tests/src/test_thesaurus.cxx` and
+   `integration_tests.sh`.
 
 ## src/tokengen.hxx
 

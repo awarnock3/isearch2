@@ -287,6 +287,12 @@ echo "manual = tutorial + guidebook" > "$WORK_DIR/here/words"
 out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn guidebook 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -syn (synonyms of a database in the current directory)"
 
+# More than 100 synonyms used to crash the search.
+{ for i in $(seq 1 400); do echo "none$i=nil$i+nought$i"; done; echo "tutorial=guidebook+primer"; } >"$WORK_DIR/here/many"
+(cd "$WORK_DIR/here" && "$IINDEX" -d MANY -t HTML -syn many "$ROOT_DIR"/testdocs/html/*.html >/dev/null 2>&1)
+out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d MANY -t -syn guidebook 2>&1)
+assert_contains "$out" "IsearchTutorial.html" "Isearch -syn (more than 100 synonyms)"
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.
