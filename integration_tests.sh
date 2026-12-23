@@ -294,6 +294,48 @@ out=$("$IUTIL" -d "$GT_DB" -gt0 2>&1)
 assert_exit_zero "$?" "Iutil -gt0 (clear global document type)"
 
 # ---------------------------------------------------------------------------
+# Rebuilding and erasing a database, with each kind of document table
+# ---------------------------------------------------------------------------
+
+section "Iindex/Iutil: rebuilding a database"
+
+for kind in sqlite flat; do
+  RB_DIR="$WORK_DIR/rebuild-$kind"
+  mkdir -p "$RB_DIR"
+  echo "alphaword" > "$RB_DIR/a.txt"
+  echo "betaword" > "$RB_DIR/b.txt"
+  (
+    cd "$RB_DIR" || exit 1
+    export ISEARCH_MDT="$kind"
+    "$IINDEX" -d T a.txt >/dev/null 2>&1
+    "$IINDEX" -d T b.txt >/dev/null 2>&1
+    "$IUTIL" -d T -vi > vi.out 2>&1
+    "$IUTIL" -d T -v > v.out 2>&1
+    # "*" matches the database's own files too; they must be skipped.
+    "$IINDEX" -d T -a ./*.txt T.* > star.out 2>&1
+    "$IUTIL" -d T -erase >/dev/null 2>&1
+    find . -name 'T.*' | sort > left.out
+  )
+  assert_contains "$(cat "$RB_DIR/vi.out")" "Total number of documents: 1" \
+    "Iindex over an existing database drops its old documents ($kind)"
+  if grep -q "a.txt" "$RB_DIR/v.out"; then
+    fail "Iindex over an existing database still lists an old file ($kind)"
+  else
+    pass "Iindex over an existing database lists only new files ($kind)"
+  fi
+  if grep -q "Parsing.*/T\." "$RB_DIR/star.out"; then
+    fail "Iindex indexed its own database files ($kind)"
+  else
+    pass "Iindex skips its own database files ($kind)"
+  fi
+  if [ -s "$RB_DIR/left.out" ]; then
+    fail "Iutil -erase left files behind ($kind): $(tr '\n' ' ' < "$RB_DIR/left.out")"
+  else
+    pass "Iutil -erase leaves no files behind ($kind)"
+  fi
+done
+
+# ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under Python's CGI HTTP server and drive it
 # with curl.
 # ---------------------------------------------------------------------------

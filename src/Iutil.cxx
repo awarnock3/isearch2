@@ -93,7 +93,7 @@ protected:
 typedef IDBC* PIDBC;
 
 /**
- * @brief Removes the .mdt/.num files IDB::KillAll() leaves behind for
+ * @brief Removes the document table and .num that IDB::KillAll() leaves behind for
  * database @p db (worked around here rather than in ~IDB(), per the
  * comment below).
  * @param db Database root name/path passed to KillAll().
@@ -104,10 +104,8 @@ cleanupAfterKillAll(const STRING& db) {
   // by KillAll() or are being written out again,
   // probably in ~IDB().
 #if !defined(_MSDOS) && !defined (WIN32)
+  MDT::DeleteFiles(db);
   STRING temp = db;
-  temp.Cat(".mdt");
-  StrUnlink(temp);
-  temp = db;
   temp.Cat(".num");
   StrUnlink(temp);
 #endif

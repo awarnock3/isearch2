@@ -3923,6 +3923,44 @@ alone). Added class-level and per-function doc comments to `IDB`,
 `Initialize()`, the destructor, `Index()`, `KillAll()`, `CleanupDb()`,
 and `MakeDbGilsRec()`.
 
+**Added 2026-12-23**, two bugs that came with the SQLite document table
+(`src/mdtsqlite.cxx`), which stores its data in `<database>.mdb`. Several
+places that knew the names of the old table's files were not told about
+the new one.
+
+2. **Indexing over an existing database kept all its old documents** --
+   `KillAll()`, which `Iindex` uses to start afresh when `-a` is not given,
+   deleted `.mdt`, `.mdk` and `.mdg` but not `.mdb`. The index was new, so
+   searches found the right things, but the document table grew with every
+   rebuild. Confirmed by indexing one file and then a different one under
+   the same name: `Iutil -vi` said 2 documents instead of 1, `Iutil -v`
+   still listed the first file, and it said 4 after two more runs. New
+   documents were also given positions after the old ones, so the numbers
+   in the index grew too. `Iutil -erase` had the same cause and left the
+   `.mdb` file behind. Fixed with `MDT::DeleteFiles()`, which deletes the
+   files of either kind of table (and SQLite's `-wal`, `-shm` and
+   `-journal` files), and is now used by `KillAll()`, `Iindex` and `Iutil`
+   instead of a list in each. `KillAll()` also closes the table before
+   deleting it: closing writes to the table, which is why `Iutil` had to
+   delete it a second time ("for some reason these files are not getting
+   deleted by KillAll()"). It also deletes the parts of an index built in
+   several (`.inx.1`, `.inx.2`, ...), which `Iutil -erase` had always left.
+   `BUGFIX #2` in source. **A database that was
+   rebuilt in place since the SQLite table came in should be rebuilt once
+   more with this fix**; `Iutil -vi` shows whether it holds too many
+   documents.
+3. **`Iindex` indexed its own database files** -- `IsSystemFile()` decides
+   which files to skip when `Iindex` is given `*` or a directory. It did
+   not know `.mdb`, nor, from long before SQLite, `.num` and the numbered
+   index parts (`.inx.1`, `.inx.2`, ...). Confirmed with `Iindex -d T *`
+   run twice in one directory: the second run indexed `T.mdb`, and with
+   `-a` also `T.num`. Fixed by adding all three. `BUGFIX #3` in source.
+
+Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
+`MDT::DeleteFiles()`) and by the "rebuilding a database" section of
+`integration_tests.sh`. See also entry 3 under
+[`src/Iindex.cxx`](#srciindexcxx).
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`
@@ -7757,6 +7795,14 @@ compiled on this Linux target):
 No test file was written for the reasons in the scope note above; both
 fixes are documented in detail here and at their `BUGFIX #n` comment
 sites in source instead, matching `src/Iget.cxx`'s precedent.
+
+3. **Interactive mode replaced an existing database without asking**
+   (added 2026-12-23) -- when `Iindex` asks for its arguments, it is meant
+   to offer "Replace", "Append" or "Cancel" if the database exists. It
+   looked for `<database>.mdt` only, so it never asked about a database
+   with the SQLite table, which is what new databases have. Confirmed in a
+   terminal session. Fixed by using `MDT::Exists()`, which looks for either
+   kind. `BUGFIX #3` in source.
 
 ## src/Isearch.cxx
 
