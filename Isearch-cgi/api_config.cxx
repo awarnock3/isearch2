@@ -10,7 +10,10 @@ const CHR *API_VERSION = "1";
 const INT API_DEFAULT_MAX_HITS = 50;
 const INT API_HARD_MAX_HITS = 1000;
 
+/// The number in an environment variable, or default_value if it is not a
+/// number of 1 or more.
 static INT ReadPositiveIntEnv(const CHR *name, const INT default_value);
+/// Reads the names of databases in a list with commas.
 static void ParseAllowList(const CHR *raw_value, STRLIST *allow_list);
 
 ApiConfig::ApiConfig()

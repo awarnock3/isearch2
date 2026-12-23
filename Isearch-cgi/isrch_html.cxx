@@ -95,15 +95,27 @@ History:
 
 #define BOOLEAN_AND		0x01
 
+/// The next word or quoted phrase of input, or of the last text if input is
+/// null. Changes the text. Null at the end.
 PCHR gettok(PCHR input);
+/// Adds what is in TERM_t of the form to the query, with FIELD_t, WEIGHT_t
+/// and PHRASE_t, and gives the three texts to show. Returns how many words
+/// or phrases it added.
 INT get_term(INT t, STRING &PrintTerm, STRING &PrintField, STRING &PrintWeight);
+/// The field of the form whose name is fmt with the number n in it, such as
+/// TERM_1, or null.
 PCHR get_field(const CHR *fmt, INT n);
 
+/// Searches the database and prints the results as a web page.
 INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	INT Start, INT MaxHits, INT TYPE);
+/// Prints the HTTP header.
 void  PutHTTPHeader(void);
+/// Prints the head of the page.
 void  PutHTMLHead(void);
+/// Prints the start of the page.
 void  PutHTMLBodyStart(void);
+/// Prints the end of the page.
 void  PutHTMLBodyEnd(void);
 
 #define MAXHIT_DEFAULT 50
@@ -114,6 +126,7 @@ STRING query;
 // Randy.Wood@nau.edu
 PCHR cgiDir;
 
+/// Searches with the fields of a form.
 INT main(int argc, char **argv)
 {
   CHR *db, *term, *field, *weight, *p, *path;

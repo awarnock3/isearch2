@@ -69,6 +69,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 //#include "infix2rpn.hxx"
 #include "config.hxx"
 
+/// Shows one record as a web page.
 int main(int argc, char **argv)
 {
   STRING DBPathName, DBRootName, Record;

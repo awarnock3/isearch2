@@ -775,7 +775,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
     
     FcPtr = (FC*)bsearch((char*)&Fc, (char*)1, Size / sizeof(FC), 1, 
 			 IdbCompareFcsOnDisk);
-    ///#endif
+    //#endif
 	  
 	  if (FcPtr) {
 	    LONG Pos, InitPos;

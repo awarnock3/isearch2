@@ -166,7 +166,7 @@ public:
   void         Dump(INT4 start, INT4 end);
   /// Reallocates table to hold exactly Entries slots, preserving existing entries up to the smaller of Entries and Count.
   void         Resize(INT4 Entries);
-  /// Disabled scratch/test routine (compiled only under #ifdef NEVER); not part of the live API.
+  /// Disabled scratch/test routine (compiled only under \#ifdef NEVER); not part of the live API.
   void         TempLoad();
   /// Loads entries [Start, End] from FileName's single-block on-disk table into table, growing as needed.
   INT4         LoadTable(INT4 Start, INT4 End);

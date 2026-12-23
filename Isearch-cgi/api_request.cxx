@@ -39,6 +39,7 @@ ApiRequest::ApiRequest()
 
 static LONG g_request_counter = 0;
 
+/// Whether two HTTP methods are the same, in upper or lower case.
 static bool IsMethod(const CHR *method, const CHR *target)
 {
   if (method == nullptr || target == nullptr) {
@@ -47,6 +48,8 @@ static bool IsMethod(const CHR *method, const CHR *target)
   return StrCaseCmp(method, target) == 0;
 }
 
+/// Turns the name or the number of a format into its name here, such as
+/// SUTRS for TEXT. False if there is no such format.
 static bool ParseRecordSyntax(const CHR *raw, STRING *out)
 {
   if (raw == nullptr || out == nullptr) {
@@ -91,11 +94,13 @@ static bool ParseRecordSyntax(const CHR *raw, STRING *out)
   return false;
 }
 
+/// Sets the message for an error.
 static void SetError(STRING& error_detail, const CHR *message)
 {
   error_detail = (message != nullptr) ? message : "Invalid request.";
 }
 
+/// Reads a number of 1 or more. False if it is not one.
 static bool ParsePositiveInt(const CHR *raw, INT *value_out)
 {
   if (raw == nullptr || raw[0] == '\0' || value_out == nullptr) {
@@ -124,6 +129,8 @@ static bool ParsePositiveInt(const CHR *raw, INT *value_out)
   return true;
 }
 
+/// Reads true, false, 1, 0, yes, no, on or off. False if it is none of
+/// them.
 static bool ParseBoolean(const CHR *raw, bool *value_out)
 {
   if (raw == nullptr || value_out == nullptr) {
@@ -145,6 +152,7 @@ static bool ParseBoolean(const CHR *raw, bool *value_out)
   return false;
 }
 
+/// Reads a number with a decimal point. False if it is not one.
 static bool ParseDouble(const CHR *raw, DOUBLE *value_out)
 {
   if (raw == nullptr || raw[0] == '\0' || value_out == nullptr) {
@@ -159,6 +167,8 @@ static bool ParseDouble(const CHR *raw, DOUBLE *value_out)
   return true;
 }
 
+/// A parameter by its name, or by its older name if that is missing. Null
+/// without either.
 static const CHR *GetValue(CGIAPP *cgi, const CHR *primary, const CHR *alias)
 {
   if (cgi == nullptr) {
@@ -181,6 +191,7 @@ static const CHR *GetValue(CGIAPP *cgi, const CHR *primary, const CHR *alias)
   return nullptr;
 }
 
+/// Makes an identifier for a request that has none.
 static void GenerateRequestId(STRING *request_id)
 {
   if (request_id == nullptr || request_id->GetLength() > 0) {
@@ -193,6 +204,7 @@ static void GenerateRequestId(STRING *request_id)
   *request_id = idbuf;
 }
 
+/// Reads the kind of search. False if there is no such kind.
 static bool ParseSearchType(const CHR *raw, SearchType *out)
 {
   if (raw == nullptr || out == nullptr) {
@@ -213,6 +225,7 @@ static bool ParseSearchType(const CHR *raw, SearchType *out)
   return false;
 }
 
+/// Reads the operator. False if there is no such operator.
 static bool ParseOperator(const CHR *raw, BoolOperator *out)
 {
   if (raw == nullptr || out == nullptr) {
@@ -237,6 +250,8 @@ static bool ParseOperator(const CHR *raw, BoolOperator *out)
   return false;
 }
 
+/// Reads the parameters term, field, weight and phrase, each of which can
+/// come several times.
 static void AddGetTerms(CGIAPP *cgi, std::vector<ApiTerm> *terms_out)
 {
   if (cgi == nullptr || terms_out == nullptr) {
@@ -307,6 +322,8 @@ static void AddGetTerms(CGIAPP *cgi, std::vector<ApiTerm> *terms_out)
   }
 }
 
+/// Checks that the request has all it needs, and that the numbers are in
+/// their limits.
 static bool ValidateRequest(const ApiRequest& req, STRING& error_detail)
 {
   if (req.database.GetLength() == 0) {
@@ -368,11 +385,13 @@ static bool ValidateRequest(const ApiRequest& req, STRING& error_detail)
 
 class JsonReader {
 public:
+  /// A reader for a JSON text, which has to stay in memory.
   explicit JsonReader(const CHR *text)
     : p(text != nullptr ? text : ""), pos(0), len(strlen(p))
   {
   }
 
+  /// Goes past spaces and line ends.
   void SkipWs()
   {
     while (pos < len && isspace((unsigned char)p[pos])) {
@@ -380,6 +399,7 @@ public:
     }
   }
 
+  /// Goes past c if it comes next. False if it does not.
   bool Consume(CHR c)
   {
     SkipWs();
@@ -390,12 +410,14 @@ public:
     return false;
   }
 
+  /// Whether c comes next.
   bool Peek(CHR c)
   {
     SkipWs();
     return pos < len && p[pos] == c;
   }
 
+  /// Reads a string with its escapes. False if there is none here.
   bool ParseString(STRING *out)
   {
     if (out == nullptr) return false;
@@ -441,6 +463,7 @@ public:
     return false;
   }
 
+  /// Reads true or false. False if neither is here.
   bool ParseBool(bool *out)
   {
     if (out == nullptr) return false;
@@ -458,6 +481,7 @@ public:
     return false;
   }
 
+  /// Reads a number as text. False if there is none here.
   bool ParseNumberToken(STRING *out)
   {
     if (out == nullptr) return false;
@@ -491,6 +515,7 @@ public:
     return true;
   }
 
+  /// Whether nothing is left but spaces.
   bool AtEnd()
   {
     SkipWs();
@@ -503,6 +528,7 @@ private:
   size_t len;
 };
 
+/// Reads the array "terms" of a JSON request.
 static bool ParseJsonTerms(JsonReader *jr, std::vector<ApiTerm> *terms_out,
                            STRING& error_detail)
 {
@@ -592,6 +618,7 @@ static bool ParseJsonTerms(JsonReader *jr, std::vector<ApiTerm> *terms_out,
   return true;
 }
 
+/// Reads a JSON request. A field that it does not know is an error.
 static bool ParsePostJson(const CHR *body, ApiRequest& out, STRING& error_detail)
 {
   JsonReader jr(body);
@@ -821,6 +848,8 @@ static bool ParsePostJson(const CHR *body, ApiRequest& out, STRING& error_detail
   return true;
 }
 
+/// Whether value contains needle, in upper or lower case. False for an
+/// empty needle.
 static bool ContainsNoCase(const CHR *value, const CHR *needle)
 {
   if (value == nullptr || needle == nullptr || needle[0] == '\0') {
@@ -843,6 +872,8 @@ static bool ContainsNoCase(const CHR *value, const CHR *needle)
   return false;
 }
 
+/// Whether the path of the URL has a database in it, as in "/MAIL/search".
+/// Gets its name.
 static bool PathProvidesDatabase(STRING *database_out)
 {
   if (database_out == nullptr) {
@@ -884,6 +915,8 @@ static bool PathProvidesDatabase(STRING *database_out)
   return true;
 }
 
+/// Reads a request from the parameters of the URL. One that it does not
+/// know is an error.
 static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
 {
   if (cgi == nullptr) {
@@ -1152,6 +1185,8 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
   return ValidateRequest(out, error_detail);
 }
 
+/// Reads a request from a JSON body, which it takes from the standard input
+/// if body is null.
 static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_detail)
 {
   const CHR *content_type = getenv("CONTENT_TYPE");

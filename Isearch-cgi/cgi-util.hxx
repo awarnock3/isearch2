@@ -72,26 +72,35 @@ class CGIAPP {
   PCHR value[CGI_MAXENTRIES];
   INT entry_count;
   INT Method;
+  /// Reads the fields of the form from the URL or the standard input.
   void GetInput();
 
 public:
+  /// Reads the request. Ends the program if REQUEST_METHOD is missing or
+  /// not known.
   CGIAPP();
+  /// Prints all fields, to look for mistakes.
   void Display();
-  // The i'th field (from 0) in the order it was sent, or nullptr after the
-  // last. A field without a value ("a=") has an empty name, and its name as
-  // the value.
+  /// The i'th field (from 0) in the order it was sent, or nullptr after the
+  /// last. A field without a value ("a=") has an empty name, and its name as
+  /// the value.
   PCHR GetName(INT4 i);
+  /// The value of the i'th field, from 0, or null after the last.
   PCHR GetValue(INT4 i);
+  /// The value of the first field with this name, or null.
   PCHR GetValueByName(const CHR *name);
+  /// Frees the fields.
   ~CGIAPP();
 
 };
 
-// Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives
-// a length, otherwise everything up to end of file.
+/// Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives
+/// a length, otherwise everything up to end of file.
 std::string ReadRequestBody();
 
+/// Turns each "+" into a space, in place.
 void plustospace(PCHR p);
+/// Turns each "%41" or the like into its character, in place.
 void unescape_url(PCHR p);
 // BUGFIX note (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): out has no
 // size parameter, so its caller must independently know this can write
@@ -99,14 +108,20 @@ void unescape_url(PCHR p);
 // becomes a 3-byte %XX escape) -- easy to get wrong, and fixing it
 // needs a signature change this turn left alone since there are
 // currently no callers anywhere in the tree to get it wrong yet.
+/// Writes url to out with "+" for spaces and "%41" or the like for all but
+/// letters and digits. out needs room for three times the length.
 void escape_url(PCHR url, PCHR out);
+/// Turns each space into a "+", in place.
 void spacetoplus(PCHR str);
+/// The character for two hexadecimal digits.
 CHR x2c(PCHR p);
 
-// Encodes Text for use in a URL's query string.
+/// Encodes Text for use in a URL's query string.
 STRING UrlEncode(const STRING& Text);
 
 // Path parameter extraction
+/// Part number paramIndex, from 0, of the path in a URL, or an empty
+/// string.
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex);
 
 #endif

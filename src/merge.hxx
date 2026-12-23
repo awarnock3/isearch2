@@ -54,7 +54,7 @@ Author:		Jon Magid, jem@cnidr.org
  * (hsort/buildHeap for a generic width-parameterized buffer,
  * GpHsort/buildGpHeap specialized for a GPTYPE array), plus a MERGE
  * class that is declared but never implemented or called anywhere in
- * this tree -- see docs/BUG_CATALOG.md#srcmergecxx for the bugs found
+ * this tree -- see docs/BUG_CATALOG.md, src/merge.cxx, for the bugs found
  * and fixed in this header and its .cxx.
  */
 

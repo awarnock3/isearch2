@@ -60,7 +60,7 @@ Author:		Jim Fullton, MCNC/CNIDR
 /// positions in order, each with the text it is sorted by. Positions and
 /// texts are read in blocks of SetLoadLimit() entries.
 ///
-/// Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md#srcmergeunithxx).
+/// Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md, src/mergeunit.hxx).
 class MERGEUNIT{
 
  public:

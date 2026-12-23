@@ -44,6 +44,7 @@ inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
 }
 #else
 #include <unistd.h>
+/// Reads up to Len bytes at Off and returns how many it got.
 inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
   int Got = 0;
   while (Got < Len) {

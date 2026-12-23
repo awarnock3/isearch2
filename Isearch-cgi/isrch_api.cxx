@@ -11,6 +11,8 @@
 #include "api_search.hxx"
 #include "cgi-util.hxx"
 
+/// Whether value contains needle, in upper or lower case. False for an
+/// empty needle.
 static bool ContainsNoCase(const CHR *value, const CHR *needle)
 {
   if (value == nullptr || needle == nullptr || needle[0] == '\0') {
@@ -37,6 +39,7 @@ static bool ContainsNoCase(const CHR *value, const CHR *needle)
   return false;
 }
 
+/// Whether the client accepts errors as JSON, but no other JSON.
 static bool WantsProblemOnly(const CHR *accept_header)
 {
   if (accept_header == nullptr || accept_header[0] == '\0') {
@@ -47,7 +50,7 @@ static bool WantsProblemOnly(const CHR *accept_header)
   return wants_problem && !wants_json;
 }
 
-// The part of the URL before "/{database}/search", as the client sent it.
+/// The part of the URL before "/{database}/search", as the client sent it.
 static STRING LinkBase()
 {
   const CHR *script = getenv("SCRIPT_NAME");
@@ -60,6 +63,7 @@ static STRING LinkBase()
   return base;
 }
 
+/// The URL of the same search with another first result.
 static STRING BuildSearchLink(const ApiRequest& req, INT start)
 {
   // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiisrch_apicxx): the links always
@@ -155,6 +159,7 @@ static STRING BuildSearchLink(const ApiRequest& req, INT start)
   return link;
 }
 
+/// The path of the request without "/api/v1" or "/v1/api".
 static STRING NormalizePath(const CHR *raw_path)
 {
   STRING path = raw_path != nullptr ? raw_path : "";
@@ -176,6 +181,7 @@ static STRING NormalizePath(const CHR *raw_path)
   return path;
 }
 
+/// Answers one request to the search API.
 int main(int argc, char **argv)
 {
   (void)argc;

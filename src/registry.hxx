@@ -155,7 +155,7 @@ private:
 
 typedef REGISTRY* PREGISTRY;
 
-/// Parses a simple `"<tag>...`</tag>"-nested meta-defaults file into a
+/// Parses a meta-defaults file, made of `<tag>...</tag>` pairs, into a
 /// REGISTRY tree rooted at a "meta" node, keyed by tag-name path.
 REGISTRY*   parseMetaDefaults(const STRING& filename);
 

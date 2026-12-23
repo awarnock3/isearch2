@@ -25,6 +25,8 @@ ApiFetchResult::ApiFetchResult() {}
 // Helpers
 // ---------------------------------------------------------------------------
 
+/// A parameter of the request, or an empty string. A database in the path
+/// of the URL goes before one in the parameters.
 static STRING GetParam(CGIAPP* cgi, const CHR* name)
 {
   if (name != nullptr && StrCaseCmp(name, "database") == 0) {
@@ -40,6 +42,7 @@ static STRING GetParam(CGIAPP* cgi, const CHR* name)
   return (raw != nullptr) ? raw : "";
 }
 
+/// The text of a field in a JSON body, or an empty string.
 static STRING GetJsonField(const CHR* body, const CHR* field)
 {
   if (body == nullptr || field == nullptr) {
