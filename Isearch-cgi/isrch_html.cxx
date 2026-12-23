@@ -594,6 +594,13 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   }
 
+  // BUGFIX #5 (docs/BUG_CATALOG.md#isearch-cgiisrch_htmlcxx): the search does
+  // not know NEAR, and gave an empty list.
+  if (query.UsesOperator(OperatorNear)) {
+    cout << "<B>NEAR is not supported. Use AND, or a phrase in quotes.</B>" << endl;
+    return -1;
+  }
+
   // Open database
   DBPathName=DBPath;
   DBRootName=DBName;

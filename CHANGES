@@ -13,6 +13,18 @@ Version 2.00
 - A / in a quoted phrase no longer names a field: "and/or" is a phrase.
   Put the field before the quotes: TITLE/"read/write".
 - New make target docs, for the Doxygen pages in doc/html
+- New guide for users: TUTORIAL.md
+- Iindex -r works again (since the security fixes of July 2026 it indexed
+  nothing), also with spaces in names.
+- NEAR has never worked and returned an empty list.  It is an error now.
+- The best result always has a score of 100; after ANDNOT it could be more.
+- Iindex -syn works for a database in the current directory.  INDEX AGAIN
+  if you made one there with synonyms.
+- Iget reports a key that does not exist and goes on with the next.
+- Iutil -erase and -replace also remove the synonym files.
+- Search API: every term= of a request counts, operator works in all types
+  of search, synonyms and doc_type_options are used, and links.next and
+  links.prev can be followed.
 
 Version 1.47k
 - First port in 20 years

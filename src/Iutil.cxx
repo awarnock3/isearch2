@@ -93,13 +93,21 @@ protected:
 typedef IDBC* PIDBC;
 
 /**
- * @brief Removes the document table and .num that IDB::KillAll() leaves behind for
- * database @p db (worked around here rather than in ~IDB(), per the
- * comment below).
+ * @brief Removes the synonym files, document table and .num that
+ * IDB::KillAll() leaves behind for database @p db (worked around here
+ * rather than in ~IDB(), per the comment below).
  * @param db Database root name/path passed to KillAll().
  */
 void
 cleanupAfterKillAll(const STRING& db) {
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srciutilcxx): the synonym files stayed
+  // behind after -erase, and -replace put them next to the new database.
+  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx"};
+  for (const CHR* Extension : SynonymFiles) {
+    STRING Fn = db;
+    Fn.Cat(Extension);
+    StrUnlink(Fn);
+  }
   // for some reason these files are not getting deleted
   // by KillAll() or are being written out again,
   // probably in ~IDB().
@@ -137,8 +145,8 @@ main(int argc, char** argv) {
     fprintf(stderr,"-vf          # View list of fields defined in the database.\n");
     fprintf(stderr,"-v           # View list of documents in the database.\n");
     fprintf(stderr,"-newpaths    # Prompt for new pathnames for files.\n");
-    fprintf(stderr,"-del         # Mark individual documents (by key) to be deleted from database.\n");
-    fprintf(stderr,"-undel       # Unmark documents (by key) that were marked for deletion.\n");
+    fprintf(stderr,"-del (X) (Y) # Mark the documents with keys (X), (Y), etc. as deleted.\n");
+    fprintf(stderr,"-undel (X) (Y) # Remove that mark again.\n");
 #ifdef DICTIONARY
     fprintf(stderr,"-dict        # Generate a search dictionary for the index.\n");
     fprintf(stderr,"-centroid    # Create a centroid document for the database.\n");
@@ -150,9 +158,10 @@ main(int argc, char** argv) {
     fprintf(stderr,"-gt0         # Clear the global document type for the database.\n");
     fprintf(stderr,"-optimize    # Optimize database indexes.\n");
     fprintf(stderr,"-m (X)       # Load (X) megabytes of data at a time for optimizing\n");
+    fprintf(stderr,"             # (default=32).\n");
     fprintf(stderr,"-gilsdocs    # Generate GILS metadata records in XML format for each document\n");
-    fprintf(stderr,"-meta (X)    # Read default metadata from XML file (X)\n");
     fprintf(stderr,"-gilsindex   # Generate GILS metadata records in XML format for the database\n");
+    fprintf(stderr,"-meta (X)    # Read default metadata from XML file (X)\n");
     fprintf(stderr,"             # (default=./meta.xml).\n");
     fprintf(stderr,"-replace (X) # Replace database (X) with the database specified by -d.\n");
     fprintf(stderr,"-state       # Print the state of the database.\n");

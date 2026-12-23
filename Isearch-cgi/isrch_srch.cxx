@@ -117,6 +117,32 @@ STRING query;
 // Randy.Wood@nau.edu
 PCHR cgiDir;
 
+// BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the "next" and
+// "prev" links of the JSON output had no query in them, and pointed at
+// /v1/api. This is the request again, with another START.
+static STRING PageLink(const INT Start, const INT MaxHits)
+{
+  const CHR *script = getenv("SCRIPT_NAME");
+  const CHR *path = getenv("PATH_INFO");
+  STRING Link = script ? script : "";
+  Link.Cat(path ? path : "");
+  Link.Cat("?");
+  for (INT4 i = 0; cgidata->GetName(i) != nullptr; i++) {
+    const CHR *name = cgidata->GetName(i);
+    if (*name == '\0' || strcmp(name, "START") == 0 ||
+	strcmp(name, "MAXHITS") == 0)
+      continue;
+    Link.Cat(UrlEncode(name));
+    Link.Cat("=");
+    Link.Cat(UrlEncode(cgidata->GetValue(i)));
+    Link.Cat("&");
+  }
+  CHR num[64];
+  snprintf(num, sizeof(num), "START=%d&MAXHITS=%d", Start, MaxHits);
+  Link.Cat(num);
+  return Link;
+}
+
 INT main(int argc, char **argv)
 {
   CHR *db, *term, *field, *weight, *p, *path;
@@ -677,6 +703,16 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   }
 
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the search does
+  // not know NEAR, and gave an empty list.
+  if (query.UsesOperator(OperatorNear)) {
+    if (JsonOutput)
+      PrintJsonError("NEAR is not supported.");
+    else
+      cout << "<B>NEAR is not supported. Use AND, or a phrase in quotes.</B>" << endl;
+    return -1;
+  }
+
   // Open database
   DBPathName=DBPath;
   DBRootName=DBName;
@@ -753,18 +789,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     cout << "\"links\":{";
     cout << "\"next\":";
     if (Start + MaxHits <= HitCount) {
-      STRING NextUrl = "/v1/api/";
-      NextUrl.Cat(DBName);
-      NextUrl.Cat("/search?start=");
-      CHR num[32];
-      snprintf(num, sizeof(num), "%d", Start + MaxHits);
-      NextUrl.Cat(num);
-      NextUrl.Cat("&max_hits=");
-      snprintf(num, sizeof(num), "%d", MaxHits);
-      NextUrl.Cat(num);
-      cout << "\"";
-      cout << NextUrl;
-      cout << "\"";
+      PrintJsonEscaped(PageLink(Start + MaxHits, MaxHits));
     } else {
       cout << "null";
     }
@@ -772,18 +797,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     if (Start > 1) {
       INT PrevStart = Start - MaxHits;
       if (PrevStart < 1) PrevStart = 1;
-      STRING PrevUrl = "/v1/api/";
-      PrevUrl.Cat(DBName);
-      PrevUrl.Cat("/search?start=");
-      CHR num[32];
-      snprintf(num, sizeof(num), "%d", PrevStart);
-      PrevUrl.Cat(num);
-      PrevUrl.Cat("&max_hits=");
-      snprintf(num, sizeof(num), "%d", MaxHits);
-      PrevUrl.Cat(num);
-      cout << "\"";
-      cout << PrevUrl;
-      cout << "\"";
+      PrintJsonEscaped(PageLink(PrevStart, MaxHits));
     } else {
       cout << "null";
     }

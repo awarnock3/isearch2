@@ -460,6 +460,25 @@ SQUERY::ExpandQuery() {
 }
 
 
+// The search does not know NEAR: it dropped the operator and both terms, and
+// returned an empty list, as if nothing had matched. The programs ask here
+// first and say so instead.
+GDT_BOOLEAN
+SQUERY::UsesOperator(const INT OperatorType) const {
+  OPSTACK Stack;
+  GetOpstack(&Stack);
+  POPOBJ OpPtr;
+  GDT_BOOLEAN Found = GDT_FALSE;
+  while (Stack >> OpPtr) {
+    if (OpPtr->GetOpType() == TypeOperator &&
+	OpPtr->GetOperatorType() == OperatorType)
+      Found = GDT_TRUE;
+    delete OpPtr;
+  }
+  return Found;
+}
+
+
 /// Frees Thesaurus if it's still open (see BUGFIX #2 -- a SQUERY that
 /// called OpenThesaurus() and was destroyed without a matching
 /// CloseThesaurus() used to leak it, and transitively its open file

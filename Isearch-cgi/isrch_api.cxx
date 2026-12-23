@@ -47,10 +47,26 @@ static bool WantsProblemOnly(const CHR *accept_header)
   return wants_problem && !wants_json;
 }
 
+// The part of the URL before "/{database}/search", as the client sent it.
+static STRING LinkBase()
+{
+  const CHR *script = getenv("SCRIPT_NAME");
+  const CHR *path = getenv("PATH_INFO");
+  STRING base = script != nullptr ? script : "";
+  if (path != nullptr) {
+    if (strncmp(path, "/v1/api/", 8) == 0) base.Cat("/v1/api");
+    if (strncmp(path, "/api/v1/", 8) == 0) base.Cat("/api/v1");
+  }
+  return base;
+}
+
 static STRING BuildSearchLink(const ApiRequest& req, INT start)
 {
-  STRING link = "/v1/api/";
-  link.Cat(req.database);
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiisrch_apicxx): the links always
+  // began with /v1/api, wherever the server had the API.
+  STRING link = LinkBase();
+  link.Cat("/");
+  link.Cat(UrlEncode(req.database));
   link.Cat("/search");
 
   bool has_param = false;
@@ -73,7 +89,7 @@ static STRING BuildSearchLink(const ApiRequest& req, INT start)
 #define APPEND_PARAM(K, V) \
   do { \
     if (has_param) link.Cat("&"); else { link.Cat("?"); has_param = true; } \
-    link.Cat((K)); link.Cat("="); link.Cat(STRING(V)); \
+    link.Cat((K)); link.Cat("="); link.Cat(UrlEncode(STRING(V))); \
   } while (0)
 
   if (req.q.GetLength() > 0) APPEND_PARAM("q", req.q);
@@ -89,15 +105,25 @@ static STRING BuildSearchLink(const ApiRequest& req, INT start)
 
   for (size_t i = 0; i < req.terms.size(); i++) {
     const ApiTerm& t = req.terms[i];
-    if (t.term.GetLength() > 0) APPEND_PARAM("term", t.term);
-    if (t.field.GetLength() > 0) APPEND_PARAM("field", t.field);
-    if (t.weight.GetLength() > 0) APPEND_PARAM("weight", t.weight);
-    if (t.phrase) APPEND_PARAM("phrase", "true");
+    // Numbered, so that a term without a field does not get the next one's.
+    CHR key[32];
+#define APPEND_TERM(K, V) \
+    do { \
+      snprintf(key, sizeof(key), K "_%d", (int)i + 1); \
+      APPEND_PARAM(key, V); \
+    } while (0)
+    APPEND_TERM("TERM", t.term);
+    if (t.field.GetLength() > 0) APPEND_TERM("FIELD", t.field);
+    if (t.weight.GetLength() > 0) APPEND_TERM("WEIGHT", t.weight);
+    if (t.phrase) APPEND_TERM("PHRASE", "true");
+#undef APPEND_TERM
   }
 
   for (size_t i = 0; i < req.doc_type_options.size(); i++) {
     if (req.doc_type_options[i].GetLength() > 0) {
-      APPEND_PARAM("doc_type_option", req.doc_type_options[i]);
+      CHR key[32];
+      snprintf(key, sizeof(key), "doc_type_option_%d", (int)i + 1);
+      APPEND_PARAM(key, req.doc_type_options[i]);
     }
   }
 

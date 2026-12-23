@@ -139,9 +139,9 @@ assert len(d["results"]) == 1, d
 assert d["links"]["prev"], d
 '
 
-# 6) GET /v1/api/search (missing database path segment) -> 404 endpoint not found
+# 6) GET /v1/api/search (no database) -> 400
 run_get "/v1/api/search" "q=dust"
-assert_status "404" "$RESPONSE_STATUS" "GET /search missing database path segment"
+assert_status "400" "$RESPONSE_STATUS" "GET /search without a database"
 printf '%s' "$RESPONSE_BODY" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)

@@ -891,6 +891,11 @@ IRSET::SortByScore() {
     if (Difference == 0) return x.GetMdtIndex() - y.GetMdtIndex() < 0;
     return false;
   });
+  // BUGFIX #8 (docs/BUG_CATALOG.md#srcirsetcxx): this was the highest score
+  // seen on the way, also of documents that ANDNOT or AND then removed. The
+  // best result was shown as 128 out of 100, or as less than 100.
+  if (TotalEntries > 0)
+    MaxScore = Table[0].GetScore();
   ScoreSort=1;
 }
 

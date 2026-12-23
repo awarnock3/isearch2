@@ -54,8 +54,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // manual trace-through, including reading VIDB::Search()/AndSearch()'s
 // own implementation in src/vidb.cxx to confirm a real (not
 // hypothetical) nullptr-return path; see docs/BUG_CATALOG.md for the
-// full note, including a documented-but-unimplemented `-RECT{...}`
-// flag left as-is rather than guessed-at. Reopened 2026-08-31 for a
+// full note, including the `-RECT{...}` flag, which the usage text named
+// but which never existed. Reopened 2026-08-31 for a
 // user-reported bug in the very argument-parsing loop this turn's own
 // audit covered but missed -- see `BUGFIX #2`.
 
@@ -145,8 +145,6 @@ int main(int argc, char** argv) {
     fprintf(stderr,"              # document in the list.\n");
     fprintf(stderr,"-enddoc (X)   # Display result set ending with the (X)th document\n");
     fprintf(stderr,"              # in the list.\n");
-    fprintf(stderr,"-RECT{North South West East}  # Find targets that overlap\n");
-    fprintf(stderr,"                              # this geographic rectangle.\n");
     fprintf(stderr,"(X) (Y) (...)  # Search for words (X), (Y), etc.\n");
     fprintf(stderr,"               # [fieldname/]searchterm[*][:n]\n");
     fprintf(stderr,"               # Prefix with fieldname/ for fielded searching.\n");
@@ -480,6 +478,13 @@ int main(int argc, char** argv) {
       }
     }
     squery.SetRpnTerm(QueryString);
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
+    if (squery.UsesOperator(OperatorNear)) {
+      fprintf(stderr,"ERROR: NEAR is not supported. Use AND, or a phrase in quotes.\n");
+      delete [] WordList;
+      delete pdb;
+      RETURN_ERROR;
+    }
   } else {
     squery.SetTerm(QueryString);
   }

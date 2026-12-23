@@ -210,3 +210,23 @@ TEST_CASE("ExtractPathParam works without a leading slash", "[cgi-util]") {
 TEST_CASE("ExtractPathParam returns empty for a negative index", "[cgi-util]") {
 	REQUIRE(ExtractPathParam("/mydb/search", -1).GetLength() == 0);
 }
+
+TEST_CASE("CGIAPP::GetName and GetValue give nullptr after the last field", "[cgi-util]") {
+	// BUGFIX #6: with as many fields as fit, a loop up to nullptr went on
+	// past the end of the arrays.
+	std::string query;
+	for (int i = 0; i < CGI_MAXENTRIES + 20; i++)
+		query += "a=1&";
+	setenv("REQUEST_METHOD", "GET", 1);
+	setenv("QUERY_STRING", query.c_str(), 1);
+	CGIAPP cgi;
+	REQUIRE(cgi.GetName(CGI_MAXENTRIES - 1) != nullptr);
+	REQUIRE(cgi.GetName(CGI_MAXENTRIES) == nullptr);
+	REQUIRE(cgi.GetValue(CGI_MAXENTRIES) == nullptr);
+	REQUIRE(cgi.GetName(-1) == nullptr);
+}
+
+TEST_CASE("UrlEncode keeps separators in a value apart from those of the URL", "[cgi-util]") {
+	REQUIRE(UrlEncode("AT&T a=b \"x/y\"") == "AT%26T+a%3Db+%22x%2Fy%22");
+	REQUIRE(UrlEncode("") == "");
+}

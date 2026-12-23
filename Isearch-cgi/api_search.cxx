@@ -125,7 +125,15 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
     return true;
   }
 
-  const bool force_rpn = req.infix || req.search_type == SEARCH_BOOLEAN;
+  // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+  // the operator was only used for "and" in a simple search, and between
+  // terms[] in a boolean one. Everywhere else "andnot" was an OR.
+  // A simple "and" is left to AndSearch(), in ExecuteSearch().
+  const bool several_terms = req.q.GetLength() == 0 && req.terms.size() > 1;
+  const bool use_operator = req.op != OP_OR &&
+      !(req.op == OP_AND && req.search_type == SEARCH_SIMPLE);
+  const bool force_rpn = req.infix || req.search_type == SEARCH_BOOLEAN ||
+      several_terms || use_operator;
 
   if (!force_rpn && req.search_type == SEARCH_SIMPLE) {
     search_query->SetTerm(query_text);
@@ -151,7 +159,9 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
 
   STRING processed;
   INFIX2RPN parser;
-  parser.SetDefaultOp("AND");
+  // Between words with no operator of their own.
+  parser.SetDefaultOp(req.op == OP_ANDNOT ? "ANDNOT" :
+                      req.op == OP_NEAR ? "NEAR" : "AND");
   parser.Parse(query_text, &processed);
   if (!parser.InputParsedOK()) {
     error_detail = "The query was unparseable.";
@@ -210,8 +220,18 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     return 422;
   }
   meta.interpreted_query = interpreted_query;
+  if (query.UsesOperator(OperatorNear)) {
+    // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+    // this was an empty list.
+    error_detail = "The operator near is not supported.";
+    return 422;
+  }
 
-  VIDB *pdb = new VIDB(db_path, req.database);
+  STRLIST options;
+  for (size_t i = 0; i < req.doc_type_options.size(); i++) {
+    options.AddEntry(req.doc_type_options[i]);
+  }
+  VIDB *pdb = new VIDB(db_path, req.database, options);
   if (pdb == nullptr) {
     error_detail = "Failed to open database.";
     return 500;
@@ -221,6 +241,12 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     error_detail = "Database does not exist or is corrupted.";
     delete pdb;
     return 404;
+  }
+
+  if (req.synonyms) {
+    query.OpenThesaurus(db_path, req.database);
+    query.ExpandQuery();
+    query.CloseThesaurus();
   }
 
   const time_t start_time = time(nullptr);
