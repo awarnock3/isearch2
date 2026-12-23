@@ -63,16 +63,16 @@ var NAVTREEINDEX =
 [
 "Debug_8cc.html",
 "classDFT.html",
-"classIDB.html#ac299bec898e13b5cb2219b10a562713f",
-"classMARCDUMP.html#add958b78116098591e617839210cc000",
-"classRECORD.html#a0cbb693888c74b61a82b60766521f408",
-"classSTRING.html#aefc55ebe0fa01476bbd8bf90fe37b166",
-"defs_8cxx.html#a5213f9dfefe16d59c1af4f7f28941fef",
-"firstline_8hxx.html",
-"intlist_8hxx.html#a6b863eecbb94a5e27fe44d5383f23a24",
-"memcntl_8hxx.html#a08ac58f964fd3d4864ce9b648735eddd",
-"structApiHit.html#afb2fde96a64eea367cbb4d46da85d11e",
-"uspat_8hxx.html#a22ca7489e80509f9766090308201974e"
+"classIDB.html#a97ce09a24603e73f226501502ed2dc82",
+"classMAILFOLDER.html#a10b4d86e53dd68abce7db13094378f34",
+"classOPSTACK.html#a82744524c05df32582f5222a9e577b33",
+"classSTRING.html#a971404036412bbd2f2b62a1de8be5b25",
+"date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6ac61594533cb4910a53064dedaa886371",
+"dtreg_8hxx_source.html",
+"index.html",
+"md5sum_8cxx.html#adb50a0eab9fed92fc3bfc7dfa4f2c410",
+"string_8hxx_source.html",
+"thesaurus_8hxx.html#a778702d856a53eaa12d1d6d52fe81e20"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

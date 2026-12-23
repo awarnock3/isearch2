@@ -8,5 +8,6 @@ var searchData=
   ['firstline_5',['FIRSTLINE',['../classFIRSTLINE.html',1,'']]],
   ['fprec_6',['FPREC',['../classFPREC.html',1,'']]],
   ['fpt_7',['FPT',['../classFPT.html',1,'']]],
-  ['ftp_8',['FTP',['../classFTP.html',1,'']]]
+  ['ftp_8',['FTP',['../classFTP.html',1,'']]],
+  ['ftsindex_9',['FTSINDEX',['../classFTSINDEX.html',1,'']]]
 ];

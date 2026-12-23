@@ -140,6 +140,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a27a47d7851df48430dffd61690b1f67a" id="r_a27a47d7851df48430dffd61690b1f67a"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a27a47d7851df48430dffd61690b1f67a">GetTotalEntries</a> () const</td></tr>
 <tr class="memitem:abc392b039b00800ac0b61bcaef16bc86" id="r_abc392b039b00800ac0b61bcaef16bc86"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#abc392b039b00800ac0b61bcaef16bc86">GetHitTotal</a> () const</td></tr>
 <tr class="memitem:a720625a360c01a965c2612bac84e73a2" id="r_a720625a360c01a965c2612bac84e73a2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a720625a360c01a965c2612bac84e73a2">ComputeScores</a> (const INT TermWeight)</td></tr>
+<tr class="memitem:a73d85ce854bed949feb70c5ef78e7450" id="r_a73d85ce854bed949feb70c5ef78e7450"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a73d85ce854bed949feb70c5ef78e7450">MultiplyScores</a> (const DOUBLE Factor)</td></tr>
 <tr class="memitem:accfc44da10a9d506397f6d67270a79f2" id="r_accfc44da10a9d506397f6d67270a79f2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#accfc44da10a9d506397f6d67270a79f2">Or</a> (const <a class="el" href="classOPOBJ.html">OPOBJ</a> &amp;OtherIrset)</td></tr>
 <tr class="memitem:afcc74da5daab6df80b0690ea516666ea" id="r_afcc74da5daab6df80b0690ea516666ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afcc74da5daab6df80b0690ea516666ea">And</a> (const <a class="el" href="classOPOBJ.html">OPOBJ</a> &amp;OtherIrset)</td></tr>
 <tr class="memdesc:afcc74da5daab6df80b0690ea516666ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reduces this set to only the entries whose MdtIndex also appears in OtherIrset, combining hit counts and scores for each match.  <br /></td></tr>
@@ -148,6 +149,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0cf58bad4137df3ac1f586fcb26451e3" id="r_a0cf58bad4137df3ac1f586fcb26451e3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0cf58bad4137df3ac1f586fcb26451e3">Concat</a> (const <a class="el" href="classOPOBJ.html">OPOBJ</a> &amp;OtherIrset)</td></tr>
 <tr class="memitem:a7394514e3491185de872da7d6968e928" id="r_a7394514e3491185de872da7d6968e928"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7394514e3491185de872da7d6968e928">SortByScore</a> ()</td></tr>
 <tr class="memitem:a7f3da5d2f1f19be21db7898442d0de29" id="r_a7f3da5d2f1f19be21db7898442d0de29"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7f3da5d2f1f19be21db7898442d0de29">SortByIndex</a> ()</td></tr>
+<tr class="memitem:a6879c69d54a07c6ef217bd29c9819aa8" id="r_a6879c69d54a07c6ef217bd29c9819aa8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6879c69d54a07c6ef217bd29c9819aa8">SetIgnored</a> (const GDT_BOOLEAN NewIgnored)</td></tr>
+<tr class="memitem:ad2f969b9630eca25ea820839fc454cea" id="r_ad2f969b9630eca25ea820839fc454cea"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad2f969b9630eca25ea820839fc454cea">IsIgnored</a> () const</td></tr>
 <tr class="memitem:a9d5bc5ab313b5c4b299bd6780bad4535" id="r_a9d5bc5ab313b5c4b299bd6780bad4535"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9d5bc5ab313b5c4b299bd6780bad4535">SetParent</a> (<a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> const NewParent)</td></tr>
 <tr class="memitem:aba2d0bfc4fee93fb4f3ce40de754e7c6" id="r_aba2d0bfc4fee93fb4f3ce40de754e7c6"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#aba2d0bfc4fee93fb4f3ce40de754e7c6">GetMaxScore</a> ()</td></tr>
 <tr class="memitem:afc4cb065ced088534e7f01a2c05819c0" id="r_afc4cb065ced088534e7f01a2c05819c0"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#afc4cb065ced088534e7f01a2c05819c0">GetMinScore</a> ()</td></tr>
@@ -728,6 +731,31 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad2f969b9630eca25ea820839fc454cea" name="ad2f969b9630eca25ea820839fc454cea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2f969b9630eca25ea820839fc454cea">&#9670;&#160;</a></span>IsIgnored()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IRSET::IsIgnored </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac65035f41df51b57faba9f4dc2ffc3e0" name="ac65035f41df51b57faba9f4dc2ffc3e0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac65035f41df51b57faba9f4dc2ffc3e0">&#9670;&#160;</a></span>MergeEntries()</h2>
 
@@ -738,6 +766,23 @@ Public Member Functions</h2></td></tr>
           <td class="memname">void IRSET::MergeEntries </td>
           <td>(</td>
           <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>AddHitCounts</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a73d85ce854bed949feb70c5ef78e7450" name="a73d85ce854bed949feb70c5ef78e7450"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73d85ce854bed949feb70c5ef78e7450">&#9670;&#160;</a></span>MultiplyScores()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IRSET::MultiplyScores </td>
+          <td>(</td>
+          <td class="paramtype">const DOUBLE</td>          <td class="paramname"><span class="paramname"><em>Factor</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -837,6 +882,31 @@ Public Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6879c69d54a07c6ef217bd29c9819aa8" name="a6879c69d54a07c6ef217bd29c9819aa8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6879c69d54a07c6ef217bd29c9819aa8">&#9670;&#160;</a></span>SetIgnored()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IRSET::SetIgnored </td>
+          <td>(</td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>NewIgnored</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

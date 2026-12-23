@@ -35,6 +35,7 @@ var annotated_dup =
     [ "FPREC", "classFPREC.html", "classFPREC" ],
     [ "FPT", "classFPT.html", "classFPT" ],
     [ "FTP", "classFTP.html", "classFTP" ],
+    [ "FTSINDEX", "classFTSINDEX.html", "classFTSINDEX" ],
     [ "GB", "classGB.html", "classGB" ],
     [ "GLIST", "classGLIST.html", "classGLIST" ],
     [ "GPREC", "classGPREC.html", "classGPREC" ],

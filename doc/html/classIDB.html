@@ -142,6 +142,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a35d4fcb66d8470c86ca474833c427aa5" id="r_a35d4fcb66d8470c86ca474833c427aa5"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a35d4fcb66d8470c86ca474833c427aa5">GetIndexingMemory</a> () const</td></tr>
 <tr class="memitem:a7e4e0fd54c113b95f83bf02af3542794" id="r_a7e4e0fd54c113b95f83bf02af3542794"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4e0fd54c113b95f83bf02af3542794">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
+<tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
+<tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
+<tr class="memitem:a381abc18c7859b9f1d517bcd758274ab" id="r_a381abc18c7859b9f1d517bcd758274ab"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a381abc18c7859b9f1d517bcd758274ab">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name)</td></tr>
 <tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ac3a361346c4f0fb97d7d3ea3a8015131" id="r_ac3a361346c4f0fb97d7d3ea3a8015131"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ac3a361346c4f0fb97d7d3ea3a8015131">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a7ace0a525415f845f79a26eafdfda279" id="r_a7ace0a525415f845f79a26eafdfda279"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7ace0a525415f845f79a26eafdfda279">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const</td></tr>
@@ -329,6 +332,27 @@ Friends</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>RecordSyntax</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af79018e2d5e90faf9380f03df8d5e688" name="af79018e2d5e90faf9380f03df8d5e688"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af79018e2d5e90faf9380f03df8d5e688">&#9670;&#160;</a></span>CheckQuery()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::CheckQuery </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Query</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span>&#160;) const</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -897,6 +921,23 @@ Friends</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classRECORD.html">RECORD</a> *</td>          <td class="paramname"><span class="paramname"><em>RecordBuffer</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a33a5cd9afe94e914082f34214f22fac0" name="a33a5cd9afe94e914082f34214f22fac0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33a5cd9afe94e914082f34214f22fac0">&#9670;&#160;</a></span>GetEngine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::GetEngine </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>StringBuffer</em></span></td><td>)</td>
+          <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1913,6 +1954,23 @@ Friends</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const <a class="el" href="classRECORD.html">RECORD</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Record</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a381abc18c7859b9f1d517bcd758274ab" name="a381abc18c7859b9f1d517bcd758274ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a381abc18c7859b9f1d517bcd758274ab">&#9670;&#160;</a></span>SetEngine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::SetEngine </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Name</em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">

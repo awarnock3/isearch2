@@ -13,6 +13,5 @@ var classSQUERY =
     [ "SetKWAQSTerm", "classSQUERY.html#a5f4f5c11cb501ebaeb819b63e083663f", null ],
     [ "SetOpstack", "classSQUERY.html#a2f44b12727c2755549347b70ba9759f7", null ],
     [ "SetRpnTerm", "classSQUERY.html#a12b438f3906f982182a431ff06f24c9a", null ],
-    [ "SetTerm", "classSQUERY.html#a3cef06c1ed46c093d4210ae560bd866b", null ],
-    [ "UsesOperator", "classSQUERY.html#adac97ae24aec915453b55fb9747516d1", null ]
+    [ "SetTerm", "classSQUERY.html#a3cef06c1ed46c093d4210ae560bd866b", null ]
 ];

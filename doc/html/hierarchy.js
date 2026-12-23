@@ -72,7 +72,9 @@ var hierarchy =
         [ "IDBC", "classIDBC.html", null ]
       ] ]
     ] ],
-    [ "INDEX", "classINDEX.html", null ],
+    [ "INDEX", "classINDEX.html", [
+      [ "FTSINDEX", "classFTSINDEX.html", null ]
+    ] ],
     [ "INFIX2RPN", "classINFIX2RPN.html", null ],
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],
@@ -84,6 +86,7 @@ var hierarchy =
     [ "marc_leader_over", "structmarc__leader__over.html", null ],
     [ "marc_rec", "structmarc__rec.html", null ],
     [ "marc_subfield", "structmarc__subfield.html", null ],
+    [ "FTSINDEX::ROW::MATCH", "structFTSINDEX_1_1ROW_1_1MATCH.html", null ],
     [ "MD5Context", "structMD5Context.html", null ],
     [ "mde", "structmde.html", null ],
     [ "MDT", "classMDT.html", [

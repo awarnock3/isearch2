@@ -33,6 +33,8 @@ var dir_68267d1309a1af8e8297ef4c3efbcdba =
     [ "fprec.hxx", "fprec_8hxx.html", "fprec_8hxx" ],
     [ "fpt.cxx", "fpt_8cxx.html", "fpt_8cxx" ],
     [ "fpt.hxx", "fpt_8hxx.html", "fpt_8hxx" ],
+    [ "ftsindex.cxx", "ftsindex_8cxx.html", null ],
+    [ "ftsindex.hxx", "ftsindex_8hxx.html", "ftsindex_8hxx" ],
     [ "geosearch.cxx", "geosearch_8cxx.html", null ],
     [ "glist.cxx", "glist_8cxx.html", null ],
     [ "glist.hxx", "glist_8hxx.html", "glist_8hxx" ],

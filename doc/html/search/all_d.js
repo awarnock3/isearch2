@@ -47,7 +47,7 @@ var searchData=
   ['markdown_44',['MARKDOWN',['../classMARKDOWN.html',1,'MARKDOWN'],['../classMARKDOWN.html#a7b7f87263c76487250e293ba254fec44',1,'MARKDOWN::MARKDOWN()']]],
   ['markdown_2ecxx_45',['markdown.cxx',['../markdown_8cxx.html',1,'']]],
   ['markdown_2ehxx_46',['markdown.hxx',['../markdown_8hxx.html',1,'']]],
-  ['match_47',['MATCH',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a1155ee5305ebe5bb9407faa9d395ae93',1,'nlist.hxx']]],
+  ['match_47',['MATCH',['../structFTSINDEX_1_1ROW_1_1MATCH.html',1,'FTSINDEX::ROW::MATCH'],['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a1155ee5305ebe5bb9407faa9d395ae93',1,'MATCH:&#160;nlist.hxx']]],
   ['match_48',['Match',['../classINDEX.html#a9a111ce8f34728197e175f2150019973',1,'INDEX']]],
   ['match_5ferror_49',['MATCH_ERROR',['../date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6ad103d50c67a1bdca463d08107e0d7bf8',1,'date.hxx']]],
   ['matching_5frecord_5fcount_50',['matching_record_count',['../structApiSearchMeta.html#a42896e547db9dc728746ac08afe46a2f',1,'ApiSearchMeta']]],
@@ -129,6 +129,7 @@ var searchData=
   ['month_5flower_126',['MONTH_LOWER',['../date_8hxx.html#ae2717a9596c618a3bec5d0bfb81aa244',1,'date.hxx']]],
   ['month_5fprec_127',['MONTH_PREC',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7a101a04ddf145e01ab478b5bf25bfb5fa',1,'date.hxx']]],
   ['month_5fupper_128',['MONTH_UPPER',['../date_8hxx.html#a2491827235190dbb786495a5ab3af212',1,'date.hxx']]],
-  ['multiterm_2ecxx_129',['multiterm.cxx',['../multiterm_8cxx.html',1,'']]],
-  ['multitermsearch_130',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
+  ['multiplyscores_129',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
+  ['multiterm_2ecxx_130',['multiterm.cxx',['../multiterm_8cxx.html',1,'']]],
+  ['multitermsearch_131',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
 ];
