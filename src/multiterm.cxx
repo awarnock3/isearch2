@@ -205,7 +205,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     INT PhraseEnd = OrigTermLength;
     INT n, PhraseBeg = 0, FoundBeg=0;
 
-    if (OrigTerm[OrigTermLength - 1] == '*')
+    if (OrigTermLength > 0 && OrigTerm[OrigTermLength - 1] == '*')
       PhraseEnd--;
 
     for (n=0; n < PhraseEnd; n++) {

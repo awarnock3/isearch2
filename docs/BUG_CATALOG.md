@@ -8640,6 +8640,35 @@ pushes each term, `GetTerm()` pops them back off), and a direct
 `SetOpstack`/`GetOpstack` round-trip. `make tests`/`make tests-asan`
 pass clean (739 test cases, 2840 assertions).
 
+**Added 2026-12-23**, two bugs in how `SetTerm()` and `SetRpnTerm()` read
+phrases (numbered on from the four above, which are in the same file):
+
+5. **A quoted phrase missed most places where it is followed by a word** --
+   for a phrase in quotes with no field, `"neural network"`, only the
+   opening quote was removed. Punctuation in a term is searched for as a
+   space, so what was looked up was `neural network` plus a space, and
+   then, as for any term, something other than a letter or digit after
+   that. `neural network, as` was found; `neural network has` was not.
+   With a field, `TITLE/"neural network"`, both quotes were removed and the
+   search was right. Confirmed on 10,000 patents: 187 of them contain
+   "neural network" as a phrase, counted with a separate program, and
+   Isearch found 144; and on a one-line file, where `"neural"` in quotes
+   found nothing and `neural` found it. A phrase with a weight,
+   `"neural network":5`, kept both quotes and found nothing at all, with or
+   without a field, although `TOKENGEN` has a special case to allow it.
+   Fixed by removing both quotes, after moving any weight aside. A phrase
+   can now also end in `*` (`"neural netw*"`). `BUGFIX #5` in source.
+   **This changes search results**: phrase searches find more.
+6. **Weights were ignored after a phrase** -- the variable that says "this
+   term is a phrase, do not look for a weight" was set once for the whole
+   query and never reset, so in `"neural network" apple:5` the last term
+   was searched for as `apple:5`, not `apple` with weight 5. Fixed by
+   setting it for each term. `BUGFIX #6` in source.
+
+Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
+empty term, such as `""`: they looked at the character before its start.
+Covered by three new tests in `tests/src/test_squery.cxx`.
+
 ---
 
 This closes out the `/reprocess-blocked` run: all six files that were
