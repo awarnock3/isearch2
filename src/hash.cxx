@@ -54,21 +54,6 @@ Author:		Jim Fullton (Jim.Fullton@cnidr.org)
 #include "hash.hxx"
 
 
-INT IndexStr2Num(CHR *s)
-{
-  
-  INT Value=0,st=*s;
-  INT t=0;
-  
-  while(*s){
-    Value+=((*s)*(*s))-t;
-    ++t;
-    ++s;
-  }
-  return(Value+st);
-}
-
-
 HASH::HASH()
 {
   Setup(997);
@@ -99,79 +84,37 @@ void HASH::Setup(INT Size)
 
 }
 
+// BUGFIX #6 (docs/BUG_CATALOG.md#srchashcxx): entries used to be stored
+// and looked up by IndexStr2Num(name) alone. That sum does not depend on
+// the order of the letters after the first, so TRIAL and TRAIL were the
+// same entry: both fields went into one field file, and a search in one
+// of them found the words of the other. Names are now compared in full,
+// and neither they nor the values are cut at 255 characters (a value is
+// the path of a field file).
 void HASH::GetValue(const STRING& a, STRING *b) const
 {
-
-  CHR name[256];
-  Key_type v;
-  Item_type *r;
-
-  a.GetCString(name,256);
-
-  v=IndexStr2Num(name);
-  r=Find(v);
-  if(r==nullptr){
+  const auto Entry = Names.find((const CHR*)a);
+  if (Entry == Names.end())
     *b="";
-  }else{
-    *b=(CHR *)r->Block;
-    delete r;
-  }
-
+  else
+    *b=Entry->second.c_str();
 }
 
 /**
- * @brief Parses a "name=value" entry and inserts it into the table
- * (name upper-bounded to 255 chars, value likewise), unless the key
- * already exists.
+ * @brief Parses a "name=value" entry and adds it, unless there already is
+ * one with the same name.
  * @param a The "name=value" string to parse; silently ignored if it
- * contains no '=' or if the key is already present.
+ * contains no '=' or if the name is already present.
  */
 void HASH::AddEntry(const STRING& a) const
 {
-  // a is of type name=value
-
-  CHR name[256],Value[256],d[513];
-  CHR *p;
-  Item_type r;
-
-  a.GetCString(d,512);
-  p=strchr(d,'=');
-  if (p==nullptr) {
-    // BUGFIX #3: no '=' in the entry -- previously fell through and
-    // dereferenced this null pointer (*p='\0'), crashing. See
-    // docs/BUG_CATALOG.md#srchashhxx.
-    return;
-  }
-  *p='\0';
-  // BUGFIX #4: name/Value are fixed 256-byte buffers but d (and thus
-  // either side of '=') can be up to 512 chars; the unbounded strcpy
-  // here smashed the stack for any longer name/value. See
+  const CHR *Text = a;
+  const CHR *p = strchr(Text,'=');
+  // BUGFIX #3: an entry without '=' used to crash here. See
   // docs/BUG_CATALOG.md#srchashhxx.
-  strncpy(name,d,sizeof(name)-1);
-  name[sizeof(name)-1]='\0';
-  ++p;
-
-  strncpy(Value,p,sizeof(Value)-1);
-  Value[sizeof(Value)-1]='\0';
-  r.Key=IndexStr2Num(name);
-  // BUGFIX #5 (docs/BUG_CATALOG.md#srchashcxx): r.Block used to be
-  // strdup()'d unconditionally, before checking whether the key
-  // already exists, and Insert()'s return value was discarded --
-  // leaking the strdup'd copy both on every duplicate key (Insert()
-  // never called at all) and on every table-overflow insertion failure
-  // (Insert() returns non-zero without storing r). Only allocating
-  // after confirming the key is new, and freeing on a failed Insert(),
-  // closes both leaks.
-  if (!Check(r.Key)) {
-    // printf("Add %s/%s\n",name,Value);
-    r.Block=strdup(Value);
-    if (Insert(r) != 0) {
-      free(r.Block);
-    }
-  } else {
-   // printf("%s/%s already exists\n",name,Value);
-  }
-
+  if (p==nullptr)
+    return;
+  Names.emplace(std::string(Text, p-Text), p+1);	// the first one stays
 }
 
 INT HASH::HashFunction(Key_type s) const
