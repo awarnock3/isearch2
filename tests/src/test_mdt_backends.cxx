@@ -221,6 +221,35 @@ TEST_CASE("reading a SQLite table writes nothing", "[mdtb]") {
 	RemoveFiles(Stem);
 }
 
+TEST_CASE("a SQLite table file with nothing in it is an empty table", "[mdtb]") {
+	STRING Stem = NewStem();
+	STRING Fn;
+	Fn = Stem;
+	Fn.Cat(".mdb");
+	FILE* f = fopen(Fn, "w");
+	REQUIRE(f != nullptr);
+	fclose(f);
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		REQUIRE(m->GetTotalEntries() == 0);
+		REQUIRE(m->LookupByKey("alpha") == 0);
+		REQUIRE(m->LookupByGp(50) == 0);
+	}
+	struct stat st;
+	REQUIRE(stat(Fn, &st) == 0);
+	REQUIRE(st.st_size == 0);	// reading left it alone
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		m->AddEntry(Rec("alpha", 0, 0, 99));
+	}
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		REQUIRE(m->GetTotalEntries() == 1);
+		REQUIRE(m->LookupByKey("alpha") == 1);
+	}
+	RemoveFiles(Stem);
+}
+
 TEST_CASE("two readers and a writer can share a SQLite table", "[mdtb]") {
 	STRING Stem = NewStem();
 	{
