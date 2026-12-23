@@ -118,8 +118,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFILEMAP.h
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a22a996afd25901af12afc5f78cb16c9b" id="r_a22a996afd25901af12afc5f78cb16c9b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a22a996afd25901af12afc5f78cb16c9b">FILEMAP</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> p)</td></tr>
-<tr class="memitem:a6ba9b5b9a32c1be382ab737321b1d35c" id="r_a6ba9b5b9a32c1be382ab737321b1d35c"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6ba9b5b9a32c1be382ab737321b1d35c">GetNameByGlobal</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> s, INT *size, INT *LS)</td></tr>
+<tr class="memitem:a6810badd0fe92e7b9b068a74ef5aaea1" id="r_a6810badd0fe92e7b9b068a74ef5aaea1"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6810badd0fe92e7b9b068a74ef5aaea1">GetNameByGlobal</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> s, INT *size, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *LS)</td></tr>
 <tr class="memitem:aedfa4998c00882d6352bb2c682cfd2ee" id="r_aedfa4998c00882d6352bb2c682cfd2ee"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#aedfa4998c00882d6352bb2c682cfd2ee">GetKeyByGlobal</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp)</td></tr>
+<tr class="memitem:ac271d58eaad5ff322aa76b2d6b3b1627" id="r_ac271d58eaad5ff322aa76b2d6b3b1627"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ac271d58eaad5ff322aa76b2d6b3b1627">GetText</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, CHR *Buffer, INT Length)</td></tr>
 <tr class="memitem:a75273574f6e5c21ed794e3f3eb7b1105" id="r_a75273574f6e5c21ed794e3f3eb7b1105"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a75273574f6e5c21ed794e3f3eb7b1105">~FILEMAP</a> ()</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -175,8 +176,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6ba9b5b9a32c1be382ab737321b1d35c" name="a6ba9b5b9a32c1be382ab737321b1d35c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ba9b5b9a32c1be382ab737321b1d35c">&#9670;&#160;</a></span>GetNameByGlobal()</h2>
+<a id="a6810badd0fe92e7b9b068a74ef5aaea1" name="a6810badd0fe92e7b9b068a74ef5aaea1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6810badd0fe92e7b9b068a74ef5aaea1">&#9670;&#160;</a></span>GetNameByGlobal()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -199,7 +200,33 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">INT *</td>          <td class="paramname"><span class="paramname"><em>LS</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>LS</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac271d58eaad5ff322aa76b2d6b3b1627" name="ac271d58eaad5ff322aa76b2d6b3b1627"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac271d58eaad5ff322aa76b2d6b3b1627">&#9670;&#160;</a></span>GetText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">INT FILEMAP::GetText </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></td>          <td class="paramname"><span class="paramname"><em>gp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Buffer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -1,5 +1,6 @@
 var marcdump_8cxx =
 [
+    [ "MARC_LEADER_LENGTH", "marcdump_8cxx.html#a9c4e35c0495948841645a83ab46e82de", null ],
     [ "TAG_GROW_SIZE", "marcdump_8cxx.html#a175a75c1314f7a91ac2ad3940c843793", null ],
     [ "GetSubfield", "marcdump_8cxx.html#a4ece2d090846f6b7522e4ffef1edd533", null ],
     [ "GetSubfields", "marcdump_8cxx.html#afce1e328eabc6a211c4c9700df66d9b1", null ],

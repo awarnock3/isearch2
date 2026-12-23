@@ -112,7 +112,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index_8cxx.htm
   <div class="headertitle"><div class="title">index.cxx File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;stdlib.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
+<code>#include &lt;stdlib.h&gt;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;ctype.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
@@ -159,36 +162,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index_8cxx.htm
 <code>#include &quot;<a class="el" href="mergeunit_8hxx_source.html">mergeunit.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="filemap_8hxx_source.html">filemap.hxx</a>&quot;</code><br />
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:SORTWORD" id="r_SORTWORD"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSORTWORD.html">SORTWORD</a></td></tr>
+<tr class="memitem:STOPHASH" id="r_STOPHASH"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSTOPHASH.html">STOPHASH</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a4414c59e8b47dd26a8d2e01aaafa0305" id="r_a4414c59e8b47dd26a8d2e01aaafa0305"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a4414c59e8b47dd26a8d2e01aaafa0305">CACHELIMIT</a>&#160;&#160;&#160;50000</td></tr>
 <tr class="memitem:a78e8722d49918ac4b13c06e9c2aca055" id="r_a78e8722d49918ac4b13c06e9c2aca055"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a78e8722d49918ac4b13c06e9c2aca055">MAXINDEXNUM</a>&#160;&#160;&#160;20</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a392a42fefe775453484ec7d4c8a45434" id="r_a392a42fefe775453484ec7d4c8a45434"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a392a42fefe775453484ec7d4c8a45434">BufferClean</a> (CHR *Buffer)</td></tr>
-<tr class="memitem:a96143363ac991d569242705dae358c12" id="r_a96143363ac991d569242705dae358c12"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a96143363ac991d569242705dae358c12">MemIndexCompare</a> (const void *x, const void *y)</td></tr>
-<tr class="memitem:a4544a1493fdfd19fe3a0e4d0935ea7f5" id="r_a4544a1493fdfd19fe3a0e4d0935ea7f5"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a4544a1493fdfd19fe3a0e4d0935ea7f5">gpcomp</a> (const void *x, const void *y)</td></tr>
+<tr class="memitem:af5fe9f9771eb40371055f3c5836077ec" id="r_af5fe9f9771eb40371055f3c5836077ec"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af5fe9f9771eb40371055f3c5836077ec">SortWordIndex</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Index, const INT Count, const CHR *Data)</td></tr>
+<tr class="memitem:aca773df2633ee493a2fc04d61e6732ea" id="r_aca773df2633ee493a2fc04d61e6732ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aca773df2633ee493a2fc04d61e6732ea">SortWordIndex</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Index, const INT Count, const CHR *Data, const std::vector&lt; <a class="el" href="structTEXTBREAK.html">TEXTBREAK</a> &gt; &amp;Breaks)</td></tr>
+<tr class="memitem:a7c6aac66a820ccb7c6584bb1695fe4e6" id="r_a7c6aac66a820ccb7c6584bb1695fe4e6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c6aac66a820ccb7c6584bb1695fe4e6">SortGps</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *List, const SIZE_T Count)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a88f09b807d3a2761877c0b8519c5bbea" id="r_a88f09b807d3a2761877c0b8519c5bbea"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#a88f09b807d3a2761877c0b8519c5bbea">StopWordSize</a> = (sizeof(<a class="el" href="sw_8hxx.html#a27aee7a16a3b38e64b5c454aef9be793">stoplist</a>)/sizeof(<a class="el" href="sw_8hxx.html#a27aee7a16a3b38e64b5c454aef9be793">stoplist</a>[0]))</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
-<a id="a4414c59e8b47dd26a8d2e01aaafa0305" name="a4414c59e8b47dd26a8d2e01aaafa0305"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4414c59e8b47dd26a8d2e01aaafa0305">&#9670;&#160;</a></span>CACHELIMIT</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define CACHELIMIT&#160;&#160;&#160;50000</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a78e8722d49918ac4b13c06e9c2aca055" name="a78e8722d49918ac4b13c06e9c2aca055"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a78e8722d49918ac4b13c06e9c2aca055">&#9670;&#160;</a></span>MAXINDEXNUM</h2>
 
@@ -221,42 +215,78 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a4544a1493fdfd19fe3a0e4d0935ea7f5" name="a4544a1493fdfd19fe3a0e4d0935ea7f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4544a1493fdfd19fe3a0e4d0935ea7f5">&#9670;&#160;</a></span>gpcomp()</h2>
+<a id="a7c6aac66a820ccb7c6584bb1695fe4e6" name="a7c6aac66a820ccb7c6584bb1695fe4e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c6aac66a820ccb7c6584bb1695fe4e6">&#9670;&#160;</a></span>SortGps()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int gpcomp </td>
+          <td class="memname">void SortGps </td>
           <td>(</td>
-          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>x</em></span>, </td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>List</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>y</em></span>&#160;)</td>
+          <td class="paramtype">const SIZE_T</td>          <td class="paramname"><span class="paramname"><em>Count</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a96143363ac991d569242705dae358c12" name="a96143363ac991d569242705dae358c12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96143363ac991d569242705dae358c12">&#9670;&#160;</a></span>MemIndexCompare()</h2>
+<a id="af5fe9f9771eb40371055f3c5836077ec" name="af5fe9f9771eb40371055f3c5836077ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5fe9f9771eb40371055f3c5836077ec">&#9670;&#160;</a></span>SortWordIndex() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int MemIndexCompare </td>
+          <td class="memname">void SortWordIndex </td>
           <td>(</td>
-          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>x</em></span>, </td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>Index</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>y</em></span>&#160;)</td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aca773df2633ee493a2fc04d61e6732ea" name="aca773df2633ee493a2fc04d61e6732ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca773df2633ee493a2fc04d61e6732ea">&#9670;&#160;</a></span>SortWordIndex() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SortWordIndex </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>Index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structTEXTBREAK.html">TEXTBREAK</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Breaks</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -115,25 +115,219 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classJsonReade
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aa4477969704f1c2149d1b79d09841586" id="r_aa4477969704f1c2149d1b79d09841586"><td class="memItemLeft"><a id="aa4477969704f1c2149d1b79d09841586" name="aa4477969704f1c2149d1b79d09841586"></a>
-&#160;</td><td class="memItemRight"><b>JsonReader</b> (const CHR *text)</td></tr>
-<tr class="memitem:a6e8581e35247bcc69b32192dfb3b1007" id="r_a6e8581e35247bcc69b32192dfb3b1007"><td class="memItemLeft"><a id="a6e8581e35247bcc69b32192dfb3b1007" name="a6e8581e35247bcc69b32192dfb3b1007"></a>
-void&#160;</td><td class="memItemRight"><b>SkipWs</b> ()</td></tr>
-<tr class="memitem:a80ef8fd719792fed78ea52a4c5f45030" id="r_a80ef8fd719792fed78ea52a4c5f45030"><td class="memItemLeft"><a id="a80ef8fd719792fed78ea52a4c5f45030" name="a80ef8fd719792fed78ea52a4c5f45030"></a>
-bool&#160;</td><td class="memItemRight"><b>Consume</b> (CHR c)</td></tr>
-<tr class="memitem:ab07d5fe040b100f82cd635b9db30e2c6" id="r_ab07d5fe040b100f82cd635b9db30e2c6"><td class="memItemLeft"><a id="ab07d5fe040b100f82cd635b9db30e2c6" name="ab07d5fe040b100f82cd635b9db30e2c6"></a>
-bool&#160;</td><td class="memItemRight"><b>Peek</b> (CHR c)</td></tr>
-<tr class="memitem:a19084cbc2f7671fc15339d36c66c4740" id="r_a19084cbc2f7671fc15339d36c66c4740"><td class="memItemLeft"><a id="a19084cbc2f7671fc15339d36c66c4740" name="a19084cbc2f7671fc15339d36c66c4740"></a>
-bool&#160;</td><td class="memItemRight"><b>ParseString</b> (STRING *out)</td></tr>
-<tr class="memitem:a94e3bb89e776c30886e174f7ea88f07f" id="r_a94e3bb89e776c30886e174f7ea88f07f"><td class="memItemLeft"><a id="a94e3bb89e776c30886e174f7ea88f07f" name="a94e3bb89e776c30886e174f7ea88f07f"></a>
-bool&#160;</td><td class="memItemRight"><b>ParseBool</b> (bool *out)</td></tr>
-<tr class="memitem:a2ff7af3a5ebeedab2629d7d69870f148" id="r_a2ff7af3a5ebeedab2629d7d69870f148"><td class="memItemLeft"><a id="a2ff7af3a5ebeedab2629d7d69870f148" name="a2ff7af3a5ebeedab2629d7d69870f148"></a>
-bool&#160;</td><td class="memItemRight"><b>ParseNumberToken</b> (STRING *out)</td></tr>
-<tr class="memitem:ac17613ca625f9e25a10d2e3ca153749c" id="r_ac17613ca625f9e25a10d2e3ca153749c"><td class="memItemLeft"><a id="ac17613ca625f9e25a10d2e3ca153749c" name="ac17613ca625f9e25a10d2e3ca153749c"></a>
-bool&#160;</td><td class="memItemRight"><b>AtEnd</b> ()</td></tr>
+<tr class="memitem:aa4477969704f1c2149d1b79d09841586" id="r_aa4477969704f1c2149d1b79d09841586"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa4477969704f1c2149d1b79d09841586">JsonReader</a> (const CHR *text)</td></tr>
+<tr class="memitem:a6e8581e35247bcc69b32192dfb3b1007" id="r_a6e8581e35247bcc69b32192dfb3b1007"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6e8581e35247bcc69b32192dfb3b1007">SkipWs</a> ()</td></tr>
+<tr class="memitem:a80ef8fd719792fed78ea52a4c5f45030" id="r_a80ef8fd719792fed78ea52a4c5f45030"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a80ef8fd719792fed78ea52a4c5f45030">Consume</a> (CHR c)</td></tr>
+<tr class="memitem:ab07d5fe040b100f82cd635b9db30e2c6" id="r_ab07d5fe040b100f82cd635b9db30e2c6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab07d5fe040b100f82cd635b9db30e2c6">Peek</a> (CHR c)</td></tr>
+<tr class="memitem:a19084cbc2f7671fc15339d36c66c4740" id="r_a19084cbc2f7671fc15339d36c66c4740"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a19084cbc2f7671fc15339d36c66c4740">ParseString</a> (<a class="el" href="classSTRING.html">STRING</a> *out)</td></tr>
+<tr class="memitem:a94e3bb89e776c30886e174f7ea88f07f" id="r_a94e3bb89e776c30886e174f7ea88f07f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a94e3bb89e776c30886e174f7ea88f07f">ParseBool</a> (bool *out)</td></tr>
+<tr class="memitem:a2ff7af3a5ebeedab2629d7d69870f148" id="r_a2ff7af3a5ebeedab2629d7d69870f148"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2ff7af3a5ebeedab2629d7d69870f148">ParseNumberToken</a> (<a class="el" href="classSTRING.html">STRING</a> *out)</td></tr>
+<tr class="memitem:ac17613ca625f9e25a10d2e3ca153749c" id="r_ac17613ca625f9e25a10d2e3ca153749c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac17613ca625f9e25a10d2e3ca153749c">AtEnd</a> ()</td></tr>
 </table>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aa4477969704f1c2149d1b79d09841586" name="aa4477969704f1c2149d1b79d09841586"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4477969704f1c2149d1b79d09841586">&#9670;&#160;</a></span>JsonReader()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">JsonReader::JsonReader </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ac17613ca625f9e25a10d2e3ca153749c" name="ac17613ca625f9e25a10d2e3ca153749c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac17613ca625f9e25a10d2e3ca153749c">&#9670;&#160;</a></span>AtEnd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::AtEnd </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a80ef8fd719792fed78ea52a4c5f45030" name="a80ef8fd719792fed78ea52a4c5f45030"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80ef8fd719792fed78ea52a4c5f45030">&#9670;&#160;</a></span>Consume()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::Consume </td>
+          <td>(</td>
+          <td class="paramtype">CHR</td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a94e3bb89e776c30886e174f7ea88f07f" name="a94e3bb89e776c30886e174f7ea88f07f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a94e3bb89e776c30886e174f7ea88f07f">&#9670;&#160;</a></span>ParseBool()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::ParseBool </td>
+          <td>(</td>
+          <td class="paramtype">bool *</td>          <td class="paramname"><span class="paramname"><em>out</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2ff7af3a5ebeedab2629d7d69870f148" name="a2ff7af3a5ebeedab2629d7d69870f148"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ff7af3a5ebeedab2629d7d69870f148">&#9670;&#160;</a></span>ParseNumberToken()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::ParseNumberToken </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a19084cbc2f7671fc15339d36c66c4740" name="a19084cbc2f7671fc15339d36c66c4740"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19084cbc2f7671fc15339d36c66c4740">&#9670;&#160;</a></span>ParseString()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::ParseString </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab07d5fe040b100f82cd635b9db30e2c6" name="ab07d5fe040b100f82cd635b9db30e2c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab07d5fe040b100f82cd635b9db30e2c6">&#9670;&#160;</a></span>Peek()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool JsonReader::Peek </td>
+          <td>(</td>
+          <td class="paramtype">CHR</td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6e8581e35247bcc69b32192dfb3b1007" name="a6e8581e35247bcc69b32192dfb3b1007"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e8581e35247bcc69b32192dfb3b1007">&#9670;&#160;</a></span>SkipWs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void JsonReader::SkipWs </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>Isearch-cgi/<b>api_request.cxx</b></li>
+<li>Isearch-cgi/<a class="el" href="api__request_8cxx.html">api_request.cxx</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

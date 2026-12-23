@@ -124,7 +124,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af954ae44b45ab6fe49a613d16aa68a1c" id="r_af954ae44b45ab6fe49a613d16aa68a1c"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af954ae44b45ab6fe49a613d16aa68a1c">Check</a> (<a class="el" href="hash_8hxx.html#a34d47e436622959b7b25d6aee56f7b9d">Key_type</a> r) const</td></tr>
 <tr class="memitem:ad94026b1ad6976cb281c50fd1f75ac54" id="r_ad94026b1ad6976cb281c50fd1f75ac54"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad94026b1ad6976cb281c50fd1f75ac54">GetValue</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;a, <a class="el" href="classSTRING.html">STRING</a> *b) const</td></tr>
 <tr class="memitem:a16bc7e9059e3bcaf89c0ad3893dcf6e5" id="r_a16bc7e9059e3bcaf89c0ad3893dcf6e5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a16bc7e9059e3bcaf89c0ad3893dcf6e5">AddEntry</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;a) const</td></tr>
-<tr class="memdesc:a16bc7e9059e3bcaf89c0ad3893dcf6e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a "name=value" entry and inserts it into the table (name upper-bounded to 255 chars, value likewise), unless the key already exists.  <br /></td></tr>
+<tr class="memdesc:a16bc7e9059e3bcaf89c0ad3893dcf6e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a "name=value" entry and adds it, unless there already is one with the same name.  <br /></td></tr>
 <tr class="memitem:a7e26818f315fcb30d7888228fdc36d46" id="r_a7e26818f315fcb30d7888228fdc36d46"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7e26818f315fcb30d7888228fdc36d46">~HASH</a> ()</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -195,10 +195,10 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Parses a "name=value" entry and inserts it into the table (name upper-bounded to 255 chars, value likewise), unless the key already exists. </p>
+<p>Parses a "name=value" entry and adds it, unless there already is one with the same name. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">a</td><td>The "name=value" string to parse; silently ignored if it contains no '=' or if the key is already present. </td></tr>
+    <tr><td class="paramname">a</td><td>The "name=value" string to parse; silently ignored if it contains no '=' or if the name is already present. </td></tr>
   </table>
   </dd>
 </dl>

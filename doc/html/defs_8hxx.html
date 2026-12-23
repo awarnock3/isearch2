@@ -113,12 +113,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('defs_8hxx.html
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;gdt.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="largefile_8hxx_source.html">largefile.hxx</a>&quot;</code><br />
 <code>#include &lt;iostream&gt;</code><br />
 </div>
 <p><a href="defs_8hxx_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
+<tr class="memitem:a8e63ea73ebe657457fba8421f4fb9edb" id="r_a8e63ea73ebe657457fba8421f4fb9edb"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a8e63ea73ebe657457fba8421f4fb9edb">GPFMT</a>&#160;&#160;&#160;&quot;%llu&quot;</td></tr>
+<tr class="memitem:a8f75ae4b147afe656eeff5debd50dc73" id="r_a8f75ae4b147afe656eeff5debd50dc73"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a8f75ae4b147afe656eeff5debd50dc73">GPARG</a>(x)</td></tr>
 <tr class="memitem:a8c54b10b84183429bcbcbc82c92fcca9" id="r_a8c54b10b84183429bcbcbc82c92fcca9"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a8c54b10b84183429bcbcbc82c92fcca9">COUT</a>&#160;&#160;&#160;std::cout</td></tr>
 <tr class="memitem:a036a316feca78ed68d2f2a88cbf6fa8c" id="r_a036a316feca78ed68d2f2a88cbf6fa8c"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a036a316feca78ed68d2f2a88cbf6fa8c">EXIT_ERROR</a>&#160;&#160;&#160;{fflush(stdout); fflush(stderr); exit(1);}</td></tr>
 <tr class="memitem:a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b" id="r_a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b">RETURN_ERROR</a>&#160;&#160;&#160;{fflush(stdout); fflush(stderr); return(1);}</td></tr>
@@ -128,6 +131,11 @@ Macros</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:ac96edbd64695a9b333589fa3a33c1ecf" id="r_ac96edbd64695a9b333589fa3a33c1ecf"><td class="memItemLeft">typedef UINT4&#160;</td><td class="memItemRight"><a class="el" href="#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></td></tr>
 <tr class="memitem:ae42c465ba7ead958443bc4279b4a5026" id="r_ae42c465ba7ead958443bc4279b4a5026"><td class="memItemLeft">typedef <a class="el" href="#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ae42c465ba7ead958443bc4279b4a5026">PGPTYPE</a></td></tr>
+<tr class="memitem:a7c14ed5878cb024fd5e433e4da4c53a8" id="r_a7c14ed5878cb024fd5e433e4da4c53a8"><td class="memItemLeft">typedef INT4&#160;</td><td class="memItemRight"><a class="el" href="#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a920ccac2673ac12b55408b8de027c2d0" id="r_a920ccac2673ac12b55408b8de027c2d0"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a920ccac2673ac12b55408b8de027c2d0">GpOffsetCompare</a> (const void *x, const void *y)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -162,6 +170,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a4c4a9b65ab9995cfc4b5ad3657089234" id="r_a4c4a9b65ab9995cfc4b5ad3657089234"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a4c4a9b65ab9995cfc4b5ad3657089234">DbExtMdtKeyIndex</a></td></tr>
 <tr class="memitem:af42176febc5cdfd2c76e817d27797cbb" id="r_af42176febc5cdfd2c76e817d27797cbb"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#af42176febc5cdfd2c76e817d27797cbb">DbExtMdtGpIndex</a></td></tr>
 <tr class="memitem:acf6a0d0829cc1d242c4eecff827b6109" id="r_acf6a0d0829cc1d242c4eecff827b6109"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#acf6a0d0829cc1d242c4eecff827b6109">DbExtDfd</a></td></tr>
+<tr class="memitem:aff0dd6df8aa0c7d8a68b199ebd96608f" id="r_aff0dd6df8aa0c7d8a68b199ebd96608f"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#aff0dd6df8aa0c7d8a68b199ebd96608f">DbExtMdtSqlite</a></td></tr>
 <tr class="memitem:a93bf968816025a745ddc2c37f5487e43" id="r_a93bf968816025a745ddc2c37f5487e43"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a93bf968816025a745ddc2c37f5487e43">DbExtIndexQueue1</a></td></tr>
 <tr class="memitem:a1a5f0950f66275b2dd3a904963ac3ad6" id="r_a1a5f0950f66275b2dd3a904963ac3ad6"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a1a5f0950f66275b2dd3a904963ac3ad6">DbExtIndexQueue2</a></td></tr>
 <tr class="memitem:a52850f636a90847cf8c442bafa057b07" id="r_a52850f636a90847cf8c442bafa057b07"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a52850f636a90847cf8c442bafa057b07">DbExtTemp</a></td></tr>
@@ -169,7 +178,7 @@ Variables</h2></td></tr>
 <tr class="memitem:ac738e5175b29eec1e5036d5d0ad90b98" id="r_ac738e5175b29eec1e5036d5d0ad90b98"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#ac738e5175b29eec1e5036d5d0ad90b98">DbExtSparse</a></td></tr>
 <tr class="memitem:a98e7d42d3053cd3409e666873b6d4fa6" id="r_a98e7d42d3053cd3409e666873b6d4fa6"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a98e7d42d3053cd3409e666873b6d4fa6">DbExtCentroid</a></td></tr>
 <tr class="memitem:a10692c54ca84748cb34fa51c40005291" id="r_a10692c54ca84748cb34fa51c40005291"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a10692c54ca84748cb34fa51c40005291">DbExtDbState</a></td></tr>
-<tr class="memitem:a1f1e6615051b17e747d321255209cfb9" id="r_a1f1e6615051b17e747d321255209cfb9"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#a1f1e6615051b17e747d321255209cfb9">IsearchMagicNumber</a> = 7</td></tr>
+<tr class="memitem:a1f1e6615051b17e747d321255209cfb9" id="r_a1f1e6615051b17e747d321255209cfb9"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#a1f1e6615051b17e747d321255209cfb9">IsearchMagicNumber</a> = (sizeof(<a class="el" href="#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) == 8) ? 8 : 7</td></tr>
 <tr class="memitem:ae4609ef7dca091a12e0c3d3d9d88893d" id="r_ae4609ef7dca091a12e0c3d3d9d88893d"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#ae4609ef7dca091a12e0c3d3d9d88893d">IsearchFieldAttr</a> = 1</td></tr>
 <tr class="memitem:abb48dce1b3dc32191fd12b57355e4f06" id="r_abb48dce1b3dc32191fd12b57355e4f06"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#abb48dce1b3dc32191fd12b57355e4f06">IsearchWeightAttr</a> = 7</td></tr>
 <tr class="memitem:ac24d18c2542e3601bd10109297626316" id="r_ac24d18c2542e3601bd10109297626316"><td class="memItemLeft">const INT&#160;</td><td class="memItemRight"><a class="el" href="#ac24d18c2542e3601bd10109297626316">IsearchTypeAttr</a> = 8</td></tr>
@@ -297,6 +306,38 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a8f75ae4b147afe656eeff5debd50dc73" name="a8f75ae4b147afe656eeff5debd50dc73"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f75ae4b147afe656eeff5debd50dc73">&#9670;&#160;</a></span>GPARG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define GPARG</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">((<span class="keywordtype">unsigned</span> <span class="keywordtype">long</span> long)(x))</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a8e63ea73ebe657457fba8421f4fb9edb" name="a8e63ea73ebe657457fba8421f4fb9edb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e63ea73ebe657457fba8421f4fb9edb">&#9670;&#160;</a></span>GPFMT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define GPFMT&#160;&#160;&#160;&quot;%llu&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b" name="a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9eec9e2a2ffc5f3c7a1bfbe1ba4a4c2b">&#9670;&#160;</a></span>RETURN_ERROR</h2>
 
@@ -326,6 +367,20 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a7c14ed5878cb024fd5e433e4da4c53a8" name="a7c14ed5878cb024fd5e433e4da4c53a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c14ed5878cb024fd5e433e4da4c53a8">&#9670;&#160;</a></span>GPSIGNED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef INT4 <a class="el" href="#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac96edbd64695a9b333589fa3a33c1ecf" name="ac96edbd64695a9b333589fa3a33c1ecf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac96edbd64695a9b333589fa3a33c1ecf">&#9670;&#160;</a></span>GPTYPE</h2>
 
@@ -350,6 +405,36 @@ Variables</h2></td></tr>
           <td class="memname">typedef <a class="el" href="#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>* <a class="el" href="#ae42c465ba7ead958443bc4279b4a5026">PGPTYPE</a></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a920ccac2673ac12b55408b8de027c2d0" name="a920ccac2673ac12b55408b8de027c2d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a920ccac2673ac12b55408b8de027c2d0">&#9670;&#160;</a></span>GpOffsetCompare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int GpOffsetCompare </td>
+          <td>(</td>
+          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>x</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>y</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -674,6 +759,28 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">const CHR* DbExtMdtKeyIndex</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aff0dd6df8aa0c7d8a68b199ebd96608f" name="aff0dd6df8aa0c7d8a68b199ebd96608f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff0dd6df8aa0c7d8a68b199ebd96608f">&#9670;&#160;</a></span>DbExtMdtSqlite</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const CHR* DbExtMdtSqlite</td>
         </tr>
       </table>
   </td>
@@ -1094,7 +1201,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const INT IsearchMagicNumber = 7</td>
+          <td class="memname">const INT IsearchMagicNumber = (sizeof(<a class="el" href="#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) == 8) ? 8 : 7</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['intblock_0',['IntBlock',['../intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669',1,'intlist.hxx']]],
-  ['inttype_1',['IntType',['../nlist_8hxx.html#ab5b2eeac230a658259cf105702f447db',1,'nlist.hxx']]]
+  ['date_5fmatch_0',['Date_Match',['../date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6',1,'date.hxx']]],
+  ['date_5fprecision_1',['Date_Precision',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7',1,'date.hxx']]]
 ];

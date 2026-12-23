@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['keyrec_0',['KEYREC',['../classKEYREC.html',1,'']]]
+  ['jsonreader_0',['JsonReader',['../classJsonReader.html',1,'']]]
 ];

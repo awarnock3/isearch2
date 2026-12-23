@@ -20,6 +20,7 @@ var classATTRLIST =
     [ "ClearAttr", "classATTRLIST.html#aa8cef79c809814b15ebbe3e5caa074e9", null ],
     [ "DeleteEntry", "classATTRLIST.html#a962e254570227e33be41e9014946ac44", null ],
     [ "Expand", "classATTRLIST.html#a8e90ece399ec0c826e518b1052367cb4", null ],
+    [ "FieldNameRef", "classATTRLIST.html#a449703dd51308151140bb1024480585f", null ],
     [ "GetEntry", "classATTRLIST.html#a8b32a875092a4a0d4fc52a881827ae59", null ],
     [ "GetTotalEntries", "classATTRLIST.html#ac447b3ede397d24cb72554c434723b95", null ],
     [ "GetValue", "classATTRLIST.html#a9b85a31b5b0f147c779ed5db964a6a69", null ],
@@ -29,6 +30,7 @@ var classATTRLIST =
     [ "Lookup", "classATTRLIST.html#a9aea851f9ae69e748d2329bad4a96e73", null ],
     [ "operator=", "classATTRLIST.html#a5c6effc02fa6bc25014d3ec1b6eb5a7e", null ],
     [ "Resize", "classATTRLIST.html#a44a76d18264e7d47d295fd316fc89886", null ],
+    [ "Same", "classATTRLIST.html#a83da39d504b5807ec7a53b59e44155bf", null ],
     [ "SetEntry", "classATTRLIST.html#a477e1b5f2ebb8b43b11727ecc723ae34", null ],
     [ "SetValue", "classATTRLIST.html#a71df0a99b4981eaecc21238b1c78c20d", null ],
     [ "SetValue", "classATTRLIST.html#adbb9bbd12d118ac876f2f1d730072587", null ]

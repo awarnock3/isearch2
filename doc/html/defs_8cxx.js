@@ -15,6 +15,7 @@ var defs_8cxx =
     [ "DbExtMdt", "defs_8cxx.html#a38db950a0b51cd12c5857d1ea5ebe023", null ],
     [ "DbExtMdtGpIndex", "defs_8cxx.html#af42176febc5cdfd2c76e817d27797cbb", null ],
     [ "DbExtMdtKeyIndex", "defs_8cxx.html#a4c4a9b65ab9995cfc4b5ad3657089234", null ],
+    [ "DbExtMdtSqlite", "defs_8cxx.html#aff0dd6df8aa0c7d8a68b199ebd96608f", null ],
     [ "DbExtSparse", "defs_8cxx.html#ac738e5175b29eec1e5036d5d0ad90b98", null ],
     [ "DbExtTemp", "defs_8cxx.html#a52850f636a90847cf8c442bafa057b07", null ],
     [ "GeoAttributeSet", "defs_8cxx.html#a9b60c1ec6e2a3e4871c7bc79caef7f0e", null ],
