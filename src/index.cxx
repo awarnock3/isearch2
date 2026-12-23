@@ -1319,9 +1319,17 @@ INDEX::IsTooCommon(const STRING& Term) const {
   const CHARTABLE& Chars = CharTable();
   CHR *Text = Term.NewCString();
   const INT Length = Term.GetLength();
-  GDT_BOOLEAN Common = (Length > 0 && Text[Length - 1] != '*');
-  for (INT x = 0; Common && x < Length; ) {
+  GDT_BOOLEAN Common = (Length > 0);
+  INT x = 0;
+  // FTSINDEX makes one term of "a near/5 b", with the 5 in front.
+  if (Length > 0 && Text[0] == '\002')
+    while (x < Length && Text[x] != '\001')
+      x++;
+  while (Common && x < Length) {
     if (!Chars.Alnum[(UCHR)Text[x]]) {
+      // "a*" is about other words than "a".
+      if (Text[x] == '*' && (x + 1 == Length || Text[x+1] == '\001'))
+	Common = GDT_FALSE;
       x++;
       continue;
     }
