@@ -143,8 +143,8 @@ public:
     void        GetEngine(STRING *StringBuffer) const;
     GDT_BOOLEAN SetEngine(const STRING& Name,
 			  const GDT_BOOLEAN Diacritics = GDT_FALSE);
-    // TRUE if accented letters are letters of their own, so that "cafe" does
-    // not find "café". EngineFts5 has the choice; EngineIsearch is always so.
+    // TRUE if accented letters are letters of their own, so that a word
+    // without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
     GDT_BOOLEAN GetDiacritics() const;
     // The languages whose common words are ignored, such as "en" (the default)
     // or "de,fr". They can only be set while the database is empty.
