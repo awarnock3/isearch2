@@ -282,7 +282,6 @@ int main(int argc, char **argv)
           cout << "<option selected>AND" << endl;
 	  cout << "<option>OR" << endl;
 	  cout << "<option>ANDNOT" << endl;
-	  cout << "<option>NEAR" << endl;
           cout << "</select>" << endl;
 	  cout << "</ul><p>" << endl;
         } else 

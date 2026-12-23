@@ -1,5 +1,9 @@
 var NAVTREEINDEX10 =
 {
+"structApiHit.html#afb2fde96a64eea367cbb4d46da85d11e":[1,0,5,6],
+"structApiLinks.html":[1,0,6],
+"structApiLinks.html#a4d5a72ca67afdce1509648c3621faf11":[1,0,6,0],
+"structApiLinks.html#a8230b9157d57ab6f5fb303e6aa62c4a9":[1,0,6,1],
 "structApiLinks.html#aec2130939f9c960cb3974237f1cfaeac":[1,0,6,2],
 "structApiRequest.html":[1,0,7],
 "structApiRequest.html#a001ba7147033a9199c02d3507706d208":[1,0,7,30],
@@ -245,9 +249,5 @@ var NAVTREEINDEX10 =
 "uspat_8cxx.html#a1a1d2ef2e222a14aa3a2efecb427561d":[2,0,0,57,1],
 "uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9":[2,0,0,57,0],
 "uspat_8cxx.html#a8df6f2a346726e28a50f3aa5dbafbd3d":[2,0,0,57,2],
-"uspat_8hxx.html":[2,0,0,58],
-"uspat_8hxx.html#a22ca7489e80509f9766090308201974e":[2,0,0,58,8],
-"uspat_8hxx.html#a28cd679047171ebc119a6eaa4fdc380e":[2,0,0,58,13],
-"uspat_8hxx.html#a6418a780a378eddc0ba23183a9830a3f":[2,0,0,58,12],
-"uspat_8hxx.html#a82cbd23654613fdb7d211217cfc1446a":[2,0,0,58,11]
+"uspat_8hxx.html":[2,0,0,58]
 };

@@ -512,12 +512,23 @@ const CHR* DbExtDbSynParents   = ".spx";
 const CHR* DbExtDbSynChildren  = ".scx";
 
 
+// BUGFIX #10 (docs/BUG_CATALOG.md#srcthesauruscxx): a database in the current
+// directory ("Iindex -d DB") has no path, and its synonyms went to "/DB.syn".
+// For anyone but root that failed, and nothing said so.
+static STRING
+SynonymStem(const STRING& DbPathName, const STRING& DbFileName) {
+  STRING Stem = DbPathName;
+  if (Stem.GetLength() > 0)
+    Stem.Cat("/");
+  Stem.Cat(DbFileName);
+  return Stem;
+}
+
+
 // This is the search-time constructor
 THESAURUS::THESAURUS(const STRING& DbPathName, const STRING& DbFileName){
   STRING Fn;
-  Fn = DbPathName;
-  Fn.Cat("/");
-  Fn.Cat(DbFileName);
+  Fn = SynonymStem(DbPathName, DbFileName);
 
   SetFileName(Fn);
 
@@ -552,9 +563,7 @@ THESAURUS::THESAURUS(const STRING& SourceFileName, const STRING& DbPathName,
   // -- dbname.syn holds the actual text synonyms
   // -- dbname.spx holds the index of parent terms
   // -- dbname.scx holds the index of child terms
-  SynStringFileName = DbPathName;
-  SynStringFileName.Cat("/");
-  SynStringFileName.Cat(DbFileName);
+  SynStringFileName = SynonymStem(DbPathName, DbFileName);
 
   SetFileName(SynStringFileName);
 

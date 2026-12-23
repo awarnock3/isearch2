@@ -40,6 +40,10 @@ http://localhost/api/v1/search
 http://localhost/api/v1/health
 ```
 
+`/v1/api` works as well as `/api/v1`. For a search, the database can also be
+in the path: `/api/v1/XMLtest/search?q=dust` is the same as
+`/api/v1/search?database=XMLtest&q=dust`.
+
 **Media types**
 
 | Direction           | Content-Type                              |
@@ -82,8 +86,7 @@ with `Content-Type: application/problem+json`.
   "type":     "https://isearch.invalid/problems/invalid-request",
   "title":    "Invalid request parameters",
   "status":   400,
-  "detail":   "Missing required parameter: database",
-  "instance": "/api/v1/search"
+  "detail":   "Missing required parameter: database"
 }
 ```
 
@@ -93,7 +96,6 @@ with `Content-Type: application/problem+json`.
 | `title`    | string       | Short human-readable summary                        |
 | `status`   | integer      | HTTP status code                                    |
 | `detail`   | string       | (Optional) Specific explanation for this occurrence |
-| `instance` | string (URI) | (Optional) The request path that produced the error |
 
 ---
 
@@ -119,7 +121,7 @@ curl -s http://localhost/api/v1/health
 ```json
 {
   "status": "ok",
-  "version": "2.0"
+  "version": "1"
 }
 ```
 
@@ -152,14 +154,14 @@ curl -s http://localhost/api/v1/capabilities
 
 ```json
 {
-  "api_version": "1.0.0",
+  "api_version": "1",
   "search_types": ["simple", "advanced", "boolean"],
-  "operators": ["and", "or", "andnot", "near"],
+  "operators": ["or", "and", "andnot"],
   "defaults": {
     "search_type": "simple",
     "operator": "or",
     "element_set": "B",
-    "record_syntax": "SUTRS",
+    "record_syntax": "HTML",
     "start": 1,
     "max_hits": 50,
     "score_scale": 100
@@ -174,7 +176,7 @@ curl -s http://localhost/api/v1/capabilities
 
 | Field                     | Type    | Description                                     |
 | ------------------------- | ------- | ----------------------------------------------- |
-| `api_version`             | string  | Semantic version of the API                     |
+| `api_version`             | string  | Version of the API                              |
 | `search_types`            | array   | Supported `search_type` values                  |
 | `operators`               | array   | Supported `operator` values                     |
 | `defaults`                | object  | Default values used when parameters are omitted |
@@ -247,14 +249,14 @@ to the source file system.
 ### GET example
 
 ```bash
-curl -s "http://localhost/api/v1/XMLtest/fetch?record_key=XMLtest%2F1"
+curl -s "http://localhost/api/v1/XMLtest/fetch?record_key=3160533"
 ```
 
 With optional controls:
 
 ```bash
 curl -s "http://localhost/api/v1/XMLtest/fetch?\
-record_key=XMLtest%2F1\
+record_key=3160533\
 &element_set=F\
 &record_syntax=SUTRS"
 ```
@@ -265,7 +267,7 @@ record_key=XMLtest%2F1\
 curl -s -X POST http://localhost/api/v1/XMLtest/fetch \
   -H "Content-Type: application/json" \
   -d '{
-    "record_key": "XMLtest/1",
+    "record_key": "3160533",
     "element_set": "F",
     "record_syntax": "SUTRS"
   }'
@@ -275,10 +277,10 @@ curl -s -X POST http://localhost/api/v1/XMLtest/fetch \
 
 ```json
 {
-  "record_key": "XMLtest/1",
+  "record_key": "3160533",
   "database": "XMLtest",
   "filename": "dust.xml",
-  "content": "<h2>Dust storm updates for the region</h2>\n<p>Detailed record content follows...</p>"
+  "content": "Identification_Information:\n  Citation:\n    Citation_Information: ..."
 }
 ```
 
@@ -289,8 +291,8 @@ curl -s -X POST http://localhost/api/v1/XMLtest/fetch \
 | `filename`   | string | Source file name for the record.                        |
 | `content`    | string | Full rendered content in the requested `record_syntax`. |
 
-> **Tip:** The `record_key` in the URL or JSON body may contain `/` characters.
-> In a GET request, URL-encode slashes as `%2F`.
+> **Tip:** Take the key from a search result as it is. In a GET request,
+> URL-encode it.
 
 ---
 
@@ -330,11 +332,13 @@ database=XMLtest\
 ### Structured-term example (GET)
 
 When you need per-term field targeting, weights, or phrase flags, supply
-`term`, `field`, `weight`, and `phrase` as repeated parameters.
-Each set of four parameters is aligned by position (index 0, 1, 2, …).
+`term`, `field`, `weight`, and `phrase` as repeated parameters. The second
+`field` belongs to the second `term`, and so on, so give an empty one
+(`field=`) for a term without a field. Or number them from 1:
+`TERM_1`, `FIELD_1`, `WEIGHT_1`, `PHRASE_1`, `TERM_2`, ...
 
 ```bash
-# Two terms: "dust" in any field (weight 3) AND "storm" as a phrase in TITLE (weight 2)
+# Two terms: "dust" in BODY (weight 3) AND "storm" as a phrase in TITLE (weight 2)
 curl -s "http://localhost/api/v1/search?\
 database=XMLtest\
 &search_type=boolean\
@@ -428,15 +432,15 @@ noted otherwise.
 | ------------- | ------ | -------- | ----------------------------------------------------------------------------- |
 | `q`           | string | —        | Free-text query string, interpreted according to `search_type`.               |
 | `search_type` | enum   | `simple` | Query parser mode: `simple`, `advanced`, or `boolean`.                        |
-| `operator`    | enum   | `or`     | Boolean combination for multi-term queries: `and`, `or`, `andnot`, or `near`. |
+| `operator`    | enum   | `or`     | How to combine several words or terms: `and`, `or` or `andnot`.   |
 
 #### `search_type` values
 
 | Value      | Behavior                                                                       |
 | ---------- | ------------------------------------------------------------------------------ |
 | `simple`   | Default free-text ranking search. Terms are tokenized and ranked by relevance. |
-| `advanced` | Enables advanced query syntax (field qualifiers, wildcards).                   |
-| `boolean`  | Strict boolean evaluation using the `operator` and/or `terms` array.           |
+| `advanced` | The same, but `and`, `or`, `andnot` and parentheses in `q` are operators.     |
+| `boolean`  | Always read as a boolean query. Two words with nothing between them mean `and`. |
 
 #### `operator` values
 
@@ -445,7 +449,12 @@ noted otherwise.
 | `or`     | Match records containing any of the terms (broadest).             |
 | `and`    | Match records containing all of the terms.                        |
 | `andnot` | Match records containing the first term but not subsequent terms. |
-| `near`   | Match records where terms appear in proximity to each other.      |
+| `near`   | Not supported in this version: the answer is status `422`.        |
+
+`operator` is put between the entries of `terms`, and between the words of
+`q` that have no operator of their own. In all three types `q` can have
+fields (`TITLE/dust`), phrases (`"dust storm"`), a `*` at the end of a word,
+and weights (`dust:3`), as in [TUTORIAL.md](TUTORIAL.md#searching).
 
 ### Structured terms (for targeted field searches)
 
@@ -471,7 +480,7 @@ In a GET request, supply each as a repeated parameter; in a POST body, use the
 | `weight` | string  | No       | Numeric weight/boost.                     |
 | `phrase` | boolean | No       | `true` for phrase match. Default `false`. |
 
-> **Note:** `q` and `terms` can be combined; the engine merges them.
+> **Note:** Give either `q` or `terms`. If a request has both, `terms` is ignored.
 
 ### Result controls
 
@@ -480,17 +489,31 @@ In a GET request, supply each as a repeated parameter; in a POST body, use the
 | `start`              | integer | `1`     | `1` | —              | First result to return (1-based). Used for pagination.                                                                                   |
 | `max_hits`           | integer | `50`    | `1` | server ceiling | Maximum number of results to return. The server-enforced ceiling is reported by `GET /api/v1/capabilities` as `limits.max_hits_ceiling`. |
 | `element_set`        | string  | `B`     | —   | —              | Record presentation element set code. Available values listed in capabilities.                                                           |
-| `record_syntax`      | enum    | `SUTRS` | —   | —              | Format for the JSON `content` field: `HTML` or `SUTRS`.                                                                                 |
-| `include_url`        | boolean | `true`  | —   | —              | Include `url` in each result hit.                                                                                                        |
-| `include_headline`   | boolean | `true`  | —   | —              | Include `headline` in each result hit.                                                                                                   |
-| `include_record_key` | boolean | `true`  | —   | —              | Include `record_key` in each result hit.                                                                                                 |
+| `record_syntax`      | enum    | `HTML`  | —   | —              | Format of `headline`. The API also accepts `TEXT`, `USMARC`, `SGML`, `XML` and `GRS-1`, as far as the document type has them.            |
+| `include_url`        | boolean | `true`  | —   | —              | Fill in `url` in each result hit.                                                                                                        |
+| `include_headline`   | boolean | `true`  | —   | —              | Fill in `headline` in each result hit.                                                                                                   |
+| `include_record_key` | boolean | `true`  | —   | —              | Fill in `record_key` in each result hit.                                                                                                 |
 | `score_scale`        | integer | `100`   | `1` | —              | Scale factor for relevance scores. The top-ranked result scores `score_scale`; all others are scaled proportionally.                     |
+
+### Other options
+
+| Parameter               | Type    | Description                                                                                          |
+| ----------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `infix`                 | boolean | Read `q` as a query with operators and parentheses, whatever the `search_type`.                      |
+| `rpn`                   | boolean | Read `q` with each operator after its operands: `dust storm and`.                                    |
+| `and_mode`              | boolean | All words must be in a record. For `simple` searches; the same as `operator=and`.                    |
+| `synonyms`              | boolean | Also look for the synonyms given when the database was indexed.                                      |
+| `byte_range`            | boolean | Add `record_start` and `record_end`, the place of the record in its file, to each hit.               |
+| `start_doc`, `end_doc`  | integer | First and last result to return. Used instead of `start`; both `links` are then `null`.              |
+| `doc_type_option`       | string  | Option for the document type; can be repeated. In a POST body, an array `doc_type_options`.          |
+
+Only one of `infix`, `rpn` and `and_mode` can be true.
 
 ### Optional correlation
 
 | Parameter    | Type   | Description                                                                                         |
 | ------------ | ------ | --------------------------------------------------------------------------------------------------- |
-| `request_id` | string | (POST body only) Caller-supplied correlation ID. Returned as-is in the response `request_id` field. |
+| `request_id` | string | Caller-supplied correlation ID.                  Returned as-is in the response `request_id` field. |
 
 ---
 
@@ -500,14 +523,14 @@ A successful `200 OK` search response has the following structure:
 
 ```json
 {
-  "request_id": "req-20260801-0001",
+  "request_id": "req-1798045083-1",
   "database": "XMLtest",
   "search_type": "simple",
   "matching_record_count": 3,
   "total_retrieved": 3,
   "interpreted_query": "dust",
   "total_database_records": 5,
-  "query_time_seconds": 0.012,
+  "query_time_seconds": 0,
   "start": 1,
   "max_hits": 5,
   "results": [
@@ -516,16 +539,16 @@ A successful `200 OK` search response has the following structure:
       "score": 100,
       "filename": "dust.xml",
       "headline": "Dust storm updates for the region",
-      "record_key": "XMLtest/1",
-      "url": "https://example.com/dust.xml"
+      "record_key": "3160533",
+      "url": "/data/dust.xml"
     },
     {
       "match_number": 2,
       "score": 84,
       "filename": "goes_9_conus.xml",
       "headline": "Weather satellite imagery and dust transport",
-      "record_key": "XMLtest/2",
-      "url": "https://example.com/goes_9_conus.xml"
+      "record_key": "5292685",
+      "url": null
     }
   ],
   "links": {
@@ -546,11 +569,11 @@ A successful `200 OK` search response has the following structure:
 | `total_retrieved`        | integer | Number of records returned in this response page.             |
 | `interpreted_query`      | string  | The query as understood by the engine (useful for debugging). |
 | `total_database_records` | integer | Total records in the database (matched or not).               |
-| `query_time_seconds`     | number  | Time the engine spent executing the query.                    |
+| `query_time_seconds`     | number  | Time the engine spent executing the query, in whole seconds.  |
 | `start`                  | integer | First result position returned (1-based).                     |
 | `max_hits`               | integer | Effective `max_hits` used.                                    |
 | `results`                | array   | Array of `SearchHit` objects (see below).                     |
-| `links`                  | object  | Pagination links (see [Pagination](#11-pagination)).          |
+| `links`                  | object  | Pagination links (see [Pagination](#12-pagination)).          |
 
 ### SearchHit fields
 
@@ -559,9 +582,9 @@ A successful `200 OK` search response has the following structure:
 | `match_number` | integer      | Rank position (1 = best match).                                                                |
 | `score`        | integer      | Relevance score, scaled to `score_scale`.                                                      |
 | `filename`     | string       | Source file name for this record.                                                              |
-| `headline`     | string       | Brief descriptive headline extracted from the record. Present unless `include_headline=false`. |
-| `record_key`   | string       | Stable internal key for the record. Present unless `include_record_key=false`.                 |
-| `url`          | string (URI) | URL to the source document. Present unless `include_url=false`.                                |
+| `headline`     | string       | The brief record: the title, or else the file name. Empty if `include_headline=false`.         |
+| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. Empty if `include_record_key=false`. |
+| `url`          | string (URI) | Path of the document on this web server, or `null` if it is not below the document root or `include_url=false`. |
 
 ---
 
@@ -603,12 +626,11 @@ NEXT=$(curl -s "http://localhost/api/v1/search?database=XMLtest&q=dust&start=1&m
 | Status                       | Meaning                | Likely cause                                                                               |
 | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
 | `200 OK`                     | Success                | Request was valid and search completed.                                                    |
-| `400 Bad Request`            | Invalid parameters     | Missing required `database`; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
+| `400 Bad Request`            | Invalid parameters     | Missing `database`; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
 | `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; or an unrecognized endpoint path. |
-| `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header excludes `application/json`.                                          |
+| `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header asks for `application/problem+json` and not for `application/json`.   |
 | `415 Unsupported Media Type` | Wrong content type     | POST body sent without `Content-Type: application/json`.                                   |
-| `422 Unprocessable Entity`   | Query parse failure    | The query string or terms could not be interpreted by the engine.                          |
-| `429 Too Many Requests`      | Rate limited           | Server-configured rate limit reached; slow down and retry.                                 |
+| `422 Unprocessable Entity`   | Query parse failure    | The query could not be read, or uses `near`.                                               |
 | `500 Internal Server Error`  | Engine failure         | An unexpected error occurred inside the search engine.                                     |
 
 All error responses include a `Problem` document (see [Error Responses](#3-error-responses)).

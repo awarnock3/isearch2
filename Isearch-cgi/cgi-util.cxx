@@ -284,11 +284,16 @@ void CGIAPP::Display() {
   }
 }
 
+// BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): these did not check
+// i. The API reads until it gets nullptr, so 100 fields made it read past the
+// end of the arrays.
 PCHR CGIAPP::GetName(INT4 i) {
+  if (i < 0 || i >= entry_count) return nullptr;
   return name[i];
 }
 
 PCHR CGIAPP::GetValue(INT4 i) {
+  if (i < 0 || i >= entry_count) return nullptr;
   return value[i];
 }
 
@@ -375,6 +380,14 @@ void escape_url(PCHR url, PCHR out) {
   }
   out[y] = '\0';
   spacetoplus(out);
+}
+
+STRING UrlEncode(const STRING& Text) {
+  CHR *text = Text.NewCString();
+  std::string out(3*strlen(text) + 1, '\0');
+  escape_url(text, &out[0]);
+  delete [] text;
+  return STRING(out.c_str());
 }
 
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex) {

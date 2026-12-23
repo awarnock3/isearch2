@@ -83,7 +83,7 @@ TEST_CASE("HandleCapabilities reports search types, operators, defaults, and lim
 	HandleCapabilities(cfg);
 	std::string out = cap.str();
 	REQUIRE(out.find("\"search_types\":[\"simple\",\"advanced\",\"boolean\"]") != std::string::npos);
-	REQUIRE(out.find("\"operators\":[\"or\",\"and\",\"andnot\",\"near\"]") != std::string::npos);
+	REQUIRE(out.find("\"operators\":[\"or\",\"and\",\"andnot\"]") != std::string::npos);
 	REQUIRE(out.find("\"max_hits_ceiling\":") != std::string::npos);
 }
 
@@ -95,7 +95,8 @@ TEST_CASE("HandleCapabilities reports the \"S\" element set and record syntaxes 
 	std::string out = cap.str();
 	REQUIRE(out.find("\"element_sets\":[\"B\",\"F\",\"S\"]") != std::string::npos);
 	REQUIRE(out.find("\"record_syntaxes\":[\"HTML\",\"SUTRS\"]") != std::string::npos);
-	REQUIRE(out.find("\"record_syntax\":\"SUTRS\"") != std::string::npos);
+	// The default of a search (ApiRequest), not of a fetch.
+	REQUIRE(out.find("\"record_syntax\":\"HTML\"") != std::string::npos);
 }
 
 TEST_CASE("HandleDatabases reports a 501 problem when ISEARCH_DB_PATH is unset", "[api_endpoints]") {

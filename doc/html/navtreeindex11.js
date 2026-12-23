@@ -1,5 +1,9 @@
 var NAVTREEINDEX11 =
 {
+"uspat_8hxx.html#a22ca7489e80509f9766090308201974e":[2,0,0,58,8],
+"uspat_8hxx.html#a28cd679047171ebc119a6eaa4fdc380e":[2,0,0,58,13],
+"uspat_8hxx.html#a6418a780a378eddc0ba23183a9830a3f":[2,0,0,58,12],
+"uspat_8hxx.html#a82cbd23654613fdb7d211217cfc1446a":[2,0,0,58,11],
 "uspat_8hxx.html#a83999e043e7ab59f32c7a9f694ca15e9":[2,0,0,58,10],
 "uspat_8hxx.html#a9c94b566344363e07aed25a6ba2bc026":[2,0,0,58,14],
 "uspat_8hxx.html#ac95413869ce3fa8ba37db5bf1b031754":[2,0,0,58,7],

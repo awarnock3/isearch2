@@ -286,7 +286,8 @@ RSET::GetScaledScore(const DOUBLE UnscaledScore, const INT ScaleFactor) {
     //		Diff=1;
     return ScaleFactor;
   }
-  return ( (INT)( ((UnscaledScore - LowScore) * ScaleFactor) / Diff ) );
+  // Rounding made the best result 99.99999999999999, and so 99.
+  return ( (INT)( ((UnscaledScore - LowScore) * ScaleFactor) / Diff + 1e-9 ) );
 }
 
 

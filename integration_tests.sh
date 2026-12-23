@@ -178,13 +178,26 @@ out=$(for w in alphabefore alphabigstart alphabigend alphaafter; do
       done | wc -l)
 assert_contains "$out" "4" "Isearch: finds the large record and both its neighbours"
 
-# -r: recursive descent, pointed at the whole testdocs tree (mixed doctypes
-# will be parsed as HTML here; this only checks that recursion + indexing
-# does not crash, not the semantic correctness of mixed-content parsing).
+# -r: recursive descent.
 RECURSE_DB="$DB_DIR/Recursetest"
 out=$("$IINDEX" -d "$RECURSE_DB" -t HTML -r "$TESTDOCS_DIR/html" 2>&1)
 status=$?
 assert_exit_zero "$status" "Iindex -r (recursive descent)"
+out=$("$ISEARCH" -d "$RECURSE_DB" -t -q tutorial 2>&1)
+assert_contains "$out" "IsearchTutorial.html" "Isearch finds a document indexed with -r"
+
+TREE_DIR="$WORK_DIR/a tree"
+mkdir -p "$TREE_DIR/sub"
+echo "treeword" > "$TREE_DIR/top.txt"
+echo "treeword" > "$TREE_DIR/sub/below.txt"
+echo "treeword" > "$TREE_DIR/sub/below.log"
+ln -s .. "$TREE_DIR/sub/loop"
+(cd "$TREE_DIR" && "$IINDEX" -d ../tree -r . >/dev/null 2>&1)
+out=$("$ISEARCH" -d "$WORK_DIR/tree" -t treeword 2>&1 | wc -l)
+assert_contains "$out" "3" "Iindex -r: every file once, with a space in a name and a link back"
+(cd "$TREE_DIR" && "$IINDEX" -d ../tree 'sub/*.txt' >/dev/null 2>&1)
+out=$("$ISEARCH" -d "$WORK_DIR/tree" -t treeword 2>&1)
+assert_contains "$out" "below.txt" "Iindex with a quoted pattern"
 
 # ---------------------------------------------------------------------------
 # Isearch: run searches, formats, boolean modes, and pagination flags
@@ -227,6 +240,24 @@ assert_contains "$out" "[ 0 -" "Isearch -byterange (byte offsets reported)"
 out=$("$ISEARCH" -d "$HTML_DB" -startdoc 1 -enddoc 1 -t -q tutorial 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -startdoc/-enddoc (result window)"
 
+out=$("$ISEARCH" -d "$HTML_DB" -t -infix 'tutorial near isearch' 2>&1)
+status=$?
+if [ "$status" -ne 0 ] && printf '%s' "$out" | grep -q "NEAR is not supported"; then
+  pass "Isearch -infix with NEAR: refused, not an empty list"
+else
+  fail "Isearch -infix with NEAR: exit $status, $out"
+fi
+
+out=$("$ISEARCH" -d "$HTML_DB" -t -infix '(tutorial and isearch) andnot zzznosuchword' 2>&1 | head -1)
+assert_contains "$out" "100 | " "Isearch: the best result scores 100 after ANDNOT"
+
+# A database in the current directory: its synonyms used to go to "/".
+mkdir -p "$WORK_DIR/here"
+echo "manual = tutorial + guidebook" > "$WORK_DIR/here/words"
+(cd "$WORK_DIR/here" && "$IINDEX" -d SYN -t HTML -syn words "$ROOT_DIR"/testdocs/html/*.html >/dev/null 2>&1)
+out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn guidebook 2>&1)
+assert_contains "$out" "IsearchTutorial.html" "Isearch -syn (synonyms of a database in the current directory)"
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.
@@ -258,6 +289,10 @@ if [ -n "$DOC_KEY" ]; then
 
   out=$("$IGET" -d "$HTML_DB" -id "$DOC_KEY" -p B -f TEXT 2>&1)
   assert_exit_zero "$?" "Iget -id -p B (brief element set fetch)"
+
+  out=$("$IGET" -d "$HTML_DB" -id "nosuchkey,$DOC_KEY" -p F -f TEXT 2>&1)
+  assert_contains "$out" "Record nosuchkey not found" "Iget: an unknown key is reported"
+  assert_contains "$out" "ISEARCH TUTORIAL" "Iget: the keys after an unknown one are still fetched"
 else
   fail "Iget: could not determine a document key from Isearch output to fetch"
 fi
@@ -329,6 +364,8 @@ for kind in sqlite flat; do
     "$IUTIL" -d T -v > v.out 2>&1
     # "*" matches the database's own files too; they must be skipped.
     "$IINDEX" -d T -a ./*.txt T.* > star.out 2>&1
+    echo "alphaword = first" > words
+    "$IINDEX" -d T -syn words a.txt >/dev/null 2>&1
     "$IUTIL" -d T -erase >/dev/null 2>&1
     find . -name 'T.*' | sort > left.out
   )
@@ -631,6 +668,21 @@ elif printf '%s' "$out" | grep -Eq 'timed out|Operation timed out|curl: \(28\)';
 else
   fail "POST /api/v1/search (JSON body) did not return the expected record: $out"
 fi
+
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&search_type=boolean&operator=and&term=tutorial&term=zzznosuchword")
+assert_contains "$out" '"matching_record_count":0' "GET /api/v1/search (every term= counts)"
+
+both=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=andnot")
+assert_contains "$both" '"matching_record_count":0' "GET /api/v1/search (andnot in a simple search)"
+
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=tutorial+isearch&operator=near")
+assert_contains "$out" "near is not supported" "GET /api/v1/search (near is refused, not empty)"
+
+# Follow the "next" link as it is: it must lead back to this server's API.
+out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=isearch+tutorial&max_hits=1")
+next=$(printf '%s' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["links"]["next"] or "")')
+out=$(curl_api -sS "http://127.0.0.1:$API_PORT$next")
+assert_contains "$out" '"match_number":2' "GET /api/v1/search (links.next leads to the next page)"
 
 POST_MULTI="{\"database\":\"HTMLtest\",\"terms\":[{\"term\":\"tutorial\"},{\"term\":\"guide\"}],\"operator\":\"or\"}"
 out=$(curl_api -sS --max-time "$CURL_TIMEOUT" -X POST "$API_BASE/api/v1/search" \

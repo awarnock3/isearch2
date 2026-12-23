@@ -299,3 +299,50 @@ TEST_CASE("ParseRequest parses byte_range/doc_type_options/rpn from a JSON POST 
 	REQUIRE(req.doc_type_options[0] == "foo");
 	REQUIRE(req.doc_type_options[1] == "bar");
 }
+
+TEST_CASE("ParseRequest reads every term= of a GET request", "[api_request]") {
+	// BUGFIX #5: only the first was read.
+	CGIAPP cgi = MakeGetCgi(
+		"database=mydb&term=dust&field=&weight=3&phrase=false"
+		"&term=storm&field=TITLE&weight=2&phrase=true");
+	ApiRequest req;
+	STRING error_detail;
+	REQUIRE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
+	REQUIRE(req.terms.size() == 2);
+	REQUIRE(req.terms[0].term == "dust");
+	REQUIRE(req.terms[0].field == "");  // "field=" keeps the place
+	REQUIRE(req.terms[0].weight == "3");
+	REQUIRE_FALSE(req.terms[0].phrase);
+	REQUIRE(req.terms[1].term == "storm");
+	REQUIRE(req.terms[1].field == "TITLE");
+	REQUIRE(req.terms[1].weight == "2");
+	REQUIRE(req.terms[1].phrase);
+}
+
+TEST_CASE("ParseRequest collects a repeated doc_type_option", "[api_request]") {
+	CGIAPP cgi = MakeGetCgi("database=mydb&q=whale&doc_type_option=lines=2&doc_type_option=x");
+	ApiRequest req;
+	STRING error_detail;
+	REQUIRE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
+	REQUIRE(req.doc_type_options.size() == 2);
+	REQUIRE(req.doc_type_options[0] == "lines=2");
+}
+
+TEST_CASE("ParseRequest does not take the v1 of /api/v1/search for a database", "[api_request]") {
+	// BUGFIX #6.
+	for (const char* path : {"/api/v1/search", "/v1/api/search"}) {
+		setenv("PATH_INFO", path, 1);
+		CGIAPP cgi = MakeGetCgi("q=whale");
+		ApiRequest req;
+		STRING error_detail;
+		CHECK_FALSE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
+		CHECK(error_detail == "Missing required parameter: database");
+	}
+	setenv("PATH_INFO", "/api/v1/mydb/search", 1);
+	CGIAPP cgi = MakeGetCgi("q=whale");
+	ApiRequest req;
+	STRING error_detail;
+	CHECK(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
+	CHECK(req.database == "mydb");
+	unsetenv("PATH_INFO");
+}

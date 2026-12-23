@@ -148,7 +148,7 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a32bc58574e9ea5c25b773ad41d52b069" id="r_a32bc58574e9ea5c25b773ad41d52b069"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a32bc58574e9ea5c25b773ad41d52b069">cleanupAfterKillAll</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;db)</td></tr>
-<tr class="memdesc:a32bc58574e9ea5c25b773ad41d52b069"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the document table and .num that <a class="el" href="classIDB.html#a92a69df111fa86b995ea99fe82e92041">IDB::KillAll()</a> leaves behind for database <code class="param">db</code> (worked around here rather than in ~IDB(), per the comment below).  <br /></td></tr>
+<tr class="memdesc:a32bc58574e9ea5c25b773ad41d52b069"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the synonym files, document table and .num that <a class="el" href="classIDB.html#a92a69df111fa86b995ea99fe82e92041">IDB::KillAll()</a> leaves behind for database <code class="param">db</code> (worked around here rather than in ~IDB(), per the comment below).  <br /></td></tr>
 <tr class="memitem:a3c04138a5bfe5d72780bb7e82a18e627" id="r_a3c04138a5bfe5d72780bb7e82a18e627"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a3c04138a5bfe5d72780bb7e82a18e627">main</a> (int argc, char **argv)</td></tr>
 <tr class="memdesc:a3c04138a5bfe5d72780bb7e82a18e627"><td class="mdescLeft">&#160;</td><td class="mdescRight">Iutil CLI entry point: parses flags (see the usage text printed below when <code class="param">argc</code> &lt; 2) and dispatches to the corresponding <a class="el" href="classIDB.html">IDB</a> maintenance operation(s) against the database named by -d — optimize/ collapse indexes, erase, view info/fields/documents, delete/undelete by key, cleanup, generate GILS metadata, or replace one database with another.  <br /></td></tr>
 </table>
@@ -198,7 +198,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Removes the document table and .num that <a class="el" href="classIDB.html#a92a69df111fa86b995ea99fe82e92041">IDB::KillAll()</a> leaves behind for database <code class="param">db</code> (worked around here rather than in ~IDB(), per the comment below). </p>
+<p>Removes the synonym files, document table and .num that <a class="el" href="classIDB.html#a92a69df111fa86b995ea99fe82e92041">IDB::KillAll()</a> leaves behind for database <code class="param">db</code> (worked around here rather than in ~IDB(), per the comment below). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">db</td><td>Database root name/path passed to KillAll(). </td></tr>

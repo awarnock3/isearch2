@@ -33,7 +33,7 @@ the World Wide Web.
    make
    ```
 
-   If all goes well, four binaries should be created in the `Isearch-cgi`
+   If all goes well, five binaries should be created in the `Isearch-cgi`
    directory:
 
    - `isrch_fetch`
@@ -177,20 +177,10 @@ the World Wide Web.
 
 ## More Information
 
-Join the Isite-l mailing list. To subscribe, send a message to
-`listproc@kudzu.cnidr.org` with the body:
+Report problems at <https://github.com/awarnock3/isearch2/issues>.
 
-```text
-subscribe isite-l your name
-```
-
-You can then post messages to `isite-l@kudzu.cnidr.org`.
-
-You may also send mail to the authors:
-
-- Archie Warnock <warnock@clark.net>
-- Nassib Nassar <nrn@cnidr.org>
-- Tim Gemma <stone@k12.cnidr.org>
+The authors are Archie Warnock, Nassib Nassar and Tim Gemma. The mailing list
+and the addresses that older copies of this file give no longer exist.
 
 ## Changes
 

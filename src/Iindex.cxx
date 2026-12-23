@@ -94,6 +94,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <filesystem>
+#include <set>
+#include <system_error>
 #include <strings.h>
 
 class IDBC : public IDB {
@@ -159,22 +162,75 @@ static void RemoveByPattern(const STRING& Pattern)
 }
 #endif
 
-static GDT_BOOLEAN IsSafeSystemArg(const CHR* value, const GDT_BOOLEAN allowWildcards)
+// The files in directory Dir and below, in order of name. Visited holds the
+// directories already read: a symbolic link can lead back to one of them.
+static void FilesBelow(const std::filesystem::path& Dir,
+		       std::set<std::filesystem::path>& Visited,
+		       std::vector<std::string>& Files)
 {
-  if (value == NULL || *value == '\0') {
-    return GDT_FALSE;
+  namespace fs = std::filesystem;
+  std::error_code Error;
+  const fs::path Real = fs::canonical(Dir, Error);
+  if (Error || !Visited.insert(Real).second) {
+    return;
   }
-  for (const CHR* p = value; *p != '\0'; ++p) {
-    const unsigned char c = static_cast<unsigned char>(*p);
-    if (isalnum(c) || c == '/' || c == '.' || c == '_' || c == '-' || c == '+') {
-      continue;
-    }
-    if (allowWildcards && (c == '*' || c == '?' || c == '[' || c == ']')) {
-      continue;
-    }
-    return GDT_FALSE;
+  std::vector<fs::path> Entries;
+  fs::directory_iterator Entry(Dir, Error);
+  for (; !Error && Entry != fs::directory_iterator(); Entry.increment(Error)) {
+    Entries.push_back(Entry->path());
   }
-  return GDT_TRUE;
+  if (Error) {
+    fprintf(stderr, "%s: %s\n", Dir.string().c_str(), Error.message().c_str());
+  }
+  std::sort(Entries.begin(), Entries.end());
+  for (const fs::path& Path : Entries) {
+    std::error_code Ignored;
+    if (fs::is_directory(Path, Ignored)) {
+      FilesBelow(Path, Visited, Files);
+    } else {
+      Files.push_back(Path.string());
+    }
+  }
+}
+
+
+// BUGFIX #4 (docs/BUG_CATALOG.md#srciindexcxx): -r and quoted wildcards ran
+// "find ... > DB.ii~" in a shell. A check for unsafe characters, added later,
+// refused the "~" of that name, so both always failed. No shell is used now.
+//
+// Expands Argument, a file, a directory or a pattern such as "*.txt", to the
+// names of files. A directory gives its files only if Recursive.
+static std::vector<std::string> ExpandArgument(const CHR* Argument,
+					       const GDT_BOOLEAN Recursive)
+{
+  namespace fs = std::filesystem;
+  std::vector<std::string> Names;
+  std::error_code Ignored;
+  if (strpbrk(Argument, "*?") == nullptr || fs::exists(Argument, Ignored)) {
+    Names.push_back(Argument);
+  } else {
+#if !defined(_MSDOS) && !defined(_WIN32)
+    glob_t Matches;
+    memset(&Matches, 0, sizeof(Matches));
+    if (glob(Argument, 0, NULL, &Matches) == 0) {
+      Names.assign(Matches.gl_pathv, Matches.gl_pathv + Matches.gl_pathc);
+    }
+    globfree(&Matches);
+#else
+    fprintf(stderr, "%s: wildcards are not supported here; use -r or -f.\n",
+	    Argument);
+#endif
+  }
+  std::vector<std::string> Files;
+  for (const std::string& Name : Names) {
+    if (!fs::is_directory(Name, Ignored)) {
+      Files.push_back(Name);
+    } else if (Recursive) {
+      std::set<fs::path> Visited;
+      FilesBelow(Name, Visited, Files);
+    }
+  }
+  return Files;
 }
 
 
@@ -382,6 +438,7 @@ PrintUsage() {
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
     fprintf(stderr,"-f (X)  # Read list of file names to be indexed from file (X).\n");
+    fprintf(stderr,"-a      # Add to the database instead of replacing it.\n");
     fprintf(stderr,"-r      # Recursively descend subdirectories.\n");
     fprintf(stderr,"-meta (X)  # Read default metadata from XML file (X)\n");
     fprintf(stderr,"           # (default=./meta.xml).\n");
@@ -442,10 +499,6 @@ main(int argc, char** argv) {
   }
 
   STRLIST DocTypeOptions;
-  CHR Cwd[256];
-  if (!getcwd(Cwd, 255)) {
-    strcpy(Cwd, ".");
-  }
   STRING Flag;
   STRING DBName;
   STRING MetaFn;
@@ -540,7 +593,7 @@ main(int argc, char** argv) {
 	  const long MaxMemoryUsage = MAXINDEXMEMORY / (1024*1024);
 	  long Megabytes = strtol(argv[x], (PCHR*)NULL, 10);
 	  if (Megabytes < 1)
-	    Megabytes = 1;	// the default
+	    Megabytes = 1;
 	  if (Megabytes > MaxMemoryUsage) {
 	    fprintf(stderr,"-m %ld is more than Iindex can use; using -m %ld.\n",
 		    Megabytes, MaxMemoryUsage);
@@ -900,116 +953,20 @@ main(int argc, char** argv) {
     }
   }
 	
-  STRING AppTemp;
-  CHR pAppTemp[80];
-  pdb->ComposeDbFn(&AppTemp, ".ii~");
-  AppTemp.GetCString(pAppTemp, 80);
-	
   if ( FileList.Equals("") ) {
-    INT y;
-    STRING TheFile;
     for (z=0; z<NumFiles; z++) {
-      TheFile = argv[z+x];
-      if ( (!(pdb->IsSystemFile(TheFile))) &&
-	   (strcmp(argv[z+x], "core") != 0) ) {
-	y = chdir(argv[z+x]);
-       if ((y == -1) 
-	    && (TheFile.Search("*") == 0) 
-	    && (TheFile.Search("?") == 0)) { 
-          //  do not add the file if it contains a wildcard!!
-	  PathName = argv[z+x];
-	  FileName = argv[z+x];
-	  RemovePath(&FileName);
-	  RemoveFileName(&PathName);
+      for (const std::string& File : ExpandArgument(argv[z+x], Recursive)) {
+	PathName = File.c_str();
+	FileName = File.c_str();
+	RemovePath(&FileName);
+	RemoveFileName(&PathName);
+	std::error_code Ignored;
+	const bool WithDatabase = std::filesystem::equivalent(
+	  PathName.Equals("") ? "." : (const CHR*)PathName,
+	  DBPathName.Equals("") ? "." : (const CHR*)DBPathName, Ignored);
+	if (!(WithDatabase && pdb->IsSystemFile(FileName)) &&
+	    !FileName.Equals("core")) {
 	  AddFile(pdb, PathName, FileName);
-	} else {
-	  if (chdir(Cwd) != 0) {
-	    perror(Cwd);
-	  }
-         if (Recursive 
-	      || (TheFile.Search("*") > 0) 
-	      || (TheFile.Search("?") > 0)) { 
-            // Check to see if we still have a wildcard
-           if (!IsSafeSystemArg(argv[z+x], GDT_TRUE) ||
-               !IsSafeSystemArg(pAppTemp, GDT_FALSE)) {
-             fprintf(stderr, "ERROR: Unsafe characters in file specification.\n");
-             continue;
-           }
-           const size_t command_len = strlen(argv[z+x]) + strlen(pAppTemp) + 128;
-           CHR *tempbuf = new CHR[command_len];
-           if (Recursive) {
-             // This is a recursive search for files.
-				
-#if defined(_MSDOS) || defined (_WIN32)
-           /* Use the DOS dir command to generate the file list */
-           snprintf(tempbuf, command_len, "dir /s /b %s > %s",
-		     argv[z+x], pAppTemp);
-#elif defined (ULTRIX)
-           /* Ultrix doesn''t seem to like -follow. */
-           snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		     argv[z+x], pAppTemp);
-#else
-           snprintf(tempbuf, command_len, "find %s -name \"*\" -follow -print > %s",
-		     argv[z+x], pAppTemp);
-#endif
-           } else { 
-             // This must be a non recursive wildcard search 
-#if defined(_MSDOS) || defined (_WIN32)
-             /* Use the DOS dir command to generate the file list */
-             snprintf(tempbuf, command_len, "dir /b %s > %s",
-		       argv[z+x], pAppTemp);
-#elif defined (ULTRIX)
-             /* Ultrix doesn''t seem to like -follow. */
-             snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		       argv[z+x], pAppTemp);
-#else
-             snprintf(tempbuf, command_len, "find %s -name \"*\" -print > %s",
-		       argv[z+x], pAppTemp);
-#endif
-           }
-           if (system(tempbuf) != 0) {
-             perror("system");
-           }
-           delete [] tempbuf;
-						
-	    
-	    PFILE fp = fopen(AppTemp, "r");
-	    CHR s[1024], t[1024];
-	    STRING v;
-	    if (!fp) {
-	      fprintf(stderr,"ERROR: Can't generate file list (-r).\n");
-	      delete pdb;
-	      RETURN_ZERO;
-	    }
-	    while (fgets(s, 1023, fp) != NULL) {
-	      if (s[strlen(s)-1] == '\n') {
-		s[strlen(s)-1] = '\0';
-	      }
-	      v = s;
-	      RemovePath(&v);
-	      v.GetCString(t, 1024);
-	      TheFile = t;
-	      if ( (!(pdb->IsSystemFile(TheFile))) &&
-		   (strcmp(t, pAppTemp) != 0) &&
-		   (strcmp(t, "core") != 0) &&
-		   (strlen(t) > 0) ) {
-		y = chdir(s);
-		if (y == -1) {
-		  PathName = s;
-		  FileName = s;
-		  RemovePath(&FileName);
-		  RemoveFileName(&PathName);
-		  AddFile(pdb, PathName, FileName);
-		} else {
-		  if (chdir(Cwd) != 0) {
-		    perror(Cwd);
-		  }
-		}
-	      }
-	    }
-	    fclose(fp);
-	    StrUnlink(AppTemp);
-	  }
 	}
       }
     }

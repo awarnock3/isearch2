@@ -77,11 +77,9 @@ class CGIAPP {
 public:
   CGIAPP();
   void Display();
-  // No bounds checking against the actual entry count -- there's no
-  // public accessor for it either, so these are only really safe to
-  // call from a loop this class itself controls (see Display()).
-  // GetValueByName() below is the safe, bounds-checked way to look up
-  // a specific field.
+  // The i'th field (from 0) in the order it was sent, or nullptr after the
+  // last. A field without a value ("a=") has an empty name, and its name as
+  // the value.
   PCHR GetName(INT4 i);
   PCHR GetValue(INT4 i);
   PCHR GetValueByName(const CHR *name);
@@ -104,6 +102,9 @@ void unescape_url(PCHR p);
 void escape_url(PCHR url, PCHR out);
 void spacetoplus(PCHR str);
 CHR x2c(PCHR p);
+
+// Encodes Text for use in a URL's query string.
+STRING UrlEncode(const STRING& Text);
 
 // Path parameter extraction
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex);

@@ -75,7 +75,7 @@ Author:		Archie Warnock (warnock@awcubed.com), based on
 int main(int argc, char** argv) {
   if (argc < 2) {
     fprintf(stderr,"zsearch v%s\n", IsearchVersion);
-    fprintf(stderr,"Copyright (c) 200-2001 MCNC/CNIDR and A/WWW Enterprises\n");
+    fprintf(stderr,"Copyright (c) 2000-2001 MCNC/CNIDR and A/WWW Enterprises\n");
     fprintf(stderr,"-d (X)        # Search database with root name (X).\n");
     fprintf(stderr,"-V            # Print the version number.\n");
     fprintf(stderr,"-and          # Perform boolean \"and\" on results.\n");
@@ -87,9 +87,6 @@ int main(int argc, char** argv) {
     fprintf(stderr,"-suffix (X)   # Add suffix (X) to matched terms in document.\n");
     fprintf(stderr,"-byterange    # Print the byte range of each document within\n");
     fprintf(stderr,"              # the file that contains it.\n");
-    fprintf(stderr,"              # in the list.\n");
-    fprintf(stderr,"-RECT{North South West East}  # Find targets that overlap\n");
-    fprintf(stderr,"                              # this geographic rectangle.\n");
     fprintf(stderr,"(X) (Y) (...) # Search for words (X), (Y), etc.\n");
     fprintf(stderr,"              # [fieldname/]searchterm[*][:n]\n");
     fprintf(stderr,"              # Prefix with fieldname/ for fielded searching.\n");
@@ -418,6 +415,12 @@ int main(int argc, char** argv) {
       }
     }
     squery.SetRpnTerm(QueryString);
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srczsearchcxx): NEAR gave an empty list.
+    if (squery.UsesOperator(OperatorNear)) {
+      Error=GDT_TRUE;
+      error_message.Cat("\t\t\t<isearch:error_text>NEAR is not supported");
+      error_message.Cat("</isearch:error_text>\n");
+    }
   } else {
     squery.SetTerm(QueryString);
   }

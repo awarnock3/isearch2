@@ -974,6 +974,18 @@ standard.
    itself. `BUGFIX #7` in source. Covered by a check in
    `integration_tests.sh`.
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+8. **Scores above 100, or no result with 100** -- scores are shown as a
+   share of `MaxScore`, which was the highest score seen while the list was
+   being built, also of documents that `ANDNOT` or `AND` removed later.
+   Confirmed: a query with `andnot` showed its best result as `128`.
+   `SortByScore()` now takes `MaxScore` from the first entry of the sorted
+   list. In `src/rset.cxx`, `GetScaledScore()` also cut 99.99999999999999
+   down to 99; it now allows for that rounding. The order of the results was
+   right and has not changed. `BUGFIX #8` in source; tests in
+   `tests/src/test_irset.cxx` and `integration_tests.sh`.
+
 ## src/opstack.hxx
 
 1. **Header not self-contained** — same defect as `src/fc.hxx`
@@ -4378,6 +4390,15 @@ crashing. **Zero bugs found.** Added 5 new test cases to
 before this merge). `make tests`/`make tests-asan`: 803 test cases,
 2996 assertions, clean (up from 798/2986 before this file's own new
 tests).
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+6. **`GetName()` and `GetValue()` read past the end of the arrays** -- they
+   did not check the index. The API reads fields until it gets a null
+   pointer, so a request that filled all the entries made it read beyond
+   them. Found by reading, while adding another such loop. Fixed by returning
+   `nullptr` outside the range. `BUGFIX #6` in source; test in
+   `tests/Isearch-cgi/test_cgi-util.cxx`.
 
 ## src/marc.hxx
 
@@ -7943,6 +7964,17 @@ CLAUDE.md) would be one way to get broader integration coverage across
 `Iget` and the other `main()`-only CLI tools still in the queue
 (`Iindex.cxx`, `Isearch.cxx`, `Iutil.cxx`) if that's ever wanted.
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+3. **An unknown key stopped the program** -- `Iget -id nosuchkey` printed
+   "No such file or directory", because the empty result was handed to
+   `Present()`. The message "Record X not found" was there but never reached,
+   and with several keys (`-id X,10`) the ones after X were not fetched.
+   Confirmed with `Iget -d MAIL -id 10` after document 10 had been removed.
+   Fixed by looking at the result of `KeyLookup()` first. The program now
+   goes on to the next key, and its exit status is 1 if one was missing.
+   `BUGFIX #3` in source; tests in `integration_tests.sh`.
+
 ## src/Iindex.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -8007,6 +8039,25 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    with the SQLite table, which is what new databases have. Confirmed in a
    terminal session. Fixed by using `MDT::Exists()`, which looks for either
    kind. `BUGFIX #3` in source.
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+4. **`Iindex -r` indexed nothing** (the most serious of these) -- it, and a
+   quoted pattern such as `'*.txt'`, ran `find ... > DB.ii~` in a shell and
+   read the result. The security fixes of 2026-07-26 (`4b8fa74`) check both
+   names for unsafe characters. `~` counts as one, and the program itself
+   puts it in the second name, so every use ended with "Unsafe characters in
+   file specification" and "Could not find any files to index", exit status
+   0. The check in `integration_tests.sh` only looked at the exit status.
+   Two older faults in the same place: a database path of more than 75
+   characters was cut off, and a folder with a space in its name did not
+   work. `ExpandArgument()` now reads the folders itself, without a shell or
+   a temporary file. It takes files in order of name, and a symbolic link
+   that leads back does not index anything twice. A document is only skipped
+   as one of the database's own files if it is in the same folder as the
+   database. On Windows, `Iindex` no longer expands patterns itself.
+   `BUGFIX #4` in source; `integration_tests.sh` now searches for what `-r`
+   indexed.
 
 ## src/Isearch.cxx
 
@@ -8130,6 +8181,23 @@ correct results, and the `argc < 2` usage-dump path still correctly
 exits `1` with its full help text (unaffected by this change). `make
 tests`/`make tests-asan` unaffected (main()-only, never linked into the
 test tree; 837 test cases, 3080 assertions, unchanged).
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+3. **`NEAR` returned an empty list** -- the parser accepts `near`, `~~` and
+   `!!`, but the loop in `INDEX::Search()` has no case for `OperatorNear`. It
+   dropped the operator and both terms, so every query with `near` found
+   nothing, as if there were no such documents. It has done so in every
+   version we could test. The programs now ask
+   `SQUERY::UsesOperator(OperatorNear)` and print an error: `Isearch` (exit
+   status 1), `zsearch` (`BUGFIX #3` there), `isrch_html` (`#5`), `isrch_srch`
+   (`#6`) and the API (`#3` in `api_search.cxx`, status 422). `NEAR` itself is
+   planned with the FTS5 backend, which has it; see
+   [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source; tests in
+   `tests/src/test_squery.cxx` and `integration_tests.sh`.
+
+The usage text no longer lists `-RECT`, which never existed (see the note
+above).
 
 ## src/nlist.hxx
 
@@ -8574,6 +8642,16 @@ scratch repros for `BUGFIX #6`/`#7`/`#9`, and equivalent revert-and-repro
 logic embedded directly in the new Catch2 test for `BUGFIX #8`. `make
 tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+5. **`Iindex -syn` lost the synonyms of a database in the current
+   directory** -- the file name was made as path + "/" + name, also when the
+   path was empty, so `Iindex -d DB -syn words` tried to write `/DB.syn`.
+   Confirmed with `strace`: `openat("/DB.syn")` failed with EACCES. Nothing
+   was printed, and `Isearch -syn` found no synonyms. Fixed in both
+   constructors with `SynonymStem()`. `BUGFIX #10` in source; tests in
+   `tests/src/test_thesaurus.cxx` and `integration_tests.sh`.
+
 ## src/tokengen.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
@@ -8935,6 +9013,14 @@ comment sites in source instead, matching `Iget.cxx`/`Iindex.cxx`/
 `Isearch.cxx`'s precedent. This closes out the `main()`-only CLI tool
 group — `Iget.cxx`, `Iindex.cxx`, `Isearch.cxx`, and `Iutil.cxx` are all
 now `done`.
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+5. **`-erase` left the synonym files behind** -- `.syn`, `.spx` and `.scx`
+   stayed, and after `-replace` they lay next to the new database, whose
+   searches with `-syn` then used them. Confirmed with `-erase` on a database
+   made with `Iindex -syn`. Fixed in `cleanupAfterKillAll()`. `BUGFIX #5` in
+   source; the `-erase` check in `integration_tests.sh` now has synonyms.
 
 ## src/datesearch.cxx
 
@@ -9468,6 +9554,12 @@ sites in source instead, plus the runtime/ASan confirmation above.
 tests-asan` (unaffected by this file, which isn't part of
 `TEST_ENGINE_SRCS`) still pass clean (745 test cases, 2850 assertions).
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+3. **`NEAR` returned an empty list** -- the same as `BUGFIX #3` in
+   [`src/Isearch.cxx`](#srcisearchcxx). Now an `isearch:error_text`.
+   `BUGFIX #3` in source. `-RECT` is gone from the usage text here too.
+
 ## doctype/Unified/gen_unified.c
 
 **Scope note, read first:** a standalone C `main()`-only build-time
@@ -9864,6 +9956,12 @@ alone. `make isearch-cgi` passes clean; `make tests`/`make tests-asan`
 (unaffected by this file) still pass clean (745 test cases, 2850
 assertions).
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+5. **`NEAR` returned an empty list** -- the same as `BUGFIX #3` in
+   [`src/Isearch.cxx`](#srcisearchcxx). Now an error message. `BUGFIX #5` in
+   source. `search_form` no longer offers `NEAR`.
+
 ## Isearch-cgi/isrch_srch.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -9987,6 +10085,16 @@ URLs) converted to `snprintf`, and the one new `time(NULL)` to
 same `main()`-only reason as before — `BUGFIX #5` verified via the
 live repro above instead. `make tests`/`make tests-asan` unaffected
 (806 test cases, 2999 assertions, unchanged).
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+6. **`NEAR` returned an empty list** -- as above. Now an error message, in
+   HTML or JSON. `BUGFIX #6` in source.
+7. **The `next` and `prev` links of the JSON output did not work** -- they
+   had `start` and `max_hits` but not the query, and pointed at `/v1/api`,
+   which is another program. Confirmed by following one. `PageLink()` now
+   repeats the request with another `START`, URL-encoded. `BUGFIX #7` in
+   source.
 
 ## Isearch-cgi/search_form.cxx
 
@@ -10361,6 +10469,23 @@ clean.
    relies on. `api_fetch.cxx` had its own copy of the function; both now
    use `ReadRequestBody()`, in `cgi-util.cxx`. `BUGFIX #4` in source.
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+5. **A GET request with several `term=` used only the first** (the most
+   serious of these) -- the others were dropped without a word, although the
+   guide has examples with two. Confirmed: a query for two words with
+   `operator=and` found 1 document, and the same query as POST, correctly, 0.
+   Now all are read, and the n'th `field=`, `weight=` and `phrase=` belong to
+   the n'th `term=`. `BUGFIX #5` in source.
+6. **`/api/v1/search` searched in a database called "v1"** -- a request
+   without a database got 404 with a puzzling message. Fixed by skipping the
+   prefix; the answer is now 400, "Missing required parameter: database", as
+   the OpenAPI file has it. `BUGFIX #6` in source.
+
+`doc_type_option=` can now be repeated, as the OpenAPI file says; only
+`doc_type_option_1` and so on were read. Tests in
+`tests/Isearch-cgi/test_api_request.cxx`.
+
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -10472,6 +10597,12 @@ ordering fragility. `make isearch-cgi`/`make smoke-test`: clean.
    `API-User-Guide.md` says ("available for searching"). That guide also
    showed the old shape of the answer, without `doctype`; corrected.
    `BUGFIX #1` in source.
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+`/capabilities` said that the default `record_syntax` is `SUTRS`; for a search
+it is `HTML`. It also listed the operator `near`, which does not work (see
+`BUGFIX #3` in [`src/Isearch.cxx`](#srcisearchcxx)). Both corrected.
 
 ## Isearch-cgi/api_search.hxx, Isearch-cgi/api_search.cxx
 
@@ -10617,6 +10748,20 @@ instead of `422` proves the RPN query was accepted). `make tests`/
 `make tests-asan`: 823 test cases, 3053 assertions, clean (up from
 822/3051). `make isearch-cgi`/`make smoke-test`: clean.
 
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+2. **`operator` was ignored in most requests** -- `and` worked in a simple
+   search, and all of them between the `terms` of a boolean one. Everywhere
+   else the answer was that of `or`, and `andnot` returned the documents it
+   should have left out. Confirmed with a simple search for two words with
+   `operator=andnot`. The operator now goes between the words or terms in
+   every type of search. `BUGFIX #2` in source.
+3. **`near` returned an empty list** -- now status 422, "The operator near is
+   not supported." `BUGFIX #3` in source.
+
+`synonyms` and `doc_type_options` were read and then not used; now they are.
+Tests in `tests/Isearch-cgi/test_api_search.cxx` and `integration_tests.sh`.
+
 ## Isearch-cgi/isrch_api.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -10738,6 +10883,16 @@ re-verified live end to end as part of this turn). `make tests`/`make
 tests-asan` unaffected (823 test cases, 3053 assertions, unchanged —
 still never linked into the test tree). `make isearch`/`make
 isearch-cgi`/`make smoke-test` all pass clean.
+
+**Added 2026-12-23, while checking the documentation against the programs:**
+
+3. **`links.next` and `links.prev` did not work** -- they always began with
+   `/v1/api`, also when the server had the API somewhere else, such as
+   `/api/v1`. The values were not URL-encoded, so a query with `&`, `"` or a
+   space broke the link, and a term without a field got the field of the next
+   one. Confirmed by following the links. They now begin with what the client
+   sent, and terms are numbered (`TERM_1`, `FIELD_1`). `BUGFIX #3` in source;
+   `integration_tests.sh` follows a `next` link.
 
 ## Isearch-cgi/api_fetch.hxx, Isearch-cgi/api_fetch.cxx
 

@@ -14,18 +14,23 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - `Isearch-cgi/` - CGI frontends (`isrch_srch`, `isrch_fetch`, `isrch_html`, `search_form`).
 - `data/` - sample text corpus for local smoke tests.
 - `bin/` - build output binaries and static library.
-- `doc/`, `html/`, `TUTORIAL*`, `CHANGES`, `COPYRIGHT` - reference docs and history.
+- `TUTORIAL.md` - the user's guide: start here to use Isearch.
+- `API-User-Guide.md`, `API-Examples.md`, `api/openapi/` - the HTTP API.
+- `docs/` - for developers: [bug catalog](docs/BUG_CATALOG.md), [search performance](docs/SEARCH-PERFORMANCE.md), design notes.
+- `doc/html/` - the source documentation, made by Doxygen.
+- `CHANGES`, `COPYRIGHT` - history.
 
 ## Build prerequisites
 
 - Linux/Unix-like environment
 - `make`
-- C/C++ toolchain (`gcc`/`g++` or compatible)
+- C/C++ toolchain with C++17 (`gcc`/`g++` or compatible)
 - shell tools used by the build system
 
 ## Build and clean
 
 ```bash
+./configure
 make
 ```
 
@@ -106,6 +111,8 @@ Doctypes determine how documents are parsed, indexed, and presented. Enabled doc
 
 - `doctype/dtconf.inf`
 
+[TUTORIAL.md](TUTORIAL.md#fields-and-document-types) lists them.
+
 The doctype config generator (`doctype/dtconf`) creates build artifacts in `src/`:
 
 - `src/dtreg.cxx`
@@ -122,14 +129,26 @@ Treat those generated files as outputs; edit `doctype/dtconf.inf` and templates 
 2. Build CGI binaries (`cd Isearch-cgi && make` or from top-level `make`).
 3. Configure/deploy CGI scripts per your web server setup.
 
-See `Isearch-cgi/README` for legacy CGI deployment details and parameters.
+See [Isearch-cgi/README.md](Isearch-cgi/README.md) for the web forms and
+[Isearch-cgi/README-API.md](Isearch-cgi/README-API.md) for the HTTP API.
 
 To request JSON from `isrch_srch`, send `OUTPUT=JSON` (or `FORMAT=JSON`) in CGI parameters.
 `search_form` now exposes this as a result format selector.
 
 ## Database model
 
-Commands use a database root via `-d` (path + stem), and Isearch manages related files (`.mdt`, `.inx*`, `.dfd`, etc.) using that root name.
+Commands use a database root via `-d` (path + stem), and Isearch manages related files using that root name:
+
+| File | Holds |
+|---|---|
+| `.dbi` | general information, such as the version and the document type |
+| `.mdb` | the table of documents, in SQLite (`.mdt`, `.mdk` and `.mdg` in older databases) |
+| `.inx`, or `.inx.1`, `.inx.2`, ... with `.num` | the index of words, in one part or several |
+| `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
+| `.sta` | whether the database is ready or busy |
+| `.syn`, `.spx`, `.scx` | synonyms, if any |
+
+The text itself stays in the original files.
 
 ## Historical credits
 
