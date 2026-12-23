@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['operators_0',['operators',['../infix2rpn_8hxx.html#a298aac8fb30a8163477de4aee5c7e61a',1,'infix2rpn.hxx']]]
+  ['searchstate_0',['SearchState',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854',1,'nlist.hxx']]],
+  ['searchtype_1',['SearchType',['../api__request_8hxx.html#a15cc00b2ac3048d3b89959ced9ba0520',1,'api_request.hxx']]]
 ];

@@ -1,13 +1,5 @@
 var NAVTREEINDEX11 =
 {
-"taglist_8cxx.html#a55996604ed91cadf0ee6bc2872b0c3f4":[2,0,0,52,1],
-"taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8":[2,0,0,52,0],
-"taglist_8hxx.html":[2,0,0,53],
-"taglist_8hxx.html#a700f473a87b8cd95aeeaaa476bdf33b6":[2,0,0,53,2],
-"taglist_8hxx_source.html":[2,0,0,53],
-"termobj_8cxx.html":[2,0,2,133],
-"termobj_8hxx.html":[2,0,2,134],
-"termobj_8hxx.html#a617db367dad018f20d94a70403152d0b":[2,0,2,134,1],
 "termobj_8hxx_source.html":[2,0,2,134],
 "thesaurus_8cxx.html":[2,0,2,135],
 "thesaurus_8cxx.html#a1b3cffe5cb2e19bc79963126789fac54":[2,0,2,135,0],
