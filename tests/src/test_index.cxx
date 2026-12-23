@@ -153,6 +153,41 @@ TEST_CASE("SortWordIndex orders words as strncmp does, equal ones by position", 
 	}
 }
 
+TEST_CASE("SortWordIndex sorts the last words of a file by the text in that file", "[index]") {
+	// Pieces of text from different files. What a search sees at a position
+	// is the rest of the piece and then what follows it in its own file.
+	srand(815);
+	for (int Round = 0; Round < 20; Round++) {
+		std::string Text;
+		std::vector<GPTYPE> Index;
+		std::vector<TEXTBREAK> Breaks;
+		std::vector<std::string> Seen;	// by position
+		while (Text.size() < 3000) {
+			const size_t Start = Text.size();
+			const int Words = rand() % 12;	// also none
+			for (int w = 0; w < Words; w++) {
+				Index.push_back((GPTYPE)Text.size());
+				Text += (char)('a' + rand() % 2);
+				if (w + 1 < Words || rand() % 2)
+					Text += ' ';
+			}
+			static const char* const Rest[] = {"", " ", " B, a", "\n\n a bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"};
+			std::string After = Rest[rand() % 4];
+			TEXTBREAK Break;
+			Break.End = (GPTYPE)Text.size();
+			Break.SetAfter(After.data(), (INT)std::min(After.size(), (size_t)StringCompLength));
+			Breaks.push_back(Break);
+			for (size_t p = Start; p < Text.size(); p++)
+				Seen.push_back((Text.substr(p) + Break.After).substr(0, StringCompLength));
+		}
+		std::vector<GPTYPE> Expected = Index;
+		std::stable_sort(Expected.begin(), Expected.end(),
+				 [&Seen](GPTYPE a, GPTYPE b) { return Seen[a] < Seen[b]; });
+		SortWordIndex(Index.data(), (INT)Index.size(), Text.c_str(), Breaks);
+		REQUIRE(Index == Expected);
+	}
+}
+
 TEST_CASE("SortWordIndex copes with no words, one word and words at the end", "[index]") {
 	SortWordIndex(nullptr, 0, "");
 	GPTYPE one[] = {0};

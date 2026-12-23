@@ -261,6 +261,74 @@ SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data)
 }
 
 
+// Text is what was read at the end of the record, not cleaned yet.
+void
+TEXTBREAK::SetAfter(const CHR* Text, const INT Length)
+{
+  const CHARTABLE& Chars = CharTable();
+  INT x;
+  for (x=0; x<Length; x++)
+    After[x] = (CHR)Chars.Clean[(UCHR)Text[x]];
+  After[x] = '\0';
+}
+
+
+// SortWordIndex() for text that was put together from several files.
+//
+// BUGFIX #11 (docs/BUG_CATALOG.md#srcindexcxx): the last words of a file
+// were sorted by the text of the next file in memory, but a search reads
+// them from their own file, where nothing follows. An entry that is out of
+// order stops the binary search, so phrases were not found. Those words are
+// now sorted separately, by the text that the search will see.
+void
+SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
+	      const std::vector<TEXTBREAK>& Breaks)
+{
+  struct LASTWORD {
+    GPTYPE Gp;
+    CHR    Text[StringCompLength + 1];
+  };
+  std::vector<LASTWORD> Last;
+  SIZE_T b = 0;
+  INT x, Others = 0;
+  for (x=0; x<Count; x++) {
+    const GPTYPE Gp = Index[x];
+    while (b < Breaks.size() && Breaks[b].End <= Gp)
+      b++;
+    if (b == Breaks.size() || Gp + StringCompLength <= Breaks[b].End) {
+      Index[Others++] = Gp;
+      continue;
+    }
+    LASTWORD Word;
+    INT n = (INT)(Breaks[b].End - Gp);
+    Word.Gp = Gp;
+    memcpy(Word.Text, Data + Gp, n);
+    snprintf(Word.Text + n, sizeof(Word.Text) - n, "%s", Breaks[b].After);
+    Last.push_back(Word);
+  }
+
+  SortWordIndex(Index, Others, Data);
+  std::sort(Last.begin(), Last.end(),
+	    [](const LASTWORD& a, const LASTWORD& c) {
+	      const int z = strcmp(a.Text, c.Text);
+	      return z != 0 ? z < 0 : a.Gp < c.Gp;
+	    });
+
+  // Merge the two lists from the end, where there is room.
+  INT y = (INT)Last.size();
+  for (x=Count; y>0; ) {
+    int z = -1;
+    if (Others > 0) {
+      const GPTYPE Gp = Index[Others-1];
+      z = strncmp(Data + Gp, Last[y-1].Text, StringCompLength);
+      if (z == 0)
+	z = Gp < Last[y-1].Gp ? -1 : 1;
+    }
+    Index[--x] = z > 0 ? Index[--Others] : Last[--y].Gp;
+  }
+}
+
+
 #ifdef DICTIONARY
 void 
 INDEX::CreateDictionary(void) {
@@ -613,6 +681,11 @@ INDEX::AddRecordList(PFILE RecordListFp)
   STRING Doctype;
   GDT_BOOLEAN Break;
   INT rcount=0,didmod=0;
+  // Where the text in MemoryData is not followed by what follows it in its
+  // file, and the file position after the last record.
+  std::vector<TEXTBREAK> Breaks;
+  TEXTBREAK LastEnd;
+  FOFF NextInFile = -1;
 
   Break = GDT_FALSE;
   do {
@@ -622,6 +695,8 @@ INDEX::AddRecordList(PFILE RecordListFp)
     MemoryIndexLength = 0;
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
+    Breaks.clear();
+    NextInFile = -1;
     OldGlobalStart = Parent->GetMainMdt()->GetNextGlobal();
 
     do {
@@ -660,6 +735,10 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  
 	  if (!DataFileName.Equals(OldDataFileName)) {
 	    // New document file, so update global pointers
+	    if (MemoryDataLength > 0 && NextInFile >= 0) {
+	      Breaks.push_back(LastEnd);
+	      NextInFile = -1;
+	    }
 
 	    /*
 	      if (MemoryDataLength) {	// <<<-------------
@@ -720,6 +799,8 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    perror(DataFileName);
 	    EXIT_ERROR;
 	  }
+	  CHR After[StringCompLength + 1];
+	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -816,7 +897,12 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    break;
 	  }
 
+	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
+	    Breaks.push_back(LastEnd);
 	  MemoryDataLength += DataFileSize;
+	  NextInFile = (FOFF)(record.GetRecordStart() + DataFileSize);
+	  LastEnd.End = MemoryDataLength;
+	  LastEnd.SetAfter(After, AfterLength);
 	  //	  MemoryDataLength += DataFileSize+1;
 	  
 	  MemoryIndexLength += GpListSize;
@@ -837,7 +923,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
       Parent->IndexingStatus(IndexingStatusIndexing, 0,
 			     MemoryIndexLength);
       MemoryData[MemoryDataLength] = '\0';
-      SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData);
+      if (NextInFile >= 0)
+	Breaks.push_back(LastEnd);
+      SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData, Breaks);
     //  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
       FlushIndexFiles(MemoryData, MemoryDataLength, MemoryIndex,
 		 MemoryIndexLength, OldGlobalStart);
@@ -1648,7 +1736,9 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
     GPTYPE FileStart = Span.GlobalFileStart;
     GPTYPE LocalGp = Gp - FileStart;
     LocalGp += Offset;
-    if (LocalGp <= Span.LocalRecordStart || LocalGp >= Span.LocalRecordEnd)
+    // BUGFIX #13 (docs/BUG_CATALOG.md#srcindexcxx): was "<=", so a phrase
+    // that starts with a stop word was not found at the start of a document.
+    if (LocalGp < Span.LocalRecordStart || LocalGp > Span.LocalRecordEnd)
       return(0);
   }
 
@@ -1699,6 +1789,10 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
 			 const INT Offset) {
   INT x;
   x=GetIndirectBuffer(Gp,Buffer,Offset,StringCompLength);
+  // BUGFIX #12 (docs/BUG_CATALOG.md#srcindexcxx): near the end of a file the
+  // text is shorter, but the caller cleans and compares all of the buffer.
+  // It compared what was left in it from another word.
+  memset(Buffer+x, 0, StringCompLength+1-x);
   if (x>0)
     return GDT_TRUE;
   return GDT_FALSE;
@@ -1709,6 +1803,7 @@ GDT_BOOLEAN
 INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer) {
   INT x;
   x=GetIndirectBuffer(Gp,Buffer,0,StringCompLength);
+  memset(Buffer+x, 0, StringCompLength+1-x);	// see above
   if (x>0)
     return GDT_TRUE;
   return GDT_FALSE;

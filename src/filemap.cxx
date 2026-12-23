@@ -203,11 +203,9 @@ INT FILEMAP::GetText(GPTYPE gp, CHR *Buffer, INT Length)
     perror(FpPath);
     return -1;
   }
-  const GPTYPE Local = gp - Last->GpStart;
-  const GPTYPE Left = Last->LocalEnd - Local + 1;
-  if ((GPTYPE)Length > Left)
-    Length = (INT)Left;
-  return ReadAt(Fp, Buffer, Length, (FOFF)Local);
+  // BUGFIX #3 (docs/BUG_CATALOG.md#srcfilemaphxx): the text used to end with
+  // the document. The index is sorted, and searched, by the text in the file.
+  return ReadAt(Fp, Buffer, Length, (FOFF)(gp - Last->GpStart));
 }
 
 

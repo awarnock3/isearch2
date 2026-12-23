@@ -133,7 +133,7 @@ TEST_CASE("FILEMAP GetNameByGlobal returns the file's path, size, and local star
 	REQUIRE(LocalStart == 0);
 }
 
-TEST_CASE("FILEMAP GetText reads within one record", "[filemap]") {
+TEST_CASE("FILEMAP GetText reads on after a record, to the end of the file", "[filemap]") {
 	char Name[] = "/tmp/isearch2_test_filemap_text_XXXXXX";
 	int fd = mkstemp(Name);
 	REQUIRE(write(fd, "first second", 12) == 12);
@@ -149,8 +149,8 @@ TEST_CASE("FILEMAP GetText reads within one record", "[filemap]") {
 		CHR b[33];
 		REQUIRE(Map.GetText(106, b, 32) == 6);
 		REQUIRE(memcmp(b, "second", 6) == 0);
-		REQUIRE(Map.GetText(102, b, 32) == 4);	// not into the next record
-		REQUIRE(memcmp(b, "rst ", 4) == 0);
+		REQUIRE(Map.GetText(102, b, 32) == 10);	// into the next record
+		REQUIRE(memcmp(b, "rst second", 10) == 0);
 		REQUIRE(Map.GetText(100, b, 3) == 3);
 		REQUIRE(Map.GetText(50, b, 32) == -1);	// in no record
 		REQUIRE(Map.GetText(200, b, 32) == -1);	// no such file

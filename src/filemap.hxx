@@ -56,7 +56,7 @@ class FILEMAP{
   // Like GetNameByGlobal, but only returns the global start offset.
   GPTYPE GetKeyByGlobal(GPTYPE gp);
   // Reads the text at gp, at most Length characters and not beyond the end
-  // of its record, and returns how many it got; -1 if gp is in no record
+  // of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record
   // or the file cannot be opened (and prints why). The file stays open for
   // the next call.
   INT GetText(GPTYPE gp, CHR *Buffer, INT Length);

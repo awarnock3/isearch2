@@ -91,6 +91,16 @@ class DOCTYPE;
 void SortGps(GPTYPE* List, const SIZE_T Count);
 void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
 
+// A place in the indexer's memory where a record ends and the text after it
+// is not the text that follows it in its file.
+struct TEXTBREAK {
+  GPTYPE End;				// position after the record
+  CHR    After[StringCompLength + 1];	// what follows in the file, cleaned
+  void   SetAfter(const CHR* Text, const INT Length);
+};
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
+		   const std::vector<TEXTBREAK>& Breaks);
+
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
 // the per-field, numeric, and date search paths that read them back.

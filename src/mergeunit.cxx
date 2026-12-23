@@ -167,7 +167,7 @@ MERGEUNIT::Load()
     if (Length < 0)
       return GDT_FALSE;
     INT k;
-    for (k=0; k<Length && Key[k]; k++)
+    for (k=0; k<Length; k++)
       Key[k] = (CHR)Chars.Clean[(UCHR)Key[k]];
     Key[k] = '\0';
   }
