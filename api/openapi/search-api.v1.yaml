@@ -478,7 +478,6 @@ paths:
       schema:
         type: boolean
         default: false
->>>>>>> api-refactor
     start:
       name: start
       in: query
