@@ -27,16 +27,19 @@ struct sqlite3_stmt;
 // Words are ranked with BM25.
 class FTSINDEX : public INDEX {
 public:
-  // KeepDiacritics says whether accented letters are letters of their own. It has
-  // to be what the index was made with.
+  // KeepDiacritics says whether accented letters are letters of their own.
+  // StemLanguages has the languages in which words are found in their other
+  // forms, such as "de,fr", or nothing. Both have to be what the index was made
+  // with.
   FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
-	   const GDT_BOOLEAN KeepDiacritics);
+	   const GDT_BOOLEAN KeepDiacritics, const STRING& StemLanguages);
   ~FTSINDEX() override;
 
   PIRSET      TermSearch(const STRING& SearchTerm, const STRING& FieldName,
 			 INT4 Relation) override;
   GDT_BOOLEAN PrepareQuery(OPSTACK* Stack, STRING* Error) const override;
   void        ScoreTerm(PIRSET Set, const INT TermWeight) const override;
+  void        MarkForms(STRING* Term, const ATTRLIST& Attributes) const override;
   void        KeepText(const CHR* Text, const INT Length) override;
   INT         AddText(const RECORD& Record, const GPTYPE Start,
 		      const CHR* Text, const INT Length, const GPTYPE* Words,
@@ -78,6 +81,7 @@ private:
   sqlite3*      Db;
   GDT_BOOLEAN   Writing;
   const GDT_BOOLEAN Diacritics;
+  const std::string Stemming;	// languages
   const char*   TokenizerArguments[4];
   sqlite3_stmt *StmtText, *StmtExtent;
   std::string   Raw;		// the text of the record that is being added

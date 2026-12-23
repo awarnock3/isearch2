@@ -428,6 +428,15 @@ VIDB::GetTotalRecords() const {
 }
 
 
+GDT_BOOLEAN
+VIDB::GetStemming() const {
+  for (INT i = 0; i < c_dbcount; i++)
+    if (!c_dblist[i]->GetStemming())
+      return GDT_FALSE;
+  return (c_dbcount > 0) ? GDT_TRUE : GDT_FALSE;
+}
+
+
 void 
 VIDB::GetGlobalDocType(STRING *StringBuffer) const {
   // BUGFIX #4 (docs/BUG_CATALOG.md#srcvidbhxx): this unconditionally

@@ -346,6 +346,18 @@ ATTRLIST::AttrSetRightTruncation(const GDT_BOOLEAN RightTruncation) {
 
 
 GDT_BOOLEAN 
+ATTRLIST::AttrGetExact() const {
+  return Lookup(IsearchAttributeSet, IsearchExactAttr, 1) ? GDT_TRUE : GDT_FALSE;
+}
+
+
+void
+ATTRLIST::AttrSetExact() {
+  SetValue(IsearchAttributeSet, IsearchExactAttr, 1);
+}
+
+
+GDT_BOOLEAN 
 ATTRLIST::AttrGetRightTruncation() const {
   INT x = Lookup(Bib1AttributeSet, ZdistTruncationAttr, 1);
   if (x) {

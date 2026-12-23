@@ -125,6 +125,7 @@ void HandleDatabases(const ApiConfig& cfg)
     INT4 records = 0;
     DFDT fields;
     GDT_BOOLEAN has_near = GDT_FALSE;
+    GDT_BOOLEAN has_stems = GDT_FALSE;
     VIDB *pdb = new VIDB(cfg.db_path, names[i]);
     if (pdb != nullptr) {
       records = pdb->GetTotalRecords();
@@ -135,6 +136,7 @@ void HandleDatabases(const ApiConfig& cfg)
         STRING no_near;
         near_query.SetRpnTerm("a b near");
         has_near = pdb->CheckQuery(near_query, &no_near);
+        has_stems = pdb->GetStemming();
       }
       delete pdb;
     }
@@ -156,7 +158,8 @@ void HandleDatabases(const ApiConfig& cfg)
         WriteJsonEscaped(field_name);
       }
       cout << "],\"operators\":[\"or\",\"and\",\"andnot\""
-	   << (has_near ? ",\"near\"]" : "]");
+	   << (has_near ? ",\"near\"]" : "]")
+	   << ",\"stemming\":" << (has_stems ? "true" : "false");
     }
     cout << "}";
   }

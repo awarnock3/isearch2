@@ -15,6 +15,7 @@ Description:	Class FTSINDEX - the word index kept in SQLite FTS5 (<stem>.fts)
 #include "common.hxx"
 #include "operator.hxx"
 #include "sterm.hxx"
+#include "stemfts.hxx"
 
 // Changes whenever a database made before can no longer be read.
 static const int FtsVersion = 1;
@@ -23,6 +24,8 @@ static const int FtsVersion = 1;
 // then each word or phrase after a NearSeparator.
 static const char NearMark = '\002';
 static const char NearSeparator = '\001';
+// Before a word whose other forms will do too.
+static const char FormsMark = '\003';
 
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "FTS5 index: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
@@ -82,12 +85,33 @@ static void SplitLetters(std::string* Value) {
   }
 }
 
+// FTS5's own functions, such as its tokenizers.
+static fts5_api* GetApi(sqlite3* Db) {
+  fts5_api* Api = nullptr;
+  sqlite3_stmt* Stmt = nullptr;
+  if (sqlite3_prepare_v2(Db, "SELECT fts5(?1)", -1, &Stmt, 0) == SQLITE_OK) {
+    sqlite3_bind_pointer(Stmt, 1, (void*)&Api, "fts5_api_ptr", nullptr);
+    sqlite3_step(Stmt);
+  }
+  sqlite3_finalize(Stmt);
+  if (!Api)
+    Fail("FTS5 is missing in this SQLite", Db);
+  return Api;
+}
+
+
 // Value as a string in an FTS5 query. A * at the end stays outside of it.
 static std::string Quoted(std::string Value) {
   const bool Truncated = (!Value.empty() && Value.back() == '*');
   if (Truncated)
     Value.pop_back();
   std::string Result = "\"";
+  if (!Value.empty() && Value[0] == FormsMark) {
+    Value.erase(0, 1);
+    Result += StemMark;
+  } else if (!Value.empty() && Value[0] == StemMark) {
+    Value[0] = ' ';	// typed by the user
+  }
   for (char c : Value) {
     if (c == '"') Result += ' ';
     else if (c != '\0') Result += c;
@@ -98,9 +122,10 @@ static std::string Quoted(std::string Value) {
 
 
 FTSINDEX::FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
-		   const GDT_BOOLEAN KeepDiacritics)
+		   const GDT_BOOLEAN KeepDiacritics,
+		   const STRING& StemLanguages)
   : INDEX(DbParent, NewFileName), Db(nullptr), Writing(GDT_FALSE),
-    Diacritics(KeepDiacritics),
+    Diacritics(KeepDiacritics), Stemming(Text(StemLanguages)),
     TokenizerArguments{"remove_diacritics", KeepDiacritics ? "0" : "2",
 		       "tokenchars", "_"},
     StmtText(nullptr), StmtExtent(nullptr) {
@@ -149,6 +174,8 @@ FTSINDEX::OpenWrite() {
   Close();
   if (sqlite3_open(Text(IndexFileName).c_str(), &Db) != SQLITE_OK)
     Fail(Text(IndexFileName).c_str(), Db);
+  if (!Stemming.empty() && AddStemTokenizer(GetApi(Db)) != SQLITE_OK)
+    Fail("no tokenizer", Db);
   Writing = GDT_TRUE;
   sqlite3_busy_timeout(Db, 10000);
   // A power failure may damage the index, as it may the files of the other
@@ -160,7 +187,8 @@ FTSINDEX::OpenWrite() {
   sqlite3_finalize(Stmt);
   if (Version == 0) {
     std::string Sql = "CREATE VIRTUAL TABLE words USING fts5(text, content='', "
-      "contentless_delete=1, tokenize=\"unicode61";
+      "contentless_delete=1, tokenize=\"";
+    Sql += Stemming.empty() ? "unicode61" : STEM_TOKENIZER " '" + Stemming + "'";
     for (const char* Argument : TokenizerArguments)
       Sql += std::string(" '") + Argument + "'";
     Sql += "\")";
@@ -194,6 +222,8 @@ FTSINDEX::OpenRead() {
     Db = nullptr;
     return GDT_FALSE;
   }
+  if (!Stemming.empty() && AddStemTokenizer(GetApi(Db)) != SQLITE_OK)
+    Fail("no tokenizer", Db);
   sqlite3_busy_timeout(Db, 10000);
   sqlite3_stmt* Stmt = Prepare("PRAGMA user_version");
   const int Version = (sqlite3_step(Stmt) == SQLITE_ROW)
@@ -206,21 +236,6 @@ FTSINDEX::OpenRead() {
     return GDT_FALSE;
   }
   return GDT_TRUE;
-}
-
-
-// FTS5's own functions, such as its tokenizers.
-static fts5_api* GetApi(sqlite3* Db) {
-  fts5_api* Api = nullptr;
-  sqlite3_stmt* Stmt = nullptr;
-  if (sqlite3_prepare_v2(Db, "SELECT fts5(?1)", -1, &Stmt, 0) == SQLITE_OK) {
-    sqlite3_bind_pointer(Stmt, 1, (void*)&Api, "fts5_api_ptr", nullptr);
-    sqlite3_step(Stmt);
-  }
-  sqlite3_finalize(Stmt);
-  if (!Api)
-    Fail("FTS5 is missing in this SQLite", Db);
-  return Api;
 }
 
 
@@ -468,6 +483,21 @@ FTSINDEX::RemoveRecords(const std::vector<GPTYPE>& Starts) {
 
 // --------------------------------------------------------------- Searching
 
+// "lois" is looked for with all words of the same stem, if the index has stems,
+// but not if it is in quotes, or ends in a "*".
+void
+FTSINDEX::MarkForms(STRING* Term, const ATTRLIST& Attributes) const {
+  if (Stemming.empty() || Attributes.AttrGetExact() ||
+      Attributes.AttrGetRightTruncation() || Term->GetLength() == 0 ||
+      Term->GetChr(1) == (UCHR)NearMark)
+    return;
+  const STRING Word = *Term;
+  *Term = "";		// "= FormsMark" would write it as a number
+  *Term += (UCHR)FormsMark;
+  *Term += Word;
+}
+
+
 // Joins "a near b" and "a near b near c", which are operators between single
 // words or phrases, into one term each. FALSE, with a message for the user, if
 // something else stands beside a "near".
@@ -499,8 +529,9 @@ FTSINDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
     for (int x = 0; x < 2; x++) {
       const POPOBJ Side = Done[Done.size() - 2 + x];
       Side->GetTerm(&Value);
-      Terms[x] = Text(Value);
       Side->GetAttributes(&Attributes);
+      MarkForms(&Value, Attributes);
+      Terms[x] = Text(Value);
       Attributes.AttrGetFieldName(&Fields[x]);
       if (Attributes.AttrGetRightTruncation())
 	Terms[x] += '*';
@@ -742,7 +773,8 @@ FTSINDEX::DumpIndex(INT DebugSkip) {
     return;
   Exec("CREATE VIRTUAL TABLE temp.dump USING fts5vocab(main, words, row)");
   sqlite3_stmt* Stmt =
-    Prepare("SELECT term, doc, cnt FROM temp.dump ORDER BY term LIMIT -1 OFFSET ?1");
+    Prepare("SELECT term, doc, cnt FROM temp.dump WHERE term<'=' OR term>='>' "
+	    "ORDER BY term LIMIT -1 OFFSET ?1");	// not the stems
   sqlite3_bind_int(Stmt, 1, DebugSkip > 0 ? DebugSkip : 0);
   printf("Word, number of records, number of times\n");
   while (sqlite3_step(Stmt) == SQLITE_ROW)
@@ -761,7 +793,8 @@ FTSINDEX::WriteWords(FILE* fp) {
   if (!OpenRead())
     return;
   Exec("CREATE VIRTUAL TABLE temp.centroid USING fts5vocab(main, words, row)");
-  sqlite3_stmt* Stmt = Prepare("SELECT term, cnt FROM temp.centroid ORDER BY term");
+  sqlite3_stmt* Stmt = Prepare("SELECT term, cnt FROM temp.centroid "
+    "WHERE term<'=' OR term>='>' ORDER BY term");
   while (sqlite3_step(Stmt) == SQLITE_ROW) {
     std::string Word((const char*)sqlite3_column_text(Stmt, 0));
     if (IsStopWord((CHR*)&Word[0], (INT)Word.size()))

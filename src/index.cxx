@@ -1800,6 +1800,7 @@ INDEX::Search(const SQUERY& SearchQuery)
 	  IsText = GDT_TRUE;
 	  if(Attrlist.GetValue(Bib1AttributeSet,2,&Relation)==GDT_FALSE)
 	    Relation=3;
+	  MarkForms(&Term, Attrlist);
 	  if (!IsTooCommon(Term))
 	    NewIrset = TermSearch(Term, FieldName,Relation);
 	}

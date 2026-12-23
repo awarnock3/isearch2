@@ -219,6 +219,9 @@ public:
   // Gives the result of TermSearch() its scores.
   virtual void ScoreTerm(PIRSET Set, const INT TermWeight) const {
     Set->ComputeScores(TermWeight); }
+  // Term is about to be looked for in the text. Says there if other forms of
+  // the word will do.
+  virtual void MarkForms(STRING* Term, const ATTRLIST& Attributes) const { }
   // AddRecordList() calls this with the text of each record as it is in the
   // file, before it is changed ...
   virtual void KeepText(const CHR* Text, const INT Length) { }

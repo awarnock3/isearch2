@@ -142,10 +142,15 @@ public:
     // while the database is empty.
     void        GetEngine(STRING *StringBuffer) const;
     GDT_BOOLEAN SetEngine(const STRING& Name,
-			  const GDT_BOOLEAN Diacritics = GDT_FALSE);
+			  const GDT_BOOLEAN Diacritics = GDT_FALSE,
+			  const GDT_BOOLEAN Stemming = GDT_FALSE);
     // TRUE if accented letters are letters of their own, so that a word
     // without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
     GDT_BOOLEAN GetDiacritics() const;
+    // TRUE if a word also finds its other forms, such as "act" and "acts", by
+    // the rules of the database's languages. Only EngineFts5 can. The
+    // languages must be set before.
+    GDT_BOOLEAN GetStemming() const;
     // The languages whose common words are ignored, such as "en" (the default)
     // or "de,fr". They can only be set while the database is empty.
     void        GetLanguage(STRING *StringBuffer) const;

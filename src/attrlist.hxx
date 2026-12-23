@@ -91,6 +91,9 @@ public:
   GDT_BOOLEAN AttrGetFieldType(PSTRING StringBuffer) const;
   void        AttrSetRightTruncation(const GDT_BOOLEAN RightTruncation);
   GDT_BOOLEAN AttrGetRightTruncation() const;
+  // For a word or phrase in quotes: no other forms of it (Iindex -stem).
+  void        AttrSetExact();
+  GDT_BOOLEAN AttrGetExact() const;
   
   void        AttrSetRelation(const INT Relation);
   GDT_BOOLEAN AttrGetRelation(INT *IntBuffer) const;
