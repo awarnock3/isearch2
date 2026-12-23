@@ -308,6 +308,8 @@ generated and executable; invoke it from the shell with a test query.
 
 ## Phase 10 — MCP Server
 
+**Done**, with some differences: see `mcp-search-server/README.md`.
+
 **Goal:** Build a standalone MCP stdio server in `mcp-search-server/` that calls
 the deployed API.  This phase is entirely independent of the C++ code.
 

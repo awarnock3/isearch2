@@ -427,6 +427,11 @@ smoke-test: isearch isearch-cgi
 
 .PHONY: smoke-test
 
+mcp-test: isearch isearch-cgi
+	python3 mcp-search-server/test_isearch_mcp.py
+
+.PHONY: mcp-test
+
 # ---------------------------------------------------------------------------
 # HTML documentation of the source, in doc/html (which is in git). Run this
 # after changing code and commit the result by itself.

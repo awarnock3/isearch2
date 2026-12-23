@@ -12,6 +12,7 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - `src/` - core engine and CLI entry points.
 - `doctype/` - pluggable document parsers and presentation logic.
 - `Isearch-cgi/` - CGI frontends (`isrch_srch`, `isrch_fetch`, `isrch_html`, `search_form`).
+- `mcp-search-server/` - lets AI agents search the databases (MCP).
 - `data/` - sample text corpus for local smoke tests.
 - `bin/` - build output binaries and static library.
 - `TUTORIAL.md` - the user's guide: start here to use Isearch.
@@ -134,6 +135,20 @@ See [Isearch-cgi/README.md](Isearch-cgi/README.md) for the web forms and
 
 To request JSON from `isrch_srch`, send `OUTPUT=JSON` (or `FORMAT=JSON`) in CGI parameters.
 `search_form` now exposes this as a result format selector.
+
+## AI agents (MCP)
+
+`mcp-search-server/isearch_mcp.py` lets AI agents such as Claude search and
+read your databases, through the Model Context Protocol. It needs Python 3.8
+and no web server. For Claude Code:
+
+```bash
+claude mcp add isearch --scope user --env ISEARCH_DB_PATH=/srv/isearch/db -- \
+    python3 /home/you/isearch2/mcp-search-server/isearch_mcp.py
+```
+
+See [mcp-search-server/README.md](mcp-search-server/README.md) for other
+programs and the settings. `make mcp-test` tests it.
 
 ## Database model
 
