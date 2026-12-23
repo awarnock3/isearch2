@@ -6,6 +6,7 @@ var dir_883d80296105e0aac90bd1b40749451d =
     [ "api_endpoints.hxx", "api__endpoints_8hxx.html", "api__endpoints_8hxx" ],
     [ "api_fetch.cxx", "api__fetch_8cxx.html", "api__fetch_8cxx" ],
     [ "api_fetch.hxx", "api__fetch_8hxx.html", "api__fetch_8hxx" ],
+    [ "api_json.hxx", "api__json_8hxx.html", "api__json_8hxx" ],
     [ "api_request.cxx", "api__request_8cxx.html", "api__request_8cxx" ],
     [ "api_request.hxx", "api__request_8hxx.html", "api__request_8hxx" ],
     [ "api_response.cxx", "api__response_8cxx.html", "api__response_8cxx" ],

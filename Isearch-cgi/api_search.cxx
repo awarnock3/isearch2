@@ -201,13 +201,9 @@ static void BuildResultUrl(const STRING& full_name, STRING *url_out)
     return;
   }
 
-  CHR *http_path = (CHR *)getenv("DOCUMENT_ROOT");
-  if (http_path != nullptr) {
-    CHR *url = strstr(name, http_path);
-    if (url != nullptr) {
-      url += strlen(http_path);
-      *url_out = url;
-    }
+  const CHR *url = UrlOfFile(name);
+  if (url != nullptr) {
+    *url_out = url;
   }
 
   delete [] name;

@@ -7,7 +7,9 @@ var classOPERATOR =
     [ "GetOperandType", "classOPERATOR.html#acff9f976462c693986d4260664244473", null ],
     [ "GetOperatorType", "classOPERATOR.html#a81bbcbf32db78b173ae21915549f0692", null ],
     [ "GetOpType", "classOPERATOR.html#aaba01f04b8f9723a8634158491351d36", null ],
+    [ "IsSynonym", "classOPERATOR.html#a178c1a69c3585cd4954c4a14add63006", null ],
     [ "operator=", "classOPERATOR.html#ae5467122b4981fc8ea8e0491ab9d7594", null ],
     [ "SetDistance", "classOPERATOR.html#aaea634cc03e48705573705cb2be760e9", null ],
-    [ "SetOperatorType", "classOPERATOR.html#a296cff47bed1f7de8fc45efa0835040e", null ]
+    [ "SetOperatorType", "classOPERATOR.html#a296cff47bed1f7de8fc45efa0835040e", null ],
+    [ "SetSynonym", "classOPERATOR.html#a0d4932cc7fbe332d22040cd7d88c593d", null ]
 ];

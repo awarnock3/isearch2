@@ -221,3 +221,20 @@ TEST_CASE("USPAT::Present returns nothing, safely, when an element set has nothi
 	const std::string record = "PATN\nWKU  044000000\nTTL  Mower\n";
 	REQUIRE(Show(record, "CLMS") == "");
 }
+
+TEST_CASE("USPAT::Present shows a patent that ends with its inventors", "[uspat]") {
+	// BUGFIX #6: the group after the last one was read, which is null.
+	const std::string record = "PATN\nWKU  058639503\nTTL  Mower\nINVT\nNAM  Miller; Ann\nCTY  Boston\nSTA  MA\n";
+	REQUIRE(Show(record, "F", "HTML").find("Miller; Ann") != std::string::npos);
+	REQUIRE(Show(record, "F", "TEXTHTML").find("Miller; Ann") != std::string::npos);
+}
+
+TEST_CASE("USPAT::Present names a defensive publication as one", "[uspat]") {
+	// BUGFIX #7: code 4 went on to the text for code 50.
+	const std::string record = "PATN\nWKU  058639503\nTTL  Mower\nRLAP\nCOD  72\nAPN  111222\nAPD  19950101\n"
+		"PSC  04\nPNO  5111222\nCLMS\nSTM  I claim:\n";
+	const std::string shown = Show(record, "F", "HTML");
+	INFO(shown);
+	REQUIRE(shown.find("defensive publication") != std::string::npos);
+	REQUIRE(shown.find("eissue of") == std::string::npos);
+}

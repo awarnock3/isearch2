@@ -98,8 +98,11 @@ int SetSubF(MARC_FIELD *f, char *dat)
   if (*dat != SUBFDELIM)
     return(1);
    
-  while (*dat != FIELDTERM && *dat != RECTERM) {
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcmarclibcxx): the loop did not stop at the
+  // end of a record that is cut off, and read on in memory.
+  while (*dat != '\0' && *dat != FIELDTERM && *dat != RECTERM) {
     if (*dat == SUBFDELIM) {
+      if (*(dat+1) == '\0') break;
       if ((s = (MARC_SUBFIELD *)AllocSafe(&RememberKey,
 	  (INT4) sizeof(MARC_SUBFIELD),
 	  MEMF_PUBLIC | MEMF_CLEAR, GENERALMEM)) == nullptr) {

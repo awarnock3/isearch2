@@ -297,3 +297,117 @@ TEST_CASE("USMARC::ParseFields does not overrun the buffer on a field missing it
 	dt.ParseWords((CHR*)content.c_str(), (INT)content.size(), 0, gpBuffer, 64);
 	SUCCEED();
 }
+
+namespace {
+
+// A record with these fields, each a tag and its text without the terminator.
+std::string MakeRecord(const std::vector<std::pair<std::string, std::string>>& Fields) {
+	std::string directory, data;
+	char number[16];
+	for (const auto& field : Fields) {
+		snprintf(number, sizeof(number), "%04d%05d", (int)field.second.size() + 1, (int)data.size());
+		directory += field.first + number;
+		data += field.second + '\x1e';
+	}
+	const int base = 24 + (int)directory.size() + 1;
+	char leader[25];
+	snprintf(leader, sizeof(leader), "%05dnam  22%05d a 4500", base + (int)data.size() + 1, base);
+	return leader + directory + '\x1e' + data + '\x1d';
+}
+
+RECORD WholeFile(const TempFile& file, const std::string& content) {
+	RECORD record;
+	record.SetPathName(file.Dir);
+	record.SetFileName(file.Base);
+	record.SetRecordStart(0);
+	record.SetRecordEnd(content.size() - 1);
+	return record;
+}
+
+const std::string Title = "10\x1f" "aBirds :\x1f" "bhouse and garden /\x1f" "cJane.";
+
+}  // namespace
+
+TEST_CASE("USMARC::ParseFields does not believe wrong numbers in a record", "[usmarc]") {
+	// BUGFIX #10: the address of the text, and the place and length of a field.
+	const std::string good = MakeRecord({{"245", Title}});
+	for (const auto& change : std::vector<std::pair<size_t, std::string>>{
+	     {12, "99999"}, {12, "00000"}, {12, "00024"}, {12, "-0001"},
+	     {27, "9999"}, {27, "0000"}, {27, "-001"}, {31, "99999"}, {31, "-9999"}, {31, "00040"}}) {
+		std::string content = good;
+		content.replace(change.first, change.second.size(), change.second);
+		TempFile file(content);
+		TESTIDBOBJ db;
+		USMARC dt(&db);
+		RECORD record = WholeFile(file, content);
+		dt.ParseFields(&record);
+		std::vector<CHR> text(content.begin(), content.end());
+		text.push_back('\0');
+		dt.ReplaceWithSpace(text.data(), (INT)content.size());
+		GPTYPE words[100];
+		REQUIRE(dt.ParseWords(text.data(), (INT)content.size(), 0, words, 100) <= 100);
+	}
+}
+
+TEST_CASE("USMARC::ParseRecords takes what there is of a record that is cut off", "[usmarc]") {
+	// BUGFIX #11
+	const std::string one = MakeRecord({{"245", Title}});
+	const std::string content = one + one.substr(0, one.size() - 10);
+	TempFile file(content);
+	TESTIDBOBJ db;
+	USMARC dt(&db);
+	dt.ParseRecords(WholeFile(file, content));
+	REQUIRE(db.Records.size() == 2);
+	REQUIRE(db.Records[1].second == content.size() - 1);
+}
+
+TEST_CASE("USMARC indexes the words of every subfield without its code", "[usmarc]") {
+	// BUGFIX #12
+	const std::string content = MakeRecord({{"001", "ocm1"}, {"245", Title}});
+	TempFile file(content);
+	TESTIDBOBJ db;
+	USMARC dt(&db);
+	RECORD record = WholeFile(file, content);
+	dt.ParseFields(&record);
+	std::vector<CHR> text(content.begin(), content.end());
+	text.push_back('\0');
+	dt.ReplaceWithSpace(text.data(), (INT)content.size());
+	GPTYPE gps[100];
+	const GPTYPE count = dt.ParseWords(text.data(), (INT)content.size(), 0, gps, 100);
+	std::string words;
+	for (GPTYPE i = 0; i < count; i++)
+		for (const char* p = text.data() + gps[i]; ; p++) {
+			words += isalnum((unsigned char)*p) ? *p : ' ';
+			if (!isalnum((unsigned char)*p)) break;
+		}
+	REQUIRE(words == "ocm1 birds house and garden jane ");
+}
+
+TEST_CASE("USMARC makes fields of the later subfields too", "[usmarc]") {
+	// BUGFIX #13: title is $a and $b, and used to be $a only.
+	const std::string content = MakeRecord({{"100", "1 \x1f" "aDoe, Jane"}, {"245", Title}});
+	TempFile file(content);
+	TESTIDBOBJ db;
+	USMARC dt(&db);
+	RECORD record = WholeFile(file, content);
+	dt.ParseFields(&record);
+	DFT dft;
+	record.GetDft(&dft);
+	std::string titles, authors;
+	for (INT i = 1; i <= dft.GetTotalEntries(); i++) {
+		DF df;
+		dft.GetEntry(i, &df);
+		STRING name;
+		df.GetFieldName(&name);
+		FCT fct;
+		df.GetFct(&fct);
+		for (INT j = 1; j <= fct.GetTotalEntries(); j++) {
+			FC fc;
+			fct.GetEntry(j, &fc);
+			if (name.CaseEquals("title")) titles += ExtractField(content, fc) + "|";
+			if (name.CaseEquals("author")) authors += ExtractField(content, fc) + "|";
+		}
+	}
+	REQUIRE(titles == "Birds :|house and garden /|");
+	REQUIRE(authors == "Doe, Jane|");
+}

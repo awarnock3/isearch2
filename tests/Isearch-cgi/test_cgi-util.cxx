@@ -230,3 +230,20 @@ TEST_CASE("UrlEncode keeps separators in a value apart from those of the URL", "
 	REQUIRE(UrlEncode("AT&T a=b \"x/y\"") == "AT%26T+a%3Db+%22x%2Fy%22");
 	REQUIRE(UrlEncode("") == "");
 }
+
+TEST_CASE("UrlOfFile gives a URL only for files in DOCUMENT_ROOT", "[cgi-util]") {
+	// BUGFIX #7: the folder was looked for anywhere in the name.
+	setenv("DOCUMENT_ROOT", "/no/www", 1);
+	REQUIRE(std::string(UrlOfFile("/no/www/docs/a.html")) == "/docs/a.html");
+	REQUIRE(UrlOfFile("/no/www2/a.html") == nullptr);
+	REQUIRE(UrlOfFile("/backup/no/www/a.html") == nullptr);
+	REQUIRE(UrlOfFile(nullptr) == nullptr);
+	setenv("DOCUMENT_ROOT", "/no/www/", 1);
+	REQUIRE(std::string(UrlOfFile("/no/www/a.html")) == "/a.html");
+	setenv("DOCUMENT_ROOT", "/", 1);
+	REQUIRE(std::string(UrlOfFile("/no/www/a.html")) == "/no/www/a.html");
+	setenv("DOCUMENT_ROOT", "", 1);
+	REQUIRE(UrlOfFile("/no/www/a.html") == nullptr);
+	unsetenv("DOCUMENT_ROOT");
+	REQUIRE(UrlOfFile("/no/www/a.html") == nullptr);
+}
