@@ -6,5 +6,6 @@ var classUSMARC =
     [ "ParseRecords", "classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe", null ],
     [ "ParseWords", "classUSMARC.html#a6d7d9dce20ac4996cd2f7ae65ab8c322", null ],
     [ "Present", "classUSMARC.html#a1fa767b5508b43cdcca0dbd57485eddd", null ],
-    [ "Present", "classUSMARC.html#a309ed7135d37ad0e6a11c610beaf5255", null ]
+    [ "Present", "classUSMARC.html#a309ed7135d37ad0e6a11c610beaf5255", null ],
+    [ "ReplaceWithSpace", "classUSMARC.html#a2f562e1b099e8a0ef8c710d908a8395d", null ]
 ];

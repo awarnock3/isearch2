@@ -69,6 +69,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 OPERATOR::OPERATOR() {
 	OperatorType = 0;
 	Distance = DefaultDistance;
+	Synonym = GDT_FALSE;
 }
 
 void OPERATOR::SetOperatorType(const INT NewOperatorType) {
@@ -85,6 +86,7 @@ OPOBJ& OPERATOR::operator=(const OPOBJ& OtherOp) {
 	OperatorType = OtherOp.GetOperatorType();
 	const OPERATOR* Other = dynamic_cast<const OPERATOR*>(&OtherOp);
 	Distance = Other ? Other->Distance : (INT)DefaultDistance;
+	Synonym = Other ? Other->Synonym : GDT_FALSE;
 	return *this;
 }
 

@@ -74,6 +74,10 @@ public:
 	// How far apart the words may be, for OperatorNear.
 	void SetDistance(const INT NewDistance) { Distance = NewDistance; }
 	INT GetDistance() const { return Distance; }
+	// True for an OperatorOr that SQUERY::ExpandQuery() has put between a word
+	// and its synonyms. INDEX::AndSearch() does not make it an "and".
+	void SetSynonym(const GDT_BOOLEAN NewSynonym) { Synonym = NewSynonym; }
+	GDT_BOOLEAN IsSynonym() const { return Synonym; }
 	// True if Token is NEAR, or NEAR/ and a number, in any case. Distance is
 	// that number, or DefaultDistance.
 	static GDT_BOOLEAN IsNear(const STRING& Token, INT* Distance = nullptr);
@@ -82,6 +86,7 @@ public:
 private:
 	INT OperatorType;
 	INT Distance;
+	GDT_BOOLEAN Synonym;
 };
 
 typedef OPERATOR* POPERATOR;

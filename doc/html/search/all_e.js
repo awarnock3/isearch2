@@ -25,7 +25,7 @@ var searchData=
   ['marc_5fformat_5fmarc_22',['MARC_FORMAT_MARC',['../marc_8hxx.html#a208816b26bdbe0a0c8d60a5e65d400cf',1,'marc.hxx']]],
   ['marc_5fformat_5fshort_23',['MARC_FORMAT_SHORT',['../marc_8hxx.html#ac52167186b3bc73d6c26bfb9714111a2',1,'marc.hxx']]],
   ['marc_5fformat_5ftitle_24',['MARC_FORMAT_TITLE',['../marc_8hxx.html#adf26bdc2ccc42e4b1291cf72d95c7206',1,'marc.hxx']]],
-  ['marc_5fleader_5flength_25',['MARC_LEADER_LENGTH',['../marcdump_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'marcdump.cxx']]],
+  ['marc_5fleader_5flength_25',['MARC_LEADER_LENGTH',['../marcdump_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'MARC_LEADER_LENGTH:&#160;marcdump.cxx'],['../usmarc_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'MARC_LEADER_LENGTH:&#160;usmarc.cxx']]],
   ['marc_5fleader_5fover_26',['MARC_LEADER_OVER',['../marcdefs_8hxx.html#a077b3538d52d0e091d515239b9ce5773',1,'marcdefs.hxx']]],
   ['marc_5fleader_5fover_27',['marc_leader_over',['../structmarc__leader__over.html',1,'']]],
   ['marc_5frec_28',['MARC_REC',['../marcdefs_8hxx.html#a2ef6f5c2b2e90164ba7e8936b8e024d2',1,'marcdefs.hxx']]],

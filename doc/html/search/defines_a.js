@@ -6,7 +6,7 @@ var searchData=
   ['marc_5fformat_5fmarc_3',['MARC_FORMAT_MARC',['../marc_8hxx.html#a208816b26bdbe0a0c8d60a5e65d400cf',1,'marc.hxx']]],
   ['marc_5fformat_5fshort_4',['MARC_FORMAT_SHORT',['../marc_8hxx.html#ac52167186b3bc73d6c26bfb9714111a2',1,'marc.hxx']]],
   ['marc_5fformat_5ftitle_5',['MARC_FORMAT_TITLE',['../marc_8hxx.html#adf26bdc2ccc42e4b1291cf72d95c7206',1,'marc.hxx']]],
-  ['marc_5fleader_5flength_6',['MARC_LEADER_LENGTH',['../marcdump_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'marcdump.cxx']]],
+  ['marc_5fleader_5flength_6',['MARC_LEADER_LENGTH',['../marcdump_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'MARC_LEADER_LENGTH:&#160;marcdump.cxx'],['../usmarc_8cxx.html#a9c4e35c0495948841645a83ab46e82de',1,'MARC_LEADER_LENGTH:&#160;usmarc.cxx']]],
   ['max_5ffields_7',['MAX_FIELDS',['../mailfolder_8cxx.html#a679dffecfb16ab6f5832ddf756b5fabd',1,'mailfolder.cxx']]],
   ['max_5fop_5flen_8',['MAX_OP_LEN',['../infix2rpn_8hxx.html#a7985e9e64817732f7f95c9198aa9bbb2',1,'infix2rpn.hxx']]],
   ['max_5fsyn_5flength_9',['MAX_SYN_LENGTH',['../thesaurus_8hxx.html#aaaa27bd2f8a21d5f588c4f656b736354',1,'thesaurus.hxx']]],

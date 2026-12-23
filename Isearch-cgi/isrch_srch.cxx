@@ -835,7 +835,8 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   STRING File, RecordKey, Headline, Field, Fullname;
   DOUBLE Score;
   INT j, x, y;
-  CHR *url, *name, *HttpPath;
+  const CHR *url;
+  CHR *name, *HttpPath;
 
   HttpPath=(char *)getenv("DOCUMENT_ROOT");
 
@@ -852,12 +853,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     name=Fullname.NewCString();
 
     // Find the url
-    if (HttpPath) {
-      url=strstr(name,HttpPath);
-      if (url)
-        url=url+strlen(HttpPath);
-    } else
-      url=nullptr;
+    url=UrlOfFile(name);
 
     // Get the unique database key for this record to be use
     // in subsequent retrieval when URL is clicked.

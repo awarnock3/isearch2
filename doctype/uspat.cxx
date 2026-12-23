@@ -796,6 +796,9 @@ USPAT::pato_Code(PCHR S, INT Code, INT Size, INT Flag) const
     break;
   case 4:
     strncpy(S, ", now defensive publication no. ", Size-1);
+    // BUGFIX #7 (docs/BUG_CATALOG.md#doctypeuspatcxx): this went on to
+    // "reissue of: ".
+    break;
   case 50:
     strncpy(S, "reissue of: ", Size-1);
     break;
@@ -4690,7 +4693,9 @@ USPAT::pato_html_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
     }
     
     Group = Group->Next;
-    if( strcmp(Group->ID, GID)==0)
+    // BUGFIX #6 (docs/BUG_CATALOG.md#doctypeuspatcxx): Group is null after
+    // the last group of a patent.
+    if (Group != NULL && strcmp(Group->ID, GID)==0)
       pato_Write(Output, ";\n");
     else
       pato_Write(Output, ".\n");

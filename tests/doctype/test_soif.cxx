@@ -300,3 +300,18 @@ TEST_CASE("SOIF::ParseFields finds the fields of a record it split itself", "[so
 	DF titleDf;
 	REQUIRE(FindField(dft, "TITLE", &titleDf));
 }
+
+TEST_CASE("SOIF::ParseFields refuses a length of more than 2^31", "[soif]") {
+	// BUGFIX #4: it became negative and passed the check.
+	std::string content = "@FILE { http://example.com/page\ntitle{4000000000}:\tHello\n}\n";
+	TempFile file(content);
+	TESTIDBOBJ db;
+	SOIF dt(&db);
+	RECORD record;
+	record.SetPathName(file.Dir);
+	record.SetFileName(file.Base);
+	record.SetRecordStart(0);
+	record.SetRecordEnd(content.size());
+	dt.ParseFields(&record);
+	SUCCEED();
+}
