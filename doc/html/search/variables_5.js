@@ -11,5 +11,6 @@ var searchData=
   ['fixed_5ffields_8',['fixed_fields',['../structmarc__rec.html#a228535e62482465b8ff7b5dd97eed3eb',1,'marc_rec']]],
   ['flen_9',['flen',['../structmarc__direntry__over.html#aca52aaf38b6eeee9342a1a83f9e4d110',1,'marc_direntry_over']]],
   ['fp_10',['fp',['../structtagPATO__OUTPUT.html#a15f35c49bb59d54fcd146300e8123b15',1,'tagPATO_OUTPUT']]],
-  ['fstart_11',['fstart',['../structmarc__direntry__over.html#abd34f8e5e2624f5c637c1fb5e9347597',1,'marc_direntry_over']]]
+  ['fstart_11',['fstart',['../structmarc__direntry__over.html#abd34f8e5e2624f5c637c1fb5e9347597',1,'marc_direntry_over']]],
+  ['functions_12',['Functions',['../structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994',1,'STEMTOKENIZER']]]
 ];
