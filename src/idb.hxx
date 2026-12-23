@@ -92,67 +92,115 @@ class IDB
 #endif
 
 public:
+    /// Opens the database with this path and name, or prepares a new one if
+    /// there is none.
     IDB(const STRING& NewPathName, const STRING& NewFileName);
+    /// The same, with options for the document types, as after -o.
     IDB(const STRING& NewPathName, const STRING& NewFileName, 
 	const STRLIST& NewDocTypeOptions);
+    /// Whether Index() merges the parts of the index at the end.
     void        SetMergeStatus(GDT_BOOLEAN x) { MainIndex->SetMergeStatus(x); }
 
+    /// Merges all parts of the index into one file. m is the memory to use,
+    /// in bytes.
     void        MergeIndexFiles(INT m) { MainIndex->MergeIndexFiles(m); }
+    /// Merges the last two parts of the index, as Iindex -collapse does. m
+    /// is the memory to use, in bytes.
     void        CollapseIndexFiles(INT m) { 
                     MainIndex->CollapseIndexFiles( m); }
+    /// What both constructors do: reads the settings, opens the index and
+    /// the tables of documents and fields, and loads the document types.
     void        Initialize(const STRING& NewPathName, 
 			   const STRING& NewFileName,
 			   const STRLIST& NewDocTypeOptions);
+    /// Whether the database was made by a version of Isearch whose files
+    /// this one can read.
     GDT_BOOLEAN IsDbCompatible() const;
+    /// Always false: a virtual database is a VIDB.
     GDT_BOOLEAN IsDbVirtual() { return GDT_FALSE;}
+    /// The names of all document types.
     void        GetAllDocTypes(STRLIST *StringListBuffer) const {
                     DocTypeReg->GetDocTypeList(StringListBuffer); }
+    /// The options for the document types, from the database and from the
+    /// command line.
     void        GetDocTypeOptions(STRLIST *StringListBuffer) const {
                    *StringListBuffer = DocTypeOptions; }
+    /// Keeps the options for the document types in the settings of the
+    /// database.
     void        SetDocTypeOptions();
+    /// Fills ResultBuffer with the document that has this key: its file,
+    /// place, type and key.
     void        KeyLookup(const STRING& Key, RESULT *ResultBuffer) const;
+    /// A copy of the table of fields.
     void        GetDfdt(DFDT *DfdtBuffer) const { *DfdtBuffer = *MainDfdt; }
+    /// The fields that occur in the document with this key.
     void        GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const;
     //	void SetTitle(const STRING& NewTitle);
     //	void GetTitle(PSTRING StringBuffer);
     //	void SetComments(const STRING& NewComments);
     //	void GetComments(PSTRING StringBuffer);
+    /// Adds a field to the database. If it has one of that name, only the
+    /// attributes change.
     void        DfdtAddEntry(const DFD& NewDfd) { MainDfdt->AddEntry(NewDfd); }
+    /// Copies field number Index, from 1.
     void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const { 
                     MainDfdt->GetEntry(Index, DfdRecord); }
+    /// Writes the settings and the table of fields, if they have changed.
+    /// The table of documents saves itself.
     void        FlushFiles();
 #ifdef DICTIONARY
     void        CreateDictionary(void);
     void        CreateCentroid(void);
 #endif
+    /// The number of fields.
     INT         DfdtGetTotalEntries() const { 
                     return MainDfdt->GetTotalEntries(); };
+    /// The document type of this name. If there is none, the default one.
     DOCTYPE    *GetDocTypePtr(const STRING& DocType) const;
+    /// Whether there is a document type of this name. An empty name is
+    /// right too: it means the default one.
     GDT_BOOLEAN ValidateDocType(const STRING& DocType) const;
     //	void AddRecordList(const RECLIST& NewRecordList);
+    /// The number of documents, with those marked as deleted.
     INT         GetTotalRecords() const { return MainMdt->GetTotalEntries(); }
+    /// How much memory indexing may use, in bytes. No less than 1 MB is
+    /// used.
     void        SetIndexingMemory(const UINT4 MemorySize);
+    /// How much memory indexing may use, in bytes.
     UINT4       GetIndexingMemory() const { return IndexingMemory; }
+    /// Searches like Search(), but with "and" in place of every operator
+    /// except for near.
     IRSET      *AndSearch(const SQUERY& SearchQuery); // temporary!
+    /// Searches the database. The document type of the database may change
+    /// the query before and the result after. The caller deletes the
+    /// result.
     IRSET      *Search(const SQUERY& SearchQuery);
-    // FALSE, with a message for the user, if this database cannot do the
-    // query, such as one with NEAR.
+    /// FALSE, with a message for the user, if this database cannot do the
+    /// query, such as one with NEAR.
     GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
-    // The search engine: EngineIsearch or EngineFts5. It can only be set
-    // while the database is empty.
+    /// The search engine: EngineIsearch or EngineFts5. It can only be set
+    /// while the database is empty.
     void        GetEngine(STRING *StringBuffer) const;
+    /// Sets the search engine, and whether accented letters are letters of
+    /// their own, which only EngineFts5 can choose. False if there is no
+    /// such engine, or if the database has documents already.
     GDT_BOOLEAN SetEngine(const STRING& Name,
 			  const GDT_BOOLEAN Diacritics = GDT_FALSE);
-    // TRUE if accented letters are letters of their own, so that a word
-    // without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
+    /// TRUE if accented letters are letters of their own, so that a word
+    /// without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
     GDT_BOOLEAN GetDiacritics() const;
-    // The languages whose common words are ignored, such as "en" (the default)
-    // or "de,fr". They can only be set while the database is empty.
+    /// The languages whose common words are ignored, such as "en" (the default)
+    /// or "de,fr". They can only be set while the database is empty.
     void        GetLanguage(STRING *StringBuffer) const;
+    /// Sets the languages whose common words are ignored. False if one is
+    /// unknown, or if the database has documents already.
     GDT_BOOLEAN SetLanguage(const STRING& Languages);
+    /// The name of the file with the places of a field, such as db.003.
     void        DfdtGetFileName(const STRING& FieldName, 
 				STRING *StringBuffer) const;
     //	void GetRecordData(const RESULT& ResultRecord, PSTRING StringBuffer) const;
+    /// The content of a field of this type in a document, as text. False if
+    /// the document does not have the field.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     const STRING& FieldType,
@@ -160,83 +208,151 @@ public:
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     STRLIST* StrlistBuffer) const;
+    /// The content of a text field in a document. If it occurs more than
+    /// once, there is a vertical bar between.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     STRING* StringBuffer) const;
+    /// The value of a number field in a document.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     DOUBLE* Buffer) const;
+    /// The value of a date-range field in a document.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     DATERANGE* Buffer) const;
+    /// The value of a date field in a document.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     SRCH_DATE* Buffer) const;
+    /// Writes what is to be shown of a document into StringBuffer, as its
+    /// document type does it. ElementSet says which part, such as B or F,
+    /// and RecordSyntax in which format. HighlightTerms marks the words
+    /// that were found.
     void        Present(const RESULT& ResultRecord, const STRING& ElementSet,
 			const STRING& RecordSyntax,
 			GDT_BOOLEAN HighlightTerms,
 			STRING *StringBuffer) const;
 	// deprecated
+    /// The same without marking the words. Deprecated.
     void        Present(const RESULT& ResultRecord, const STRING& ElementSet,
 			const STRING& RecordSyntax, 
 			STRING *StringBuffer) const;
 	// deprecated
+    /// The same with the default format. Deprecated.
     void        Present(const RESULT& ResultRecord, const STRING& ElementSet,
 			STRING *StringBuffer) const;
     //	void GenerateKeys();
+    /// From now on, the tables are printed when the database is closed.
     void        DebugModeOn() { DebugMode = 1; }
+    /// Ends what DebugModeOn() started.
     void        DebugModeOff() { DebugMode = 0; }
+    /// How many entries of the index to leave out when it is printed.
     void        SetDebugSkip(const INT Skip) { DebugSkip = Skip; }
+    /// Whether this is one of the database's own files, which are not to be
+    /// indexed.
     INT         IsSystemFile(const STRING& FileName);
+    /// Deletes all files of the database. After this, the object can only
+    /// be deleted.
     void        KillAll();
+    /// The name of one of the files of the database: its path and name, and
+    /// Suffix.
     void        ComposeDbFn(STRING *StringBuffer, const CHR *Suffix) const;
+    /// The path and name of the database, without a suffix.
     void        GetDbFileStem(STRING *StringBuffer) const;
+    /// The version of Isearch that wrote the database last.
     void        GetDbVersionNumber(STRING *StringBuffer) const;
+    /// The version of this Isearch.
     void        GetIsearchVersionNumber(STRING *StringBuffer) const {
                      *StringBuffer = IsearchVersion; }
+    /// Puts a file, or a part of one, on the list of what Index() is to
+    /// index. The list is a file.
     void        AddRecord(const RECORD& NewRecord);
+    /// The same for one document. Document types call it from
+    /// ParseRecords() for each document that they find.
     void        DocTypeAddRecord(const RECORD& NewRecord);
+    /// Writes the state of the database, such as IsearchDbStateBusy, into
+    /// its .sta file.
     void        SetDbState(const INT4 DbState);
+    /// The state of the database. If the file is not there, it is ready.
     INT4        GetDbState();
+    /// Indexes what AddRecord() has put on the list: it finds the
+    /// documents, then their fields and words.
     void        Index();
+  /// Lets the document type put spaces in place of what is not to be
+  /// indexed.
   void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length);
+    /// Lets the document type find the fields of the document.
     void        ParseFields(RECORD *Record);
-    //@ManMemo: This method called during indexing to build GP list for document.
+    /// This method called during indexing to build GP list for document.
     GPTYPE      ParseWords(const STRING& Doctype, CHR* DataBuffer, 
 			   INT DataLength, INT DataOffset,
 			   GPTYPE* GpBuffer, INT GpLength);
+    /// Whether a word that begins here is one of the common words that are
+    /// ignored. If so, the length of the word, and otherwise 0.
     INT         IsStopWord(CHR* WordStart, INT WordMaximum) const;
     //      void SelectRegions(const RECORD& Record, FCT* RegionsPtr) const;
+    /// Opens a file. The same as fopen().
     FILE       *ffopen(const STRING& FileName, const CHR *Type) {
                      return fopen(FileName, Type); }
+    /// Closes a file. The same as fclose().
     INT         ffclose(FILE *FilePointer) { return fclose(FilePointer); }
+    /// Whether the database was made on a machine that has the bytes of a
+    /// number in the other order.
     GDT_BOOLEAN IsWrongEndian() const { return WrongEndian; }
+    /// Finds out the byte order from the settings, for IsWrongEndian(). It
+    /// changes nothing in the database.
     void        SetWrongEndian();
+    /// Changes the key, file, place and type of document number Index, from
+    /// 1.
     void        SetDocumentInfo(const INT Index, const RECORD& Record);
+    /// The key, file, place and type of document number Index, from 1.
     void        GetDocumentInfo(const INT Index, RECORD *RecordBuffer) const;
+    /// Writes positions to a file, in the byte order of the database. It
+    /// turns the bytes around in Ptr itself, and does not turn them back.
     SIZE_T      GpFwrite(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements, 
 			 FILE* Stream) const;
+    /// Reads positions from a file, and turns their bytes around if
+    /// necessary.
     SIZE_T      GpFread(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements, 
 			FILE* Stream) const;
+    /// Whether document number Index, from 1, is marked as deleted.
     GDT_BOOLEAN GetDocumentDeleted(const INT Index) const;
+    /// Marks the document with this key as deleted. CleanupDb() removes it.
+    /// Returns 1, or 0 if there is none.
     INT         DeleteByKey(const STRING& Key);
+    /// Takes the mark off again, for as long as CleanupDb() has not run.
+    /// Returns 1, or 0 if there is no such document.
     INT         UndeleteByKey(const STRING& Key);
+    /// Removes the documents that are marked as deleted from all files of
+    /// the database. Returns how many there were.
     SIZE_T      CleanupDb();
+    /// Sets the document type of the database, in capital letters.
     void        SetGlobalDocType(const STRING& NewGlobalDocType);
+    /// The document type of the database: that of the first documents
+    /// indexed.
     void        GetGlobalDocType(STRING *StringBuffer) const;
+    /// Tells the document type that a list of results is about to be shown.
     void        BeginRsetPresent(const STRING& RecordSyntax);
+    /// Tells the document type that the list of results is finished.
     void        EndRsetPresent(const STRING& RecordSyntax);
+    /// Writes the words of the index and how often each occurs, as XML.
     void        WriteCentroid(FILE* fp);
 
+    /// The table of documents. It belongs to this object.
     MDT*        GetMainMdt() { return MainMdt; }
+    /// The table of fields. It belongs to this object.
     DFDT*       GetMainDfdt() { return MainDfdt; }
 
     INDEX      *MainIndex;
     DTREG      *DocTypeReg;
 
+    /// Closes all files. After DebugModeOn(), it first prints the tables.
     ~IDB();
 
 protected:
+    /// Does nothing. A class derived from this one can show the progress of
+    /// indexing here.
     void IndexingStatus(const INT StatusMessage, const STRING *FileName,
 			const INT Count) const {};
     //    INDEX      *MainIndex;
@@ -245,6 +361,8 @@ protected:
     MDT        *MainMdt;
 
 private:
+    /// Opens the index with the engine that the settings name. It ends the
+    /// program if this version does not know it.
     void        OpenIndex();
     //    MDT*        GetMainMdt() { return MainMdt; }
     //    DFDT*       GetMainDfdt() { return MainDfdt; }
@@ -265,6 +383,8 @@ private:
 
 typedef IDB* PIDB;
 
+/// Writes the start of a GILS record about the database, in XML. The caller
+/// has to add `</Locator>`. PathName and FileName are not used.
 void
 MakeDbGilsRec(IDB *IdbPtr, STRING& PathName, STRING& FileName, STRING* buffer);
 

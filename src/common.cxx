@@ -396,6 +396,8 @@ rename(const STRING From, const STRING To) {
 }
 
 // From Ahti "Ade" Nevalainen <c72092@UWasa.Fi> to handle non-latin chars
+/// The rule behind IsAlnum(): neither white space, nor a control character,
+/// nor punctuation, except for an underscore.
 static GDT_BOOLEAN
 SlowIsAlnum(int c)
 {
@@ -525,7 +527,7 @@ JsonQuoted(const STRING& Value) {
 }
 
 
-// Four hexadecimal digits, or -1.
+/// The number that four hexadecimal digits stand for, or -1.
 static INT4
 FourDigits(const CHR* Digits, const size_t Length) {
   if (Length < 4)

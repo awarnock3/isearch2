@@ -55,11 +55,17 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // returning TypeOperand.
 class OPERAND : public OPOBJ {
 public:
+	/// An operand without attributes.
 	OPERAND();
+	/// Always TypeOperand.
 	INT GetOpType() const { return TypeOperand; };
+	/// Copies the attributes only.
 	virtual OPOBJ& operator=(const OPOBJ& OtherOp);
+	/// Sets the attributes, such as the field and the weight.
 	virtual void SetAttributes(const ATTRLIST& NewAttributes);
+	/// Copies the attributes.
 	virtual void GetAttributes(PATTRLIST AttributesBuffer) const;
+	/// Nothing to free.
 	virtual ~OPERAND();
 private:
 	ATTRLIST Attributes;

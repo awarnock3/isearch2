@@ -84,29 +84,54 @@ Author:		Nassib Nassar, nrn@cnidr.org
 class OPOBJ {
 friend class OPSTACK;
 public:
+	/// An object that is in no stack.
 	OPOBJ();
+	/// TypeOperator or TypeOperand.
 	virtual INT GetOpType() const = 0;
+	/// For an operand, whether it is a term or a set of results:
+	/// TypeTerm or TypeRset.
 	virtual INT GetOperandType() const = 0;
+	/// A copy that the caller has to delete.
 	virtual OPOBJ* Duplicate() const = 0;
+	/// Copies another object of the same kind.
 	virtual OPOBJ& operator=(const OPOBJ& OtherOp) = 0;
+	/// Sets the attributes of an operand, such as its field and its
+	/// weight.
 	virtual void SetAttributes(const ATTRLIST& NewAttributes) { };
+	/// Copies the attributes of an operand.
 	virtual void GetAttributes(PATTRLIST AttributesBuffer) const { };
+	/// Sets the text of a term.
 	virtual void SetTerm(const STRING& NewTerm) { };
+	/// Copies the text of a term.
 	virtual void GetTerm(PSTRING StringBuffer) const { };
+	/// Sets which operator this is, such as OperatorAnd.
 	virtual void SetOperatorType(const INT OperatorType) { };
+	/// Which operator this is, such as OperatorAnd.
 	virtual INT GetOperatorType() const { return 0; };
+	/// The number of results in a set.
 	virtual INT GetTotalEntries() const { return 0; };
 //	virtual void AddEntry(const IRESULT& ResultRecord, const INT AddHitCounts) { };
+	/// Copies result number Index, from 1.
 	virtual void GetEntry(const INT Index, PIRESULT ResultRecord) const { };
+	/// Adds the results of another set to this one.
 	virtual void Or(const OPOBJ& OtherIrset) { };
+	/// Keeps the results that are also in the other set.
 	virtual void And(const OPOBJ& OtherIrset) { };
+	/// Keeps the results that are not in the other set.
 	virtual void AndNot(const OPOBJ& OtherIrset) { };
+	/// Does nothing in any class: NEAR is resolved before the search,
+	/// by FTSINDEX::PrepareQuery().
 	virtual void Near(const OPOBJ& OtherIrset) { };
+	/// Sets the database that the results are from.
 	virtual void SetParent(PIDBOBJ const NewParent) { };
+	/// The database that the results are from.
 	virtual PIDBOBJ GetParent() const { return 0; };
+	/// Nothing to free. The next object in the stack stays.
 	virtual ~OPOBJ();
 private:
+	/// Sets the object below this one in a stack.
 	void SetNext(OPOBJ* const OpPtr);
+	/// The object below this one in a stack.
 	OPOBJ* GetNext() const;
 	OPOBJ* Next;
 };

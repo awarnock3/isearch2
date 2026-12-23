@@ -588,12 +588,14 @@ STRING::Print(PFILE FilePointer) const {
 
 
 // can this be const STRING& ?
+/// Writes the whole text to a stream, with any 0 bytes.
 ostream& operator<<(ostream& os, const STRING& str) {
   os.write((const char *) str.Buffer, str.Length);
   return os;
 }
 
 
+/// Reads a line of at most 254 characters from a stream.
 istream& operator>>(istream& is, STRING& str) {
   CHR buf[256];
   //  is >> buf;

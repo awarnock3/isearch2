@@ -111,6 +111,8 @@ static PCHR MemoryData;
 static INT MemoryDataLength;
 
 
+/// Puts a space in place of everything that is not a letter or a digit, in
+/// a buffer of the length that the index compares.
 void 
 BufferClean(CHR *Buffer)
 {
@@ -186,6 +188,8 @@ struct SORTWORD {
 // Sorts Words, which agree in their first Depth characters and come in
 // ascending order of position, by the rest of the StringCompLength
 // characters that count.
+/// Sorts words whose first Depth bytes are the same by the bytes that
+/// follow, eight at a time.
 static void
 SortWords(SORTWORD* Words, const INT Count, const UCHR* Text,
 	  const INT Depth)
@@ -1204,7 +1208,9 @@ struct STOPHASH {
   std::vector<INT4> Next;	// the next one with the same hash, or -1
   INT4 MaxLength;
 
-  // "| 0x20" makes upper and lower case letters hash alike.
+  /// The place of a word in the table. "
+  ///
+  /// 0x20" makes capital and small letters hash alike.
   static INT Hash(const CHR* Word, const INT Len) {
     const UINT4 a = (UCHR)Word[0] | 0x20;
     const UINT4 b = (UCHR)Word[Len/2] | 0x20;
@@ -1212,7 +1218,7 @@ struct STOPHASH {
     return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
   }
 
-  // Languages is as INDEX::SetLanguage() wants it.
+  /// Languages is as INDEX::SetLanguage() wants it.
   explicit STOPHASH(const std::string& Languages) : MaxLength(0) {
     std::istringstream Codes(Languages);
     std::string Code, Word;
@@ -1240,6 +1246,7 @@ struct STOPHASH {
 };
 
 
+/// The table with the common words of English, which is made once.
 static const STOPHASH& EnglishStopWords() {
   static const STOPHASH Stop("en");
   return Stop;
@@ -2160,6 +2167,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 // is nothing else in it. BUGFIX #17 (docs/BUG_CATALOG.md#srcindexcxx): the
 // comma in "patent, trademark" was looked for as a space with another one, or
 // other punctuation, after it, so that "patent," was found nowhere.
+/// Takes off what is not a letter or a digit at both ends of a word, except
+/// for a * at the end. If there is nothing else, the word stays as it is.
 static void
 TrimPunctuation(STRING *Term) {
   const CHARTABLE& Chars = CharTable();

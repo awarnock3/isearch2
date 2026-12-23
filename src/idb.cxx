@@ -631,6 +631,9 @@ IDB::DfdtGetFileName(const STRING& FieldName, STRING *StringBuffer) const
 }
 
 
+/// For bsearch(): compares a place with one in the file GlobalFcFp, whose
+/// number is given as a pointer. 0 if the place in the file contains it, or
+/// if the file cannot be read.
 static int 
 IdbCompareFcsOnDisk(const void* FcPtr1, const void* FcPtr2) {
   Fseek64(GlobalFcFp, (((LONG)FcPtr2) - 1) * sizeof(FC), SEEK_SET);

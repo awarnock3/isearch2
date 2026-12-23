@@ -24,11 +24,13 @@ static const int FtsVersion = 1;
 static const char NearMark = '\002';
 static const char NearSeparator = '\001';
 
+/// Prints what went wrong, and ends the program.
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "FTS5 index: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
   exit(1);
 }
 
+/// The same text as a std::string.
 static std::string Text(const STRING& Value) {
   CHR* Copy = Value.NewCString();
   std::string Result((const char*)Copy, (size_t)Value.GetLength());
@@ -36,6 +38,7 @@ static std::string Text(const STRING& Value) {
   return Result;
 }
 
+/// Whether the text is valid UTF-8.
 static GDT_BOOLEAN IsUtf8(const std::string& Value) {
   for (size_t x = 0; x < Value.size(); ) {
     const INT Bytes = Utf8Length(Value.data() + x, Value.size() - x);
@@ -45,10 +48,10 @@ static GDT_BOOLEAN IsUtf8(const std::string& Value) {
   return GDT_TRUE;
 }
 
-// FTS5 wants UTF-8. Text that is not is taken for Windows-1252, or ISO 8859-1,
-// in which many older documents are written. If Shift is given, it gets the
-// position of a character once for each byte that it takes more than before, so
-// that places can still be found.
+/// FTS5 wants UTF-8. Text that is not is taken for Windows-1252, or ISO 8859-1,
+/// in which many older documents are written. If Shift is given, it gets the
+/// position of a character once for each byte that it takes more than before, so
+/// that places can still be found.
 static void MakeUtf8(std::string* Value, std::vector<int>* Shift = nullptr) {
   if (IsUtf8(*Value))
     return;
@@ -63,9 +66,9 @@ static void MakeUtf8(std::string* Value, std::vector<int>* Shift = nullptr) {
   Value->swap(Result);
 }
 
-// Writes the letters that stand for two as those two, so that "soeur" and
-// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
-// UTF-8, and no character moves: the two letters take as many bytes as the one.
+/// Writes the letters that stand for two as those two, so that "soeur" and
+/// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
+/// UTF-8, and no character moves: the two letters take as many bytes as the one.
 static void SplitLetters(std::string* Value) {
   static const struct { const char *Letter, *Two; } Letters[] = {
     { "\xC5\x93", "oe" }, { "\xC5\x92", "OE" },
@@ -82,7 +85,7 @@ static void SplitLetters(std::string* Value) {
   }
 }
 
-// Value as a string in an FTS5 query. A * at the end stays outside of it.
+/// Value as a string in an FTS5 query. A * at the end stays outside of it.
 static std::string Quoted(std::string Value) {
   const bool Truncated = (!Value.empty() && Value.back() == '*');
   if (Truncated)
@@ -209,7 +212,7 @@ FTSINDEX::OpenRead() {
 }
 
 
-// FTS5's own functions, such as its tokenizers.
+/// FTS5's own functions, such as its tokenizers.
 static fts5_api* GetApi(sqlite3* Db) {
   fts5_api* Api = nullptr;
   sqlite3_stmt* Stmt = nullptr;
@@ -295,6 +298,7 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
 }
 
 
+/// Adds a number to a blob in as few bytes as it needs, seven bits in each.
 static void PutNumber(std::string* Blob, unsigned Value) {
   while (Value >= 0x80) {
     *Blob += (char)(Value | 0x80);
@@ -304,6 +308,7 @@ static void PutNumber(std::string* Blob, unsigned Value) {
 }
 
 
+/// Reads a number that PutNumber() has written, and moves p behind it.
 static unsigned GetNumber(const unsigned char** p, const unsigned char* End) {
   unsigned Value = 0;
   for (int Bits = 0; *p < End && Bits < 32; Bits += 7) {
@@ -315,6 +320,7 @@ static unsigned GetNumber(const unsigned char** p, const unsigned char* End) {
 }
 
 
+/// The tokenizer calls this for each word. It notes where the word starts.
 static int CollectWord(void* Starts, int, const char*, int, int Start, int) {
   ((std::vector<int>*)Starts)->push_back(Start);
   return SQLITE_OK;
