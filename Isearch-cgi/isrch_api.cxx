@@ -150,19 +150,6 @@ static STRING NormalizePath(const CHR *raw_path)
   return path;
 }
 
-static bool InAllowListNoCase(const STRLIST& allow_list, const STRING& value)
-{
-  const INT total = allow_list.GetTotalEntries();
-  for (INT i = 1; i <= total; i++) {
-    STRING entry;
-    allow_list.GetEntry(i, &entry);
-    if (entry.CaseEquals(value)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 int main(int argc, char **argv)
 {
   (void)argc;
@@ -263,7 +250,9 @@ int main(int argc, char **argv)
       }
     }
     if (database.GetLength() > 0 && !(path == "/fetch")) {
-      setenv("ISEARCH_API_DB_FROM_PATH", database.NewCString(), 1);
+      CHR *db_cstr = database.NewCString();
+      setenv("ISEARCH_API_DB_FROM_PATH", db_cstr, 1);
+      delete [] db_cstr;
     }
     HandleFetch(cfg, method, nullptr);
     return 0;
@@ -312,8 +301,7 @@ int main(int argc, char **argv)
     return 0;
   }
 
-  if (cfg.allow_list.GetTotalEntries() > 0 &&
-      !InAllowListNoCase(cfg.allow_list, req.database)) {
+  if (!cfg.Allows(req.database)) {
     if (cgi != nullptr) delete cgi;
     WriteHttpHeader(404, true);
     WriteProblem(404, "https://isearch.invalid/problems/not-found",

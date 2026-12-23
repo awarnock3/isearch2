@@ -6,11 +6,14 @@
 #include <dirent.h>
 #include <string.h>
 
+#include <set>
+#include <string>
 #include <vector>
 
 #include "api_fetch.hxx"
 #include "api_response.hxx"
 #include "cgi-util.hxx"
+#include "defs.hxx"
 #include "vidb.hxx"
 
 static bool HasSuffix(const CHR *value, const CHR *suffix)
@@ -82,17 +85,28 @@ void HandleDatabases(const ApiConfig& cfg)
     return;
   }
 
-  std::vector<STRING> names;
+  // BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiapi_endpointshxx-isearch-cgiapi_endpointscxx):
+  // a database has either a .mdb (SQLite) or a .mdt document table; only
+  // .mdt was looked for, so new databases were not listed. Names left out
+  // of the allow list were. A std::set, because a database can have both
+  // files, and to give a fixed order.
+  std::set<std::string> found;
   for (dirent *entry = readdir(dir); entry != nullptr; entry = readdir(dir)) {
-    if (!HasSuffix(entry->d_name, ".mdt")) {
+    if (!HasSuffix(entry->d_name, DbExtMdt) &&
+        !HasSuffix(entry->d_name, DbExtMdtSqlite)) {
       continue;
     }
-    STRING stem = entry->d_name;
-    const STRINGINDEX len = stem.GetLength();
-    if (len > 4) {
-      stem.EraseAfter(len - 4);
-      names.push_back(stem);
+    const std::string file = entry->d_name;
+    if (file.size() > 4) {
+      const std::string stem = file.substr(0, file.size() - 4);
+      if (cfg.Allows(STRING(stem.c_str()))) {
+        found.insert(stem);
+      }
     }
+  }
+  std::vector<STRING> names;
+  for (const std::string& stem : found) {
+    names.push_back(STRING(stem.c_str()));
   }
   closedir(dir);
   delete [] db_path;

@@ -830,16 +830,6 @@ static bool ParsePostJson(const CHR *body, ApiRequest& out, STRING& error_detail
   return true;
 }
 
-static std::string ReadStdinBody()
-{
-  std::string body;
-  int c = 0;
-  while ((c = getchar()) != EOF) {
-    body.push_back((char)c);
-  }
-  return body;
-}
-
 static bool ContainsNoCase(const CHR *value, const CHR *needle)
 {
   if (value == nullptr || needle == nullptr || needle[0] == '\0') {
@@ -1171,7 +1161,10 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
 
   std::string stdin_body;
   if (body == nullptr) {
-    stdin_body = ReadStdinBody();
+    // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+    // this used to read until end of file. A web server need not close stdin
+    // after the body (RFC 3875 section 4.2), and then the request never ended.
+    stdin_body = ReadRequestBody();
     body = stdin_body.c_str();
   }
 
