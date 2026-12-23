@@ -6,6 +6,7 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 
 #include "../vendor/sqlite/sqlite3.h"
 #include "mdtsqlite.hxx"
@@ -43,7 +44,8 @@ void MdtSqlite::Prepare(sqlite3_stmt** Stmt, const char* Sql) {
 MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   : Db(0), StmtAdd(0), StmtGet(0), StmtByKey(0), StmtByGp(0), StmtSet(0),
     StmtPathFind(0), StmtPathAdd(0), TotalEntries(0), Changed(GDT_FALSE),
-    ReadOnly(GDT_FALSE), CreatedHere(false), InTransaction(false), LastPathId(0) {
+    ReadOnly(GDT_FALSE), CreatedHere(false), InTransaction(false), LastPathId(0),
+    AllLoaded(false), Lookups(0), StmtRowByGp(0), StmtAllRows(0) {
   STRING Fn;
   Fn = DbFileStem;
   Fn += DbExtMdtSqlite;
@@ -70,6 +72,9 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
     "FROM docs d JOIN paths p ON p.id=d.path WHERE d.id=?1");
   Prepare(&StmtByKey, "SELECT id FROM docs WHERE key=?1 ORDER BY id LIMIT 1");
   Prepare(&StmtByGp, "SELECT id,gend FROM docs WHERE gstart<=?1 ORDER BY gstart DESC LIMIT 1");
+  Prepare(&StmtRowByGp,
+    "SELECT id,gfs,lrs,lre,deleted,gstart,gend FROM docs WHERE gstart<=?1 "
+    "ORDER BY gstart DESC LIMIT 1");
   Prepare(&StmtPathFind, "SELECT id FROM paths WHERE path=?1");
   if (ReadOnly == GDT_FALSE) {
     Prepare(&StmtPathAdd, "INSERT INTO paths(path) VALUES(?1)");
@@ -141,6 +146,7 @@ void MdtSqlite::Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First) {
 
 void MdtSqlite::AddEntry(const MDTREC& MdtRecord) {
   if (ReadOnly == GDT_TRUE) return;
+  DropCache();
   BeginIfNeeded();
   sqlite3_reset(StmtAdd);
   sqlite3_bind_int64(StmtAdd, 1, (sqlite3_int64)TotalEntries + 1);
@@ -153,6 +159,11 @@ void MdtSqlite::AddEntry(const MDTREC& MdtRecord) {
 
 void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   if (Index == 0 || Index > TotalEntries) return;
+  auto Hit = EntryCache.find(Index);
+  if (Hit != EntryCache.end()) {
+    *MdtrecPtr = Hit->second;
+    return;
+  }
   sqlite3_reset(StmtGet);
   sqlite3_bind_int64(StmtGet, 1, (sqlite3_int64)Index);
   if (sqlite3_step(StmtGet) != SQLITE_ROW) {
@@ -171,12 +182,16 @@ void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   Rec.SetLocalRecordEnd((GPTYPE)sqlite3_column_int64(StmtGet, 7));
   Rec.SetDeleted(sqlite3_column_int(StmtGet, 8) ? GDT_TRUE : GDT_FALSE);
   sqlite3_reset(StmtGet);
+  // A whole-table pass (indexing) would otherwise keep every record.
+  if (EntryCache.size() >= 65536) EntryCache.clear();
+  EntryCache.emplace(Index, Rec);
   *MdtrecPtr = Rec;
 }
 
 void MdtSqlite::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
   if (ReadOnly == GDT_TRUE) return;
   if (Index == 0 || Index > TotalEntries) return;
+  DropCache();
   BeginIfNeeded();
   sqlite3_reset(StmtSet);
   sqlite3_bind_int64(StmtSet, 1, (sqlite3_int64)Index);
@@ -198,17 +213,104 @@ SIZE_T MdtSqlite::LookupByKey(const STRING& Key) {
   return Id;
 }
 
+// Read cache: see mdtsqlite.hxx.
+static const SIZE_T BulkAfter = 3000;
+
+void MdtSqlite::DropCache() {
+  SeenRows.clear();
+  std::vector<Row>().swap(AllRows);
+  AllLoaded = false;
+  Lookups = 0;
+  EntryCache.clear();
+}
+
+// Reads (id, place) for every document. Without ORDER BY, which would walk
+// the gstart index and fetch each row from the table; sorting here is
+// cheaper.
+void MdtSqlite::LoadAllRows() {
+  Prepare(&StmtAllRows, "SELECT id,gfs,lrs,lre,deleted,gstart,gend FROM docs");
+  AllRows.clear();
+  AllRows.reserve(TotalEntries);
+  while (sqlite3_step(StmtAllRows) == SQLITE_ROW) {
+    Row R;
+    R.Id = (SIZE_T)sqlite3_column_int64(StmtAllRows, 0);
+    R.Gfs = (GPTYPE)sqlite3_column_int64(StmtAllRows, 1);
+    R.Lrs = (GPTYPE)sqlite3_column_int64(StmtAllRows, 2);
+    R.Lre = (GPTYPE)sqlite3_column_int64(StmtAllRows, 3);
+    R.Deleted = sqlite3_column_int(StmtAllRows, 4) != 0;
+    R.GStart = (GPTYPE)sqlite3_column_int64(StmtAllRows, 5);
+    R.GEnd = (GPTYPE)sqlite3_column_int64(StmtAllRows, 6);
+    AllRows.push_back(R);
+  }
+  sqlite3_finalize(StmtAllRows);
+  StmtAllRows = 0;
+  std::sort(AllRows.begin(), AllRows.end(), [](const Row& a, const Row& b) {
+    return a.GStart != b.GStart ? a.GStart < b.GStart : a.Id < b.Id;
+  });
+  SeenRows.clear();
+  AllLoaded = true;
+}
+
+void MdtSqlite::ExpectLookups(const SIZE_T Count) {
+  if (!AllLoaded && Lookups + Count > BulkAfter) LoadAllRows();
+}
+
+// The document whose gstart is the greatest one <= Gp, as
+// "WHERE gstart<=Gp ORDER BY gstart DESC LIMIT 1" finds it (on equal
+// gstart, the highest id), or 0 if there is none. The caller checks gend.
+const MdtSqlite::Row* MdtSqlite::FindRow(const GPTYPE Gp) {
+  if (AllLoaded) {
+    auto It = std::upper_bound(AllRows.begin(), AllRows.end(), Gp,
+                               [](const GPTYPE g, const Row& r) { return g < r.GStart; });
+    return It == AllRows.begin() ? 0 : &*(It - 1);
+  }
+  auto Seen = SeenRows.upper_bound(Gp);
+  if (Seen != SeenRows.begin()) {
+    --Seen;
+    if (Gp <= Seen->second.GEnd) return &Seen->second;
+  }
+  if (++Lookups > BulkAfter) {
+    LoadAllRows();
+    return FindRow(Gp);
+  }
+  sqlite3_reset(StmtRowByGp);
+  sqlite3_bind_int64(StmtRowByGp, 1, (sqlite3_int64)Gp);
+  const Row* Found = 0;
+  if (sqlite3_step(StmtRowByGp) == SQLITE_ROW) {
+    Row R;
+    R.Id = (SIZE_T)sqlite3_column_int64(StmtRowByGp, 0);
+    R.Gfs = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 1);
+    R.Lrs = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 2);
+    R.Lre = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 3);
+    R.Deleted = sqlite3_column_int(StmtRowByGp, 4) != 0;
+    R.GStart = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 5);
+    R.GEnd = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 6);
+    Found = &(SeenRows[R.GStart] = R);
+  }
+  sqlite3_reset(StmtRowByGp);
+  return Found;
+}
+
 SIZE_T MdtSqlite::LookupByGp(const GPTYPE Gp) {
   if (TotalEntries == 0) return 0;
-  sqlite3_reset(StmtByGp);
-  sqlite3_bind_int64(StmtByGp, 1, (sqlite3_int64)Gp);
-  SIZE_T Id = 0;
-  if (sqlite3_step(StmtByGp) == SQLITE_ROW &&
-      (sqlite3_uint64)Gp <= (sqlite3_uint64)sqlite3_column_int64(StmtByGp, 1)) {
-    Id = (SIZE_T)sqlite3_column_int64(StmtByGp, 0);
+  const Row* R = FindRow(Gp);
+  return (R && Gp <= R->GEnd) ? R->Id : 0;
+}
+
+SIZE_T MdtSqlite::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
+  const Row* R = TotalEntries ? FindRow(Gp) : 0;
+  if (R && Gp <= R->GEnd) {
+    Span->Index = R->Id;
+    Span->GlobalFileStart = R->Gfs;
+    Span->LocalRecordStart = R->Lrs;
+    Span->LocalRecordEnd = R->Lre;
+    Span->Deleted = R->Deleted ? GDT_TRUE : GDT_FALSE;
+  } else {
+    Span->Index = 0;
+    Span->GlobalFileStart = Span->LocalRecordStart = Span->LocalRecordEnd = 0;
+    Span->Deleted = GDT_FALSE;
   }
-  sqlite3_reset(StmtByGp);
-  return Id;
+  return Span->Index;
 }
 
 // Drops deleted documents and renumbers the rest 1..N in their old order.
@@ -229,6 +331,11 @@ SIZE_T MdtSqlite::RemoveDeleted() {
   sqlite3_finalize(StmtByGp);  StmtByGp = 0;
   sqlite3_finalize(StmtAdd);   StmtAdd = 0;
   sqlite3_finalize(StmtSet);   StmtSet = 0;
+  sqlite3_finalize(StmtRowByGp); StmtRowByGp = 0;
+  DropCache();
+  Prepare(&StmtRowByGp,
+    "SELECT id,gfs,lrs,lre,deleted,gstart,gend FROM docs WHERE gstart<=?1 "
+    "ORDER BY gstart DESC LIMIT 1");
   Prepare(&StmtGet,
     "SELECT d.key,d.doctype,p.path,d.filename,d.gfs,d.gfe,d.lrs,d.lre,d.deleted "
     "FROM docs d JOIN paths p ON p.id=d.path WHERE d.id=?1");
@@ -274,6 +381,7 @@ MdtSqlite::~MdtSqlite() {
   sqlite3_finalize(StmtSet);
   sqlite3_finalize(StmtPathFind);
   sqlite3_finalize(StmtPathAdd);
+  sqlite3_finalize(StmtRowByGp);
   sqlite3_close(Db);
   // Opening a database that does not exist (a failed search, say) must not
   // leave an empty table behind.

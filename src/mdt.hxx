@@ -62,6 +62,16 @@ public:
 	GPTYPE Index;
 };
 
+// Where a document sits in the global address space: the MDTREC numbers a
+// search needs for every hit, without the key, doctype and path strings.
+struct MDTSPAN {
+	SIZE_T Index;             // 0 when no document holds the pointer
+	GPTYPE GlobalFileStart;
+	GPTYPE LocalRecordStart;
+	GPTYPE LocalRecordEnd;
+	GDT_BOOLEAN Deleted;
+};
+
 // The Multiple Document Table: one entry per indexed document. MDT is the
 // interface the rest of the engine uses; implementations are MdtFlat (the
 // original fixed-width .mdt record file plus .mdk/.mdg sort indexes) and
@@ -99,6 +109,12 @@ public:
 	// Implemented once, on top of the calls above.
 	SIZE_T GetMdtRecord(const STRING& Key, MDTREC* MdtrecPtr);
 	SIZE_T GetMdtRecord(const GPTYPE gp, MDTREC* MdtrecPtr);
+	// GetMdtRecord(gp) without the strings; all zero when no document
+	// holds gp. Searches call it once per hit.
+	virtual SIZE_T GetSpan(const GPTYPE Gp, MDTSPAN* Span);
+	// A search is about to look up Count pointers; a table that reads
+	// records on demand may load them all at once instead.
+	virtual void ExpectLookups(const SIZE_T Count) {}
 	GPTYPE GetNextGlobal() const;
 	void GetUniqueKey(STRING* StringPtr);
 	void Dump() const;

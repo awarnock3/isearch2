@@ -377,7 +377,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       // Build result set
       IRESULT iresult;
       MDT*    ThisMdt;  
-      MDTREC  mdtrec;
+      MDTSPAN span;
       GPTYPE  GlobalRecEnd;
       PGPTYPE gplist = new GPTYPE[last-first+1];
       INT OK;
@@ -391,6 +391,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     
       // sort gplist
       qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
+      Parent->GetMainMdt()->ExpectLookups(x);
 
 #ifdef VERBOSE
       printf("Got %i entries in pass %i\n", x, kk);
@@ -465,15 +466,15 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	if (OK) {
 	  // make sure that phrases do not go past the end of the local record.
 	  ThisMdt = Parent->GetMainMdt();
-          w = Parent->GetMainMdt()->GetMdtRecord(gplist[ip], &mdtrec);
-	  GlobalRecEnd = mdtrec.GetGlobalFileStart() + 
-	    mdtrec.GetLocalRecordEnd();
+          // GetSpan: the numbers GetMdtRecord gave, without its strings.
+          w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
+	  GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
 
 	  if  ( !((GlobalRecEnd - gplist[ip]) >= (TermLenNoStar - 1)) )
 	    continue;
 
 	  // Skip deleted records
-	  if (mdtrec.GetDeleted() == GDT_TRUE)
+	  if (span.Deleted == GDT_TRUE)
 	    continue;
 	  iresult.SetMdtIndex(w);
 	  iresult.SetHitCount(1);

@@ -10,7 +10,10 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include "string.hxx"
 #include "mdtrec.hxx"
 #include "mdt.hxx"
+#include <map>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 struct sqlite3;
 struct sqlite3_stmt;
@@ -32,6 +35,8 @@ public:
 	SIZE_T LookupByKey(const STRING& Key) override;
 	void SortGpIndex() override;
 	SIZE_T LookupByGp(const GPTYPE Gp) override;
+	SIZE_T GetSpan(const GPTYPE Gp, MDTSPAN* Span) override;
+	void ExpectLookups(const SIZE_T Count) override;
 	SIZE_T GetTotalEntries() const override;
 	INT GetChanged() const override;
 	void FlipIndexBytes() override;
@@ -55,6 +60,28 @@ private:
 	bool InTransaction;
 	long long LastPathId;
 	STRING LastPath;
+
+	// Read cache. A search looks up the document of every hit, and one
+	// SQLite query per hit (each taking and dropping the file locks) cost
+	// more than the rest of the search. Rows are cached as they are read;
+	// after BulkAfter single lookups, or when a search expects that many,
+	// the whole table is read once and searched in memory. Any change to
+	// the table drops the cache.
+	struct Row {
+		GPTYPE GStart, GEnd, Gfs, Lrs, Lre;
+		SIZE_T Id;
+		bool Deleted;
+	};
+	const Row* FindRow(const GPTYPE Gp);
+	void LoadAllRows();
+	void DropCache();
+	std::map<GPTYPE, Row> SeenRows;            // by gstart
+	std::vector<Row> AllRows;                  // by (gstart, id)
+	bool AllLoaded;
+	SIZE_T Lookups;
+	sqlite3_stmt* StmtRowByGp;
+	sqlite3_stmt* StmtAllRows;
+	mutable std::unordered_map<SIZE_T, MDTREC> EntryCache;
 };
 
 #endif

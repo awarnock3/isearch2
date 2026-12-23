@@ -214,6 +214,10 @@ private:
   INT         Accesses, InCache, OutCache;
   DOCTYPE    *DocTypePtr;
   THESAURUS  *TheThesaurus;
+  // GetIndirectBuffer() keeps the last source file open: a search reads
+  // 32 bytes from it at every step of its binary search.
+  STRING      SourceName;
+  FILE       *SourceFp;
 };
 
 typedef INDEX* PINDEX;

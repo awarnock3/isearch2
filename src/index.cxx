@@ -129,6 +129,7 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
   // `delete SetCache`, were it ever re-enabled) would act on
   // indeterminate values. See docs/BUG_CATALOG.md#srcindexcxx.
   SetCache = nullptr;
+  SourceFp = nullptr;
   DocTypePtr = nullptr;
   TheThesaurus = nullptr;
   MergeStatus = GDT_FALSE;
@@ -1419,11 +1420,19 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
 
   // Make sure we get a file name
   if (FileName.GetLength() > 0) {
-    // And make sure the file actually can be opened for read
-    Fp = Parent->ffopen(FileName, "rb");
-    if (!Fp) {
-      perror(FileName);
-      RETURN_ZERO;
+    // And make sure the file actually can be opened for read. The last
+    // file stays open (see SourceFp).
+    if (SourceFp && FileName == SourceName) {
+      Fp = SourceFp;
+    } else {
+      Fp = fopen(FileName, "rb");
+      if (!Fp) {
+        perror(FileName);
+        RETURN_ZERO;
+      }
+      if (SourceFp) fclose(SourceFp);
+      SourceFp = Fp;
+      SourceName = FileName;
     }
   } else {
     RETURN_ZERO;
@@ -1433,7 +1442,6 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
   FileOffset = (long) Gp - Mdtrec.GetGlobalFileStart() + Offset;
   Fseek64(Fp, FileOffset, SEEK_SET);
   x = fread(Buffer, 1, BufferLen, Fp);
-  Parent->ffclose(Fp);
   Buffer[x] = '\0';
   return(x);
 }
@@ -1881,6 +1889,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   
   // sort gplist
   qsort(gplist, (last-first)+1,sizeof(GPTYPE),GpOffsetCompare);
+  Parent->GetMainMdt()->ExpectLookups(x);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
@@ -1957,13 +1966,13 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
 	//make sure that phrases dont go past 
 	//the end of the local record.
         ThisMdt = Parent->GetMainMdt();
-	w = Parent->GetMainMdt()->GetMdtRecord(gplist[ip], &mdtrec);
-	GlobalRecEnd = mdtrec.GetGlobalFileStart() + 
-	  mdtrec.GetLocalRecordEnd();
+	MDTSPAN span;
+	w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
+	GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
 	if  ( !((GlobalRecEnd - gplist[ip]) >= (TermLenNoStar - 1)) )
 	  continue;
 	// Skip deleted records
-	if (mdtrec.GetDeleted() == GDT_TRUE)
+	if (span.Deleted == GDT_TRUE)
 	  continue;
 	iresult.SetMdtIndex(w);
 	iresult.SetHitCount(1);
@@ -2601,6 +2610,7 @@ INDEX::CollapseIndexFiles(INT MemMB)
 
 
 INDEX::~INDEX() {
+  if (SourceFp) fclose(SourceFp);
   //  delete SetCache;
 #ifdef DICTIONARY
   delete Dict;
