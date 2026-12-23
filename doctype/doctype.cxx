@@ -65,15 +65,10 @@ void
 DOCTYPE::ReplaceWithSpace(PCHR data, INT length)
 {
   PCHR    p;
+  const CHARTABLE& Chars = CharTable();
   
   for (p = data; p < (data + length); p++) 
-    {
-      *p = tolower(*p);
-      if (!IsAlnum(*p)) 
-	{
-	  *p = ' ';
-	}       
-    }
+    *p = (CHR)Chars.Clean[(UCHR)*p];
   *p = '\0';                      // Add a NULL to terminate the record
 }
 

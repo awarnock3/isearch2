@@ -317,6 +317,8 @@ IRSET::GetRset()
 #endif
   STRING s;
   INT x;
+  if (TotalEntries > 0)
+    prset->Resize(TotalEntries);	// room for all of them at once
   for (x=0; x<TotalEntries; x++) {
     Parent->GetMainMdt()->GetEntry(Table[x].GetMdtIndex(), &mdtrec);
     if (mdtrec.GetDeleted() == GDT_FALSE) {
@@ -358,6 +360,8 @@ IRSET::GetRset(INT4 Start, INT4 End) {
   
   if(End>TotalEntries)
     End=TotalEntries;
+  if (End > Start)
+    prset->Resize(End - Start);	// room for all of them at once
   for (x=Start; x<End; x++) {
     
 #ifdef DO_HIGHLIGHTING  
@@ -389,7 +393,13 @@ IRSET::Fill(INT Start, INT End, PRSET set)
     End=TotalEntries;
   //  for (y=0, x=Start-1; x<End; x++, y++) {
   for (y=0, x=Start; x<End; x++, y++) {
-    set->GetEntry(x+1,&result);
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srcirsetcxx): this read entry x+1 of
+    // set back first, for its database number. But set starts at Start, so
+    // for a page of results that was another result's number, or none.
+    result.SetDbNum(Table[x].GetDbNum());
+#ifdef DO_HIGHLIGHTING  
+    Table[x].GetHitTable(&Fct);
+#endif
 
     ThisMdt = Table[x].GetMdt();
     ThisMdt->GetEntry(Table[x].GetMdtIndex(), &mdtrec);
@@ -407,7 +417,6 @@ IRSET::Fill(INT Start, INT End, PRSET set)
     result.SetRecordEnd(mdtrec.GetLocalRecordEnd());
     
 #ifdef DO_HIGHLIGHTING  
-    result.GetHitTable(&Fct);
     //Fct.ConvertHits(mdtrec);
     Fct.SubtractOffset(mdtrec.GetGlobalFileStart() + 
 		       mdtrec.GetLocalRecordStart());

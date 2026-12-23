@@ -70,20 +70,26 @@ private:
 	// Read cache. A search looks up the document of every hit, and one
 	// SQLite query per hit (each taking and dropping the file locks) cost
 	// more than the rest of the search. Rows are cached as they are read;
-	// after BulkAfter single lookups, or when a search expects that many,
+	// after BulkAfter() single lookups, or when a search expects that many,
 	// the whole table is read once and searched in memory. Any change to
 	// the table drops the cache.
 	struct Row {
-		GPTYPE GStart, GEnd, Gfs, Lrs, Lre;
-		SIZE_T Id;
-		bool Deleted;
+		GPTYPE GStart, GEnd, Gfs;
+		SIZE_T IdAndDeleted;                 // the id times 2, plus 1 if deleted
+		SIZE_T Id() const { return IdAndDeleted >> 1; }
+		bool Deleted() const { return (IdAndDeleted & 1) != 0; }
 	};
 	const Row* FindRow(const GPTYPE Gp);
 	void LoadAllRows();
+	// Reading one row of the whole table takes about 1/25 of the time of a
+	// single lookup.
+	SIZE_T BulkAfter() const { return TotalEntries / 25 + 100; }
+	static Row GetRow(sqlite3_stmt* Stmt);
 	void DropCache();
 	std::map<GPTYPE, Row> SeenRows;            // by gstart
 	std::vector<Row> AllRows;                  // by (gstart, id)
 	bool AllLoaded;
+	SIZE_T LastRow;                            // in AllRows: where FindRow() was
 	SIZE_T Lookups;
 	sqlite3_stmt* StmtRowByGp;
 	sqlite3_stmt* StmtAllRows;

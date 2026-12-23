@@ -292,7 +292,9 @@ RSET::GetScaledScore(const DOUBLE UnscaledScore, const INT ScaleFactor) {
 
 void 
 RSET::Expand() {
-  Resize(TotalEntries+100);
+  // Doubles. It used to add 100 at a time, copying every entry each time:
+  // 400 copies of a list of 40,000 results.
+  Resize(TotalEntries < 100 ? 200 : TotalEntries*2);
 }
 
 

@@ -87,6 +87,8 @@ class DOCTYPE;
 #define FIELDCACHERATIO 4000
 #endif
 
+void SortGps(GPTYPE* List, const SIZE_T Count);
+
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
 // the per-field, numeric, and date search paths that read them back.
@@ -115,6 +117,8 @@ public:
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
 			      GPSIGNED& CacheBase );
+  void        ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS,
+			 GPTYPE* GpE) const;
   GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   PIRSET      Search(const SQUERY& SearchQuery);
@@ -237,6 +241,18 @@ private:
   // 32 bytes from it at every step of its binary search.
   STRING      SourceName;
   FILE       *SourceFp;
+  GPTYPE      SourceStart;	// its GlobalFileStart, unique to each file
+
+  // How many results to make room for, with Hits hits: no more than there
+  // are documents, as AddHit() counts the hits in one document together.
+  INT ExpectedResults(const GPSIGNED Hits) const {
+#ifndef DO_HIGHLIGHTING
+    const GPSIGNED Docs = (GPSIGNED)Parent->GetMainMdt()->GetTotalEntries();
+    return (INT)(Hits < Docs ? Hits : Docs);
+#else
+    return (INT)Hits;
+#endif
+  }
 };
 
 typedef INDEX* PINDEX;

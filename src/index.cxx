@@ -47,6 +47,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
 #include <algorithm>
+#include <memory>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -110,9 +111,10 @@ void
 BufferClean(CHR *Buffer)
 {
   INT z;
+  const CHARTABLE& Chars = CharTable();
   for (z = 0; z<StringCompLength; z++) {
     //    if (!isalnum(Buffer[z]))
-    if (!IsAlnum(Buffer[z]))
+    if (!Chars.Alnum[(UCHR)Buffer[z]])
       Buffer[z] = ' ';
   }
 }
@@ -130,6 +132,7 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
   // indeterminate values. See docs/BUG_CATALOG.md#srcindexcxx.
   SetCache = nullptr;
   SourceFp = nullptr;
+  SourceStart = 0;
   DocTypePtr = nullptr;
   TheThesaurus = nullptr;
   MergeStatus = GDT_FALSE;
@@ -966,9 +969,42 @@ INDEX::GetFilePointer(const GPTYPE gp) const {
 }
 
 
-// Binary-searches the sorted stoplist[] (see sw.hxx, StopWordSize
-// entries) for the alphanumeric word starting at WordStart (at most
-// WordMaximum bytes), case-insensitively. Returns 1 if it's a stop
+// The stop words by hash value. Every word of every document is looked up,
+// and a binary search took 9 string comparisons each time.
+struct STOPHASH {
+  enum { Size = 1024 };
+  INT4 First[Size];		// index in stoplist, or -1
+  INT4 Next[StopWordSize];	// the next one with the same hash, or -1
+  INT4 Length[StopWordSize];
+  INT4 MaxLength;
+
+  // "| 0x20" makes upper and lower case letters hash alike.
+  static INT Hash(const CHR* Word, const INT Len) {
+    const UINT4 a = (UCHR)Word[0] | 0x20;
+    const UINT4 b = (UCHR)Word[Len/2] | 0x20;
+    const UINT4 c = (UCHR)Word[Len-1] | 0x20;
+    return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
+  }
+
+  STOPHASH() : MaxLength(0) {
+    INT x;
+    for (x=0; x<Size; x++)
+      First[x] = -1;
+    for (x=StopWordSize-1; x>=0; x--) {
+      Length[x] = (INT4)strlen(stoplist[x]);
+      if (Length[x] > MaxLength)
+	MaxLength = Length[x];
+      const INT h = Hash(stoplist[x], Length[x]);
+      Next[x] = First[h];
+      First[h] = x;
+    }
+  }
+};
+
+
+// Looks up the alphanumeric word starting at WordStart (at most
+// WordMaximum bytes) in stoplist[] (see sw.hxx, StopWordSize entries),
+// case-insensitively. Returns 1 if it's a stop
 // word, 0 otherwise. Called via IDB::IsStopWord() -> MainIndex-
 // >IsStopWord() from every DOCTYPE parser during real indexing.
 INT
@@ -981,37 +1017,24 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   // word as NOT a stop word. Stop-word filtering was completely
   // disabled for any real index built through IDB. See
   // docs/BUG_CATALOG.md#srcindexcxx.
-  INT x = 0;
+  static const STOPHASH Stop;
+  const CHARTABLE& Chars = CharTable();
   INT WordLength = 0;
+  // Most words are longer than any stop word: no need to find their end.
   while ( (WordLength < WordMaximum) &&
-	 (IsAlnum(WordStart[WordLength])) ) {
-    //	 (isalnum(WordStart[WordLength])) ) {
-    WordLength++;
+	 (Chars.Alnum[(UCHR)WordStart[WordLength]]) ) {
+    if (++WordLength > Stop.MaxLength)
+      return 0;
   }
-  CHR SaveCh = WordStart[WordLength];
-  WordStart[WordLength] = '\0';
-  INT High = StopWordSize;
-  INT Low = 0;
-  INT Middle = 0;
-  INT Old;
-  do {
-    Old = Middle;
-    Middle = (Low + High) / 2;
-    //    x = strcasecmp(WordStart, stoplist[Middle]);
-    x = StrCaseCmp(WordStart, stoplist[Middle]);
-    if (x == 0) {
-      //not good to leave nuls embedded!
-      WordStart[WordLength] = SaveCh; 
+  if (WordLength == 0)
+    return 0;
+  INT x;
+  for (x = Stop.First[STOPHASH::Hash(WordStart, WordLength)]; x >= 0;
+       x = Stop.Next[x]) {
+    if (Stop.Length[x] == WordLength &&
+	StrNCaseCmp(WordStart, stoplist[x], WordLength) == 0)
       return 1;
-    }
-    if (x < 0) {
-      High = Middle;
-    }
-    if (x > 0) {
-      Low = Middle;
-    }
-  } while (Middle != Old);
-  WordStart[WordLength] = SaveCh;
+  }
   return 0;
 }
 
@@ -1039,6 +1062,60 @@ INDEX::BuildGpList(
 }
 
 
+// Sorts global pointers in increasing order. A broad search has tens of
+// millions of them. Large lists are sorted by 11 bits at a time, from the
+// lowest, leaving out the bits that are the same in all of them.
+void
+SortGps(GPTYPE* List, const SIZE_T Count)
+{
+  const INT Bits = 11;
+  const SIZE_T Buckets = (SIZE_T)1 << Bits;
+  if (Count < 4*Buckets) {
+    std::sort(List, List + Count);
+    return;
+  }
+  GPTYPE AnySet = 0, AllSet = ~(GPTYPE)0;
+  SIZE_T i;
+  for (i=0; i<Count; i++) {
+    AnySet |= List[i];
+    AllSet &= List[i];
+  }
+  const GPTYPE Varies = AnySet ^ AllSet;
+  std::unique_ptr<GPTYPE[]> Temp(new GPTYPE[Count]);
+  GPTYPE *From = List, *To = Temp.get();
+  for (INT Shift=0; Shift < (INT)(sizeof(GPTYPE)*8); Shift += Bits) {
+    if (((Varies >> Shift) & (Buckets-1)) == 0)
+      continue;
+    SIZE_T Next[(SIZE_T)1 << Bits] = {0};
+    for (i=0; i<Count; i++)
+      Next[(From[i] >> Shift) & (Buckets-1)]++;
+    SIZE_T Sum = 0;
+    for (i=0; i<Buckets; i++) {
+      const SIZE_T n = Next[i];
+      Next[i] = Sum;
+      Sum += n;
+    }
+    for (i=0; i<Count; i++)
+      To[Next[(From[i] >> Shift) & (Buckets-1)]++] = From[i];
+    std::swap(From, To);
+  }
+  if (From != List)
+    memcpy(List, From, Count * sizeof(GPTYPE));
+}
+
+
+// Reads entry X, a (GpStart,GpEnd) pair, of a field's table.
+void
+INDEX::ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS, GPTYPE* GpE) const
+{
+  GPTYPE Pair[2] = {0, 0};
+  Fseek64(Fp, (FOFF)(X * (GPSIGNED)sizeof(Pair)), SEEK_SET);
+  Parent->GpFread(Pair, sizeof(GPTYPE), 2, Fp);
+  *GpS = Pair[0];
+  *GpE = Pair[1];
+}
+
+
 // Binary-searches Total (GpStart,GpEnd) pairs read directly from Fp to
 // test whether HitGp falls inside one of them, i.e. whether a term hit
 // at HitGp lies within this field's occurrences. Uncached counterpart
@@ -1058,10 +1135,7 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
   GPTYPE GpS, GpE;
   do {
     OX = X;
-    //    fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-    Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
-    Parent->GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
-    Parent->GpFread(&GpE, 1, sizeof(GPTYPE), Fp);
+    ReadGpPair(Fp, X, &GpS, &GpE);
     if ( (HitGp >= GpS) && (HitGp <= GpE) ) {
       return GDT_TRUE;
     }
@@ -1126,10 +1200,7 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
     
     if(Disk || X>=(CacheBase+CacheSize) || X<CacheBase ){
       
-      //      fseek(Fp, X * sizeof(GPTYPE) * 2, 0);
-      Fseek64(Fp, (FOFF)(X * sizeof(GPTYPE) * 2), SEEK_SET);
-      Parent->GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
-      Parent->GpFread(&GpE, 1, sizeof(GPTYPE), Fp);
+      ReadGpPair(Fp, X, &GpS, &GpE);
       Current=0;
       
     } else {
@@ -1430,26 +1501,35 @@ INT
 INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
 			 const INT Offset,
 			 const INT BufferLen) {
-  MDTREC Mdtrec;
-  STRING FileName;
+  // GetSpan() gives the numbers without the document's strings. The strings
+  // are only needed when the hit is in another file than the last one.
+  MDTSPAN Span;
   PFILE Fp=nullptr;
   INT x;
-  long FileOffset;
+  FOFF FileOffset;
 
-  Parent->GetMainMdt()->GetMdtRecord(Gp, &Mdtrec);
+  if (Parent->GetMainMdt()->GetSpan(Gp, &Span) == 0)
+    return(0);
   if (Offset != 0) {
-    GPTYPE FileStart = Mdtrec.GetGlobalFileStart();
+    GPTYPE FileStart = Span.GlobalFileStart;
     GPTYPE LocalGp = Gp - FileStart;
     LocalGp += Offset;
-    GPTYPE LocalStart = Mdtrec.GetLocalRecordStart();
-    GPTYPE LocalEnd = Mdtrec.GetLocalRecordEnd();
-    if (LocalGp <= LocalStart || LocalGp >= LocalEnd)
+    if (LocalGp <= Span.LocalRecordStart || LocalGp >= Span.LocalRecordEnd)
       return(0);
   }
-  Mdtrec.GetFullFileName(&FileName);
 
-  // Make sure we get a file name
-  if (FileName.GetLength() > 0) {
+  if (SourceFp && Span.GlobalFileStart == SourceStart) {
+    Fp = SourceFp;
+  } else {
+    MDTREC Mdtrec;
+    STRING FileName;
+    Parent->GetMainMdt()->GetEntry(Span.Index, &Mdtrec);
+    Mdtrec.GetFullFileName(&FileName);
+
+    // Make sure we get a file name
+    if (FileName.GetLength() == 0) {
+      RETURN_ZERO;
+    }
     // And make sure the file actually can be opened for read. The last
     // file stays open (see SourceFp).
     if (SourceFp && FileName == SourceName) {
@@ -1464,14 +1544,12 @@ INDEX::GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer,
       SourceFp = Fp;
       SourceName = FileName;
     }
-  } else {
-    RETURN_ZERO;
+    SourceStart = Span.GlobalFileStart;
   }
 
   // Calculate it explicitly so I can see it when debugging
-  FileOffset = (long) Gp - Mdtrec.GetGlobalFileStart() + Offset;
-  Fseek64(Fp, FileOffset, SEEK_SET);
-  x = fread(Buffer, 1, BufferLen, Fp);
+  FileOffset = (FOFF)(Gp - Span.GlobalFileStart) + Offset;
+  x = ReadAt(Fp, Buffer, BufferLen, FileOffset);
   Buffer[x] = '\0';
   return(x);
 }
@@ -1918,8 +1996,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   fclose(fpi);
   
   // sort gplist
-  std::sort(gplist, gplist + (last-first)+1);  // GpOffsetCompare order, inlined
-  pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
+  SortGps(gplist, (SIZE_T)(last-first)+1);
+  pirset->Reserve(ExpectedResults(x)); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
   INT TermLenNoStar;
@@ -2011,11 +2089,13 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
 	// Skip deleted records
 	if (span.Deleted == GDT_TRUE)
 	  continue;
+#ifndef DO_HIGHLIGHTING
+	pirset->AddHit(w, *ThisMdt);
+#else
 	iresult.SetMdtIndex(w);
 	iresult.SetHitCount(1);
 	iresult.SetScore(0);
 	iresult.SetMdt(*ThisMdt);
-#ifdef DO_HIGHLIGHTING  
 	// The hit's place is only kept when highlighting is compiled in.
 	Fc.SetFieldStart(gplist[ip]);
 	//      Fc.SetFieldEnd(gplist[ip] + QueryLength - 1);
@@ -2023,8 +2103,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
 	Pfct->Clear();
 	Pfct->AddEntry(Fc);
 	iresult.SetHitTable(*Pfct);
-#endif
 	pirset->FastAddEntry(iresult, 1);
+#endif
       }
     }
     if(CheckField==1 && fpf!=nullptr){
