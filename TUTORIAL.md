@@ -220,8 +220,11 @@ Iindex -d MAIL -syn synonyms.txt letters/*.txt
 Isearch -d MAIL -syn find
 ```
 
-That search looks for "find", "search" and "seek". Only the words on the
-right are looked up, so a search for "seek" stays as it is.
+That search looks for "find", "search" and "seek", and so does one for "seek"
+or "search". A synonym can be a phrase, such as `car = motor car`. The rest of
+the query stays as it is: `-syn -infix 'find andnot letter'` leaves out the
+documents with "letter". Words with a `*` are not looked up. If a word is on
+more than one line, only one of them counts.
 
 ### What is shown
 

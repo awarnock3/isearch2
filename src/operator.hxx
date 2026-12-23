@@ -72,8 +72,8 @@ public:
 	INT GetOperandType() const { return 0; };
 	/// A copy that the caller has to delete.
 	OPOBJ* Duplicate() const;
-	/// Copies the type and the distance. An OtherOp that is no OPERATOR
-	/// gives the usual distance.
+	/// Copies the type, the distance and the mark of SetSynonym(). An OtherOp
+	/// that is no OPERATOR gives the usual distance and no mark.
 	virtual OPOBJ& operator=(const OPOBJ& OtherOp);
 	/// Sets which operator this is, such as OperatorAnd.
 	void SetOperatorType(const INT OperatorType);
@@ -83,6 +83,11 @@ public:
 	void SetDistance(const INT NewDistance) { Distance = NewDistance; }
 	/// How far apart the words may be, for OperatorNear.
 	INT GetDistance() const { return Distance; }
+	/// True for an OperatorOr that SQUERY::ExpandQuery() has put between a word
+	/// and its synonyms. INDEX::AndSearch() does not make it an "and".
+	void SetSynonym(const GDT_BOOLEAN NewSynonym) { Synonym = NewSynonym; }
+	/// Whether SetSynonym() marked this operator.
+	GDT_BOOLEAN IsSynonym() const { return Synonym; }
 	/// True if Token is NEAR, or NEAR/ and a number, in any case. Distance is
 	/// that number, or DefaultDistance.
 	static GDT_BOOLEAN IsNear(const STRING& Token, INT* Distance = nullptr);
@@ -92,6 +97,7 @@ public:
 private:
 	INT OperatorType;
 	INT Distance;
+	GDT_BOOLEAN Synonym;
 };
 
 typedef OPERATOR* POPERATOR;

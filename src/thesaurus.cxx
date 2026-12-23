@@ -631,70 +631,53 @@ THESAURUS::THESAURUS(const STRING& SourceFileName, const STRING& DbPathName,
   }
 
   do {
-    // Skip leading blanks
-    while (*pBuf == ' ')
-      pBuf++;
-
-    // Skip comments
-    if (*pBuf != '#') {
-      //      cout << "Input string ->" << pBuf << "<-\n";
-
-      // Now split the line into parent and children 
-      // Make the parent first, trimmed and upper case
-      ParentString = pBuf;
-      eq_sign = ParentString.Search('=');
+    // Skip what is after a #, and lines without a term or without synonyms.
+    // BUGFIX #12, continued: the term kept the blanks before the =, so in
+    // "seek = find", a search for "seek" did not find "find".
+    ParentString = pBuf;
+    num_sign = ParentString.Search('#');
+    if (num_sign > 0)
+      ParentString.EraseAfter(num_sign-1);
+    ParentString.UpperCase();
+    ChildString = ParentString;
+    eq_sign = ParentString.Search('=');
+    if (eq_sign > 0) {
+      ChildString.EraseBefore(eq_sign+1);
       ParentString.EraseAfter(eq_sign-1);
-      ParentString.UpperCase();
-
-      // Store the information into a TH_PARENT object
-      TheParent.SetString(ParentString);
-      TheParent.SetGlobalStart(ParentGP);
-
-      // Put the object into the list of Parent objects
-      Parents.AddEntry(TheParent);
-
-      // Make the child string - we have to clean up the terms
-      // individually, so it will be kinda slow
-      ChildString = pBuf;
-      ChildString.EraseBefore(eq_sign+1); // Get rid of the parent
-      num_sign = ChildString.Search('#');
-      ChildString.EraseAfter(num_sign-1); // Get rid of trailing comments
-      ChildString.UpperCase();            // Make it upper case
-
-      // Clean the children by loading into a STRLIST, then looping over
-      // each child in the list, trimming off leading and trailing junk
-      //
-      // Once we have each child, we need to make a TH_ENTRY object out
-      // of it so we can store it into the children index
-
+      ParentString.Trim();
+      ParentString.TrimLeading();
+    }
+    if (eq_sign > 0 && ParentString.GetLength() > 0) {
+      // Clean the children one by one, and keep where each will be in the
+      // synonym file
+      STRLIST Words;
+      ChildrenList.Clear();
+      Words.Split('+',ChildString);
+      nChildren = Words.GetTotalEntries();
       ChildOffset = ParentGP + ParentString.GetLength() + 1;
-      ChildrenList.Split('+',ChildString);
-      nChildren = ChildrenList.GetTotalEntries();
       for (SIZE_T x=1;x<=nChildren;x++) {
-	ChildrenList.GetEntry(x,&ThisChild);
+	Words.GetEntry(x,&ThisChild);
 	ThisChild.Trim();
 	ThisChild.TrimLeading();
-	ChildrenList.SetEntry(x,ThisChild);
+	if (ThisChild.GetLength() == 0)
+	  continue;
+	ChildrenList.AddEntry(ThisChild);
 
 	TheChild.SetString(ThisChild);
 	TheChild.SetParentPtr(ParentGP);
 	TheChild.SetGlobalStart(ChildOffset);
-	//	cout << "Term " << ThisChild << " [" << ChildOffset 
-	  //	     << "] is a child of " << ParentString << " [" 
-	  //	     << ParentGP << "]" << endl;
 	Children.AddEntry(TheChild);
 	ChildOffset += ThisChild.GetLength()+1;
       }
+      TheParent.SetString(ParentString);
+      TheParent.SetGlobalStart(ParentGP);
+      Parents.AddEntry(TheParent);
 
-      // Make a new string for the synonym file
+      // Write the entry out to the synonym file
       ChildrenList.Join("+",&ChildString);
       ParentString += "=";
       ParentString += ChildString;
-      //      cout << "Output string->" << ParentString << "<- [" 
-		// << ParentGP << "]" << endl;
       ParentString += "\n";
-
-      // Write the entry out to the synonym file
       ParentString.Print(Fp);
 
       // Update to point to the start of the next line in the file
@@ -780,8 +763,12 @@ THESAURUS::GetIndirectString(PFILE fp, const INT4 ptr, STRING* term) {
   }
   
   // Get the parent from before the = sign
+  // BUGFIX #12 (docs/BUG_CATALOG.md#srcthesauruscxx): b was not checked. A
+  // line of blanks in the user's file gave the line "=", and with it every
+  // "Isearch -syn" crashed.
   b = strtok(buf,"=+\n");
-  *term = b;
+  *term = b ? b : "";
+  term->Trim();
 }
 
 
@@ -811,6 +798,11 @@ THESAURUS::LoadParents() {
     // Save the string
     TheParent->SetString(b);
   } // Done loading parents
+  // BUGFIX #13 (docs/BUG_CATALOG.md#srcthesauruscxx): never closed, here and
+  // in LoadChildren().
+  fclose(fp);
+  // A database from before BUGFIX #12 has blanks after the terms.
+  Parents.Sort();
 }
 
 
@@ -842,6 +834,7 @@ THESAURUS::LoadChildren() {
     // Save the string
     TheEntry->SetString(b);
   } // Done loading children
+  fclose(fp);
 }
 
 
@@ -880,9 +873,12 @@ THESAURUS::GetChildren(const STRING& ParentTerm, STRLIST* Children) {
     if (!fp)
       return;
     Fseek64(fp,ptr,SEEK_SET);
-    if (!fgets(buf,MAX_SYN_LENGTH,fp)) {
-      fclose(fp);
-      return;
+    // BUGFIX #14 (docs/BUG_CATALOG.md#srcthesauruscxx): of a line longer than
+    // MAX_SYN_LENGTH, only the start was read, with a part of a word at its end.
+    while (fgets(buf,MAX_SYN_LENGTH,fp)) {
+      TheEntry.Cat(buf);
+      if (strchr(buf,'\n'))
+	break;
     }
     // BUGFIX #8 (docs/BUG_CATALOG.md#srcthesaurushxx): fp was never
     // closed on this, the normal/success path -- only the fgets()
@@ -893,7 +889,6 @@ THESAURUS::GetChildren(const STRING& ParentTerm, STRLIST* Children) {
     // doing repeated thesaurus-expanded queries would eventually
     // exhaust its file descriptor limit.
     fclose(fp);
-    TheEntry = buf;
     // BUGFIX #9 (docs/BUG_CATALOG.md#srcthesaurushxx): fgets() reads the
     // trailing '\n' into buf, and it was never stripped before the
     // Replace/Split below -- so the last child term in the list came

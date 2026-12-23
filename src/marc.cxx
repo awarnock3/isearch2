@@ -49,6 +49,8 @@
 #include <ctype.h>
 #include <fcntl.h>
 #include <string.h>
+#include <string>
+#include <vector>
 
 #ifdef UNIX
 #include <unistd.h>
@@ -114,8 +116,6 @@ MARC::~MARC()
 
 #define   MENUHT         3
 
-#define   RECBUFSIZE     10000
-#define   FIELDBUFSIZE   10000
 #define   READONLY       O_RDONLY
 #define   BADFILE        -1
 #define   TRUE           1
@@ -132,9 +132,6 @@ struct MemBlock *RememberKey;
  
 /* EXTERNAL VARIABLES */
 extern struct MemBlock *RememberKey;    /* key for memory allocation */
-char recbuffer[RECBUFSIZE];
-char fieldbuffer[FIELDBUFSIZE];
-char linebuffer[FIELDBUFSIZE];
 
 typedef struct {
   const char *label;
@@ -220,8 +217,10 @@ DISP_FORMAT htmlformat[] = {
 
 /* local prototypes */
 /// Puts a field together as a line of text, with the label unless repeat is
-/// set and the format does not repeat it.
-char *format_field(MARC_FIELD *mf,const DISP_FORMAT *format,CHR *buff,INT repeat);
+/// set and the format does not repeat it. False if the field has none of the
+/// subfields of the format.
+GDT_BOOLEAN format_field(MARC_FIELD *mf,const DISP_FORMAT *format,
+	std::string *buff,INT repeat);
 /// Prints a line, broken at spaces into parts of at most maxlen characters.
 /// The parts after the first are indented by indent + 3. outfunc is not
 /// used.
@@ -264,7 +263,11 @@ MARC::Print(FILE *fp)
   //MARC_REC *rec;
   //INT4 lrecl;
   int  repeat = FALSE;
-  char *line;
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcmarchxx): these were global arrays of
+  // 10000 characters. A field of 9999 needs more with its separators, and a
+  // field without an end runs to the end of the record.
+  std::vector<char> fieldbuffer((c_rec ? c_len : 0) + 1);
+  std::string linebuffer;
   DISP_FORMAT *formatcontrol, *f;
         
   switch (format) {
@@ -292,41 +295,39 @@ MARC::Print(FILE *fp)
 
   for (f = formatcontrol; f->label; f++) {
     /* get the first field in the format */
-    fld = GetField(c_rec, (MARC_FIELD *)nullptr, fieldbuffer, f->tags);
+    fld = GetField(c_rec, (MARC_FIELD *)nullptr, fieldbuffer.data(), f->tags);
 
     /* if no field found, check for number format */
     if (fld == nullptr && *f->tags == '\0') {
       /* a null tag means output the supplied */
       /* record number			*/
-      snprintf(linebuffer, sizeof(linebuffer), "%s%s%d%s", 
-	       f->label, f->beginpunct,displaynum, 
-	       f->endpunct);
+      linebuffer = std::string(f->label) + f->beginpunct +
+	std::to_string(displaynum) + f->endpunct;
       /* assume it won't be INT4er than maxlen*/
-      outputline (nullptr,linebuffer, maxlen, f->indent, fp);
+      outputline (nullptr,&linebuffer[0], maxlen, f->indent, fp);
     }	
     repeat = FALSE;
 			
     while (fld) {
       if (f->print_all) {
-	codeconvert(fieldbuffer);
-	STRING lineOut;
+	codeconvert(fieldbuffer.data());
+	std::string lineOut;
 	if (*f->label == '\0')
 	  lineOut = fld->tag;
 	else
 	  lineOut = f->label;
-	lineOut.Cat(" ");
-	lineOut.Cat(f->beginpunct);
-	lineOut.Cat(fieldbuffer);
-	lineOut.Cat(f->endpunct);
-	lineOut.GetCString(linebuffer, sizeof(linebuffer) - 1);
-	outputline (nullptr, linebuffer, maxlen, f->indent, fp);
+	lineOut += " ";
+	lineOut += f->beginpunct;
+	lineOut += fieldbuffer.data();
+	lineOut += f->endpunct;
+	outputline (nullptr, &lineOut[0], maxlen, f->indent, fp);
       }
       else  {/* more selective printing */
-	line = format_field(fld,f,linebuffer,repeat);
-	if (line) outputline (nullptr, line, maxlen, f->indent, fp);
+	if (format_field(fld,f,&linebuffer,repeat))
+	  outputline (nullptr, &linebuffer[0], maxlen, f->indent, fp);
       }
       /* more of the same tag set? */
-      fld = GetField((MARC_REC *)nullptr,fld->next,fieldbuffer,f->tags);
+      fld = GetField((MARC_REC *)nullptr,fld->next,fieldbuffer.data(),f->tags);
       if (fld) repeat = TRUE;
     }
   }
@@ -347,7 +348,8 @@ MARC::Print(STRING* StringBuffer)
   //MARC_REC *rec;
   //INT4 lrecl;
   INT  repeat = FALSE;
-  CHR *line;
+  std::vector<char> fieldbuffer((c_rec ? c_len : 0) + 1); // BUGFIX #4
+  std::string linebuffer;
   DISP_FORMAT *formatcontrol, *f;
         
   switch (format) {
@@ -376,44 +378,41 @@ MARC::Print(STRING* StringBuffer)
 
   for (f = formatcontrol; f->label; f++) {
     // get the first field in the format
-    fld = GetField(c_rec, (MARC_FIELD *)nullptr, fieldbuffer, f->tags);
+    fld = GetField(c_rec, (MARC_FIELD *)nullptr, fieldbuffer.data(), f->tags);
 
     // if no field found, check for number format
     if (fld == nullptr && *f->tags == '\0') {
       // a null tag means output the supplied record number
-      snprintf(linebuffer, sizeof(linebuffer), "%s%s%d%s", 
-	       f->label, f->beginpunct,displaynum, 
-	       f->endpunct);
-      OutputString(linebuffer, maxlen, f->indent, &Hold);
+      linebuffer = std::string(f->label) + f->beginpunct +
+	std::to_string(displaynum) + f->endpunct;
+      OutputString(&linebuffer[0], maxlen, f->indent, &Hold);
       StringBuffer->Cat(Hold);
     }	
     repeat = FALSE;
 			
     while (fld) {
       if (f->print_all) {
-	codeconvert(fieldbuffer);
-	STRING lineOut;
+	codeconvert(fieldbuffer.data());
+	std::string lineOut;
 	if (*f->label == '\0')
 	  lineOut = fld->tag;
 	else
 	  lineOut = f->label;
-	lineOut.Cat(" ");
-	lineOut.Cat(f->beginpunct);
-	lineOut.Cat(fieldbuffer);
-	lineOut.Cat(f->endpunct);
-	lineOut.GetCString(linebuffer, sizeof(linebuffer) - 1);
-	OutputString(linebuffer, maxlen, f->indent, &Hold);
+	lineOut += " ";
+	lineOut += f->beginpunct;
+	lineOut += fieldbuffer.data();
+	lineOut += f->endpunct;
+	OutputString(&lineOut[0], maxlen, f->indent, &Hold);
 	StringBuffer->Cat(Hold);
       } else  {
 	// more selective printing
-	line = format_field(fld,f,linebuffer,repeat);
-	if (line) {
-	  OutputString(line, maxlen, f->indent, &Hold);
+	if (format_field(fld,f,&linebuffer,repeat)) {
+	  OutputString(&linebuffer[0], maxlen, f->indent, &Hold);
 	  StringBuffer->Cat(Hold);
 	}
       }
       // more of the same tag set?
-      fld = GetField((MARC_REC *)nullptr,fld->next,fieldbuffer,f->tags);
+      fld = GetField((MARC_REC *)nullptr,fld->next,fieldbuffer.data(),f->tags);
       if (fld) 
 	repeat = TRUE;
     }
@@ -426,61 +425,50 @@ MARC::Print(STRING* StringBuffer)
 /* format_field - given a marc field struct and a format item, build   */
 /*                a line in a buffer according to the format.          */
 /***********************************************************************/
-char *
-format_field(MARC_FIELD *mf, const DISP_FORMAT *format, CHR *buff, INT repeat)
+// BUGFIX #4: into a string of any length, not one of 10000 characters.
+GDT_BOOLEAN
+format_field(MARC_FIELD *mf, const DISP_FORMAT *format, std::string *buff,
+	INT repeat)
 {
-  MARC_SUBFIELD *subf;
-  char *linend;
-  const char *c;
-  INT pos, count, ok=0;
-	
-  linend = buff;
-  *linend = '\0';
-  pos = 0;
+  static const char Ends[] = { SUBFDELIM, FIELDTERM, RECTERM, '\0' };
+  std::string Line;
+  GDT_BOOLEAN ok = GDT_FALSE;
 
-  if (repeat && (format->repeatlabel == FALSE)) ;  // skip it
-  else { // add the label
-    for(c = format->label; *c ; *linend++ = *c++) 
-      pos++;
-  }
+  if (!repeat || format->repeatlabel)
+    Line = format->label;
+  if (Line.length() < (size_t)format->indent)
+    Line.resize(format->indent, ' ');
+  Line += format->beginpunct;
 
-  // indentation
-  for (; pos < format->indent; pos++) 
-    *linend++ = ' ';
-  // initial 'punctuation'
-  for(c = format->beginpunct; *c ; *linend++ = *c++);
-  // subfields
-  for (subf = mf->subfield; subf; subf = subf->next) {
+  for (MARC_SUBFIELD *subf = mf->subfield; subf; subf = subf->next) {
     if ((*format->subfields == '\0') || 
 	(strchr(format->subfields, subf->code))) {	
-      // this one should be copied
-      for(c = format->beginpunct; *c ; *linend++ = *c++);
-      count = subfcopy(linend,subf->data,1) - 1;
-      linend += count;
-      for(c = format->subfsep; *c ; *linend++ = *c++);
-      ok = TRUE;
+      Line += format->beginpunct;
+      std::vector<char> Part(strcspn(subf->data, Ends) + 1);
+      subfcopy(Part.data(), subf->data, 1);
+      Line += Part.data();
+      Line += format->subfsep;
+      ok = GDT_TRUE;
     }
   }
-	
-  if (ok) {
-    // backtrack over the last subfield separator
-    linend -= strlen(format->subfsep);
-    // add end of field punctuation
-    if (*format->endpunct) {
-      // kill the existing punctuation and trailing blanks
-      if (ispunct(*(linend-1)) && ispunct(*format->endpunct) &&
-	  *(linend-1) != ')' && *(linend-1) != ']')
-	linend--;
-      while(*(linend-1) == ' ') 
-	linend--;
-      for(c = format->endpunct; *c ; *linend++ = *c++) 
-	pos++;
-    }
-    *linend = '\0'; // Null terminate the line
-    return(buff);	
+  if (!ok)
+    return GDT_FALSE;
+
+  // backtrack over the last subfield separator
+  Line.erase(Line.length() - strlen(format->subfsep));
+  // add end of field punctuation
+  if (*format->endpunct) {
+    // kill the existing punctuation and trailing blanks
+    if (!Line.empty() && ispunct((unsigned char)Line.back()) &&
+	ispunct((unsigned char)*format->endpunct) &&
+	Line.back() != ')' && Line.back() != ']')
+      Line.pop_back();
+    while (!Line.empty() && Line.back() == ' ')
+      Line.pop_back();
+    Line += format->endpunct;
   }
-  else 
-    return(nullptr); // no subfields copied
+  *buff = Line;
+  return GDT_TRUE;
 }
 
 
