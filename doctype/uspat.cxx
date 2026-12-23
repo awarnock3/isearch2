@@ -796,6 +796,9 @@ USPAT::pato_Code(PCHR S, INT Code, INT Size, INT Flag) const
     break;
   case 4:
     strncpy(S, ", now defensive publication no. ", Size-1);
+    // BUGFIX #7 (docs/BUG_CATALOG.md#doctypeuspatcxx): this went on to
+    // "reissue of: ".
+    break;
   case 50:
     strncpy(S, "reissue of: ", Size-1);
     break;

@@ -7894,6 +7894,10 @@ header comment as well.
    ";" and ".", and there was none. Found with damaged files: a patent that is
    cut off after its inventors is enough. `BUGFIX #6` in source; test in
    `tests/doctype/test_uspat.cxx`.
+7. **An application that became a defensive publication was shown as a
+   "reissue of:"** -- `pato_Code()` had no `break` after code 4. Seen when
+   reading the code. `BUGFIX #7` in source; test in
+   `tests/doctype/test_uspat.cxx`.
 
 ## src/Debug.h
 
