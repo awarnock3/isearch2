@@ -22,6 +22,9 @@ replacement for the C++ programs.
   `../src/language.hxx` when the program is compiled.
 - With `fts5`: words with or without their accents, `-diacritics`, and
   documents in Windows-1252.
+- Other forms of a word (`Iindex -stem`). The rules are those of the C++:
+  `build.rs` compiles `../src/stem.cxx`, `../src/stemfts.cxx` and the Snowball
+  stemmers into the program.
 - Scoring, with BM25 for `fts5`, and the 0–100 scaled score.
 - Output: Isearch's normal, `-t` and `-json` formats, `-startdoc`,
   `-enddoc`, `-byterange`.
@@ -49,7 +52,7 @@ means the same thing to both programs:
   version in `vendor/sqlite`, now 3.55.0 in both: 3.46.0 counted too few words
   in some searches with `near`, which changed the order of the results.
 
-It matches the C++ of the branch `feature/fts5-engine` (December 2026). An
+It matches the C++ of the branch `feature/stemming` (December 2026). An
 older `Isearch` gives other results for some queries; `CHANGES` and
 `docs/BUG_CATALOG.md` say which. `NEAR` and `fts5` need that version anyway.
 
@@ -59,7 +62,8 @@ older `Isearch` gives other results for some queries; `CHANGES` and
     cargo build --release
 
 The binary is `target/release/isearch-rs`. SQLite is compiled in
-(`rusqlite` with the `bundled` feature), so nothing else is needed.
+(`rusqlite` with the `bundled` feature). Besides Rust you need a C and a C++
+compiler, for SQLite and the stemmers.
 
 ## Use
 

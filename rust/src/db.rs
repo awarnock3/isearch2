@@ -19,6 +19,8 @@ use crate::Error;
 /// The index format this port reads: 64-bit offsets (see IsearchMagicNumber
 /// in src/defs.hxx).
 pub const MAGIC_NUMBER: i64 = 8;
+/// StemRules in idb.cxx: the version of the rules for `Iindex -stem`.
+const STEM_RULES: &str = "1";
 
 /// One row of the document table (MDTREC), without its strings.
 #[derive(Debug, Clone, Copy)]
@@ -241,7 +243,17 @@ impl Database {
         let setting = |name| registry_value(&dbi, &["DbInfo", name]).unwrap_or_default();
         let fts = match setting("Engine").to_ascii_lowercase().as_str() {
             "" | "isearch" => None,
-            "fts5" => Some(FtsIndex::open(&with(".fts"), setting("Diacritics").trim() == "1")?),
+            "fts5" => {
+                let stemming = setting("Stemming");
+                if !matches!(stemming.trim(), "" | STEM_RULES) {
+                    return Err(Error::new(format!(
+                        "The database {} was made with other rules for -stem than this version of Isearch has.\n\
+                         Index the documents again.",
+                        with("").display()
+                    )));
+                }
+                Some(FtsIndex::open(&with(".fts"), setting("Diacritics").trim() == "1", !stemming.trim().is_empty())?)
+            }
             other => return Err(Error::new(format!("The database needs the search engine {other}."))),
         };
         let languages = setting("Language");

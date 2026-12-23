@@ -64,6 +64,7 @@ dependencies = [
 name = "isearch-rs"
 version = "0.1.0"
 dependencies = [
+ "cc",
  "memmap2",
  "rusqlite",
 ]

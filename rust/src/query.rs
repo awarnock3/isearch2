@@ -11,6 +11,8 @@ pub struct Term {
     /// Empty when no field was given.
     pub field: Option<Vec<u8>>,
     pub right_truncation: bool,
+    /// In quotes: other forms of the word will not do.
+    pub exact: bool,
     /// The `:N` suffix (atoi of N), if given.
     pub weight: Option<i32>,
     /// `a near/5 b`, once group_near() has made one term of it. `term` is
@@ -18,7 +20,25 @@ pub struct Term {
     pub near: Option<Near>,
 }
 
-/// Words and phrases, each with its `*`, at most `distance` words apart.
+/// Before a word whose other forms will do too, if the database has stems:
+/// FormsMark in ftsindex.cxx.
+pub const FORMS_MARK: u8 = 3;
+
+impl Term {
+    /// The text to search for: with its `*`, or with FORMS_MARK if `stemming`.
+    /// FTSINDEX::MarkForms.
+    pub fn text(&self, stemming: bool) -> Vec<u8> {
+        let mut text = self.term.clone();
+        if self.right_truncation {
+            text.push(b'*');
+        } else if stemming && !self.exact && !text.is_empty() {
+            text.insert(0, FORMS_MARK);
+        }
+        text
+    }
+}
+
+/// Words and phrases, as Term::text() gives them, at most `distance` words apart.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Near {
     pub distance: i32,
@@ -183,18 +203,19 @@ fn parse_term(tok: &[u8]) -> Term {
     // Not the colon in a phrase: "a:5"
     let weight = if s.last() == Some(&b'"') { None } else { split_weight(&mut s) };
     let mut field = None;
-    if !strip_quotes(&mut s) {
+    let mut exact = strip_quotes(&mut s);
+    if !exact {
         if let Some(p) = s.iter().position(|&c| c == b'/') {
             field = Some(s[..p].to_ascii_uppercase());
             s.drain(..=p);
         }
-        strip_quotes(&mut s);
+        exact = strip_quotes(&mut s);
     }
     let right_truncation = s.last() == Some(&b'*');
     if right_truncation {
         s.pop();
     }
-    Term { term: s, field, right_truncation, weight, near: None }
+    Term { term: s, field, right_truncation, exact, weight, near: None }
 }
 
 pub fn atoi(s: &[u8]) -> i32 {
@@ -374,7 +395,7 @@ pub fn check(ops: &[Op]) -> Result<(), Error> {
 
 /// FTSINDEX::PrepareQuery: joins `a near b` and `a near b near c` into one
 /// term each.
-pub fn group_near(ops: Vec<Op>) -> Result<Vec<Op>, Error> {
+pub fn group_near(ops: Vec<Op>, stemming: bool) -> Result<Vec<Op>, Error> {
     let mut done: Vec<Op> = Vec::new();
     for op in ops {
         let Op::Op(Operator::Near(mut distance)) = op else {
@@ -399,13 +420,7 @@ pub fn group_near(ops: Vec<Op>) -> Result<Vec<Op>, Error> {
                     distance = distance.max(n.distance);
                     parts.extend_from_slice(&n.parts);
                 }
-                None => {
-                    let mut part = side.term.clone();
-                    if side.right_truncation {
-                        part.push(b'*');
-                    }
-                    parts.push(part);
-                }
+                None => parts.push(side.text(stemming)),
             }
         }
         // The first term becomes the group. "title/patent near office" looks
@@ -435,6 +450,17 @@ mod tests {
 
     fn toks(s: &str) -> Vec<String> {
         tokenize(s.as_bytes()).into_iter().map(|t| String::from_utf8(t).unwrap()).collect()
+    }
+
+    #[test]
+    fn other_forms() {
+        let text = |query: &str| parse_term(query.as_bytes()).text(true);
+        assert_eq!(text("lois"), b"\x03lois");
+        assert_eq!(text("ti/lois:5"), b"\x03lois");
+        assert_eq!(text("\"lois\""), b"lois");
+        assert_eq!(text("ti/\"lois\""), b"lois");
+        assert_eq!(text("loi*"), b"loi*");
+        assert_eq!(parse_term(b"lois").text(false), b"lois");
     }
 
     #[test]
@@ -558,15 +584,15 @@ mod tests {
         for bad in ["near/", "near/x", "nearby", "near/-1", "near/99999999", "nea"] {
             assert_eq!(near_distance(bad.as_bytes()), None, "{bad}");
         }
-        let ops = group_near(parse_rpn(b"a* ti/b near/3 c near/5 d or")).unwrap();
+        let ops = group_near(parse_rpn(b"a* ti/b near/3 c near/5 d or"), false).unwrap();
         assert_eq!(ops.len(), 3);
         let Op::Term(t) = &ops[0] else { panic!() };
         assert_eq!(t.field.as_deref(), Some(&b"TI"[..]));
         let near = t.near.as_ref().unwrap();
         assert_eq!(near.distance, 5);
         assert_eq!(near.parts, [&b"a*"[..], b"b", b"c"]);
-        assert!(group_near(parse_rpn(b"ti/a ab/b near")).is_err());
-        assert!(group_near(parse_rpn(b"a b or c near")).is_err());
+        assert!(group_near(parse_rpn(b"ti/a ab/b near"), false).is_err());
+        assert!(group_near(parse_rpn(b"a b or c near"), false).is_err());
     }
 
     #[test]

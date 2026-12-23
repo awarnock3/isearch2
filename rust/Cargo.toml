@@ -9,6 +9,9 @@ publish = false
 memmap2 = "0.9"
 rusqlite = { version = "0.44", features = ["bundled"] }
 
+[build-dependencies]
+cc = "1"
+
 [profile.release]
 opt-level = 3
 lto = true

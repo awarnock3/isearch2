@@ -14,6 +14,7 @@ use std::path::Path;
 
 use crate::db::Database;
 use crate::irset::{IResult, IrSet};
+use crate::query::FORMS_MARK;
 use crate::text::{make_utf8, split_letters};
 use crate::Error;
 
@@ -40,6 +41,13 @@ pub struct FtsIndex {
     /// From Box::into_raw. SQLite writes to it during a search.
     row: RowPointer,
     diacritics: bool,
+    /// Made with `Iindex -stem`.
+    pub stemming: bool,
+}
+
+extern "C" {
+    /// src/stemfts.cxx: the tokenizer of tables with stems.
+    fn AddStemTokenizer(api: *mut ffi::fts5_api) -> c_int;
 }
 
 struct RowPointer(*mut Row);
@@ -126,7 +134,12 @@ fn register(sqlite: &Connection, row: *mut Row) -> Result<(), Error> {
         }
         ffi::sqlite3_finalize(stmt);
         match api.as_ref().and_then(|a| a.xCreateFunction) {
-            Some(create) => create(api, c"isearch_row".as_ptr(), row as *mut c_void, Some(row_function), None),
+            Some(create) => match AddStemTokenizer(api) {
+                ffi::SQLITE_OK => {
+                    create(api, c"isearch_row".as_ptr(), row as *mut c_void, Some(row_function), None)
+                }
+                code => code,
+            },
             None => ffi::SQLITE_ERROR,
         }
     };
@@ -139,7 +152,13 @@ fn quoted(text: &str) -> String {
         Some(t) => (t, "\" *"),
         None => (text, "\""),
     };
-    format!("\"{}{end}", text.replace('"', " ").replace('\0', ""))
+    // The tokenizer looks for a "=" at the start. One in the query is no sign.
+    let (mark, text) = match (text.strip_prefix(FORMS_MARK as char), text.strip_prefix('=')) {
+        (Some(word), _) => ("=", word),
+        (_, Some(word)) => (" ", word),
+        _ => ("", text),
+    };
+    format!("\"{mark}{}{end}", text.replace('"', " ").replace('\0', ""))
 }
 
 /// The pairs of numbers in the table `extent`, as (first word, count).
@@ -165,7 +184,7 @@ fn read_extents(blob: &[u8], out: &mut Vec<(i32, i32)>) {
 }
 
 impl FtsIndex {
-    pub fn open(file: &Path, diacritics: bool) -> Result<FtsIndex, Error> {
+    pub fn open(file: &Path, diacritics: bool, stemming: bool) -> Result<FtsIndex, Error> {
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
         let sqlite = Connection::open_with_flags(file, flags)
             .map_err(|e| Error::new(format!("FTS5 index: {}: {e}", file.display())))?;
@@ -178,7 +197,7 @@ impl FtsIndex {
         }
         let row = RowPointer(Box::into_raw(Box::default()));
         register(&sqlite, row.0)?;
-        Ok(FtsIndex { sqlite, row, diacritics })
+        Ok(FtsIndex { sqlite, row, diacritics, stemming })
     }
 
     /// One word or phrase, or several that are at most `near` words apart.

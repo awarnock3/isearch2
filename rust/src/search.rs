@@ -367,10 +367,7 @@ impl<'a> Searcher<'a> {
 
     /// One term of a query: INDEX::Search's operand branch for text fields.
     fn operand(&self, t: &Term) -> Result<IrSet, Error> {
-        let mut term = t.term.clone();
-        if t.right_truncation {
-            term.push(b'*');
-        }
+        let term = t.text(self.db.fts.as_ref().is_some_and(|fts| fts.stemming));
         let field = t.field.as_deref().filter(|f| !f.is_empty());
         if let Some(f) = field {
             let name = String::from_utf8_lossy(f);
@@ -424,8 +421,8 @@ impl<'a> Searcher<'a> {
     /// INDEX::PrepareQuery and FTSINDEX::PrepareQuery: refuses a NEAR that the
     /// database cannot answer, and makes one term of each `a near b`.
     pub fn prepare(&self, ops: Vec<Op>) -> Result<Vec<Op>, Error> {
-        if self.db.fts.is_some() {
-            return query::group_near(ops);
+        if let Some(fts) = &self.db.fts {
+            return query::group_near(ops, fts.stemming);
         }
         if ops.iter().any(|op| matches!(op, Op::Op(Operator::Near(_)))) {
             return Err(Error::new(
