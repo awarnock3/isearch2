@@ -1,5 +1,6 @@
 var hierarchy =
 [
+    [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
     [ "_table", "struct__table.html", null ],
     [ "ApiConfig", "structApiConfig.html", null ],

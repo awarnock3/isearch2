@@ -144,7 +144,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memitem:a381abc18c7859b9f1d517bcd758274ab" id="r_a381abc18c7859b9f1d517bcd758274ab"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a381abc18c7859b9f1d517bcd758274ab">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name)</td></tr>
+<tr class="memitem:aee4ff4ace4b034d5f8fcf36b6b5144a0" id="r_aee4ff4ace4b034d5f8fcf36b6b5144a0"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee4ff4ace4b034d5f8fcf36b6b5144a0">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE)</td></tr>
+<tr class="memitem:a9c351091eb7d2431d89b0cb37c50474f" id="r_a9c351091eb7d2431d89b0cb37c50474f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9c351091eb7d2431d89b0cb37c50474f">GetDiacritics</a> () const</td></tr>
+<tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
+<tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ac3a361346c4f0fb97d7d3ea3a8015131" id="r_ac3a361346c4f0fb97d7d3ea3a8015131"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ac3a361346c4f0fb97d7d3ea3a8015131">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a7ace0a525415f845f79a26eafdfda279" id="r_a7ace0a525415f845f79a26eafdfda279"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7ace0a525415f845f79a26eafdfda279">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const</td></tr>
@@ -845,6 +848,23 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a9c351091eb7d2431d89b0cb37c50474f" name="a9c351091eb7d2431d89b0cb37c50474f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c351091eb7d2431d89b0cb37c50474f">&#9670;&#160;</a></span>GetDiacritics()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::GetDiacritics </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a97ce09a24603e73f226501502ed2dc82" name="a97ce09a24603e73f226501502ed2dc82"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a97ce09a24603e73f226501502ed2dc82">&#9670;&#160;</a></span>GetDocTypeOptions()</h2>
 
@@ -1211,6 +1231,23 @@ Friends</h2></td></tr>
 <span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adbeed664bf4c8d3452d92501a441ff9c" name="adbeed664bf4c8d3452d92501a441ff9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbeed664bf4c8d3452d92501a441ff9c">&#9670;&#160;</a></span>GetLanguage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::GetLanguage </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>StringBuffer</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>
@@ -1960,8 +1997,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a381abc18c7859b9f1d517bcd758274ab" name="a381abc18c7859b9f1d517bcd758274ab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a381abc18c7859b9f1d517bcd758274ab">&#9670;&#160;</a></span>SetEngine()</h2>
+<a id="aee4ff4ace4b034d5f8fcf36b6b5144a0" name="aee4ff4ace4b034d5f8fcf36b6b5144a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee4ff4ace4b034d5f8fcf36b6b5144a0">&#9670;&#160;</a></span>SetEngine()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1969,8 +2006,12 @@ Friends</h2></td></tr>
         <tr>
           <td class="memname">GDT_BOOLEAN IDB::SetEngine </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Name</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Diacritics</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -2004,6 +2045,23 @@ Friends</h2></td></tr>
           <td class="memname">void IDB::SetIndexingMemory </td>
           <td>(</td>
           <td class="paramtype">const UINT4</td>          <td class="paramname"><span class="paramname"><em>MemorySize</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae40a60e80879941b1e2a44fce81b7e62" name="ae40a60e80879941b1e2a44fce81b7e62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae40a60e80879941b1e2a44fce81b7e62">&#9670;&#160;</a></span>SetLanguage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::SetLanguage </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

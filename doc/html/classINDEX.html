@@ -164,11 +164,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abdc91023aa470652b9a1d132b2cb6359" id="r_abdc91023aa470652b9a1d132b2cb6359"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#abdc91023aa470652b9a1d132b2cb6359">AddText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const CHR *Text, const INT Length, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Words, const INT WordCount, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset)</td></tr>
 <tr class="memitem:a9a3326c16859b1c7535cf6ba7cc3e2f8" id="r_a9a3326c16859b1c7535cf6ba7cc3e2f8"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9a3326c16859b1c7535cf6ba7cc3e2f8">KeepsPositions</a> () const</td></tr>
 <tr class="memitem:ab9d97c735c6c6378be2941190a326c6a" id="r_ab9d97c735c6c6378be2941190a326c6a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ab9d97c735c6c6378be2941190a326c6a">RemoveRecords</a> (const std::vector&lt; <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> &gt; &amp;Starts)</td></tr>
+<tr class="memitem:afa38edfb54d60db6b32f7bb265dabaff" id="r_afa38edfb54d60db6b32f7bb265dabaff"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afa38edfb54d60db6b32f7bb265dabaff">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:a3e735b0c6281c31926131feda7543b16" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
 <tr class="memitem:a1f7d89c5fc9b3ef6ceb3065465106049" id="r_a1f7d89c5fc9b3ef6ceb3065465106049"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a1f7d89c5fc9b3ef6ceb3065465106049">GetDocTypePtr</a> ()</td></tr>
 <tr class="memitem:aced6fafa8d8ef9ecbe520a2dce101dc4" id="r_aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#aced6fafa8d8ef9ecbe520a2dce101dc4">~INDEX</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -642,6 +647,31 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="abc55b6f317d1fb7259a4d1f8c2e3e34d" name="abc55b6f317d1fb7259a4d1f8c2e3e34d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">&#9670;&#160;</a></span>IsLanguage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN INDEX::IsLanguage </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af3734fbc9e383747e224dc97eb23b8b1" name="af3734fbc9e383747e224dc97eb23b8b1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af3734fbc9e383747e224dc97eb23b8b1">&#9670;&#160;</a></span>IsStopWord()</h2>
 
@@ -1000,6 +1030,23 @@ Friends</h2></td></tr>
 <span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afa38edfb54d60db6b32f7bb265dabaff" name="afa38edfb54d60db6b32f7bb265dabaff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa38edfb54d60db6b32f7bb265dabaff">&#9670;&#160;</a></span>SetLanguage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN INDEX::SetLanguage </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>

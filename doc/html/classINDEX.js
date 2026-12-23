@@ -29,6 +29,7 @@ var classINDEX =
     [ "ScoreTerm", "classINDEX.html#af26a76093ccdc7244c77409ccbb904a5", null ],
     [ "Search", "classINDEX.html#a4c9ac0e2205f0691141cee25b29b9aee", null ],
     [ "SetDocTypePtr", "classINDEX.html#a3e735b0c6281c31926131feda7543b16", null ],
+    [ "SetLanguage", "classINDEX.html#afa38edfb54d60db6b32f7bb265dabaff", null ],
     [ "SetMergeStatus", "classINDEX.html#a492d739693bd5d948a9170c4c493094d", null ],
     [ "SingleDateSearch", "classINDEX.html#ad3e670e55bb96278dc4f07693f02b5d6", null ],
     [ "SingleDateSearchAfter", "classINDEX.html#a246b8efcc858120ee06323a3b8302d98", null ],

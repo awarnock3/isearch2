@@ -1,5 +1,6 @@
 var annotated_dup =
 [
+    [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", "struct_0fstruct_0e_8LanguageWords" ],
     [ "_gcell", "struct__gcell.html", "struct__gcell" ],
     [ "_table", "struct__table.html", "struct__table" ],
     [ "ApiConfig", "structApiConfig.html", "structApiConfig" ],

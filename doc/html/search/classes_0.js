@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['_5fgcell_0',['_gcell',['../struct__gcell.html',1,'']]],
-  ['_5ftable_1',['_table',['../struct__table.html',1,'']]]
+  ['_5bstruct_5d_2elanguagewords_0',['[struct].LanguageWords',['../struct_0fstruct_0e_8LanguageWords.html',1,'']]]
 ];

@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFTSINDEX.
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:acc6fc2cc168cf2222fe175101bd448c4" id="r_acc6fc2cc168cf2222fe175101bd448c4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acc6fc2cc168cf2222fe175101bd448c4">FTSINDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName)</td></tr>
+<tr class="memitem:a3abdb05b74d5189c761d93e9d7759fcf" id="r_a3abdb05b74d5189c761d93e9d7759fcf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3abdb05b74d5189c761d93e9d7759fcf">FTSINDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const GDT_BOOLEAN KeepDiacritics)</td></tr>
 <tr class="memitem:a2ea20e655e2701e562577e26015bcb03" id="r_a2ea20e655e2701e562577e26015bcb03"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2ea20e655e2701e562577e26015bcb03">~FTSINDEX</a> () override</td></tr>
 <tr class="memitem:ac659a242c48077e7634ebe4d389fbcff" id="r_ac659a242c48077e7634ebe4d389fbcff"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac659a242c48077e7634ebe4d389fbcff">TermSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation) override</td></tr>
 <tr class="memitem:ad0f47269dd6d66bff1d52203c2a323c3" id="r_ad0f47269dd6d66bff1d52203c2a323c3"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad0f47269dd6d66bff1d52203c2a323c3">PrepareQuery</a> (<a class="el" href="classOPSTACK.html">OPSTACK</a> *Stack, <a class="el" href="classSTRING.html">STRING</a> *Error) const override</td></tr>
@@ -167,6 +167,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7b404db77ff82f467a2f4d41fc4bc0c9 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds records whose geographic bounding box overlaps the query rectangle [WestBC,EastBC] x [SouthBC,NorthBC].  <br /></td></tr>
 <tr class="memitem:a492d739693bd5d948a9170c4c493094d pub_methods_classINDEX" id="r_a492d739693bd5d948a9170c4c493094d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a492d739693bd5d948a9170c4c493094d">SetMergeStatus</a> (GDT_BOOLEAN a)</td></tr>
 <tr class="memitem:a70a13fe08f0cf0c6ddc87f12423e784b pub_methods_classINDEX" id="r_a70a13fe08f0cf0c6ddc87f12423e784b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a70a13fe08f0cf0c6ddc87f12423e784b">WriteCentroid</a> (FILE *fp)</td></tr>
+<tr class="memitem:afa38edfb54d60db6b32f7bb265dabaff pub_methods_classINDEX" id="r_afa38edfb54d60db6b32f7bb265dabaff"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#afa38edfb54d60db6b32f7bb265dabaff">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1 pub_methods_classINDEX" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04 pub_methods_classINDEX" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:a3e735b0c6281c31926131feda7543b16 pub_methods_classINDEX" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
@@ -175,13 +176,15 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_static_methods_classINDEX"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
+<tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d pub_static_methods_classINDEX" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="inherit_header pro_attribs_classINDEX"><td colspan="2">Protected Attributes inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
 <tr class="memitem:ab73e4548a9fc77dcb49660f682b0f69d pro_attribs_classINDEX" id="r_ab73e4548a9fc77dcb49660f682b0f69d"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ab73e4548a9fc77dcb49660f682b0f69d">IndexFileName</a></td></tr>
 <tr class="memitem:a17f90c8d6ab1a4efee1df04266ba9093 pro_attribs_classINDEX" id="r_a17f90c8d6ab1a4efee1df04266ba9093"><td class="memItemLeft"><a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a17f90c8d6ab1a4efee1df04266ba9093">Parent</a></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="acc6fc2cc168cf2222fe175101bd448c4" name="acc6fc2cc168cf2222fe175101bd448c4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acc6fc2cc168cf2222fe175101bd448c4">&#9670;&#160;</a></span>FTSINDEX()</h2>
+<a id="a3abdb05b74d5189c761d93e9d7759fcf" name="a3abdb05b74d5189c761d93e9d7759fcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3abdb05b74d5189c761d93e9d7759fcf">&#9670;&#160;</a></span>FTSINDEX()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -194,7 +197,12 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>NewFileName</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>NewFileName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>KeepDiacritics</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -1,6 +1,6 @@
 var classFTSINDEX =
 [
-    [ "FTSINDEX", "classFTSINDEX.html#acc6fc2cc168cf2222fe175101bd448c4", null ],
+    [ "FTSINDEX", "classFTSINDEX.html#a3abdb05b74d5189c761d93e9d7759fcf", null ],
     [ "~FTSINDEX", "classFTSINDEX.html#a2ea20e655e2701e562577e26015bcb03", null ],
     [ "AddText", "classFTSINDEX.html#a657c2fe4ad9b174bdfdc3116428181eb", null ],
     [ "DumpIndex", "classFTSINDEX.html#a72051a56de049a6a20c46e00bc33c346", null ],
