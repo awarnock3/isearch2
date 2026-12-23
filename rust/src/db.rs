@@ -224,6 +224,9 @@ impl Database {
             }
         }
 
+        // One transaction for all that follows. Otherwise SQLite locks the file
+        // and looks for changes again for each record.
+        sqlite.execute_batch("BEGIN")?;
         let total: i64 = sqlite.query_row("SELECT count(*) FROM docs", [], |r| r.get(0))?;
 
         let fields = load_dfd(&with(".dfd"));
