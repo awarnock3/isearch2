@@ -8832,10 +8832,20 @@ phrases (numbered on from the four above, which are in the same file):
    query and never reset, so in `"neural network" apple:5` the last term
    was searched for as `apple:5`, not `apple` with weight 5. Fixed by
    setting it for each term. `BUGFIX #6` in source.
+7. **A slash in a quoted phrase was taken for a field** -- `"and/or"` was
+   split at the slash and searched for `or` in a field named `and`.
+   Confirmed with `"read/write memory"` on a file that contains it:
+   Isearch said "Field READ not present in this index". Fixed by looking
+   for a field only in front of the quotes, as in `TITLE/"read/write"`.
+   `BUGFIX #7` in source. Decided by Archie Warnock. A phrase that has only
+   stop words, which `and` and `or` both are, still finds nothing, as they
+   are not in the index. To search in a field, put its name before the
+   quotes: `"TITLE/neural network"` no longer does that.
 
 Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
 empty term, such as `""`: they looked at the character before its start.
-Covered by three new tests in `tests/src/test_squery.cxx`.
+Covered by tests in `tests/src/test_squery.cxx`, and item 7 also by a check
+in `integration_tests.sh`.
 
 ---
 

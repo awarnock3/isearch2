@@ -180,11 +180,13 @@ SQUERY::SetTerm(const STRING& NewTerm) {
     */
 
     // Only grab the first / for a field delimiter
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srcsquerycxx): not in a quoted phrase:
+    // "and/or" was a search for "or" in a field named "and".
     STRINGINDEX ptr;
     STRING TmpTerm;
     TmpTerm = StrTemp;
     ptr = TmpTerm.Search("/");
-    if (ptr > 0) {
+    if (!IsPhrase && ptr > 0) {
       TmpTerm.EraseAfter(ptr-1);
       AttrlistPtr->AttrSetFieldName(TmpTerm);
       //    cerr << "Field is " << TmpTerm << endl;
@@ -291,7 +293,7 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       STRING TmpTerm;
       TmpTerm = StrTemp;
       ptr = TmpTerm.Search("/");
-      if (ptr > 0) {
+      if (!IsPhrase && ptr > 0) {	// BUGFIX #7
 	TmpTerm.EraseAfter(ptr-1);
 	AttrlistPtr->AttrSetFieldName(TmpTerm);
 	//    cerr << "Field is " << TmpTerm << endl;

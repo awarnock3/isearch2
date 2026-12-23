@@ -120,6 +120,29 @@ TEST_CASE("SQUERY removes both quotes from a phrase", "[squery]") {
 	REQUIRE(t[0].weight == (in.find(":5") != std::string::npos ? "5" : ""));
 }
 
+TEST_CASE("SQUERY takes a slash in a quoted phrase as part of the phrase", "[squery]") {
+	const bool rpn = GENERATE(false, true);
+	CAPTURE(rpn);
+	struct { const char *text, *term, *field, *weight; } const cases[] = {
+		{"\"and/or\"", "and/or", "", ""},
+		{"\"read/write memory\"", "read/write memory", "", ""},
+		{"\"read/write memory\":5", "read/write memory", "", "5"},
+		{"TITLE/\"read/write memory\"", "read/write memory", "TITLE", ""},
+		{"TITLE/\"read/write memory\":5", "read/write memory", "TITLE", "5"},
+		{"read/write", "write", "READ", ""},
+	};
+	for (const auto& c : cases) {
+		CAPTURE(c.text);
+		SQUERY q;
+		if (rpn) q.SetRpnTerm(c.text); else q.SetTerm(c.text);
+		std::vector<ParsedTerm> t = Terms(q);
+		REQUIRE(t.size() == 1);
+		REQUIRE(t[0].term == c.term);
+		REQUIRE(t[0].field == c.field);
+		REQUIRE(t[0].weight == c.weight);
+	}
+}
+
 TEST_CASE("SQUERY keeps the weights of terms after a phrase", "[squery]") {
 	SQUERY q;
 	q.SetTerm("\"neural network\" apple:5 pear");
