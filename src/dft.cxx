@@ -8,6 +8,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // ISEARCH2-CLEANUP: processed 2026-08-09
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
+#include <utility>
 #include "defs.hxx"
 #include "string.hxx"
 #include "vlist.hxx"
@@ -31,10 +32,8 @@ DFT::DFT(const DFT& OtherDft) {
 	Init();
 	INT y = OtherDft.GetTotalEntries();
 	INT x;
-	DF df;
 	for (x=1; x<=y; x++) {
-		OtherDft.GetEntry(x, &df);
-		AddEntry(df);
+		AddEntry(OtherDft.EntryRef(x));
 	}
 }
 
@@ -60,12 +59,16 @@ DFT& DFT::operator=(const DFT& OtherDft) {
 	Init();
 	INT y = OtherDft.GetTotalEntries();
 	INT x;
-	DF df;
 	for (x=1; x<=y; x++) {
-		OtherDft.GetEntry(x, &df);
-		AddEntry(df);
+		AddEntry(OtherDft.EntryRef(x));
 	}
 	return *this;
+}
+
+void DFT::Swap(DFT* OtherDft) {
+	std::swap(Table, OtherDft->Table);
+	std::swap(TotalEntries, OtherDft->TotalEntries);
+	std::swap(MaxEntries, OtherDft->MaxEntries);
 }
 
 void DFT::AddEntry(const DF& DfRecord) {

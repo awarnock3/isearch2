@@ -283,6 +283,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerErrorProblem'
 
+components:
   headers:
     XRequestId:
       description: Correlation identifier assigned to this request.
@@ -478,7 +479,6 @@ paths:
       schema:
         type: boolean
         default: false
->>>>>>> api-refactor
     start:
       name: start
       in: query

@@ -135,6 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa755417e5fe07a936acd5f9c67fbf1d2" id="r_aa755417e5fe07a936acd5f9c67fbf1d2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa755417e5fe07a936acd5f9c67fbf1d2">GetDocumentType</a> (<a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
 <tr class="memitem:a0d855183851ccfb273d403b34445a708" id="r_a0d855183851ccfb273d403b34445a708"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0d855183851ccfb273d403b34445a708">SetDft</a> (const <a class="el" href="classDFT.html">DFT</a> &amp;NewDft)</td></tr>
 <tr class="memitem:ad3363abab09513c40f9a7a86da083180" id="r_ad3363abab09513c40f9a7a86da083180"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3363abab09513c40f9a7a86da083180">GetDft</a> (<a class="el" href="dft_8hxx.html#a97db20abf700b7ebb929efe2ac9bdce6">PDFT</a> DftBuffer) const</td></tr>
+<tr class="memitem:a4313d54fcf60fba99cbd7d4a3e605956" id="r_a4313d54fcf60fba99cbd7d4a3e605956"><td class="memItemLeft">const <a class="el" href="classDFT.html">DFT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a4313d54fcf60fba99cbd7d4a3e605956">DftRef</a> () const</td></tr>
+<tr class="memitem:ab84d338068c7a284bd1b8abf2bc599f0" id="r_ab84d338068c7a284bd1b8abf2bc599f0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab84d338068c7a284bd1b8abf2bc599f0">SwapDft</a> (<a class="el" href="classDFT.html">DFT</a> *NewDft)</td></tr>
 <tr class="memitem:a1c8f9fe5cd432204a4ba627bcb1fdfc4" id="r_a1c8f9fe5cd432204a4ba627bcb1fdfc4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1c8f9fe5cd432204a4ba627bcb1fdfc4">Write</a> (PFILE fp) const</td></tr>
 <tr class="memitem:ae54b19f058e5687f0ed71b0de6d7ef2b" id="r_ae54b19f058e5687f0ed71b0de6d7ef2b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae54b19f058e5687f0ed71b0de6d7ef2b">Read</a> (PFILE fp)</td></tr>
 <tr class="memitem:aace15208b6963326ce536a961f089151" id="r_aace15208b6963326ce536a961f089151"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aace15208b6963326ce536a961f089151">~RECORD</a> ()</td></tr>
@@ -196,6 +198,31 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a4313d54fcf60fba99cbd7d4a3e605956" name="a4313d54fcf60fba99cbd7d4a3e605956"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4313d54fcf60fba99cbd7d4a3e605956">&#9670;&#160;</a></span>DftRef()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classDFT.html">DFT</a> &amp; RECORD::DftRef </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ad3363abab09513c40f9a7a86da083180" name="ad3363abab09513c40f9a7a86da083180"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad3363abab09513c40f9a7a86da083180">&#9670;&#160;</a></span>GetDft()</h2>
 
@@ -481,6 +508,31 @@ Public Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab84d338068c7a284bd1b8abf2bc599f0" name="ab84d338068c7a284bd1b8abf2bc599f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab84d338068c7a284bd1b8abf2bc599f0">&#9670;&#160;</a></span>SwapDft()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RECORD::SwapDft </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classDFT.html">DFT</a> *</td>          <td class="paramname"><span class="paramname"><em>NewDft</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

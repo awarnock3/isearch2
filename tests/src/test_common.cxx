@@ -245,3 +245,16 @@ TEST_CASE("rename() actually renames a file instead of recursing forever", "[com
 	REQUIRE(IsFile(From) == GDT_FALSE);
 	remove(To);
 }
+
+TEST_CASE("CharTable: letters, digits and underscore, and the text cleaned for indexing", "[common]") {
+	const CHARTABLE& Chars = CharTable();
+	for (int c = 0; c < 256; c++) {
+		CAPTURE(c);
+		REQUIRE((IsAlnum((CHR)c) != 0) == (Chars.Alnum[c] != 0));
+		if (c < 128) {
+			const bool Word = isalnum(c) || c == '_';
+			REQUIRE((Chars.Alnum[c] != 0) == Word);
+			REQUIRE(Chars.Clean[c] == (Word ? tolower(c) : ' '));
+		}
+	}
+}

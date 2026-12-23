@@ -236,6 +236,7 @@ private:
     INT         DebugMode, DebugSkip;
     FPT         MainFpt;
     INT         TotalRecordsQueued;
+    PFILE       QueueFp;	// second indexing queue, while it is written
     REGISTRY   *MainRegistry;
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;

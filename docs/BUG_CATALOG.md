@@ -962,6 +962,18 @@ bug (see `src/fct.cxx` above) — no demonstrated failure, left as-is
 per this project's "don't claim a bug without a reproduced failure"
 standard.
 
+7. **`Fill()` takes the database number from the wrong result** -- for a
+   search in several databases at once (a `.vdb` file), each result carries
+   the number of its database. `Fill()` read that number back from entry
+   `x+1` of the output list, where `x` counts from the first match of the
+   search. The output list starts at the first result asked for, so for any
+   page but the first this was the number of another result, or of none.
+   Confirmed with two databases and `-startdoc 2 -enddoc 3 -p title`: one of
+   the documents was looked up in the wrong database and shown by its file
+   name instead of its title. Fixed by taking the number from the match
+   itself. `BUGFIX #7` in source. Covered by a check in
+   `integration_tests.sh`.
+
 ## src/opstack.hxx
 
 1. **Header not self-contained** — same defect as `src/fc.hxx`
@@ -1097,6 +1109,23 @@ search-request path.
    `GetNameByGlobal` are index-time-only), but a one-token fix directly
    in the file being processed. Fixed both occurrences to `%u`. See
    `BUGFIX #2` in source.
+
+3. **A merged index loses matches for some phrases** -- a merge compared
+   the text at two positions only up to the end of the document, while the
+   parts had been sorted by the text that goes on after it. The two orders
+   do not agree, so the last words of nearly every document were put in the
+   wrong place: 7,192 entries with 10,000 patents. A search that meets one
+   stops too early. Confirmed on those patents by comparing an index merged
+   from 11 parts with one made in a single load. Of 1,946 phrases taken from
+   around the misplaced entries, 1,028 found fewer documents in the merged
+   index, for example 5 instead of 6 for `"100, or"`. For the 150 of them
+   that were checked against the text itself, the single load was right. The
+   patents end in a full stop, so there only phrases with punctuation after
+   the first word are affected. Fixed by reading on to the end of the file.
+   `BUGFIX #3` in source. **An index that was merged with `Iindex -merge` or
+   `Iutil -optimize` must be made again to profit from this.** A merged
+   index is now byte for byte the one that a single load gives, which
+   `integration_tests.sh` checks.
 
 Also removed: a genuinely dead `STRING a;` local (declared, never used)
 and two stale commented-out lines in the constructor, plus commented-out
@@ -1570,6 +1599,26 @@ found one more.
    `Insert()` still fails (table overflow). See `BUGFIX #5` in source;
    regression test in `tests/src/test_hash.cxx`. `make tests`/`make
    tests-asan` pass clean (713 test cases, 2379 assertions).
+
+2. **Fields with the same letters share one field file** (most severe
+   finding in this file) -- `HASH` turned a name into a number and compared
+   only the numbers. The number is a sum over the letters, so after the
+   first one their order does not matter: `TRIAL` and `TRAIL` were the same
+   entry. `IDB::DfdtGetFileName()` keeps the names of the field files in
+   such a table, so the second field's data went into the first one's file.
+   Confirmed with one SGML document,
+   `<TRIAL>apple</TRIAL><TRAIL>banana</TRAIL>`: `TRIAL/banana` found it,
+   and `TRAIL/banana` said "Field TRAIL not present in this index". A
+   field's type (`HASH FieldTypes`) could be mixed up in the same way.
+   Fixed by looking names up in full. **A database that has two such fields
+   must be indexed again.** The patent fields have no such pair. `BUGFIX #6`
+   in source. Covered by a unit test and a check in `integration_tests.sh`.
+
+   The same change ends a limit of 255 characters on the value, which here
+   is the path of a field file.
+
+`IndexStr2Num()` had no other use and is gone. `Insert()`, `Find()` and
+`Check()` still work with number keys, as before.
 
 ## src/idbobj.hxx
 
@@ -3325,6 +3374,84 @@ this turn, though all five now had to be added to `TEST_ENGINE_SRCS`
    checks `GetDocTypePtr() == nullptr` right after construction.
    `BUGFIX #3` in source.
 
+6. **`Iindex` gives up on a record larger than the `-m` value, and leaves
+   a database that cannot be opened** -- `AddRecordList()` loads text into
+   a buffer of `-m` megabytes (default 1 then, 32 now). On meeting a single record that
+   did not fit, it printed "One of the document records you are indexing is
+   too large" and exited, wherever in the run that was. Nothing was closed
+   properly, so all the work up to then was lost too. Confirmed by indexing
+   a small file and a 2.8 MB one with the default `-m`: `Iindex` exits with
+   status 1, and `Isearch` then says the database does not exist. Fixed by
+   writing out what is already loaded, enlarging the buffer to fit the
+   record, and carrying on; `Iindex` prints a line when it does this. A
+   record of 2 GB or more is still an error, because positions in the
+   buffer are `INT`s. For the same reason `Iindex` now limits `-m` to 2047:
+   the value in bytes used to overflow, so `-m 4096` came out as 0 and was
+   silently replaced by the minimum. `BUGFIX #8` in source. Covered by two
+   checks in `integration_tests.sh`.
+
+7. **`-merge` destroys a database that has one index part** -- `Iindex
+   -merge` on anything smaller than the `-m` value makes one part, which
+   already has its final name, `.inx`. `MergeIndexFiles()` opened `.inx` for
+   writing, which emptied it, and then looked for a part 1 that was not
+   there. Confirmed with one file of three words: `Iindex` crashes and
+   leaves an empty `.inx`. Merging documents without a single word crashed
+   too. Fixed by leaving a single part alone. `BUGFIX #9` in source.
+
+8. **`Iutil -collapse` merges the wrong parts and loses the last one** --
+   the parts were counted from 0, but their files are numbered from 1.
+   Confirmed with small databases. With two parts, `Iutil` looked for part
+   0 and crashed. With three, it merged parts 1 and 2 instead of 2 and 3,
+   then recorded that there are two parts: part 3 was no longer read, part
+   2 was missing, and the next search crashed. Fixed by counting from 1. If
+   one part is left, it now gets the name that the search expects.
+   `BUGFIX #10` in source.
+
+Both commands now use one function, `MergeParts()`, which replaces the two
+copies of the merge loop that items 2 and 4 are about. It writes a new file
+and deletes the parts only when that file is complete, so a merge that fails
+(a full disk, a source file that is gone) leaves the database as it was.
+Items 7 and 8 are covered by checks in `integration_tests.sh`.
+
+9. **Phrases are not found when a word is among the last ones of a file**
+   (most severe finding in this file) -- the index is a list of word
+   positions, sorted by the 32 characters of text at each position, and a
+   search finds its place in that list by halving. `Iindex` sorted the last
+   words of a file by the text that came after them in memory, which is the
+   next file. A search reads the text from the file, where nothing comes
+   after them. To the search, those entries were in the wrong place, and
+   when it met one it went the wrong way. Confirmed with nine files of one
+   to four words: `"red dog"` finds nothing, though one of the files is
+   `one red dog`. With 60 files of up to 12 words and 1,536 phrases, 362
+   searches gave a wrong number of documents (together with item 10). A
+   single word is not affected, as all its entries are next to each other
+   in either order. Fixed by sorting those words by the text in their own
+   file. `BUGFIX #11` in source. **A database of more than one file must be
+   indexed again to profit from this.**
+
+   Merging had the same fault with every document, not only every file: see
+   entry 3 under [`src/filemap.hxx`](#srcfilemaphxx).
+
+10. **A search compares text left over from another word** -- when fewer
+    than 32 characters were left in the file, `GetIndirectBuffer()` filled
+    only a part of the buffer, but `BufferClean()` turned the `'\0'` after
+    it into a space, and the rest of the buffer, from an earlier step of the
+    search, was compared as well. Confirmed with the test of item 9 after
+    fixing that: 91 of the 1,536 phrases were still wrong, for example
+    `"sky red"`, 0 documents instead of 6. Fixed by clearing the rest of the
+    buffer; none is wrong now. `BUGFIX #12` in source. This needs no new
+    index.
+
+11. **A phrase that begins with a stop word is not found at the start of a
+    document** -- for `"the red"` the search looks up `red` and then checks
+    what is before it. `GetIndirectBuffer()` refused a position equal to the
+    start of the document. Confirmed with random files: 21 of 2,316 searches
+    were wrong, all of this kind. Fixed by allowing the first position, and
+    the last one. `BUGFIX #13` in source. This needs no new index.
+
+Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
+phrases with `grep` and compares, and item 9 also by a unit test.
+
 Also removed (this turn, `index.cxx` only): the file-scope globals
 `FILE *flist[40]; STRING Names[40]; INT fcount=0;` were declared but
 never read or written anywhere in the tree (confirmed by grep, and
@@ -3923,6 +4050,88 @@ alone). Added class-level and per-function doc comments to `IDB`,
 `Initialize()`, the destructor, `Index()`, `KillAll()`, `CleanupDb()`,
 and `MakeDbGilsRec()`.
 
+**Added 2026-12-23**, three bugs that came with the SQLite document table
+(`src/mdtsqlite.cxx`), which stores its data in `<database>.mdb`. Several
+places that knew the names of the old table's files were not told about
+the new one.
+
+2. **Indexing over an existing database kept all its old documents** --
+   `KillAll()`, which `Iindex` uses to start afresh when `-a` is not given,
+   deleted `.mdt`, `.mdk` and `.mdg` but not `.mdb`. The index was new, so
+   searches found the right things, but the document table grew with every
+   rebuild. Confirmed by indexing one file and then a different one under
+   the same name: `Iutil -vi` said 2 documents instead of 1, `Iutil -v`
+   still listed the first file, and it said 4 after two more runs. New
+   documents were also given positions after the old ones, so the numbers
+   in the index grew too. `Iutil -erase` had the same cause and left the
+   `.mdb` file behind. Fixed with `MDT::DeleteFiles()`, which deletes the
+   files of either kind of table (and SQLite's `-wal`, `-shm` and
+   `-journal` files), and is now used by `KillAll()`, `Iindex` and `Iutil`
+   instead of a list in each. `KillAll()` also closes the table before
+   deleting it: closing writes to the table, which is why `Iutil` had to
+   delete it a second time ("for some reason these files are not getting
+   deleted by KillAll()"). It also deletes the parts of an index built in
+   several (`.inx.1`, `.inx.2`, ...), which `Iutil -erase` had always left.
+   `BUGFIX #2` in source. **A database that was
+   rebuilt in place since the SQLite table came in should be rebuilt once
+   more with this fix**; `Iutil -vi` shows whether it holds too many
+   documents.
+3. **`Iindex` indexed its own database files** -- `IsSystemFile()` decides
+   which files to skip when `Iindex` is given `*` or a directory. It did
+   not know `.mdb`, nor, from long before SQLite, `.num` and the numbered
+   index parts (`.inx.1`, `.inx.2`, ...). Confirmed with `Iindex -d T *`
+   run twice in one directory: the second run indexed `T.mdb`, and with
+   `-a` also `T.num`. Fixed by adding all three. `BUGFIX #3` in source.
+4. **A database could not be searched without write permission, and
+   simultaneous searches could fail** -- every program opened the SQLite
+   table for writing, with a write-ahead log, even to search. SQLite then
+   has to write in the database's directory just to read. Confirmed with a
+   read-only directory, which is what a web server usually has: every
+   search stopped with "attempt to write a readonly database". Confirmed
+   also with 8 clients searching at once: 19 of 800 searches stopped with
+   "database is locked". The old table had neither fault. Fixed in
+   `src/mdtsqlite.cxx`: a table is opened read-only, and opened for writing
+   at the first change; it uses SQLite's ordinary journal, so reading
+   writes nothing; and a program waits up to 60 seconds for a lock before
+   it gives up. A lock or read error now stops the program with a message,
+   where some were taken for "document not found". A change to a table that
+   may not be written, such as `Iutil -del`, now says so. Tables made
+   before this fix can be searched as they are, and are converted the next
+   time something is changed in them. After the fix, 800 of 800 searches
+   succeeded, and so did 295 searches made while `Iindex -a` was adding
+   150,000 documents. A table file with nothing in it, which a run that
+   stopped early can leave behind, counts as a table with no documents;
+   opening it for reading does not change it. `BUGFIX #4` in source.
+5. **`Iutil -c` makes documents impossible to find if the index is in
+   several parts** (most severe finding in this file, and as old as the
+   parts) -- `CleanupDb()` removes the deleted documents and moves the
+   positions of all later ones down. It did that in the field files and in
+   `.inx`, but an index in parts has no `.inx`, only `.inx.1`, `.inx.2` and
+   so on, and those were left as they were. The words of every document
+   after a deleted one were then looked for in the wrong place. Confirmed
+   with three small files, each added with `-a`: after deleting the first
+   and running `Iutil -c`, a word of the third found nothing, and a word
+   that both remaining files have found only one of them. With the old
+   default of 1 MB for `-m`, any larger database was in parts. Fixed by
+   going through all the parts. `BUGFIX #5` in source. **A database that
+   this happened to must be indexed again.** Confirmed with 10,000 patents
+   in 11 parts and 1,429 of them deleted: the parts now hold the same
+   positions as a single index cleaned up in the same way. It is also
+   quicker, as it no longer asks the document table twice for every word.
+
+   Not fixed: `CleanupDb()` takes every field file for a list of positions,
+   which is not true of the numeric and date fields that the retired
+   document types had. No document type that is built today makes such a
+   field.
+
+Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
+`MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
+"rebuilding a database", "index parts" and "read-only databases" sections of
+`integration_tests.sh`. That script's own test of `Iutil -del` had never
+deleted anything: it gave the key on standard input, not as an argument, and
+only looked at the exit status. It now looks at the result. See also entry 3 under
+[`src/Iindex.cxx`](#srciindexcxx).
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`
@@ -4103,8 +4312,30 @@ just a crafted key or a rare edge case.
    CGIAPP::GetInput`. Fixed by pointing `query` at a local mutable
    buffer (`CHR EmptyQuery[1] = "";`) instead of a literal. `BUGFIX #3`
    in source.
+4. **POST: the program could hang on the last field** — the fields were
+   read straight from `cin` up to the next `&`. No `&` follows the last
+   field, so that read went on past `CONTENT_LENGTH` until the web server
+   closed the pipe. A server need not do that (RFC 3875, section 4.2), and
+   then the program and the browser waited for each other. Reproduced by
+   sending `a=1&b=hello+world` and holding stdin open for 5 seconds: the
+   program took 5 seconds. This affected the older web forms
+   (`isrch_srch`, `isrch_html`); the JSON API had the same fault in its
+   own code. Fixed by reading exactly `CONTENT_LENGTH` bytes first, with
+   `ReadRequestBody()`, which the JSON API now shares. `BUGFIX #4` in
+   source.
+5. **GET: an encoded `&` or `=` broke the query** — the whole query
+   string was decoded before it was split into fields, so an encoded
+   separator inside a value was taken for a real one. Reproduced with
+   `term=AT%26T`, which searched for `AT`; the same form sent by POST
+   was right. Fixed by splitting first and decoding each part afterwards.
+   `BUGFIX #5` in source.
 
-All three are covered by dedicated regression tests in
+The tests had a related fault. `test_cgi-util.cxx` left `CONTENT_LENGTH`
+set, and Catch2 runs the tests in random order, so a later POST test in
+another file waited for that many bytes from the real stdin. `make tests`
+could therefore hang at a terminal. The test helper now clears the variable.
+
+All five are covered by dedicated regression tests in
 `tests/Isearch-cgi/test_cgi-util.cxx`; `make tests-asan` is what
 actually re-verifies each one, the same as the standalone repros used
 to confirm them before fixing.
@@ -7468,6 +7699,17 @@ that the file's 282 pre-existing `-Wall -Wextra` warnings (almost all
 untouched `pato_*` functions) are unchanged before and after these
 edits, with none falling on the edited lines.
 
+5. **`pato_itemCount()` and `pato_item()` leak their working copy** --
+   both `strdup()` the list they are given so they can trim it.
+   `pato_itemCount()` never freed the copy, whichever way it returned, so
+   each call leaked it; `pato_item()` freed it on success but not when the
+   list was blank or had fewer items than asked for. `Present()` calls
+   both for every record it displays. The amounts are small, and a
+   command-line search exits straight away, so it only adds up in a
+   process that keeps running. Found by LeakSanitizer in `make tests-asan`
+   ("27 byte(s) leaked in 12 allocation(s)"). Fixed by freeing the copy on
+   every exit.
+
 `tests/doctype/test_uspat.cxx` covers: `ParseFields()` not attempting a
 huge allocation on an empty file (`BUGFIX #1`, `REQUIRE_NOTHROW`);
 `GB::BuildDft()` not reading out of bounds for a zero-length record
@@ -7757,6 +7999,14 @@ compiled on this Linux target):
 No test file was written for the reasons in the scope note above; both
 fixes are documented in detail here and at their `BUGFIX #n` comment
 sites in source instead, matching `src/Iget.cxx`'s precedent.
+
+3. **Interactive mode replaced an existing database without asking**
+   (added 2026-12-23) -- when `Iindex` asks for its arguments, it is meant
+   to offer "Replace", "Append" or "Cancel" if the database exists. It
+   looked for `<database>.mdt` only, so it never asked about a database
+   with the SQLite table, which is what new databases have. Confirmed in a
+   terminal session. Fixed by using `MDT::Exists()`, which looks for either
+   kind. `BUGFIX #3` in source.
 
 ## src/Isearch.cxx
 
@@ -8125,6 +8375,19 @@ array — but both live call sites (`src/index.cxx:856` and `:2569`)
 only call it inside a loop already gated by `Empty()==GDT_FALSE` on a
 unit that's already been through `SetLoadLimit()`+`Initialize()`, so
 this isn't reachable today.
+
+4. **A merge of many parts crashes** -- every `MERGEUNIT` kept its part
+   open until the end, and a failed `ffopen()` was not noticed. Confirmed
+   with 82 parts and a limit of 60 open files: `Iindex -merge` crashes. With
+   the usual limit of 1,024 files and the old default of 1 MB for `-m`, that
+   is a collection of 1 GB. Fixed by opening a part only while a block of it
+   is read. `BUGFIX #4` in source.
+
+The class was rewritten for this and for speed (see
+`docs/SEARCH-PERFORMANCE.md`), so the arrays that items 1 to 3 are about,
+and `CacheLoad()`, `Smallest()` and `Flush()`, no longer exist. The merged
+index was byte for byte the same as before (10,000 patents, 82 parts),
+until entry 3 under [`src/filemap.hxx`](#srcfilemaphxx) was fixed.
 
 ## src/thesaurus.hxx
 
@@ -8545,6 +8808,45 @@ pushes each term, `GetTerm()` pops them back off), and a direct
 `SetOpstack`/`GetOpstack` round-trip. `make tests`/`make tests-asan`
 pass clean (739 test cases, 2840 assertions).
 
+**Added 2026-12-23**, two bugs in how `SetTerm()` and `SetRpnTerm()` read
+phrases (numbered on from the four above, which are in the same file):
+
+5. **A quoted phrase missed most places where it is followed by a word** --
+   for a phrase in quotes with no field, `"neural network"`, only the
+   opening quote was removed. Punctuation in a term is searched for as a
+   space, so what was looked up was `neural network` plus a space, and
+   then, as for any term, something other than a letter or digit after
+   that. `neural network, as` was found; `neural network has` was not.
+   With a field, `TITLE/"neural network"`, both quotes were removed and the
+   search was right. Confirmed on 10,000 patents: 187 of them contain
+   "neural network" as a phrase, counted with a separate program, and
+   Isearch found 144; and on a one-line file, where `"neural"` in quotes
+   found nothing and `neural` found it. A phrase with a weight,
+   `"neural network":5`, kept both quotes and found nothing at all, with or
+   without a field, although `TOKENGEN` has a special case to allow it.
+   Fixed by removing both quotes, after moving any weight aside. A phrase
+   can now also end in `*` (`"neural netw*"`). `BUGFIX #5` in source.
+   **This changes search results**: phrase searches find more.
+6. **Weights were ignored after a phrase** -- the variable that says "this
+   term is a phrase, do not look for a weight" was set once for the whole
+   query and never reset, so in `"neural network" apple:5` the last term
+   was searched for as `apple:5`, not `apple` with weight 5. Fixed by
+   setting it for each term. `BUGFIX #6` in source.
+7. **A slash in a quoted phrase was taken for a field** -- `"and/or"` was
+   split at the slash and searched for `or` in a field named `and`.
+   Confirmed with `"read/write memory"` on a file that contains it:
+   Isearch said "Field READ not present in this index". Fixed by looking
+   for a field only in front of the quotes, as in `TITLE/"read/write"`.
+   `BUGFIX #7` in source. Decided by Archie Warnock. A phrase that has only
+   stop words, which `and` and `or` both are, still finds nothing, as they
+   are not in the index. To search in a field, put its name before the
+   quotes: `"TITLE/neural network"` no longer does that.
+
+Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
+empty term, such as `""`: they looked at the character before its start.
+Covered by tests in `tests/src/test_squery.cxx`, and item 7 also by a check
+in `integration_tests.sh`.
+
 ---
 
 This closes out the `/reprocess-blocked` run: all six files that were
@@ -8924,6 +9226,14 @@ via standalone repros reproducing the exact allocation/deallocation
 patterns with the real classes involved. `make tests`/`make tests-asan`
 pass clean (729 test cases, 2823 assertions, unchanged from before this
 turn since no new tests were added).
+
+5. **A search leaves an index part open if the word is not in it** -- the
+   part's file was closed only after a hit. Confirmed with an index of 82
+   parts and a limit of 40 open files: a search for a word that does not
+   occur ends with "Too many open files", and so does a phrase of rare
+   words. With the usual limit of 1,024 files this takes that many parts: a
+   collection of 1 GB, with the old default of 1 MB for `-m`. Fixed by
+   closing it in both cases.
 
 ## src/numsearch.cxx
 
@@ -9809,6 +10119,19 @@ up from 745/2850, the 16-assertion increase being this new file's own
 coverage). `make isearch-cgi` also confirmed to still build clean
 (`api_config.cxx` links into `isrch_api`).
 
+**Added 2026-12-23:**
+
+3. **A database name with `..` in it reached outside `ISEARCH_DB_PATH`** --
+   the name in a request was joined to the path as it was. Confirmed with
+   the real `isrch_api`: `database=../db/PRIVATE` was searched and its
+   records returned. It only opens Isearch databases, and only where there
+   was no allow list for `/search` (`/fetch` had no such check at all, see
+   [`Isearch-cgi/api_fetch.hxx`](#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx)),
+   but an API should not leave the directory it was given. The allow-list
+   check moved here from `isrch_api.cxx` as `ApiConfig::Allows()`, which
+   all three endpoints now use, and it refuses any name with a `..`
+   component. A subdirectory (`sub/db`) still works. `BUGFIX #3` in source.
+
 ## Isearch-cgi/api_response.hxx, Isearch-cgi/api_response.cxx
 
 **Processed together**, same pairing convention as
@@ -10023,6 +10346,21 @@ default-construction test. `make tests`/`make tests-asan`: 817 test
 cases, 3042 assertions, clean (up from 808/3006). `make isearch-cgi`:
 clean.
 
+**Added 2026-12-23:**
+
+4. **POST requests never finished on some web servers** -- the body was
+   read until end of file, ignoring `CONTENT_LENGTH`. The CGI standard
+   (RFC 3875, section 4.2) says a server need not signal the end of the
+   body, and a program must not read past the length it was given. With a
+   server that leaves stdin open, `isrch_api` waited for more until the
+   client gave up. Confirmed by three of the POST checks in
+   `integration_tests.sh` timing out after 10 seconds, and by a request
+   whose stdin was held open for 6 seconds: the answer took 6 seconds.
+   Fixed by reading `CONTENT_LENGTH` bytes when it is set. Without it, the
+   body is still read to end of file, which `Isearch-cgi/test_api.sh`
+   relies on. `api_fetch.cxx` had its own copy of the function; both now
+   use `ReadRequestBody()`, in `cgi-util.cxx`. `BUGFIX #4` in source.
+
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -10120,6 +10458,20 @@ precedent as `tests/Isearch-cgi/test_api_search.cxx`. `make tests`/
 817/3042); confirmed stable across 3 runs under `--order rand` given
 this session's earlier discovery of `CGIAPP`'s `REQUEST_METHOD`
 ordering fragility. `make isearch-cgi`/`make smoke-test`: clean.
+
+**Added 2026-12-23:**
+
+1. **`/databases` did not list new databases** -- it looked for files
+   ending in `.mdt`, but a database now has a SQLite document table,
+   `.mdb`, unless it was made with the old format. Confirmed by the "GET
+   /api/v1/databases" check in `integration_tests.sh`, which got an empty
+   list from a directory with three databases in it. Fixed by accepting
+   either; a database that has both files is listed once. The list is now
+   sorted (it was in whatever order the directory gave) and leaves out
+   databases that are not on `ISEARCH_API_ALLOWLIST`, as
+   `API-User-Guide.md` says ("available for searching"). That guide also
+   showed the old shape of the answer, without `doctype`; corrected.
+   `BUGFIX #1` in source.
 
 ## Isearch-cgi/api_search.hxx, Isearch-cgi/api_search.cxx
 
@@ -10489,3 +10841,111 @@ This was the last `pending` row in `docs/PROCESSING_STATUS.md` after
 this `/sync-upstream` — every file reopened or newly added by the
 2026-08-16 merge has now been reprocessed.
 
+**Added 2026-12-23:**
+
+2. **The POST example in the user guide did not work** --
+   `POST /api/v1/{database}/fetch` answered "Missing required parameter:
+   database" unless the database was repeated in the body, because only
+   GET looked at the path. Confirmed with the guide's own example. Fixed
+   by using the one in the path if the body has none, as `/search` does.
+   `BUGFIX #2` in source.
+3. **`/fetch` ignored the allow list** (the most serious of these) --
+   `ISEARCH_API_ALLOWLIST` was checked for `/search` only. Confirmed with
+   the real `isrch_api`: with the list set to `OPEN`, a search of
+   `PRIVATE` was refused with 404, but `/api/v1/PRIVATE/fetch?record_key=10`
+   returned the record in full. Record keys are small numbers by default,
+   so they are easy to guess. Fixed by checking the list in
+   `ExecuteFetch()`; the answer is the same 404 as for a search. **A server
+   that relied on the list to keep a database private should be updated.**
+   `BUGFIX #3` in source.
+
+The published API description, `api/openapi/search-api.v1.yaml`, had a
+merge conflict marker left in it (`>>>>>>> api-refactor`), so no YAML parser
+could read the file. The same merge had lost the `components:` line, so
+none of its 50 references led anywhere. Both are corrected: the file parses
+and every reference resolves.
+
+The six failing checks in `integration_tests.sh` led to these. Two of the
+six were the test's own fault: it ran the API under Python's built-in CGI
+server, which answers 200 whatever the program says, so the checks for 404
+and 415 could not pass. It now uses `tests/Isearch-cgi/cgi_server.py`, which
+passes the status on, and leaves stdin open as real servers may. The two
+`/fetch` checks used a parameter that does not exist (`id`) and accepted any
+answer; they now check that the record comes back.
+The POST check with several terms sent plain strings, where the user guide
+asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
+
+## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
+
+1. **`make clean` calls itself without end when `Isearch-tui/` is not
+   there** -- the top-level `clean`, `realclean`, `distclean` and
+   `install` targets used `cd $(TUI_DIR); make clean`. isearch-tui has
+   its own repository and is not part of this one, so in an ordinary
+   checkout the `cd` fails, the `;` carries on regardless, and `make
+   clean` runs again in the *same* directory, which does the same.
+   Confirmed on a configured checkout of `dev`: more than 5,000 `make`
+   and `sh` processes after five minutes, still growing until killed. A
+   checkout that was never configured escapes, because `make -i clean`
+   in `src/` stops first (`src/Makefile` does not exist yet). `make
+   install` has the same line, after its `cp` commands. Fixed by writing
+   `cd dir && $(MAKE)` everywhere, so a failed `cd` stops the line, and
+   by skipping the isearch-tui step when `Isearch-tui/Makefile` is
+   absent (`HAVE_TUI`); `install` prints a line saying so. The clean
+   steps now start with `-`, so `make clean` also works before
+   `./configure`. `Makefile-dist`, `Makefile.asf` and `Makefile.mac` had
+   the same `cd dir; make` pattern on directories that do exist; changed
+   the same way, checked only with `make -n clean`.
+
+2. **`make clean` in `src/` runs `zsearch` instead of deleting it** -- the
+   `clean` recipe was missing a `\` at the end of its second line, so
+   the third line, `$(BIN_DIR)/zsearch $(BIN_DIR)/zpresent`, was a
+   command of its own. Confirmed by putting a script in place of
+   `bin/zsearch`: it was run, with `../bin/zpresent` as its argument. The
+   top-level `clean` hides this by deleting both files first. Fixed by
+   adding the `\`.
+
+3. **`make build` executes the output of `make realclean`** -- the recipe
+   wrapped its `if` in backquotes, so the shell took whatever the inner
+   `make` printed and ran that as a command. Confirmed: it stops with
+   `make[1]:: not found`, error 127, on any configured tree. Fixed by
+   removing the backquotes.
+
+4. **`make -j` can link the CGI programs before the library exists** --
+   `isearch-cgi` did not depend on `isearch`, so a parallel build could
+   fail with `cannot find -lIsearch`. Confirmed with `make -j2`. Fixed by
+   making `isearch-cgi` depend on `isearch`. In `Isearch-cgi/Makefile`,
+   `isrch_fetch`, `isrch_html` and `search_form` did not list the library
+   either, so they were not relinked when it changed; they do now. In
+   `doctype/Makefile`, `dtreg.hxx` is written by running `./dtconf` but
+   did not depend on `dtconf`; it does now.
+
+5. **Changing a header does not rebuild everything that includes it** --
+   `src/Makefile` relies on a list of headers (`H`) kept by hand, and it
+   misses some. Confirmed with `make -n -W`: a change to `mdtsqlite.hxx`
+   rebuilt only `mdtsqlite.o`, though `mdt.cxx` and `mdtconvert.cxx`
+   include it too. The CGI objects did not depend on any header in
+   `src/`, and the test objects depended on no headers at all. If the
+   change adds or moves a class member, objects built with the old and
+   the new layout are linked together, which can corrupt memory with no
+   warning from the compiler or linker. Fixed by having the compiler
+   record the headers each object used (`-MMD -MP`) and reading those
+   `.d` files back in. `H` is still there but nothing depends on its
+   being complete. Trees built before this change have no `.d` files, so
+   run `make clean` once after updating.
+
+6. **`make tests` succeeds when the tests fail** -- the recipe piped the
+   test program into `tee`, and the shell reports the status of `tee`, not
+   of the tests. The same went for `make tests-asan`. A failed check, a
+   crash or a memory leak could only be noticed by reading the output.
+   Confirmed with a branch whose tests stopped partway through, without a
+   summary: `make tests` returned 0. Fixed by keeping the test program's
+   own exit status: both targets now end with `TESTS FAILED` and an error.
+   The output is shown when the tests end, no longer line by line.
+
+Checked on Linux with GNU make: `make clean` before `./configure`; a
+`make -j3` build from clean; `make install` with no `Isearch-tui/`; a
+second `make`, which compiles nothing; a touched `mdtsqlite.hxx`, which
+rebuilds `mdt.o`, `mdtsqlite.o` and `mdtconvert.o` in `src/`, the
+matching test objects, and relinks the programs; `make -j3 build`; `make
+realclean` followed by `make`; `make distclean`; and `make tests` (763
+test cases, 3059 assertions, all passing).

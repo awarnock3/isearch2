@@ -124,6 +124,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a73f9db6bdc0c5ee7ca816008fb152a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deep-copies OtherDft's entries into this <a class="el" href="classDFT.html">DFT</a>, replacing whatever this table already held.  <br /></td></tr>
 <tr class="memitem:a7c1162d2bd1398b45fa9658645b0c74d" id="r_a7c1162d2bd1398b45fa9658645b0c74d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c1162d2bd1398b45fa9658645b0c74d">AddEntry</a> (const <a class="el" href="classDF.html">DF</a> &amp;DfRecord)</td></tr>
 <tr class="memitem:abb4fa385e4f9dba2c445585f012d5355" id="r_abb4fa385e4f9dba2c445585f012d5355"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abb4fa385e4f9dba2c445585f012d5355">GetEntry</a> (const INT Index, <a class="el" href="df_8hxx.html#abf4817ceb408520e1dc556ce440b1041">PDF</a> DfRecord) const</td></tr>
+<tr class="memitem:a8815edd3a2ed44b749739868942823ed" id="r_a8815edd3a2ed44b749739868942823ed"><td class="memItemLeft">const <a class="el" href="classDF.html">DF</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8815edd3a2ed44b749739868942823ed">EntryRef</a> (const INT Index) const</td></tr>
+<tr class="memitem:acebd31f754c24eab4ccef4d2d8623163" id="r_acebd31f754c24eab4ccef4d2d8623163"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acebd31f754c24eab4ccef4d2d8623163">Swap</a> (<a class="el" href="classDFT.html">DFT</a> *OtherDft)</td></tr>
 <tr class="memitem:aa4eb85350ea8fdef5360d79974c20e9a" id="r_aa4eb85350ea8fdef5360d79974c20e9a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4eb85350ea8fdef5360d79974c20e9a">Expand</a> ()</td></tr>
 <tr class="memitem:a4504d07911a87dfaf2fae6cde14ab776" id="r_a4504d07911a87dfaf2fae6cde14ab776"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4504d07911a87dfaf2fae6cde14ab776">CleanUp</a> ()</td></tr>
 <tr class="memitem:ab6bcb60a75aad3b359c6a363bf2f4d5b" id="r_ab6bcb60a75aad3b359c6a363bf2f4d5b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab6bcb60a75aad3b359c6a363bf2f4d5b">Resize</a> (const INT Entries)</td></tr>
@@ -215,6 +217,31 @@ Public Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8815edd3a2ed44b749739868942823ed" name="a8815edd3a2ed44b749739868942823ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8815edd3a2ed44b749739868942823ed">&#9670;&#160;</a></span>EntryRef()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classDF.html">DF</a> &amp; DFT::EntryRef </td>
+          <td>(</td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Index</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -344,6 +371,23 @@ Public Member Functions</h2></td></tr>
           <td class="memname">void DFT::Resize </td>
           <td>(</td>
           <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Entries</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acebd31f754c24eab4ccef4d2d8623163" name="acebd31f754c24eab4ccef4d2d8623163"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acebd31f754c24eab4ccef4d2d8623163">&#9670;&#160;</a></span>Swap()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void DFT::Swap </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classDFT.html">DFT</a> *</td>          <td class="paramname"><span class="paramname"><em>OtherDft</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

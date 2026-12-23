@@ -168,3 +168,22 @@ TEST_CASE("FCT SortByFc orders entries whose FieldStart differs by more than INT
 	fct.GetEntry(2, &out);
 	REQUIRE(out.GetFieldStart() == 3000000000u);
 }
+
+TEST_CASE("FCT GetAll returns every entry in order", "[fct]") {
+	FCT Table;
+	std::vector<FC> All(3);		// is emptied first
+	Table.GetAll(&All);
+	REQUIRE(All.empty());
+	for (int i = 0; i < 5; i++) {
+		FC Entry;
+		Entry.SetFieldStart(10 * i);
+		Entry.SetFieldEnd(10 * i + 5);
+		Table.AddEntry(Entry);
+	}
+	Table.GetAll(&All);
+	REQUIRE(All.size() == 5);
+	for (int i = 0; i < 5; i++) {
+		REQUIRE(All[i].GetFieldStart() == (GPTYPE)(10 * i));
+		REQUIRE(All[i].GetFieldEnd() == (GPTYPE)(10 * i + 5));
+	}
+}

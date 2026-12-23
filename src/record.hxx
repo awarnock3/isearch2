@@ -72,6 +72,10 @@ public:
 	void GetDocumentType(PSTRING StringBuffer) const;
 	void SetDft(const DFT& NewDft);
 	void GetDft(PDFT DftBuffer) const;
+	// The same without a copy.
+	const DFT& DftRef() const { return Dft; }
+	// Takes over NewDft's entries, and leaves the old ones in it.
+	void SwapDft(DFT* NewDft) { Dft.Swap(NewDft); }
 	void Write(PFILE fp) const;
 	void Read(PFILE fp);
 	~RECORD();

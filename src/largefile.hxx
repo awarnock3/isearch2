@@ -32,4 +32,25 @@ inline int  Fseek64(FILE* fp, FOFF off, int whence) { return fseeko(fp, (off_t)o
 inline FOFF Ftell64(FILE* fp)                       { return (FOFF)ftello(fp); }
 #endif
 
+// Reads up to Len bytes at Off and returns how many it got. For many small
+// reads all over a file: fseek() and fread() ask the system twice, and copy
+// 4096 bytes, for every one of them.
+#if defined(_WIN32) || defined(__CYGWIN__)
+inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
+  if (Off < 0 || Fseek64(fp, Off, SEEK_SET) != 0) return 0;
+  return (int)fread(Buffer, 1, (size_t)Len, fp);
+}
+#else
+#include <unistd.h>
+inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
+  int Got = 0;
+  while (Got < Len) {
+    const ssize_t n = pread(fileno(fp), Buffer + Got, (size_t)(Len - Got), (off_t)(Off + Got));
+    if (n <= 0) break;
+    Got += (int)n;
+  }
+  return Got;
+}
+#endif
+
 #endif

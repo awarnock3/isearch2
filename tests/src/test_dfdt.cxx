@@ -200,3 +200,24 @@ TEST_CASE("DFDT LoadTable keeps complete entries and discards a truncated traili
 
 	remove(tmpl);
 }
+
+TEST_CASE("DFDT AddEntry replaces changed attributes and keeps the file number", "[dfdt]") {
+	DFDT dt;
+	DFD a, b, out;
+	a.SetFieldName(STRING("AUTHOR"));
+	b.SetFieldName(STRING("DATE"));
+	dt.AddEntry(a);
+	dt.AddEntry(b);
+
+	b.SetFieldType(STRING("num"));
+	dt.AddEntry(b);
+	dt.AddEntry(b);		// nothing new
+	REQUIRE(dt.GetTotalEntries() == 2);
+	dt.GetDfdRecord(STRING("DATE"), &out);
+	REQUIRE(out.GetFileNumber() == 2);
+	STRING Type;
+	out.GetFieldType(&Type);
+	REQUIRE(Type == "NUM");
+	dt.GetDfdRecord(STRING("AUTHOR"), &out);
+	REQUIRE(out.GetFileNumber() == 1);
+}

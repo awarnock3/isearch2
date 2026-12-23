@@ -184,15 +184,18 @@ USPAT::ParseFields(PRECORD NewRecord)
   GB *gb;
   gb = new GB(RecBuffer, ActualLength);
 
-  STRLIST FieldNames;
-  STRLIST Hierarchies;
-  FieldNames.Split(",", FIELD_NAMES);
-  Hierarchies.Split(",", HIERARCHIES);
+  // The same for every patent, so split them once.
+  static STRLIST FieldNames;
+  static STRLIST Hierarchies;
+  if (FieldNames.GetTotalEntries() == 0) {
+    FieldNames.Split(",", FIELD_NAMES);
+    Hierarchies.Split(",", HIERARCHIES);
+  }
   pdft = gb->BuildDft(Db, FieldNames, Hierarchies);
   /*
     COUT << "Document " << xx << " completed." << endl;
   */
-  NewRecord->SetDft(*pdft);
+  NewRecord->SwapDft(pdft);
   //COUT << "DFT set." << endl;
   delete pdft;
   delete gb;
@@ -569,11 +572,16 @@ USPAT::pato_itemCount(PCHR S, CHR Delim) const
   if (NS == NULL)
     return 0;
   pato_Cleanup(NS);
-  if (NS[0] == '\0')
+  // BUGFIX #5 (docs/BUG_CATALOG.md#doctypeuspatcxx): the copy was never
+  // freed, on either way out.
+  if (NS[0] == '\0') {
+    free(NS);
     return 0;
+  }
   c = 1;
   for (x = 0; x < strlen(NS); x++)
     c += (NS[x] == Delim);
+  free(NS);
   return c;
 }
 
@@ -610,16 +618,21 @@ USPAT::pato_item(PCHR S, INT X, PCHR Item, CHR Delim) const
   if (NS == NULL)
     return Item;
   pato_Cleanup(NS);
-  if (NS[0] == '\0')
+  // BUGFIX #5: these two early exits did not free the copy.
+  if (NS[0] == '\0') {
+    free(NS);
     return Item;
+  }
   c = X - 1;
   NSp = NS;
   while ( (c > 0) && ((p=strchr(NSp, Delim)) != NULL) ) {
     NSp = p + 1;
     c--;
   }
-  if (c > 0)
+  if (c > 0) {
+    free(NS);
     return Item;
+  }
   if ((p=strchr(NSp, Delim)) != NULL)
     *p = '\0';
   strcpy(Item, NSp);

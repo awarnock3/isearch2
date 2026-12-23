@@ -1,8 +1,10 @@
 var common_8hxx =
 [
+    [ "CHARTABLE", "structCHARTABLE.html", "structCHARTABLE" ],
     [ "__HERE__", "common_8hxx.html#a3a5e2f27a55032a9f34b192707845005", null ],
     [ "PANIC", "common_8hxx.html#a83407c90dbd7ab867fe438dc3e5d9373", null ],
     [ "AddTrailingSlash", "common_8hxx.html#ac2fa370e560d21ad0412f59f240976a5", null ],
+    [ "CharTable", "common_8hxx.html#ab2420d6aa8625e0749009bdbf8dd0005", null ],
     [ "DBExists", "common_8hxx.html#aca504c24670992dda5041123975087de", null ],
     [ "ExpandFileSpec", "common_8hxx.html#a60c62f7a9db5287b731140b8bdcdf324", null ],
     [ "GetFileSize", "common_8hxx.html#a7a963bedbac177cd6edff0b66d42030a", null ],

@@ -99,3 +99,28 @@ ApiConfig LoadApiConfig()
 {
   return ApiConfig();
 }
+
+bool ApiConfig::Allows(const STRING& database) const
+{
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_confighxx-isearch-cgiapi_configcxx):
+  // "../elsewhere/db" used to open databases outside ISEARCH_DB_PATH.
+  STRING path = "/";
+  path.Cat(database);
+  path.Cat("/");
+  if (path.Search("/../") > 0) {
+    return false;
+  }
+
+  const INT total = allow_list.GetTotalEntries();
+  if (total == 0) {
+    return true;
+  }
+  for (INT i = 1; i <= total; i++) {
+    STRING entry;
+    allow_list.GetEntry(i, &entry);
+    if (entry.CaseEquals(database)) {
+      return true;
+    }
+  }
+  return false;
+}

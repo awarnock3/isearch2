@@ -7,7 +7,7 @@
 # Exercises the four CLI binaries (Iindex, Isearch, Iget, Iutil) against
 # freshly-built indexes of the SGML, HTML, and Markdown documents under
 # testdocs/, and exercises the HTTP JSON API (Isearch-cgi/isrch_api) with
-# curl by running it as a CGI script under Python's built-in CGI HTTP
+# curl by running it as a CGI script under a small Python CGI HTTP
 # server.
 #
 # Usage:
@@ -162,6 +162,22 @@ out=$("$IINDEX" -d "$MTUNE_DB" -t HTML -m 4 "$TESTDOCS_DIR"/html/*.html 2>&1)
 status=$?
 assert_exit_zero "$status" "Iindex -m (load batch size in MB)"
 
+# A record larger than the -m value (here 1 MB), with a small file on
+# either side: Iindex has to enlarge its buffer and carry on.
+BIG_DIR="$WORK_DIR/bigrecord"
+mkdir -p "$BIG_DIR"
+echo "alphabefore" > "$BIG_DIR/a.txt"
+{ echo "alphabigstart"; yes "filler words here" | head -n 150000; echo "alphabigend"; } > "$BIG_DIR/b.txt"
+echo "alphaafter" > "$BIG_DIR/c.txt"
+BIG_DB="$DB_DIR/BIGRECORD"
+out=$("$IINDEX" -d "$BIG_DB" -m 1 "$BIG_DIR"/a.txt "$BIG_DIR"/b.txt "$BIG_DIR"/c.txt 2>&1)
+status=$?
+assert_exit_zero "$status" "Iindex: record larger than the -m value"
+out=$(for w in alphabefore alphabigstart alphabigend alphaafter; do
+        "$ISEARCH" -d "$BIG_DB" -q -json "$w" 2>&1 | grep -ao '"total_matches":1,'
+      done | wc -l)
+assert_contains "$out" "4" "Isearch: finds the large record and both its neighbours"
+
 # -r: recursive descent, pointed at the whole testdocs tree (mixed doctypes
 # will be parsed as HTML here; this only checks that recursion + indexing
 # does not crash, not the semantic correctness of mixed-content parsing).
@@ -268,11 +284,11 @@ out=$("$IUTIL" -d "$HTML_DB" -urn 2>&1)
 assert_exit_zero "$?" "Iutil -urn (generate URN table)"
 
 if [ -n "$DOC_KEY" ]; then
-  out=$(echo "$DOC_KEY" | "$IUTIL" -d "$HTML_DB" -del 2>&1)
-  assert_exit_zero "$?" "Iutil -del (mark document deleted)"
+  out=$("$IUTIL" -d "$HTML_DB" -del "$DOC_KEY" 2>&1)
+  assert_contains "$out" "1 document(s) marked as deleted" "Iutil -del (mark document deleted)"
 
-  out=$(echo "$DOC_KEY" | "$IUTIL" -d "$HTML_DB" -undel 2>&1)
-  assert_exit_zero "$?" "Iutil -undel (unmark document deleted)"
+  out=$("$IUTIL" -d "$HTML_DB" -undel "$DOC_KEY" 2>&1)
+  assert_contains "$out" "Deletion mark removed for 1 document(s)" "Iutil -undel (unmark document deleted)"
 fi
 
 out=$("$IUTIL" -d "$HTML_DB" -c 2>&1)
@@ -294,7 +310,253 @@ out=$("$IUTIL" -d "$GT_DB" -gt0 2>&1)
 assert_exit_zero "$?" "Iutil -gt0 (clear global document type)"
 
 # ---------------------------------------------------------------------------
-# HTTP API: start isrch_api under Python's CGI HTTP server and drive it
+# Rebuilding and erasing a database, with each kind of document table
+# ---------------------------------------------------------------------------
+
+section "Iindex/Iutil: rebuilding a database"
+
+for kind in sqlite flat; do
+  RB_DIR="$WORK_DIR/rebuild-$kind"
+  mkdir -p "$RB_DIR"
+  echo "alphaword" > "$RB_DIR/a.txt"
+  echo "betaword" > "$RB_DIR/b.txt"
+  (
+    cd "$RB_DIR" || exit 1
+    export ISEARCH_MDT="$kind"
+    "$IINDEX" -d T a.txt >/dev/null 2>&1
+    "$IINDEX" -d T b.txt >/dev/null 2>&1
+    "$IUTIL" -d T -vi > vi.out 2>&1
+    "$IUTIL" -d T -v > v.out 2>&1
+    # "*" matches the database's own files too; they must be skipped.
+    "$IINDEX" -d T -a ./*.txt T.* > star.out 2>&1
+    "$IUTIL" -d T -erase >/dev/null 2>&1
+    find . -name 'T.*' | sort > left.out
+  )
+  assert_contains "$(cat "$RB_DIR/vi.out")" "Total number of documents: 1" \
+    "Iindex over an existing database drops its old documents ($kind)"
+  if grep -q "a.txt" "$RB_DIR/v.out"; then
+    fail "Iindex over an existing database still lists an old file ($kind)"
+  else
+    pass "Iindex over an existing database lists only new files ($kind)"
+  fi
+  if grep -q "Parsing.*/T\." "$RB_DIR/star.out"; then
+    fail "Iindex indexed its own database files ($kind)"
+  else
+    pass "Iindex skips its own database files ($kind)"
+  fi
+  if [ -s "$RB_DIR/left.out" ]; then
+    fail "Iutil -erase left files behind ($kind): $(tr '\n' ' ' < "$RB_DIR/left.out")"
+  else
+    pass "Iutil -erase leaves no files behind ($kind)"
+  fi
+done
+
+# ---------------------------------------------------------------------------
+# Index parts: merging and collapsing them
+# ---------------------------------------------------------------------------
+
+section "Iindex/Iutil: index parts"
+
+# hits DB QUERY: the number of matches, or nothing if the search fails.
+hits() {
+  "$ISEARCH" -d "$1" -q -json "$2" 2>&1 | grep -ao '"total_matches":[0-9]*' | cut -d: -f2
+}
+
+PARTS_DIR="$WORK_DIR/parts"
+mkdir -p "$PARTS_DIR"
+for w in one two three four; do
+  echo "common word$w" > "$PARTS_DIR/$w.txt"
+done
+printf '!!! ???\n' > "$PARTS_DIR/nothing.txt"
+for n in 2 3 4; do
+  D="$PARTS_DIR/c$n"
+  set -- one two three four
+  "$IINDEX" -d "$D" "$PARTS_DIR/$1.txt" >/dev/null 2>&1
+  for i in $(seq 2 "$n"); do
+    shift
+    "$IINDEX" -d "$D" -a "$PARTS_DIR/$1.txt" >/dev/null 2>&1
+  done
+  out=$("$IUTIL" -d "$D" -collapse 2>&1)
+  assert_exit_zero "$?" "Iutil -collapse with $n parts"
+  assert_contains "$(hits "$D" common) $(hits "$D" wordone) $(hits "$D" "word$1")" \
+    "$n 1 1" "Isearch: finds everything after collapsing $n parts"
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/one.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -optimize >/dev/null 2>&1
+  assert_contains "$(hits "$D" common) $(hits "$D" wordone) $(hits "$D" "word$1")" \
+    "$((n + 1)) 2 1" "Isearch: finds everything after adding a file and merging"
+done
+out=$("$IINDEX" -d "$PARTS_DIR/m1" -merge "$PARTS_DIR/one.txt" 2>&1)
+assert_exit_zero "$?" "Iindex -merge with one part"
+assert_contains "$(hits "$PARTS_DIR/m1" common)" "1" "Isearch: finds the document after that"
+out=$("$IINDEX" -d "$PARTS_DIR/m0" -merge "$PARTS_DIR/nothing.txt" 2>&1)
+assert_exit_zero "$?" "Iindex -merge without a single word"
+yes "filler words here" | head -n 400000 > "$PARTS_DIR/big.txt"
+awk '{ print (NR % 40000 == 0) ? "filler words here.\f" : $0 ". " NR }' "$PARTS_DIR/big.txt" > "$PARTS_DIR/big2.txt"
+"$IINDEX" -d "$PARTS_DIR/many" -m 1 -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+"$IINDEX" -d "$PARTS_DIR/merged" -m 1 -merge -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+if [ -f "$PARTS_DIR/many.inx.2" ] && [ ! -f "$PARTS_DIR/merged.inx.1" ] &&
+   [ "$(hits "$PARTS_DIR/many" filler)" -gt 2 ] &&
+   [ "$(hits "$PARTS_DIR/many" filler)" = "$(hits "$PARTS_DIR/merged" filler)" ] &&
+   [ "$(hits "$PARTS_DIR/merged" 123456)" = "1" ]; then
+  pass "Isearch: the same matches with many parts and merged"
+else
+  fail "Isearch: the same matches with many parts and merged"
+fi
+
+# A merge gives the index that a single load would have given.
+"$IINDEX" -d "$PARTS_DIR/single" -m 100 -s "$(printf '\f')" "$PARTS_DIR/big2.txt" >/dev/null 2>&1
+if cmp -s "$PARTS_DIR/single.inx" "$PARTS_DIR/merged.inx"; then
+  pass "Iindex -merge: the same index as from a single load"
+else
+  fail "Iindex -merge: the same index as from a single load"
+fi
+
+# Removing a document from an index in several parts.
+doc_key() { "$IUTIL" -d "$1" -v 2>&1 | grep -a "$2" | sed 's/^[^[]*\[\([^]]*\)\].*/\1/' | sed -n "${3:-1}p"; }
+mkdir -p "$PARTS_DIR/del"
+echo "wordone is common" > "$PARTS_DIR/del/one.txt"
+echo "a common example with wordtwo in it" > "$PARTS_DIR/del/two.txt"
+echo "here wordthree and common" > "$PARTS_DIR/del/three.txt"
+for n in one two three; do
+  D="$PARTS_DIR/del$n"
+  "$IINDEX" -d "$D" "$PARTS_DIR/del/one.txt" >/dev/null 2>&1
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/del/two.txt" >/dev/null 2>&1
+  "$IINDEX" -d "$D" -a "$PARTS_DIR/del/three.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -del "$(doc_key "$D" "$n.txt")" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -c >/dev/null 2>&1
+  out="$(hits "$D" common)"
+  for w in one two three; do
+    [ "$w" = "$n" ] || out="$out $(hits "$D" "word$w")"
+  done
+  assert_contains "$out $(hits "$D" "word$n")" "2 1 1 0" "Iutil -c: removes only $n.txt from an index in 3 parts"
+done
+
+# After this, both files start at the same global position.
+printf 'fox red one#fox two red' > "$PARTS_DIR/s1.txt"
+printf 'one red fox and two red#the red cat' > "$PARTS_DIR/s2.txt"
+D="$PARTS_DIR/start"
+"$IINDEX" -d "$D" -s '#' "$PARTS_DIR/s1.txt" "$PARTS_DIR/s2.txt" >/dev/null 2>&1
+"$IUTIL" -d "$D" -del "$(doc_key "$D" s2.txt)" >/dev/null 2>&1
+"$IUTIL" -d "$D" -c >/dev/null 2>&1
+out="$(hits "$D" cat) $(hits "$D" '"red cat"') $(hits "$D" '"the red cat"') $(hits "$D" red) $(hits "$D" '"fox two red"')"
+assert_contains "$out" "1 1 1 3 1" "Iutil -c: two files with the same start position are kept apart"
+
+# Phrases of the last words of a file, and of the first ones.
+awk -v dir="$PARTS_DIR" 'BEGIN { split("red car dog sky", w, " "); x = 7
+  for (f = 1; f <= 60; f++) {
+    x = (x * 1103 + 12345) % 65536; n = 1 + int(x / 64) % 9; s = f % 5 ? "" : "the "
+    for (i = 1; i <= n; i++) { x = (x * 1103 + 12345) % 65536; s = s (i > 1 ? " " : "") w[1 + int(x / 256) % 4] }
+    printf "%s%s", s, (f % 3 ? "\n" : "") > (dir "/ph" f ".txt") } }'
+"$IINDEX" -d "$PARTS_DIR/ph" "$PARTS_DIR"/ph*.txt >/dev/null 2>&1
+wrong=""
+for a in red car dog sky the; do
+  for b in red car dog sky; do
+    right=$(grep -lwF "$a $b" "$PARTS_DIR"/ph*.txt | wc -l)
+    [ "$(hits "$PARTS_DIR/ph" "\"$a $b\"")" = "$right" ] || wrong="$wrong '$a $b'"
+  done
+done
+if [ -z "$wrong" ]; then
+  pass "Isearch: phrases are found up to the end of a file"
+else
+  fail "Isearch: phrases are found up to the end of a file (wrong:$wrong)"
+fi
+
+# A slash in a phrase is not a field.
+echo 'The read/write memory, and/or a disk.' > "$PARTS_DIR/slash.txt"
+"$IINDEX" -d "$PARTS_DIR/slash" "$PARTS_DIR/slash.txt" >/dev/null 2>&1
+out=$("$ISEARCH" -d "$PARTS_DIR/slash" -q '"and/or"' 2>&1 </dev/null)
+if [ "$(hits "$PARTS_DIR/slash" '"read/write memory"')" = 1 ] && ! echo "$out" | grep -aq "not present"; then
+  pass "Isearch: a slash in a quoted phrase is part of the phrase"
+else
+  fail "Isearch: a slash in a quoted phrase is part of the phrase"
+fi
+
+# Fields whose names have the same letters.
+echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
+"$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1
+out="$(hits "$PARTS_DIR/names" TRIAL/apple) $(hits "$PARTS_DIR/names" TRIAL/banana)"
+out="$out $(hits "$PARTS_DIR/names" TRAIL/apple) $(hits "$PARTS_DIR/names" TRAIL/banana)"
+assert_contains "$out" "1 0 0 1" "Isearch: fields TRIAL and TRAIL are kept apart"
+
+# A page of results from two databases together.
+for d in a b; do
+  for i in 1 2; do
+    echo "<HTML><HEAD><TITLE>$d title $i</TITLE></HEAD><BODY>pageword</BODY></HTML>" > "$PARTS_DIR/$d$i.html"
+  done
+  "$IINDEX" -d "$PARTS_DIR/v$d" -t HTML "$PARTS_DIR/$d"[12].html >/dev/null 2>&1
+done
+printf '%s\n' "$PARTS_DIR/va" "$PARTS_DIR/vb" > "$PARTS_DIR/both.vdb"
+all=$("$ISEARCH" -d "$PARTS_DIR/both" -q -p title pageword 2>&1 </dev/null | grep -a " title ")
+page=$("$ISEARCH" -d "$PARTS_DIR/both" -q -p title -startdoc 2 -enddoc 3 pageword 2>&1 </dev/null | grep -a " title ")
+if [ "$(echo "$all" | wc -l)" = 4 ] && [ "$page" = "$(echo "$all" | sed -n 2,3p)" ]; then
+  pass "Isearch: page 2-3 of two databases shows the right titles"
+else
+  fail "Isearch: page 2-3 of two databases shows the right titles (got: $page)"
+fi
+
+# ---------------------------------------------------------------------------
+# The HTML documentation of the source (make docs), as a real set of pages
+# ---------------------------------------------------------------------------
+
+section "HTML doctype: doc/html"
+
+DOC_HTML="$(dirname "$ISEARCH")/../doc/html"
+D="$PARTS_DIR/dochtml"
+"$IINDEX" -d "$D" -t HTML "$DOC_HTML"/*.html >/dev/null 2>&1
+assert_exit_zero "$?" "Iindex: index the pages in doc/html"
+pages=$(ls "$DOC_HTML"/*.html | wc -l)
+assert_contains "$("$IUTIL" -d "$D" -vi 2>&1)" "Total number of documents: $pages" "Iutil: all $pages pages are there"
+sed -n 's/.*<title>\(.*\)<\/title>.*/\1/p' "$DOC_HTML"/*.html | sort > "$PARTS_DIR/titles"
+"$ISEARCH" -d "$D" -q -p B TITLE/isearch2 2>/dev/null </dev/null | grep -a '^Isearch2: ' | sort > "$PARTS_DIR/briefs"
+if [ "$(wc -l < "$PARTS_DIR/briefs")" -gt 100 ] &&
+   [ "$(grep -c '^Isearch2: ' "$PARTS_DIR/titles")" = "$(wc -l < "$PARTS_DIR/briefs")" ] &&
+   grep '^Isearch2: ' "$PARTS_DIR/titles" | cmp -s - "$PARTS_DIR/briefs"; then
+  pass "Isearch: a brief record shows the title of each page"
+else
+  fail "Isearch: a brief record shows the title of each page"
+fi
+out=$("$ISEARCH" -d "$D" -q -p B 'TITLE/"FILEMAP Class Reference"' 2>/dev/null </dev/null)
+assert_contains "$out" "classFILEMAP.html" "Isearch: find a class by the title of its page"
+
+# ---------------------------------------------------------------------------
+# Searching a database one may not write to, and several searches at once
+# ---------------------------------------------------------------------------
+
+section "Isearch: read-only databases and simultaneous searches"
+
+RO_DIR="$WORK_DIR/readonly"
+mkdir -p "$RO_DIR/db"
+echo "alphaword" > "$RO_DIR/a.txt"
+"$IINDEX" -d "$RO_DIR/db/T" "$RO_DIR/a.txt" >/dev/null 2>&1
+if [ "$(id -u)" -eq 0 ]; then
+  echo "  SKIP: read-only database (running as root)"
+else
+  chmod 444 "$RO_DIR"/db/T.*
+  chmod 555 "$RO_DIR/db"
+  out=$("$ISEARCH" -d "$RO_DIR/db/T" -q alphaword 2>&1 </dev/null)
+  chmod 755 "$RO_DIR/db"
+  chmod 644 "$RO_DIR"/db/T.*
+  assert_contains "$out" "1 document(s) matched" "Isearch searches a read-only database"
+fi
+
+for client in 1 2 3 4 5 6 7 8; do
+  (
+    for _ in $(seq 25); do
+      "$ISEARCH" -d "$RO_DIR/db/T" -q alphaword 2>&1 </dev/null |
+        grep -q "1 document(s) matched" || echo "failed"
+    done > "$RO_DIR/client.$client"
+  ) &
+done
+wait
+failures=$(cat "$RO_DIR"/client.* | wc -l)
+if [ "$failures" -eq 0 ]; then
+  pass "200 searches by 8 clients at once all succeed"
+else
+  fail "200 searches by 8 clients at once: $failures failed"
+fi
+
+# ---------------------------------------------------------------------------
+# HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it
 # with curl.
 # ---------------------------------------------------------------------------
 
@@ -310,7 +572,7 @@ exec "$CGI_BIN/isrch_api" "$DB_DIR"
 EOF
 chmod +x "$CGI_BIN/isrch_api" "$CGI_BIN/isearch_api"
 
-( cd "$CGI_ROOT" && exec python3 -m http.server --cgi "$API_PORT" ) \
+python3 "$ROOT_DIR/tests/Isearch-cgi/cgi_server.py" "$API_PORT" "$CGI_BIN/isearch_api" \
   > "$WORK_DIR/api_server.log" 2>&1 &
 API_PID=$!
 
@@ -370,7 +632,7 @@ else
   fail "POST /api/v1/search (JSON body) did not return the expected record: $out"
 fi
 
-POST_MULTI="{\"database\":\"HTMLtest\",\"terms\":[\"tutorial\",\"guide\"],\"operator\":\"or\"}"
+POST_MULTI="{\"database\":\"HTMLtest\",\"terms\":[{\"term\":\"tutorial\"},{\"term\":\"guide\"}],\"operator\":\"or\"}"
 out=$(curl_api -sS --max-time "$CURL_TIMEOUT" -X POST "$API_BASE/api/v1/search" \
   -H 'Content-Type: application/json' \
   -d "$POST_MULTI" 2>&1)
@@ -400,17 +662,31 @@ else
   fail "GET /api/v1/search should return 404 for unknown database, got $status"
 fi
 
-out=$(curl_api -sS "$API_BASE/api/v1/HTMLtest/fetch?id=10")
-assert_contains "$out" '"status"' "GET /api/v1/{database}/fetch returns a JSON response"
+KEY=$("$IUTIL" -d "$HTML_DB" -v 2>/dev/null | sed -n 's/.*\[\([^]]*\)\].*IsearchTutorial.html.*/\1/p' | head -n 1)
+out=$(curl_api -sS "$API_BASE/api/v1/HTMLtest/fetch?record_key=$KEY")
+assert_contains "$out" 'IsearchTutorial.html' "GET /api/v1/{database}/fetch returns the record"
 
 out=$(curl_api -sS -X POST "$API_BASE/api/v1/HTMLtest/fetch" \
   -H 'Content-Type: application/json' \
-  -d '{"id":"10"}' 2>&1)
-if printf '%s' "$out" | grep -Eq 'timed out|Operation timed out|curl: \(28\)'; then
-  fail "POST /api/v1/{database}/fetch timed out after ${CURL_TIMEOUT}s"
+  -d "{\"record_key\":\"$KEY\"}" 2>&1)
+assert_contains "$out" 'IsearchTutorial.html' "POST /api/v1/{database}/fetch returns the record"
+
+# GT_DB is not on the allow list, so nothing may give access to it.
+out=$(curl_api -sS "$API_BASE/api/v1/databases")
+if printf '%s' "$out" | grep -q HTMLgttest; then
+  fail "GET /api/v1/databases lists a database that is not on the allow list"
 else
-  pass "POST /api/v1/{database}/fetch (bounded request does not hang)"
+  pass "GET /api/v1/databases leaves out a database that is not on the allow list"
 fi
+for url in "search?database=HTMLgttest&q=isearch" "HTMLgttest/fetch?record_key=$KEY" \
+           "search?database=../HTMLtest&q=tutorial"; do
+  status=$(curl_api -sS -o /dev/null -w '%{http_code}' "$API_BASE/api/v1/$url")
+  if [ "$status" = "404" ]; then
+    pass "GET /api/v1/$url is refused (404)"
+  else
+    fail "GET /api/v1/$url should be refused with 404, got $status"
+  fi
+done
 
 # ---------------------------------------------------------------------------
 # Summary

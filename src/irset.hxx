@@ -98,6 +98,27 @@ public:
   // entry with the same MdtIndex -- callers are responsible for later
   // sorting (SortByIndex) and deduplicating (MergeEntries) themselves.
   void    FastAddEntry(const IRESULT& ResultRecord, const INT AddHitCounts);
+#ifndef DO_HIGHLIGHTING
+  // Adds one hit, with no score, in document MdtIndex. Hits in the same
+  // document that follow each other are counted in one entry, as
+  // SortByIndex() and MergeEntries(1) would do later. A search finds its
+  // hits in the order of the documents, so this leaves one entry for each
+  // document to sort, where there used to be one for each hit.
+  void    AddHit(const INT MdtIndex, MDT& Mdt) {
+    if (TotalEntries > 0 && Table[TotalEntries-1].GetMdtIndex() == MdtIndex) {
+      Table[TotalEntries-1].IncHitCount(1);
+      return;
+    }
+    if (TotalEntries == MaxEntries)
+      Expand();
+    IRESULT& New = Table[TotalEntries++];
+    New.SetMdtIndex(MdtIndex);
+    New.SetHitCount(1);
+    New.SetScore(0);
+    New.SetDbNum(0);
+    New.SetMdt(Mdt);
+  }
+#endif
   // Consolidates consecutive entries sharing the same MdtIndex; Table
   // must already be sorted by index (SortByIndex) for this to work.
   void    MergeEntries(const INT AddHitCounts);
@@ -112,6 +133,8 @@ public:
   void    Expand();
   void    CleanUp();
   void    Resize(const INT Entries);
+  // Makes room for at least Entries entries without shrinking.
+  void   Reserve(const INT Entries) { if (Entries > MaxEntries) Resize(Entries); }
   INT     GetTotalEntries() const;
   INT     GetHitTotal() const;
   void    ComputeScores(const INT TermWeight);

@@ -347,6 +347,17 @@ the `smoke-test` target in the `Makefile` (right after `tests-asan`)
 for the exact mechanics, and `.claude/commands/smoke-test.md` for how
 to interpret a failure.
 
+## SOURCE DOCUMENTATION — Doxygen, `make docs`
+
+`doc/html` holds the HTML documentation of the source and is in git. **After
+a set of code changes is finished and tested, run `make docs` and commit
+`doc/html` by itself, as the last commit before a pull request.** Do not mix
+it with code: it is generated, and nobody should have to review it. Use the
+Doxygen version named in the Makefile (`DOXYGEN_VERSION`); `make docs`
+refuses any other, because that would change every page. Then run
+`integration_tests.sh`, which indexes these pages as a test of the HTML
+document type.
+
 ## COMMANDS
 
 Documented here conceptually; the actual invokable slash commands live

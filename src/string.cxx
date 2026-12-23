@@ -210,6 +210,18 @@ STRING::SetDoDoubleBufLen(GDT_BOOLEAN DoDoubling)
 }
 
 
+UCHR STRING::EmptyBuffer[1] = { '\0' };
+
+
+// Deletes a buffer, unless it is the shared empty one.
+void
+STRING::FreeBuffer(UCHR* OldBuffer)
+{
+  if (OldBuffer != EmptyBuffer)
+    delete [] OldBuffer;
+}
+
+
 //this is where allocation and copying policy lives
 void 
 STRING::StrBuffAlloc(STRINGINDEX BufferSizeRequest) 
@@ -224,9 +236,7 @@ STRING::StrBuffAlloc(STRINGINDEX BufferSizeRequest)
 
   if ((!Buffer)                                // added test for Buffer
       || (BufferSizeRequest > BufferSize)) {
-    if (Buffer) {
-      delete [] Buffer;
-    }
+    FreeBuffer(Buffer);
 
     if (BufferSize != 0) {
 
@@ -265,6 +275,9 @@ STRING::Copy(const UCHR *CString, STRINGINDEX CLength)
   }
   */
 
+  if (CLength == 0 && Buffer == EmptyBuffer)
+    return;			// empty already
+
   StrBuffAlloc(CLength + 1);
 
   if (CLength > 0) {
@@ -289,13 +302,12 @@ STRING::Copy(const UCHR *CString, STRINGINDEX CLength)
 }
 
 
+// Allocates nothing: see EmptyBuffer in string.hxx.
 STRING::STRING() 
 {
-  //  BufferSize = 1;
-  BufferSize = InitialBufferLength;
-  Buffer = new UCHR[BufferSize];
+  BufferSize = 0;
+  Buffer = EmptyBuffer;
   Length = 0;
-  Buffer[Length] = '\0';
 #ifdef METRICS
   NumTimesConstructed++;
   TotalNumStrings++;
@@ -724,8 +736,7 @@ STRING::Cat(const UCHR Character)
     if (Length>0)
       memcpy(Buffer, Temp, Length);
     Buffer[Length] = Character;
-    if (Temp)
-      delete [] Temp;
+    FreeBuffer(Temp);
   }
   Length++;
   Buffer[Length] = '\0';
@@ -763,8 +774,7 @@ STRING::Cat(const CHR* CString, STRINGINDEX CLength) {
     if (Length>0)
       memcpy(Buffer, Temp, Length);
     memcpy(Buffer + Length, CString, CLength);
-    if (Temp)
-      delete [] Temp;
+    FreeBuffer(Temp);
   }
   Length += CLength;
   Buffer[Length] = '\0';
@@ -822,7 +832,7 @@ STRING::Insert(const STRINGINDEX InsertionPoint, const STRING& OtherString) {
     memcpy(Buffer, Temp, ToCopy);
     memcpy(Buffer+ToCopy, OtherString.Buffer, StringLength);
     memcpy(EndBit + StringLength, Temp+ToCopy, RemnantSize);
-    delete [] Temp;
+    FreeBuffer(Temp);
   }
   Length += StringLength;
   Buffer[Length] = '\0';
@@ -1078,8 +1088,7 @@ STRING::ReadFile(const CHR* FileName)
     return GDT_FALSE;
   }
 
-  if (Buffer)
-    delete [] Buffer;
+  FreeBuffer(Buffer);
 
   // BUGFIX #1: reuse the size from the stat() call above instead of the
   // original's second, redundant GetFileSize() call (which re-stats the
@@ -1314,8 +1323,7 @@ STRING::Cmp(const STRING& OtherString) {
 
 
 STRING::~STRING() {
-  if (Buffer != nullptr)
-    delete [] Buffer;
+  FreeBuffer(Buffer);
 }
 
 

@@ -2,6 +2,7 @@ var classDFD =
 [
     [ "DFD", "classDFD.html#aadccaf413be8e64fa2ccdcd3007252ba", null ],
     [ "~DFD", "classDFD.html#ae1d7fb44f2a712217f64774aea5e6aab", null ],
+    [ "AttributesRef", "classDFD.html#aeff0d8a3e65504c92685489c83adf869", null ],
     [ "GetAttributes", "classDFD.html#a3db3d971344b363299f68397a1c28819", null ],
     [ "GetFieldName", "classDFD.html#a6150381435ddf75fd418aa29de4189ff", null ],
     [ "GetFieldType", "classDFD.html#aa007454a136b23aeebe23ea931145aa6", null ],

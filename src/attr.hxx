@@ -69,6 +69,9 @@ public:
   void  SetAttrValue(const INT NewAttrValue);
   // Parses the stored value as an integer (0 if it isn't one).
   INT   GetAttrValue() const;
+  // The same values without a copy.
+  const STRING& SetIdRef() const { return SetId; }
+  const STRING& AttrValueRef() const { return AttrValue; }
   ~ATTR();
 private:
   STRING SetId;

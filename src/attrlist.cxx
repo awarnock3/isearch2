@@ -183,14 +183,37 @@ ATTRLIST::GetTotalEntries() const {
 INT 
 ATTRLIST::Lookup(const STRING& SetId, const INT AttrType) const {
   INT x;
-  STRING S;
   for (x=0; x<TotalEntries; x++) {
-    Table[x].GetSetId(&S);
-    if ( (SetId.Equals(S)) && (AttrType == Table[x].GetAttrType()) ) {
+    if ( (AttrType == Table[x].GetAttrType()) &&
+	(SetId.Equals(Table[x].SetIdRef())) ) {
       return (x+1);
     }
   }
   return 0;
+}
+
+
+const STRING&
+ATTRLIST::FieldNameRef() const {
+  static const STRING Set(IsearchAttributeSet);
+  static const STRING None;
+  const INT y = Lookup(Set, IsearchFieldAttr);
+  return y ? Table[y-1].AttrValueRef() : None;
+}
+
+
+GDT_BOOLEAN
+ATTRLIST::Same(const ATTRLIST& Other) const {
+  if (TotalEntries != Other.TotalEntries)
+    return GDT_FALSE;
+  INT x;
+  for (x=0; x<TotalEntries; x++) {
+    if ( (Table[x].GetAttrType() != Other.Table[x].GetAttrType()) ||
+	(!Table[x].AttrValueRef().Equals(Other.Table[x].AttrValueRef())) ||
+	(!Table[x].SetIdRef().Equals(Other.Table[x].SetIdRef())) )
+      return GDT_FALSE;
+  }
+  return GDT_TRUE;
 }
 
 

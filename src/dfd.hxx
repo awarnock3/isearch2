@@ -75,6 +75,8 @@ public:
   INT  GetFileNumber() const;
   void SetAttributes(const ATTRLIST& NewAttributes);
   void GetAttributes(ATTRLIST *AttributesBuffer) const;
+  // The same without a copy.
+  const ATTRLIST& AttributesRef() const { return Attributes; }
   ~DFD();
 
 private:

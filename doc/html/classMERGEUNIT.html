@@ -115,27 +115,52 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classMERGEUNIT
 
 <p><code>#include &lt;<a class="el" href="mergeunit_8hxx_source.html">mergeunit.hxx</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:af4606f5161ef8899eb7ce5278098e091" id="r_af4606f5161ef8899eb7ce5278098e091"><td class="memItemLeft"><a class="el" href="#af4606f5161ef8899eb7ce5278098e091">enum </a>&#160;</td><td class="memItemRight">{ <a class="el" href="#af4606f5161ef8899eb7ce5278098e091ab3f4eff070a1fc208092d97a7b179a3b">EntrySize</a> = sizeof(GPTYPE) + StringCompLength + 1 + sizeof(SIZE_T)
+ }</td></tr>
+<tr class="memdesc:af4606f5161ef8899eb7ce5278098e091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Memory used per entry, to choose a load limit by.  <a href="#af4606f5161ef8899eb7ce5278098e091">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aae4e70f6ca194297447171c00dae32fd" id="r_aae4e70f6ca194297447171c00dae32fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aae4e70f6ca194297447171c00dae32fd">MERGEUNIT</a> ()</td></tr>
-<tr class="memdesc:aae4e70f6ca194297447171c00dae32fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs an empty unit; <a class="el" href="#ad15dc735750a922c1700905c9946e50f">Initialize()</a> must be called before use.  <br /></td></tr>
 <tr class="memitem:ae041a028b1abdc7341b90c077c683828" id="r_ae041a028b1abdc7341b90c077c683828"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae041a028b1abdc7341b90c077c683828">MERGEUNIT</a> (const <a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;)=delete</td></tr>
 <tr class="memitem:aef064034155f3c7a21781f1f3cf295ba" id="r_aef064034155f3c7a21781f1f3cf295ba"><td class="memItemLeft"><a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aef064034155f3c7a21781f1f3cf295ba">operator=</a> (const <a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;)=delete</td></tr>
-<tr class="memitem:ae208b9a722bfbada4e60b8c623b61e1b" id="r_ae208b9a722bfbada4e60b8c623b61e1b"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae208b9a722bfbada4e60b8c623b61e1b">Smallest</a> (<a class="el" href="classSTRING.html">STRING</a> *small)</td></tr>
-<tr class="memitem:ad15dc735750a922c1700905c9946e50f" id="r_ad15dc735750a922c1700905c9946e50f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad15dc735750a922c1700905c9946e50f">Initialize</a> (<a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, <a class="el" href="classFILEMAP.html">FILEMAP</a> *map, INT IDValue)</td></tr>
-<tr class="memitem:acf16bb9a9d9b3527a9eb06244bd71faa" id="r_acf16bb9a9d9b3527a9eb06244bd71faa"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#acf16bb9a9d9b3527a9eb06244bd71faa">Empty</a> ()</td></tr>
-<tr class="memitem:a98b189cb9df350d56b17a52dd18a28b2" id="r_a98b189cb9df350d56b17a52dd18a28b2"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a98b189cb9df350d56b17a52dd18a28b2">GetGp</a> ()</td></tr>
-<tr class="memitem:a2ee44d7af3452d8ba58f3f0ce381c5aa" id="r_a2ee44d7af3452d8ba58f3f0ce381c5aa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2ee44d7af3452d8ba58f3f0ce381c5aa">GetSistring</a> (<a class="el" href="classSTRING.html">STRING</a> *a)</td></tr>
-<tr class="memitem:aec0c0a63cca0ead8feb2782f7dae4cff" id="r_aec0c0a63cca0ead8feb2782f7dae4cff"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aec0c0a63cca0ead8feb2782f7dae4cff">Flush</a> (FILE *fout)</td></tr>
-<tr class="memitem:a7c9c94c50952e8968bdfb338b8bf9e15" id="r_a7c9c94c50952e8968bdfb338b8bf9e15"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7c9c94c50952e8968bdfb338b8bf9e15">Load</a> ()</td></tr>
-<tr class="memitem:aff222e60273a07aa37eafe800933e2ba" id="r_aff222e60273a07aa37eafe800933e2ba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff222e60273a07aa37eafe800933e2ba">Write</a> (FILE *fout)</td></tr>
-<tr class="memitem:a0614365f56585e26f063e094deeb4926" id="r_a0614365f56585e26f063e094deeb4926"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a0614365f56585e26f063e094deeb4926">CacheLoad</a> ()</td></tr>
-<tr class="memitem:aca4f4c4962841a519a0666d87ef63e52" id="r_aca4f4c4962841a519a0666d87ef63e52"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aca4f4c4962841a519a0666d87ef63e52">SetLoadLimit</a> (INT lim)</td></tr>
-<tr class="memitem:a6756423c090fb67025d67809d9029c76" id="r_a6756423c090fb67025d67809d9029c76"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6756423c090fb67025d67809d9029c76">~MERGEUNIT</a> ()</td></tr>
+<tr class="memitem:a0bf24b1b816f8f78faccb17163d69c3d" id="r_a0bf24b1b816f8f78faccb17163d69c3d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0bf24b1b816f8f78faccb17163d69c3d">SetLoadLimit</a> (const SIZE_T NewLimit)</td></tr>
+<tr class="memitem:a617ed7ee43c1f67e017675f4b57abc7c" id="r_a617ed7ee43c1f67e017675f4b57abc7c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, <a class="el" href="classFILEMAP.html">FILEMAP</a> *NewMap)</td></tr>
+<tr class="memitem:a54f2592096c80c8364da91360641730b" id="r_a54f2592096c80c8364da91360641730b"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a54f2592096c80c8364da91360641730b">Empty</a> () const</td></tr>
+<tr class="memdesc:a54f2592096c80c8364da91360641730b"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if there are no more entries.  <br /></td></tr>
+<tr class="memitem:a18c3ee2fdc3a7ce800f3a6972730403c" id="r_a18c3ee2fdc3a7ce800f3a6972730403c"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a18c3ee2fdc3a7ce800f3a6972730403c">GetGp</a> () const</td></tr>
+<tr class="memdesc:a18c3ee2fdc3a7ce800f3a6972730403c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current entry, unless <a class="el" href="#a54f2592096c80c8364da91360641730b" title="True if there are no more entries.">Empty()</a>.  <br /></td></tr>
+<tr class="memitem:a8401c552cb08c2f1f351f9cc3fc36557" id="r_a8401c552cb08c2f1f351f9cc3fc36557"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a8401c552cb08c2f1f351f9cc3fc36557">GetKey</a> () const</td></tr>
+<tr class="memitem:a5e3e91b7ed8e5778d448164f023a825d" id="r_a5e3e91b7ed8e5778d448164f023a825d"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5e3e91b7ed8e5778d448164f023a825d">Next</a> ()</td></tr>
+<tr class="memitem:ad18705509578fa970157cdf3ed2d21a7" id="r_ad18705509578fa970157cdf3ed2d21a7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad18705509578fa970157cdf3ed2d21a7">CopyRest</a> (FILE *Out)</td></tr>
+<tr class="memdesc:ad18705509578fa970157cdf3ed2d21a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the current entry and all after it.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>One index-merge participant: wraps a sorted run of GP/key entries read from disk (<span class="tt">list</span>/<span class="tt">Start</span>/<span class="tt">sistrings</span>/<span class="tt">Tag</span>, all owned, heap-allocated arrays) and hands them out smallest-first via <a class="el" href="#ae208b9a722bfbada4e60b8c623b61e1b">Smallest()</a>/Load() during an N-way merge. Non-copyable: no live call site ever copies one (see BUGFIX #1), so the copy constructor and operator= are both deleted. </p>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<div class="textblock"><p>One part of an index during a merge: hands out the part's word positions in order, each with the text it is sorted by. Positions and texts are read in blocks of <a class="el" href="#a0bf24b1b816f8f78faccb17163d69c3d">SetLoadLimit()</a> entries.</p>
+<p>Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md#srcmergeunithxx). </p>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="af4606f5161ef8899eb7ce5278098e091" name="af4606f5161ef8899eb7ce5278098e091"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4606f5161ef8899eb7ce5278098e091">&#9670;&#160;</a></span>anonymous enum</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous enum</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Memory used per entry, to choose a load limit by. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="af4606f5161ef8899eb7ce5278098e091ab3f4eff070a1fc208092d97a7b179a3b" name="af4606f5161ef8899eb7ce5278098e091ab3f4eff070a1fc208092d97a7b179a3b"></a>EntrySize&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aae4e70f6ca194297447171c00dae32fd" name="aae4e70f6ca194297447171c00dae32fd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aae4e70f6ca194297447171c00dae32fd">&#9670;&#160;</a></span>MERGEUNIT() <span class="overload">[1/2]</span></h2>
 
@@ -150,8 +175,6 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Constructs an empty unit; <a class="el" href="#ad15dc735750a922c1700905c9946e50f">Initialize()</a> must be called before use. </p>
 
 </div>
 </div>
@@ -180,113 +203,107 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6756423c090fb67025d67809d9029c76" name="a6756423c090fb67025d67809d9029c76"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6756423c090fb67025d67809d9029c76">&#9670;&#160;</a></span>~MERGEUNIT()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">MERGEUNIT::~MERGEUNIT </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Closes the source file (if <a class="el" href="#ad15dc735750a922c1700905c9946e50f">Initialize()</a> was called) and frees the four owned arrays. </p>
-
-</div>
-</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a0614365f56585e26f063e094deeb4926" name="a0614365f56585e26f063e094deeb4926"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0614365f56585e26f063e094deeb4926">&#9670;&#160;</a></span>CacheLoad()</h2>
+<a id="ad18705509578fa970157cdf3ed2d21a7" name="ad18705509578fa970157cdf3ed2d21a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad18705509578fa970157cdf3ed2d21a7">&#9670;&#160;</a></span>CopyRest()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">GDT_BOOLEAN MERGEUNIT::CacheLoad </td>
+          <td class="memname">GDT_BOOLEAN MERGEUNIT::CopyRest </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>Out</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Refills the cache (<span class="tt">list</span>/<span class="tt">Start</span>/<span class="tt">sistrings</span>/<span class="tt">Tag</span>) from <span class="tt">fp</span>, up to LoadLim entries, then resolves each entry's sort-comparison string. </p>
+
+<p>Writes the current entry and all after it. </p>
 
 </div>
 </div>
-<a id="acf16bb9a9d9b3527a9eb06244bd71faa" name="acf16bb9a9d9b3527a9eb06244bd71faa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf16bb9a9d9b3527a9eb06244bd71faa">&#9670;&#160;</a></span>Empty()</h2>
+<a id="a54f2592096c80c8364da91360641730b" name="a54f2592096c80c8364da91360641730b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54f2592096c80c8364da91360641730b">&#9670;&#160;</a></span>Empty()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">GDT_BOOLEAN MERGEUNIT::Empty </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
+
+<p>True if there are no more entries. </p>
 
 </div>
 </div>
-<a id="aec0c0a63cca0ead8feb2782f7dae4cff" name="aec0c0a63cca0ead8feb2782f7dae4cff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec0c0a63cca0ead8feb2782f7dae4cff">&#9670;&#160;</a></span>Flush()</h2>
+<a id="a18c3ee2fdc3a7ce800f3a6972730403c" name="a18c3ee2fdc3a7ce800f3a6972730403c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18c3ee2fdc3a7ce800f3a6972730403c">&#9670;&#160;</a></span>GetGp()</h2>
 
 <div class="memitem">
 <div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">GDT_BOOLEAN MERGEUNIT::Flush </td>
-          <td>(</td>
-          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>fout</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a98b189cb9df350d56b17a52dd18a28b2" name="a98b189cb9df350d56b17a52dd18a28b2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a98b189cb9df350d56b17a52dd18a28b2">&#9670;&#160;</a></span>GetGp()</h2>
-
-<div class="memitem">
-<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> MERGEUNIT::GetGp </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
+
+<p>The current entry, unless <a class="el" href="#a54f2592096c80c8364da91360641730b" title="True if there are no more entries.">Empty()</a>. </p>
 
 </div>
 </div>
-<a id="a2ee44d7af3452d8ba58f3f0ce381c5aa" name="a2ee44d7af3452d8ba58f3f0ce381c5aa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ee44d7af3452d8ba58f3f0ce381c5aa">&#9670;&#160;</a></span>GetSistring()</h2>
+<a id="a8401c552cb08c2f1f351f9cc3fc36557" name="a8401c552cb08c2f1f351f9cc3fc36557"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8401c552cb08c2f1f351f9cc3fc36557">&#9670;&#160;</a></span>GetKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void MERGEUNIT::GetSistring </td>
+          <td class="memname">const CHR * MERGEUNIT::GetKey </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
-          <td></td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ad15dc735750a922c1700905c9946e50f" name="ad15dc735750a922c1700905c9946e50f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad15dc735750a922c1700905c9946e50f">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="a617ed7ee43c1f67e017675f4b57abc7c" name="a617ed7ee43c1f67e017675f4b57abc7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a617ed7ee43c1f67e017675f4b57abc7c">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -294,7 +311,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">GDT_BOOLEAN MERGEUNIT::Initialize </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -304,26 +321,22 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classFILEMAP.html">FILEMAP</a> *</td>          <td class="paramname"><span class="paramname"><em>map</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>IDValue</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="classFILEMAP.html">FILEMAP</a> *</td>          <td class="paramname"><span class="paramname"><em>NewMap</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Starts at the beginning of FileName. This, <a class="el" href="#a5e3e91b7ed8e5778d448164f023a825d">Next()</a> and <a class="el" href="#ad18705509578fa970157cdf3ed2d21a7" title="Writes the current entry and all after it.">CopyRest()</a> return false if a file could not be read or written; the reason has been printed then. </p>
 
 </div>
 </div>
-<a id="a7c9c94c50952e8968bdfb338b8bf9e15" name="a7c9c94c50952e8968bdfb338b8bf9e15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c9c94c50952e8968bdfb338b8bf9e15">&#9670;&#160;</a></span>Load()</h2>
+<a id="a5e3e91b7ed8e5778d448164f023a825d" name="a5e3e91b7ed8e5778d448164f023a825d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e3e91b7ed8e5778d448164f023a825d">&#9670;&#160;</a></span>Next()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">GDT_BOOLEAN MERGEUNIT::Load </td>
+          <td class="memname">GDT_BOOLEAN MERGEUNIT::Next </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -358,8 +371,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aca4f4c4962841a519a0666d87ef63e52" name="aca4f4c4962841a519a0666d87ef63e52"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca4f4c4962841a519a0666d87ef63e52">&#9670;&#160;</a></span>SetLoadLimit()</h2>
+<a id="a0bf24b1b816f8f78faccb17163d69c3d" name="a0bf24b1b816f8f78faccb17163d69c3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bf24b1b816f8f78faccb17163d69c3d">&#9670;&#160;</a></span>SetLoadLimit()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -367,41 +380,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void MERGEUNIT::SetLoadLimit </td>
           <td>(</td>
-          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>lim</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ae208b9a722bfbada4e60b8c623b61e1b" name="ae208b9a722bfbada4e60b8c623b61e1b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae208b9a722bfbada4e60b8c623b61e1b">&#9670;&#160;</a></span>Smallest()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">GDT_BOOLEAN MERGEUNIT::Smallest </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>small</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aff222e60273a07aa37eafe800933e2ba" name="aff222e60273a07aa37eafe800933e2ba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aff222e60273a07aa37eafe800933e2ba">&#9670;&#160;</a></span>Write()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void MERGEUNIT::Write </td>
-          <td>(</td>
-          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>fout</em></span></td><td>)</td>
+          <td class="paramtype">const SIZE_T</td>          <td class="paramname"><span class="paramname"><em>NewLimit</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

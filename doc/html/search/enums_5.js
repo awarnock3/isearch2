@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['tokentype_0',['TokenType',['../classDIF.html#acfd3ea8c9e6c13a6e284a8853d97629e',1,'DIF']]]
+  ['operators_0',['operators',['../infix2rpn_8hxx.html#a298aac8fb30a8163477de4aee5c7e61a',1,'infix2rpn.hxx']]]
 ];

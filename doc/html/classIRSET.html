@@ -126,6 +126,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2777758f628f9c44162366d4d2d39396" id="r_a2777758f628f9c44162366d4d2d39396"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2777758f628f9c44162366d4d2d39396">Duplicate</a> ()</td></tr>
 <tr class="memitem:a0fc6b01500c0c21136fd5a7520aac362" id="r_a0fc6b01500c0c21136fd5a7520aac362"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0fc6b01500c0c21136fd5a7520aac362">AddEntry</a> (const <a class="el" href="classIRESULT.html">IRESULT</a> &amp;ResultRecord, const INT AddHitCounts)</td></tr>
 <tr class="memitem:aa8b2260a3ca3900bc700fb4ad733e91b" id="r_aa8b2260a3ca3900bc700fb4ad733e91b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa8b2260a3ca3900bc700fb4ad733e91b">FastAddEntry</a> (const <a class="el" href="classIRESULT.html">IRESULT</a> &amp;ResultRecord, const INT AddHitCounts)</td></tr>
+<tr class="memitem:a24778d76cf8401443dd54ffd3b5990bf" id="r_a24778d76cf8401443dd54ffd3b5990bf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a24778d76cf8401443dd54ffd3b5990bf">AddHit</a> (const INT MdtIndex, <a class="el" href="classMDT.html">MDT</a> &amp;Mdt)</td></tr>
 <tr class="memitem:ac65035f41df51b57faba9f4dc2ffc3e0" id="r_ac65035f41df51b57faba9f4dc2ffc3e0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac65035f41df51b57faba9f4dc2ffc3e0">MergeEntries</a> (const INT AddHitCounts)</td></tr>
 <tr class="memitem:a486d5835bf9b01f8a2a6f3a0f141f613" id="r_a486d5835bf9b01f8a2a6f3a0f141f613"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a486d5835bf9b01f8a2a6f3a0f141f613">GetEntry</a> (const INT Index, <a class="el" href="iresult_8hxx.html#af3937713ca48badc331473b5e32eee80">PIRESULT</a> ResultRecord) const</td></tr>
 <tr class="memitem:ad9145316fe3f3f6cf6c95f9e14471a7e" id="r_ad9145316fe3f3f6cf6c95f9e14471a7e"><td class="memItemLeft"><a class="el" href="rset_8hxx.html#a18496adcb9c0a582d84834ce424cbc0a">PRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad9145316fe3f3f6cf6c95f9e14471a7e">GetRset</a> ()</td></tr>
@@ -135,6 +136,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae3a7435c52bf11a43e6bef886baf95bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grows Table's capacity, doubling it (or seeding a minimum of 1 if it's currently 0).  <br /></td></tr>
 <tr class="memitem:a06937e7ca873610fc79dc7f21c4b5c41" id="r_a06937e7ca873610fc79dc7f21c4b5c41"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a06937e7ca873610fc79dc7f21c4b5c41">CleanUp</a> ()</td></tr>
 <tr class="memitem:abfbe689bf160373a53b2a43165ce067d" id="r_abfbe689bf160373a53b2a43165ce067d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfbe689bf160373a53b2a43165ce067d">Resize</a> (const INT Entries)</td></tr>
+<tr class="memitem:ab7a33c03968c0c127cfe420d1818bcd6" id="r_ab7a33c03968c0c127cfe420d1818bcd6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab7a33c03968c0c127cfe420d1818bcd6">Reserve</a> (const INT Entries)</td></tr>
 <tr class="memitem:a27a47d7851df48430dffd61690b1f67a" id="r_a27a47d7851df48430dffd61690b1f67a"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a27a47d7851df48430dffd61690b1f67a">GetTotalEntries</a> () const</td></tr>
 <tr class="memitem:abc392b039b00800ac0b61bcaef16bc86" id="r_abc392b039b00800ac0b61bcaef16bc86"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#abc392b039b00800ac0b61bcaef16bc86">GetHitTotal</a> () const</td></tr>
 <tr class="memitem:a720625a360c01a965c2612bac84e73a2" id="r_a720625a360c01a965c2612bac84e73a2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a720625a360c01a965c2612bac84e73a2">ComputeScores</a> (const INT TermWeight)</td></tr>
@@ -239,6 +241,35 @@ Public Member Functions</h2></td></tr>
           <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>AddHitCounts</em></span>&#160;)</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a24778d76cf8401443dd54ffd3b5990bf" name="a24778d76cf8401443dd54ffd3b5990bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24778d76cf8401443dd54ffd3b5990bf">&#9670;&#160;</a></span>AddHit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IRSET::AddHit </td>
+          <td>(</td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>MdtIndex</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classMDT.html">MDT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Mdt</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -765,6 +796,31 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Reimplemented from <a class="el" href="classOPOBJ.html#ad0aff005ee1205b5c6d163e97fd68d6b">OPOBJ</a>.</p>
+
+</div>
+</div>
+<a id="ab7a33c03968c0c127cfe420d1818bcd6" name="ab7a33c03968c0c127cfe420d1818bcd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7a33c03968c0c127cfe420d1818bcd6">&#9670;&#160;</a></span>Reserve()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IRSET::Reserve </td>
+          <td>(</td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Entries</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

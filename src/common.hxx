@@ -140,7 +140,24 @@ GDT_BOOLEAN DBExists(const STRING FileSpec);
 INT         rename(const STRING From, const STRING To);
 // GDT_TRUE for any character that isn't whitespace, control, or
 // punctuation, plus '_' -- a Unicode-tolerant alternative to isalnum().
-GDT_BOOLEAN IsAlnum(int c);
+// IsAlnum() of every character, and what each one becomes in the text that
+// is indexed: lower case, or a space if it is not a letter or digit.
+// Indexing asks this billions of times. Built at the first use, so call
+// setlocale() before that; every program does so when it starts.
+struct CHARTABLE {
+  UCHR Alnum[256];
+  UCHR Clean[256];
+  CHARTABLE();
+};
+
+inline const CHARTABLE& CharTable() {
+  static const CHARTABLE Table;
+  return Table;
+}
+
+inline GDT_BOOLEAN IsAlnum(int c) {
+  return CharTable().Alnum[(UCHR)c] ? GDT_TRUE : GDT_FALSE;
+}
 // Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
 // Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")

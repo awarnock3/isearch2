@@ -48,6 +48,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef INDEX_HXX
 #define INDEX_HXX
 
+#include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
 #include "string.hxx"
@@ -67,6 +68,38 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // change -- just what lets this header compile standalone, e.g. for
 // tests/src/test_index.cxx, without pulling in the whole doctype/ tree.
 class DOCTYPE;
+
+// The most text, in bytes, that Iindex can load at once: positions in the
+// buffer are INTs.
+#define MAXINDEXMEMORY 2147483647
+
+// How a search holds a field's (start,end) table while it checks hits.
+// Tables of up to FIELDCACHEWHOLE entries (16 bytes each) are read in whole.
+// Larger ones go through a window of FIELDCACHEWINDOW entries that slides
+// along with the hits. With fewer than one hit per FIELDCACHERATIO entries
+// it is quicker to read just the entries needed straight from the file.
+#ifndef FIELDCACHEWHOLE
+#define FIELDCACHEWHOLE 4000000
+#endif
+#ifndef FIELDCACHEWINDOW
+#define FIELDCACHEWINDOW 50000
+#endif
+#ifndef FIELDCACHERATIO
+#define FIELDCACHERATIO 4000
+#endif
+
+void SortGps(GPTYPE* List, const SIZE_T Count);
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
+
+// A place in the indexer's memory where a record ends and the text after it
+// is not the text that follows it in its file.
+struct TEXTBREAK {
+  GPTYPE End;				// position after the record
+  CHR    After[StringCompLength + 1];	// what follows in the file, cleaned
+  void   SetAfter(const CHR* Text, const INT Length);
+};
+void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
+		   const std::vector<TEXTBREAK>& Breaks);
 
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
@@ -95,7 +128,9 @@ public:
   void        AddRecordList(PFILE RecordListFp);
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
-			      GPSIGNED CacheBase );
+			      GPSIGNED& CacheBase );
+  void        ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS,
+			 GPTYPE* GpE) const;
   GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   PIRSET      Search(const SQUERY& SearchQuery);
@@ -180,6 +215,19 @@ public:
   ~INDEX();
 
 private:
+  // One open field file during indexing (see GetFieldFile()).
+  struct FIELDFILE {
+    STRING Name;
+    STRING Type;
+    PFILE  Fp = nullptr;
+    UINT8  Used = 0;
+  };
+  enum { MaxFieldFiles = 64 };
+  std::vector<FIELDFILE> FieldFiles;
+  UINT8       FieldFileUse = 0;
+  const FIELDFILE& GetFieldFile(const STRING& FieldName);
+  void        CloseFieldFile(const FIELDFILE& File);
+  void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer, 
@@ -198,6 +246,10 @@ private:
   void    FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
 			  GPTYPE *MemoryIndex, INT MemoryIndexLength,
 			  GPTYPE GlobalStart);
+  STRING  PartName(const INT Number) const;
+  INT     ReadPartCount() const;
+  GDT_BOOLEAN MergeParts(const INT First, const INT Last,
+			 const STRING& OutName, const INT Memory);
   void    MergeIndexFiles(INT MemMB);
   void    CollapseIndexFiles(INT MemMB);
   PFILE   GetFilePointer(const GPTYPE gp) const;
@@ -214,6 +266,24 @@ private:
   INT         Accesses, InCache, OutCache;
   DOCTYPE    *DocTypePtr;
   THESAURUS  *TheThesaurus;
+  // GetIndirectBuffer() keeps the last source file open: a search reads
+  // 32 bytes from it at every step of its binary search.
+  STRING      SourceName;
+  FILE       *SourceFp;
+  SIZE_T      SourceFile;	// its MDTSPAN::File, or 0
+  GPTYPE      SourceStart;	// its GlobalFileStart, if SourceFile is not 0
+  GPTYPE      SourceLow, SourceHigh;	// positions known to be in it, then
+
+  // How many results to make room for, with Hits hits: no more than there
+  // are documents, as AddHit() counts the hits in one document together.
+  INT ExpectedResults(const GPSIGNED Hits) const {
+#ifndef DO_HIGHLIGHTING
+    const GPSIGNED Docs = (GPSIGNED)Parent->GetMainMdt()->GetTotalEntries();
+    return (INT)(Hits < Docs ? Hits : Docs);
+#else
+    return (INT)Hits;
+#endif
+  }
 };
 
 typedef INDEX* PINDEX;

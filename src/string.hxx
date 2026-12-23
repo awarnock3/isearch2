@@ -192,6 +192,11 @@ private:
 
   STRINGINDEX         Length;
   UCHR               *Buffer;
+  // What Buffer points to in a string that has never held anything, with
+  // BufferSize 0, so that creating one allocates nothing. Most strings are
+  // created empty, millions of them in an indexing run. Only ever a '\0'.
+  static UCHR         EmptyBuffer[1];
+  static void         FreeBuffer(UCHR* OldBuffer);
   static STRINGINDEX  InitialBufferLength;
   static STRINGINDEX  BufferLengthIncr;
   static GDT_BOOLEAN  DoubleBufferOnCopy;

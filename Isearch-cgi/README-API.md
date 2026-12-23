@@ -90,7 +90,9 @@ path argument.
 
 - `ISEARCH_DB_PATH` (recommended): base directory for database roots
 - `ISEARCH_API_MAX_HITS`: ceiling for `max_hits`
-- `ISEARCH_API_ALLOWLIST`: comma-separated allowed database names
+- `ISEARCH_API_ALLOWLIST`: comma-separated allowed database names. It applies
+  to `/databases`, `/search` and `/fetch`. Without it, any database under
+  `ISEARCH_DB_PATH` can be used. A name containing `..` is always refused.
 
 Example:
 

@@ -396,8 +396,8 @@ rename(const STRING From, const STRING To) {
 }
 
 // From Ahti "Ade" Nevalainen <c72092@UWasa.Fi> to handle non-latin chars
-GDT_BOOLEAN
-IsAlnum(int c)
+static GDT_BOOLEAN
+SlowIsAlnum(int c)
 {
   if ( !(isspace(c)) && !(iscntrl(c)) && !(ispunct(c) )) { 
     return GDT_TRUE;
@@ -406,6 +406,17 @@ IsAlnum(int c)
   }
   return GDT_FALSE;
 }
+
+CHARTABLE::CHARTABLE()
+{
+  INT c;
+  for (c=0; c<256; c++) {
+    const INT Lower = tolower(c);
+    Alnum[c] = (SlowIsAlnum(c) == GDT_TRUE) ? 1 : 0;
+    Clean[c] = (SlowIsAlnum(Lower) == GDT_TRUE) ? (UCHR)Lower : ' ';
+  }
+}
+
   /*
     INT 
     IsAlnum(int c)

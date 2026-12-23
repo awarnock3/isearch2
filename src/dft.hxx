@@ -38,6 +38,10 @@ public:
 	// Copies the Index'th entry (1-based) into *DfRecord; leaves *DfRecord
 	// untouched if Index is out of [1, GetTotalEntries()] range.
 	void GetEntry(const INT Index, PDF DfRecord) const;
+	// The same without a copy; Index must be from 1 to GetTotalEntries().
+	const DF& EntryRef(const INT Index) const { return Table[Index-1]; }
+	// Exchanges the contents of two tables without copying them.
+	void Swap(DFT* OtherDft);
 	// Grows Table's capacity by 100 entries.
 	void Expand();
 	// Shrinks Table's capacity down to exactly GetTotalEntries().

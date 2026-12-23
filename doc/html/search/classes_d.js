@@ -1,6 +1,25 @@
 var searchData=
 [
-  ['numericfld_0',['NUMERICFLD',['../classNUMERICFLD.html',1,'']]],
-  ['numericfldmgr_1',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'']]],
-  ['numericlist_2',['NUMERICLIST',['../classNUMERICLIST.html',1,'']]]
+  ['maildigest_0',['MAILDIGEST',['../classMAILDIGEST.html',1,'']]],
+  ['mailfolder_1',['MAILFOLDER',['../classMAILFOLDER.html',1,'']]],
+  ['marc_2',['MARC',['../classMARC.html',1,'']]],
+  ['marc_5fdirentry_5fover_3',['marc_direntry_over',['../structmarc__direntry__over.html',1,'']]],
+  ['marc_5ffield_4',['marc_field',['../structmarc__field.html',1,'']]],
+  ['marc_5fleader_5fover_5',['marc_leader_over',['../structmarc__leader__over.html',1,'']]],
+  ['marc_5frec_6',['marc_rec',['../structmarc__rec.html',1,'']]],
+  ['marc_5fsubfield_7',['marc_subfield',['../structmarc__subfield.html',1,'']]],
+  ['marcdump_8',['MARCDUMP',['../classMARCDUMP.html',1,'']]],
+  ['markdown_9',['MARKDOWN',['../classMARKDOWN.html',1,'']]],
+  ['md5context_10',['MD5Context',['../structMD5Context.html',1,'']]],
+  ['mde_11',['mde',['../structmde.html',1,'']]],
+  ['mdt_12',['MDT',['../classMDT.html',1,'']]],
+  ['mdtflat_13',['MdtFlat',['../classMdtFlat.html',1,'']]],
+  ['mdtrec_14',['MDTREC',['../classMDTREC.html',1,'']]],
+  ['mdtspan_15',['MDTSPAN',['../structMDTSPAN.html',1,'']]],
+  ['mdtsqlite_16',['MdtSqlite',['../classMdtSqlite.html',1,'']]],
+  ['medline_17',['MEDLINE',['../classMEDLINE.html',1,'']]],
+  ['memblock_18',['MemBlock',['../structMemBlock.html',1,'']]],
+  ['memodoc_19',['MEMODOC',['../classMEMODOC.html',1,'']]],
+  ['merge_20',['MERGE',['../classMERGE.html',1,'']]],
+  ['mergeunit_21',['MERGEUNIT',['../classMERGEUNIT.html',1,'']]]
 ];

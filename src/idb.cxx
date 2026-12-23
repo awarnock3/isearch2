@@ -80,6 +80,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
 		const STRLIST& NewDocTypeOptions) {
   DebugMode = 0;
   DebugSkip = 0;
+  QueueFp = nullptr;
   TotalRecordsQueued = 0;
   DbPathName = NewPathName;
   AddTrailingSlash(&DbPathName);
@@ -923,18 +924,20 @@ IDB::AddRecord(const RECORD& NewRecord) {
 
 void 
 IDB::DocTypeAddRecord(const RECORD& NewRecord) {
-  STRING IndexingQueueFn;
-  ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
-  PFILE fp;
-  fp = IDB::ffopen(IndexingQueueFn, "a");
-  if (!fp) {
-    perror(IndexingQueueFn);
-    //    EXIT_ERROR;
-    exit(1);
+  // Stays open until Index() reads the queue back: one file can hold
+  // hundreds of thousands of records.
+  if (!QueueFp) {
+    STRING IndexingQueueFn;
+    ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
+    QueueFp = fopen(IndexingQueueFn, "a");
+    if (!QueueFp) {
+      perror(IndexingQueueFn);
+      //    EXIT_ERROR;
+      exit(1);
+    }
   }
-  fprintf(fp, "#\n");
-  NewRecord.Write(fp);
-  IDB::ffclose(fp);
+  fprintf(QueueFp, "#\n");
+  NewRecord.Write(QueueFp);
   TotalRecordsQueued++;
 }
 
@@ -1037,6 +1040,13 @@ IDB::Index() {
   StrUnlink(IqFn);
   MainMdt->Resize(MainMdt->GetTotalEntries() + TotalRecordsQueued);
   ComposeDbFn(&IqFn, DbExtIndexQueue2);
+  if (QueueFp) {
+    if (fclose(QueueFp) != 0) {
+      perror(IqFn);
+      exit(1);
+    }
+    QueueFp = nullptr;
+  }
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateReady);
@@ -1173,8 +1183,28 @@ IDB::IsSystemFile(const STRING& FileName) {
   base.EraseAfter(i-1);
 
   // Does the file, without extension, match the database name?
+  // The index can also be in numbered parts: <name>.inx.1, <name>.inx.2 ...
+  STRING part = DbFileName;
+  part.Cat(DbExtIndex);
+  if (base == part && ext.GetLength() > 1) {
+    for (STRINGINDEX j = 2; j <= ext.GetLength(); j++)
+      if (!isdigit((unsigned char)ext.GetChr(j)))
+	return 0;
+    return 1;
+  }
+
   if (base != DbFileName)
     return 0;
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#srcidbhxx): the SQLite document table,
+  // .num and the numbered index parts (above) were missing, so "Iindex *"
+  // indexed them as if they were documents.
+  STRING sqlite = DbExtMdtSqlite;
+  sqlite.Cat("-");
+  if (ext == DbExtMdtSqlite
+      || ext.Search(sqlite) == 1	// .mdb-wal, .mdb-shm, .mdb-journal
+      || ext == ".num")
+    return 1;
 
   // If so, does it have one of the database file extensions?
   if (ext == DbExtIndex
@@ -1211,16 +1241,29 @@ IDB::IsSystemFile(const STRING& FileName) {
 // simply deleting the files out from under a live IDB.
 void
 IDB::KillAll() {
+  // BUGFIX #2 (docs/BUG_CATALOG.md#srcidbhxx): the SQLite document table
+  // was not deleted here, so indexing over an existing database kept all
+  // its old documents. The table is also closed first now, because closing
+  // it writes to it.
+  delete MainIndex;
+  MainIndex = nullptr;
+  delete MainMdt;
+  MainMdt = nullptr;
+  STRING FileStem;
+  GetDbFileStem(&FileStem);
+  MDT::DeleteFiles(FileStem);
   // Delete files
   STRING s;
   ComposeDbFn(&s, DbExtIndex);
   StrUnlink(s);
-  ComposeDbFn(&s, DbExtMdt);
-  StrUnlink(s);
-  ComposeDbFn(&s, DbExtMdtKeyIndex);
-  StrUnlink(s);
-  ComposeDbFn(&s, DbExtMdtGpIndex);
-  StrUnlink(s);
+  // An index built in several parts: .inx.1, .inx.2, ...
+  for (INT part = 1; ; part++) {
+    CHR suffix[32];
+    snprintf(suffix, sizeof(suffix), "%s.%d", DbExtIndex, part);
+    ComposeDbFn(&s, suffix);
+    if (remove(s) != 0)
+      break;
+  }
   ComposeDbFn(&s, DbExtDfd);
   StrUnlink(s);
   ComposeDbFn(&s, DbExtTemp);
@@ -1246,12 +1289,6 @@ IDB::KillAll() {
     StrUnlink(s);
   }
   // Delete objects
-  if (MainIndex) {
-    delete MainIndex;
-  }
-  if (MainMdt) {
-    delete MainMdt;
-  }
   if (MainDfdt) {
     delete MainDfdt;
   }
@@ -1260,10 +1297,6 @@ IDB::KillAll() {
   STRING IndexFN;
   ComposeDbFn(&IndexFN, DbExtIndex);
   MainIndex = new INDEX(this, IndexFN);
-  STRING MDTFN;
-  ComposeDbFn(&MDTFN, DbExtMdt);
-  STRING FileStem;
-  GetDbFileStem(&FileStem);
   MainMdt = MDT::Open(FileStem, GDT_FALSE);
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
@@ -1406,15 +1439,36 @@ IDB::CleanupDb() {
     }
   }
   // Remove deleted GPs from index and field files, also collapsing GP space
+  //
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcidbhxx): only .inx was rewritten, and
+  // skipped if there was none. An index in several parts (.inx.1, .inx.2,
+  // ...) kept the old GPs, so words were found in the wrong document or not
+  // at all.
   INT FileNum;
   INT DfdtTotalEntries = MainDfdt->GetTotalEntries();
   DFD Dfd;
-  STRING S, Fn, TempFn;
+  STRING S, Fn, TempFn, IndexFn;
+  ComposeDbFn(&IndexFn, DbExtIndex);
+  INT Parts = 0;
+  for (;;) {
+    Fn = IndexFn;
+    Fn += ".";
+    Fn += STRING(Parts + 1);
+    if (!IsFile(Fn))
+      break;
+    Parts++;
+  }
   ComposeDbFn(&TempFn, DbExtTemp);
   PFILE Fpo, Fpn;
-  for (FileNum=0; FileNum<=DfdtTotalEntries; FileNum++) {
-    if (FileNum == 0) {
-      ComposeDbFn(&Fn, DbExtIndex);
+  MainMdt->ExpectLookups(MdtTotalEntries);
+  // The parts have the numbers from -Parts to -1.
+  for (FileNum=-Parts; FileNum<=DfdtTotalEntries; FileNum++) {
+    if (FileNum < 0) {
+      Fn = IndexFn;
+      Fn += ".";
+      Fn += STRING(-FileNum);
+    } else if (FileNum == 0) {
+      Fn = IndexFn;
     } else {
       MainDfdt->GetEntry(FileNum, &Dfd);
       Dfd.GetFieldName(&S);
@@ -1435,10 +1489,9 @@ IDB::CleanupDb() {
     //should I bail if this doesnt work? -jem.
     GPTYPE Gp;
     while (GpFread(&Gp, 1, sizeof(GPTYPE), Fpo)) {
-      x = MainMdt->LookupByGp(Gp);
-      MainMdt->GetEntry(x, &Mdtrec);
-      if (Mdtrec.GetDeleted() == GDT_FALSE) {
-	Gp -= GpList[x-1];
+      MDTSPAN Span;
+      if (MainMdt->GetSpan(Gp, &Span) != 0 && Span.Deleted == GDT_FALSE) {
+	Gp -= GpList[Span.Index-1];
 	GpFwrite(&Gp, 1, sizeof(GPTYPE), Fpn);
       }
     }
@@ -1557,6 +1610,9 @@ IDB::~IDB() {
 
   //  FlushFiles();
 
+  if (QueueFp) {
+    fclose(QueueFp);
+  }
   if (MainIndex) {
     delete MainIndex;
   }

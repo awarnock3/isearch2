@@ -3,6 +3,7 @@ var classRECORD =
     [ "RECORD", "classRECORD.html#ac00c59c5584d55a79255a456895c0824", null ],
     [ "RECORD", "classRECORD.html#a61143ca346be8568cd834edd328ab62a", null ],
     [ "~RECORD", "classRECORD.html#aace15208b6963326ce536a961f089151", null ],
+    [ "DftRef", "classRECORD.html#a4313d54fcf60fba99cbd7d4a3e605956", null ],
     [ "GetDft", "classRECORD.html#ad3363abab09513c40f9a7a86da083180", null ],
     [ "GetDocumentType", "classRECORD.html#aa755417e5fe07a936acd5f9c67fbf1d2", null ],
     [ "GetFileName", "classRECORD.html#a5bbe4ec1c8877607dcdfdeaad4ca3cfa", null ],
@@ -20,5 +21,6 @@ var classRECORD =
     [ "SetPathName", "classRECORD.html#ab23259a63960e735a13837d45dbf6300", null ],
     [ "SetRecordEnd", "classRECORD.html#af463ae01e7b98acaa1267d96714fd0af", null ],
     [ "SetRecordStart", "classRECORD.html#a87d6ae906c7da12eb7445c6b619c0bd2", null ],
+    [ "SwapDft", "classRECORD.html#ab84d338068c7a284bd1b8abf2bc599f0", null ],
     [ "Write", "classRECORD.html#a1c8f9fe5cd432204a4ba627bcb1fdfc4", null ]
 ];
