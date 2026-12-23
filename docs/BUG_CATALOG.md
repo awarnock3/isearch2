@@ -7468,6 +7468,17 @@ that the file's 282 pre-existing `-Wall -Wextra` warnings (almost all
 untouched `pato_*` functions) are unchanged before and after these
 edits, with none falling on the edited lines.
 
+5. **`pato_itemCount()` and `pato_item()` leak their working copy** --
+   both `strdup()` the list they are given so they can trim it.
+   `pato_itemCount()` never freed the copy, whichever way it returned, so
+   each call leaked it; `pato_item()` freed it on success but not when the
+   list was blank or had fewer items than asked for. `Present()` calls
+   both for every record it displays. The amounts are small, and a
+   command-line search exits straight away, so it only adds up in a
+   process that keeps running. Found by LeakSanitizer in `make tests-asan`
+   ("27 byte(s) leaked in 12 allocation(s)"). Fixed by freeing the copy on
+   every exit.
+
 `tests/doctype/test_uspat.cxx` covers: `ParseFields()` not attempting a
 huge allocation on an empty file (`BUGFIX #1`, `REQUIRE_NOTHROW`);
 `GB::BuildDft()` not reading out of bounds for a zero-length record
