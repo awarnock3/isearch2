@@ -17,9 +17,13 @@ Author:		Archie Warnock (warnock@awcubed.com), A/WWW Enterprises
 
 #include "thesaurus.hxx"
 
+/// For qsort(): compares two terms.
 extern INT ParentSortCmp(const void* x, const void* y);
+/// For bsearch(): compares a C string with a term.
 extern INT ParentSearchCmp(const void* x, const void* y);
+/// For qsort(): compares two synonyms.
 extern INT EntrySortCmp(const void* x, const void* y);
+/// For bsearch(): compares a C string with a synonym.
 extern INT EntrySearchCmp(const void* x, const void* y);
 
 /////////////////////////////////////////////////////////////////

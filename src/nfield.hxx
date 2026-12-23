@@ -59,11 +59,17 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
 // range-queries arrays of these).
 class NUMERICFLD {
 public:
+  /// An empty entry.
   NUMERICFLD();
+  /// The global position of the field.
   GPTYPE GetGlobalStart();
+  /// Sets the global position of the field.
   void   SetGlobalStart(GPTYPE x);
+  /// The number in the field.
   DOUBLE GetNumericValue();
+  /// Sets the number in the field.
   void   SetNumericValue(DOUBLE x);
+  /// Does nothing.
   ~NUMERICFLD();
 
 private:
