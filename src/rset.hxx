@@ -53,43 +53,59 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // user-facing search result set), sortable by key or score.
 class RSET {
 public:
+	/// An empty list.
 	RSET();
 	// BUGFIX #2: added -- previously absent, so copy-constructing an RSET
 	// (e.g. `RSET b = a;`, pass/return by value) used the compiler-
 	// generated shallow copy of Table, and both copies' destructors then
 	// deleted the same heap array: confirmed double-free/use-after-free
 	// under ASan. Deep-copies entries the same way operator= does, below.
+	/// A copy with entries of its own.
 	RSET(const RSET& OtherRset);
 	// BUGFIX #2: added for the same reason -- previously absent entirely
 	// (not even a shallow one), so `b = a;` used the compiler-generated
 	// shallow copy-assignment, confirmed to double-free the same way.
+	/// Replaces the list by a copy of another one.
 	RSET& operator=(const RSET& OtherRset);
-	// Replaces this table's contents with FileName's contents, previously
-	// written by SaveTable(). See BUGFIX #4 for why this matters: this
-	// isn't a raw memory dump of Table (RESULT's STRING fields own heap
-	// buffers that can't survive one), but a field-by-field serialization
-	// through RESULT's own public getters/setters.
+	/// Replaces this table's contents with FileName's contents, previously
+	/// written by SaveTable(). See BUGFIX #4 for why this matters: this
+	/// isn't a raw memory dump of Table (RESULT's STRING fields own heap
+	/// buffers that can't survive one), but a field-by-field serialization
+	/// through RESULT's own public getters/setters.
 	void LoadTable(const STRING& FileName);
+	/// Writes the list to a file, for LoadTable(). Ends the program if
+	/// that fails.
 	void SaveTable(const STRING& FileName);
+	/// Adds a document at the end.
 	void AddEntry(const RESULT& ResultRecord);
-	// Copies the Index'th entry (1-based) into *ResultRecord; leaves
-	// *ResultRecord untouched if Index is out of [1, GetTotalEntries()]
-	// range.
+	/// Copies the Index'th entry (1-based) into *ResultRecord; leaves
+	/// *ResultRecord untouched if Index is out of [1, GetTotalEntries()]
+	/// range.
 	void GetEntry(const INT Index, PRESULT ResultRecord) const;
-	// Sorts entries ascending by key.
+	/// Sorts entries ascending by key.
 	void SortByKey();
-	// Sorts entries descending by score (best match first), matching
-	// IRSET::SortByScore's convention for the same conceptual operation.
+	/// Sorts entries descending by score (best match first), matching
+	/// IRSET::SortByScore's convention for the same conceptual operation.
 	void SortByScore();
+	/// A score on a scale from 0 to ScaleFactor, where the lowest and
+	/// the highest score are the ends.
 	INT GetScaledScore(const DOUBLE UnscaledScore, const INT ScaleFactor);
+	/// Makes room for more entries.
 	void Expand();
+	/// Gives back the room that is not used.
 	void CleanUp();
+	/// Makes room for exactly this many entries. If there are more, the
+	/// last ones are lost.
 	void Resize(const SIZE_T Entries);
-	// 1-based, like GetEntry.
+	/// Replaces entry number x, from 1. If there is none, nothing
+	/// happens.
 	void SetEntry(const INT x, const RESULT& ResultRecord );
+	/// The number of documents in the list.
 	SIZE_T GetTotalEntries();
+	/// Sets the highest and lowest score, for GetScaledScore().
 	void SetScoreRange(DOUBLE High, DOUBLE Low);
 //	void Dump() const;
+	/// Frees the entries.
 	~RSET();
 private:
 	PRESULT Table;

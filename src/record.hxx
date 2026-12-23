@@ -54,30 +54,55 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // Field Table) of fields found while parsing it.
 class RECORD {
 public:
+	/// A record for no document yet.
 	RECORD();
+	/// A record for a whole file.
 	RECORD(STRING& NewPathName, STRING& NewFileName);
+	/// Copies another record. The document type gets capital letters.
 	RECORD& operator=(const RECORD& OtherRecord);
+	/// Sets the key of the document.
 	void SetKey(const STRING& NewKey);
+	/// The key of the document. If it is empty, the document gets one
+	/// when it is indexed.
 	void GetKey(PSTRING StringBuffer) const;
+	/// Sets the folder that the file is in, as a full path.
 	void SetPathName(const STRING& NewPathName);
+	/// The folder that the file is in.
 	void GetPathName(PSTRING StringBuffer) const;
+	/// Sets the name of the file. A path in front of it is taken off.
 	void SetFileName(const STRING& NewFileName);
+	/// The name of the file, without its folder.
 	void GetFileName(PSTRING StringBuffer) const;
+	/// The name of the file with its folder.
 	void GetFullFileName(PSTRING StringBuffer) const;
+	/// Sets where the document begins in its file, in bytes from 0.
 	void SetRecordStart(const GPTYPE NewRecordStart);
+	/// Where the document begins in its file, in bytes from 0.
 	GPTYPE GetRecordStart() const;
+	/// Sets where the document ends in its file: the place of its last
+	/// byte. 0 means the whole file.
 	void SetRecordEnd(const GPTYPE NewRecordEnd);
+	/// The place of the last byte of the document in its file, or 0 for
+	/// the whole file.
 	GPTYPE GetRecordEnd() const;
+	/// Sets the document type, in capital letters.
 	void SetDocumentType(const STRING& NewDocumentType);
+	/// The document type.
 	void GetDocumentType(PSTRING StringBuffer) const;
+	/// Sets the fields of the document and where they are.
 	void SetDft(const DFT& NewDft);
+	/// A copy of the fields of the document and where they are.
 	void GetDft(PDFT DftBuffer) const;
-	// The same without a copy.
+	/// The fields of the document without a copy.
 	const DFT& DftRef() const { return Dft; }
-	// Takes over NewDft's entries, and leaves the old ones in it.
+	/// Takes over NewDft's entries, and leaves the old ones in it.
 	void SwapDft(DFT* NewDft) { Dft.Swap(NewDft); }
+	/// Writes the record to a file as text, one value on each line, for
+	/// Read().
 	void Write(PFILE fp) const;
+	/// Reads a record that Write() has written.
 	void Read(PFILE fp);
+	/// Frees the record.
 	~RECORD();
 private:
 	STRING Key;

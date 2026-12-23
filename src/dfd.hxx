@@ -63,20 +63,30 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // not a bug -- every accessor already goes through Attributes).
 class DFD {
 public:
+  /// A field without a name.
   DFD();
-  // Deep-copies OtherDfd's FileNumber and Attributes; safe under
-  // self-assignment.
+  /// Deep-copies OtherDfd's FileNumber and Attributes; safe under
+  /// self-assignment.
   DFD& operator=(const DFD& OtherDfd);
+  /// Sets the name of the field, in capital letters.
   void SetFieldName(const STRING& NewFieldName);
+  /// The name of the field.
   void GetFieldName(STRING *StringBuffer) const;
+  /// Sets the type of the field, such as DATE, in capital letters.
   void SetFieldType(const STRING& NewFieldType);
+  /// The type of the field. For a field of text it can be empty.
   void GetFieldType(STRING *StringBuffer) const;
+  /// Sets the number that its file ends in, such as 3 for db.003.
   void SetFileNumber(const INT NewFileNumber);
+  /// The number that its file ends in.
   INT  GetFileNumber() const;
+  /// Sets all attributes of the field, with its name and type.
   void SetAttributes(const ATTRLIST& NewAttributes);
+  /// A copy of all attributes of the field.
   void GetAttributes(ATTRLIST *AttributesBuffer) const;
-  // The same without a copy.
+  /// All attributes of the field without a copy.
   const ATTRLIST& AttributesRef() const { return Attributes; }
+  /// Does nothing.
   ~DFD();
 
 private:

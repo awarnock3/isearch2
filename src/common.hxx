@@ -181,7 +181,7 @@ UINT4       Windows1252(const UCHR Byte);
 /// Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken
 /// for Windows-1252, since JSON has to be UTF-8.
 std::string JsonQuoted(const STRING& Value);
-/// Reads the digits after a \u in JSON, and adds the character to Text in UTF-8.
+/// Reads the digits after a backslash and u in JSON, and adds the character to Text in UTF-8.
 /// Returns how many characters it read: 4, or 10 for two halves of one
 /// character. 0 if it is not valid.
 INT         ReadJsonEscape(const CHR* Digits, const size_t Length,
