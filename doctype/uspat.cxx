@@ -569,11 +569,16 @@ USPAT::pato_itemCount(PCHR S, CHR Delim) const
   if (NS == NULL)
     return 0;
   pato_Cleanup(NS);
-  if (NS[0] == '\0')
+  // BUGFIX #5 (docs/BUG_CATALOG.md#doctypeuspatcxx): the copy was never
+  // freed, on either way out.
+  if (NS[0] == '\0') {
+    free(NS);
     return 0;
+  }
   c = 1;
   for (x = 0; x < strlen(NS); x++)
     c += (NS[x] == Delim);
+  free(NS);
   return c;
 }
 
@@ -610,16 +615,21 @@ USPAT::pato_item(PCHR S, INT X, PCHR Item, CHR Delim) const
   if (NS == NULL)
     return Item;
   pato_Cleanup(NS);
-  if (NS[0] == '\0')
+  // BUGFIX #5: these two early exits did not free the copy.
+  if (NS[0] == '\0') {
+    free(NS);
     return Item;
+  }
   c = X - 1;
   NSp = NS;
   while ( (c > 0) && ((p=strchr(NSp, Delim)) != NULL) ) {
     NSp = p + 1;
     c--;
   }
-  if (c > 0)
+  if (c > 0) {
+    free(NS);
     return Item;
+  }
   if ((p=strchr(NSp, Delim)) != NULL)
     *p = '\0';
   strcpy(Item, NSp);
