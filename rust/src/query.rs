@@ -138,30 +138,40 @@ pub fn tokenize(input: &[u8]) -> Vec<Vec<u8>> {
     }
 }
 
-/// The per-term part shared by SetTerm and SetRpnTerm. `is_phrase` is
-/// shared across all the terms of a query, as in the C++: once one term
-/// was quoted, later terms no longer get their `:weight` split off.
-fn parse_term(tok: &[u8], is_phrase: &mut bool) -> Term {
-    let mut s = tok.to_vec();
-    let quoted = |s: &[u8]| !s.is_empty() && s[0] == b'"' && s[s.len() - 1] == b'"';
-    // Whole term quoted: only the opening quote is removed here. For
-    // "a b" with no field, the closing quote stays in the term.
-    if quoted(&s) {
-        *is_phrase = true;
+/// StripQuotes in squery.cxx: removes one quote from each end, or nothing.
+fn strip_quotes(s: &mut Vec<u8>) -> bool {
+    let quoted = s.len() >= 2 && s[0] == b'"' && s[s.len() - 1] == b'"';
+    if quoted {
+        s.pop();
         s.remove(0);
     }
+    quoted
+}
+
+/// SplitPhraseWeight in squery.cxx: takes the weight off `"a b":5`.
+fn split_phrase_weight(s: &mut Vec<u8>) -> Option<i32> {
+    let colon = s.iter().rposition(|&c| c == b':')?;
+    let digits = &s[colon + 1..];
+    if colon == 0 || s[colon - 1] != b'"' || digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    let weight = atoi(digits);
+    s.truncate(colon);
+    Some(weight)
+}
+
+/// The per-term part shared by SetTerm and SetRpnTerm.
+fn parse_term(tok: &[u8]) -> Term {
+    let mut s = tok.to_vec();
+    let mut weight = split_phrase_weight(&mut s);
+    let mut is_phrase = strip_quotes(&mut s);
     let mut field = None;
     if let Some(p) = s.iter().position(|&c| c == b'/') {
         field = Some(s[..p].to_vec());
         s.drain(..=p);
     }
-    if quoted(&s) {
-        *is_phrase = true;
-        s.remove(0);
-        s.pop();
-    }
-    let mut weight = None;
-    if !*is_phrase {
+    is_phrase |= strip_quotes(&mut s);
+    if !is_phrase {
         // STRLIST::Split(":"): a trailing empty piece is not added.
         let parts: Vec<&[u8]> = {
             let mut v: Vec<&[u8]> = s.split(|&c| c == b':').collect();
@@ -204,9 +214,8 @@ pub fn atoi(s: &[u8]) -> i32 {
 /// SQUERY::SetTerm: every token is a term, ORed together.
 pub fn parse_default(q: &[u8]) -> Vec<Op> {
     let mut ops = Vec::new();
-    let mut is_phrase = false;
     for (x, tok) in tokenize(q).iter().enumerate() {
-        ops.push(Op::Term(parse_term(tok, &mut is_phrase)));
+        ops.push(Op::Term(parse_term(tok)));
         if x > 0 {
             ops.push(Op::Op(Operator::Or));
         }
@@ -218,7 +227,6 @@ pub fn parse_default(q: &[u8]) -> Vec<Op> {
 /// (any case).
 pub fn parse_rpn(q: &[u8]) -> Vec<Op> {
     let mut ops = Vec::new();
-    let mut is_phrase = false;
     for tok in tokenize(q) {
         if tok.is_empty() || tok == b" " {
             continue;
@@ -232,7 +240,7 @@ pub fn parse_rpn(q: &[u8]) -> Vec<Op> {
         };
         match op {
             Some(o) => ops.push(Op::Op(o)),
-            None => ops.push(Op::Term(parse_term(&tok, &mut is_phrase))),
+            None => ops.push(Op::Term(parse_term(&tok))),
         }
     }
     ops
@@ -268,22 +276,37 @@ mod tests {
 
     #[test]
     fn terms() {
-        let mut p = false;
-        let t = parse_term(b"title/fox*", &mut p);
+        let t = parse_term(b"title/fox*");
         assert_eq!(t.field.as_deref(), Some(&b"title"[..]));
         assert_eq!(t.term, b"fox");
         assert!(t.right_truncation);
-        let t = parse_term(b"fox:3", &mut p);
+        let t = parse_term(b"fox:3");
         assert_eq!(t.weight, Some(3));
         assert_eq!(t.term, b"fox");
-        let t = parse_term(b"\"lazy dog\"", &mut p);
-        assert_eq!(t.term, b"lazy dog\"");
-        // is_phrase now stays set: the weight is not split off any more.
-        let t = parse_term(b"fox:3", &mut p);
-        assert_eq!(t.term, b"fox:3");
-        let mut p = false;
-        let t = parse_term(b"ti/\"lazy dog\"", &mut p);
-        assert_eq!(t.term, b"lazy dog");
+        assert_eq!(parse_term(b"\"").term, b"\"");
+    }
+
+    #[test]
+    fn phrases() {
+        for (q, term, field, weight, trunc) in [
+            ("\"lazy dog\"", "lazy dog", None, None, false),
+            ("\"lazy dog\":5", "lazy dog", None, Some(5), false),
+            ("\"lazy do*\"", "lazy do", None, None, true),
+            ("ti/\"lazy dog\"", "lazy dog", Some("ti"), None, false),
+            ("ti/\"lazy dog\":2", "lazy dog", Some("ti"), Some(2), false),
+        ] {
+            let t = parse_term(q.as_bytes());
+            assert_eq!(t.term, term.as_bytes(), "{q}");
+            assert_eq!(t.field.as_deref(), field.map(str::as_bytes), "{q}");
+            assert_eq!((t.weight, t.right_truncation), (weight, trunc), "{q}");
+        }
+    }
+
+    #[test]
+    fn weight_after_a_phrase() {
+        let ops = parse_default(b"\"lazy dog\" fox:3");
+        let Op::Term(t) = &ops[1] else { panic!() };
+        assert_eq!((t.term.as_slice(), t.weight), (&b"fox"[..], Some(3)));
     }
 
     #[test]

@@ -28,8 +28,8 @@ replacement for the C++ programs.
 
 ## Same answers, on purpose
 
-The port follows the C++ step by step, including its quirks, so that a
-query means the same thing to both programs:
+The port follows the C++ step by step, so that a query
+means the same thing to both programs:
 
 - The binary search probes the same entries in the same order.
 - Result sets are sorted by MDT index **highest first**, as
@@ -37,14 +37,11 @@ query means the same thing to both programs:
   in, and so the last bits of each score.
 - `ANDNOT` keeps the left operand's documents that are not in the right
   operand, and keeps the right operand's score range, as in the C++.
-- In the default query mode, a whole quoted phrase keeps its closing quote
-  (`"a b"` searches for `a b"`). Once one term was quoted, later terms no
-  longer have `:N` weights split off.
 
-One difference: for a field search, the C++ caches the first 50,000
-(start, end) pairs of the field file. When the cache slides to a new
-window, later lookups still index it as if it started at pair 0. This port
-does a plain binary search over the whole file.
+It matches the C++ as of December 2026, with the phrase fixes (`BUGFIX #5`
+and `#6` in `src/squery.cxx`). An older `Isearch` finds fewer documents for
+a quoted phrase with no field, because it left the closing quote on, so
+`compare.py` reports those queries as different.
 
 ## Build
 
