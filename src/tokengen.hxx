@@ -67,9 +67,14 @@ public:
 	// deep-copy semantics.
 	TOKENGEN(const TOKENGEN&) = delete;
 	TOKENGEN& operator=(const TOKENGEN&) = delete;
+	/// Frees the copy of the text.
 	~TOKENGEN();
+	/// Gives token number Index, from 1.
 	void GetEntry(const SIZE_T Index, STRING* StringEntry);
+	/// Sets whether the quotes around a phrase are taken off, and reads
+	/// the text again.
 	void SetQuoteStripping(GDT_BOOLEAN);
+	/// The number of tokens.
 	SIZE_T GetTotalEntries(void);
 
 

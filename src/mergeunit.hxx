@@ -64,12 +64,14 @@ Author:		Jim Fullton, MCNC/CNIDR
 class MERGEUNIT{
 
  public:
+  /// A unit without a file. Initialize() gives it one.
   MERGEUNIT();
   MERGEUNIT(const MERGEUNIT&) = delete;
   MERGEUNIT& operator=(const MERGEUNIT&) = delete;
 
   /// Memory used per entry, to choose a load limit by.
   enum { EntrySize = sizeof(GPTYPE) + StringCompLength + 1 + sizeof(SIZE_T) };
+  /// Sets how many words to have in memory at a time.
   void        SetLoadLimit(const SIZE_T NewLimit);
 
   /// Starts at the beginning of FileName. This, Next() and CopyRest()
@@ -83,7 +85,10 @@ class MERGEUNIT{
   }
   /// The current entry, unless Empty().
   GPTYPE      GetGp() const { return Gps[Position]; }
+  /// The text of the word that the unit is at, as SortWordIndex() compares
+  /// it.
   const CHR  *GetKey() const { return Keys[Position].Text; }
+  /// Goes to the next word. False at the end of the part.
   GDT_BOOLEAN Next();
   /// Writes the current entry and all after it.
   GDT_BOOLEAN CopyRest(FILE *Out);
@@ -92,7 +97,10 @@ private:
   struct KEY {
     CHR Text[StringCompLength + 1];
   };
+  /// Reads the next positions from the part.
   GDT_BOOLEAN LoadGps();
+  /// Reads the next positions and the text of their words. False at the end
+  /// of the part.
   GDT_BOOLEAN Load();
   PIDBOBJ     Parent;
   FILEMAP    *Map;

@@ -56,12 +56,15 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 // instead of fixing it.
 class GSTACK : public GLIST {
 public:
+  /// An empty stack.
   GSTACK();
+  /// The number of entries.
   INT GetSize();
-  // Returns nullptr if the stack is empty, without pushing/popping.
+  /// The top entry, which stays there. Null if the stack is empty.
   GATOM* Top();
+  /// Puts an entry on top. The stack does not own it.
   void Push(GATOM* a);
-  // Returns nullptr if the stack is empty.
+  /// Takes the top entry off. Null if the stack is empty.
   GATOM* Pop();
 private:
   GLIST Stack;
