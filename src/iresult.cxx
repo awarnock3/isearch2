@@ -54,17 +54,17 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "iresult.hxx"
 
 
+#ifdef DO_HIGHLIGHTING
+// Without DO_HIGHLIGHTING these three are inline in iresult.hxx, along
+// with every accessor.
 IRESULT::IRESULT() {
   MdtIndex = 0;
   HitCount = 0;
   Score = 0;
   DbNum = 0;
-#ifdef DO_HIGHLIGHTING  
   HitTable = new FCT();
-#endif
   Mdt = nullptr;
 }
-
 
 IRESULT& IRESULT::operator=(const IRESULT& OtherIresult) {
   MdtIndex = OtherIresult.MdtIndex;
@@ -72,79 +72,23 @@ IRESULT& IRESULT::operator=(const IRESULT& OtherIresult) {
   Score = OtherIresult.Score;
   DbNum = OtherIresult.DbNum;
   Mdt = OtherIresult.Mdt;
-#ifdef DO_HIGHLIGHTING  
   *HitTable = *(OtherIresult.HitTable);
-#endif
   return *this;
 }
 
-
-void 
-IRESULT::SetMdtIndex(const INT NewMdtIndex) {
-  MdtIndex = NewMdtIndex;
+IRESULT::~IRESULT() {
+  delete HitTable;
 }
 
-
-INT 
-IRESULT::GetMdtIndex() const {
-  return MdtIndex;
-}
-
-
-void 
-IRESULT::SetHitCount(const INT NewHitCount) {
-  HitCount = NewHitCount;
-}
-
-
-void 
-IRESULT::IncHitCount() {
-  HitCount++;
-}
-
-
-void 
-IRESULT::IncHitCount(const INT AddCount) {
-  HitCount += AddCount;
-}
-
-
-INT 
-IRESULT::GetHitCount() const {
-  return HitCount;
-}
-
-
-void 
-IRESULT::SetScore(const DOUBLE NewScore) {
-  Score = NewScore;
-}
-
-
-void 
-IRESULT::IncScore(const DOUBLE AddScore) {
-  Score += AddScore;
-}
-
-
-DOUBLE 
-IRESULT::GetScore() const {
-  return Score;
-}
-
-
-#ifdef DO_HIGHLIGHTING  
 void 
 IRESULT::SetHitTable(const FCT& NewHitTable) {
   *HitTable = NewHitTable;
 }
 
-
 void 
 IRESULT::GetHitTable(PFCT HitTableBuffer) const {
   *HitTableBuffer = *HitTable;
 }
-
 
 void 
 IRESULT::AddToHitTable(const IRESULT& ResultRecord) {
@@ -159,33 +103,3 @@ IRESULT::AddToHitTable(const IRESULT& ResultRecord) {
   }
 }
 #endif
-
-void 
-IRESULT::SetDbNum(const INT NewDbNum) {
-  DbNum = NewDbNum;
-}
-
-
-INT 
-IRESULT::GetDbNum() const {
-  return DbNum;
-}
-
-
-void 
-IRESULT::SetMdt(MDT& NewMdt) {
-  Mdt = &NewMdt;
-}
-
-
-MDT*
-IRESULT::GetMdt() const {
-  return Mdt;
-}
-
-
-IRESULT::~IRESULT() {
-#ifdef DO_HIGHLIGHTING  
-	delete HitTable;
-#endif
-}

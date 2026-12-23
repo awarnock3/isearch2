@@ -462,6 +462,17 @@ SIZE_T MDT::GetMdtRecord(const GPTYPE gp, MDTREC* MdtrecPtr) {
   return x;
 }
 
+SIZE_T MDT::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
+  MDTREC Rec;
+  const SIZE_T x = GetMdtRecord(Gp, &Rec);
+  Span->Index = x;
+  Span->GlobalFileStart = Rec.GetGlobalFileStart();
+  Span->LocalRecordStart = Rec.GetLocalRecordStart();
+  Span->LocalRecordEnd = Rec.GetLocalRecordEnd();
+  Span->Deleted = Rec.GetDeleted();
+  return x;
+}
+
 GPTYPE MDT::GetNextGlobal() const {
   if (GetTotalEntries() == 0) {
     return 0;

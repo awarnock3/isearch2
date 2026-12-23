@@ -44,6 +44,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
 #include <stdlib.h>
+#include <algorithm>
 
 #include "defs.hxx"
 #include "string.hxx"
@@ -206,16 +207,17 @@ IRSET::MergeEntries(const INT AddHitCounts)
   INT x;
   DOUBLE y;
   INT CurrentItem=0;
-  IRESULT *NewTable;
+  // Merged in place: entry CurrentItem is never ahead of entry x, so
+  // Table can be both source and destination (it used to be copied to a
+  // new table and back, twice per merge).
+  IRESULT *NewTable = Table;
 #ifdef DO_HIGHLIGHTING  
   FCT Fct;
 #endif
   
   if (TotalEntries == 0)
     return;
-  NewTable= new IRESULT[TotalEntries];
   
-  NewTable[0]=Table[0];
   for (x=1; x<TotalEntries; x++) {
     if (NewTable[CurrentItem].GetMdtIndex() == Table[x].GetMdtIndex()) {
       if (AddHitCounts) {
@@ -236,24 +238,19 @@ IRSET::MergeEntries(const INT AddHitCounts)
 
     } else {
       CurrentItem++;
-      NewTable[CurrentItem]=Table[x];
+      if (CurrentItem != x)
+        NewTable[CurrentItem]=Table[x];
     }
   }
   
-  delete [] Table;
-  Table=new IRESULT[CurrentItem+1];
-  MaxEntries=CurrentItem+1;
   TotalEntries=CurrentItem+1;
 
   for(x=0; x<TotalEntries; x++) {
-    Table[x]=NewTable[x];
     if (Table[x].GetScore()<MinScore)
       MinScore=Table[x].GetScore();
     if (Table[x].GetScore()>MaxScore)
       MaxScore=Table[x].GetScore();
   }
-
-  delete [] NewTable;
 }
 
 
@@ -872,16 +869,28 @@ IrsetScoreCompare(const void* x, const void* y) {
 }
 
 
+// The two sorts below order exactly as IrsetScoreCompare and
+// IrsetIndexCompare do (same arithmetic), but with a comparison the
+// compiler can inline instead of a call through qsort's function pointer
+// for every comparison. stable_sort, because glibc's qsort is a merge sort
+// and so stable: equal entries keep the order they had.
 void 
 IRSET::SortByScore() {
-  qsort(Table, TotalEntries, sizeof(IRESULT), IrsetScoreCompare);
+  std::stable_sort(Table, Table + TotalEntries, [](const IRESULT& x, const IRESULT& y) {
+    const DOUBLE Difference = y.GetScore() - x.GetScore();
+    if (Difference < 0) return true;
+    if (Difference == 0) return x.GetMdtIndex() - y.GetMdtIndex() < 0;
+    return false;
+  });
   ScoreSort=1;
 }
 
 
 void 
 IRSET::SortByIndex() {
-  qsort(Table, TotalEntries, sizeof(IRESULT), IrsetIndexCompare);
+  std::stable_sort(Table, Table + TotalEntries, [](const IRESULT& x, const IRESULT& y) {
+    return (INT4)(y.GetMdtIndex() - x.GetMdtIndex()) < 0;
+  });
   ScoreSort=0;
 }
 
