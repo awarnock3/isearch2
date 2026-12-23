@@ -14,6 +14,7 @@
 #include "api_response.hxx"
 #include "cgi-util.hxx"
 #include "defs.hxx"
+#include "dfdt.hxx"
 #include "vidb.hxx"
 
 static bool HasSuffix(const CHR *value, const CHR *suffix)
@@ -118,16 +119,17 @@ void HandleDatabases(const ApiConfig& cfg)
     if (i > 0) {
       cout << ",";
     }
-    // Best-effort doctype lookup: open each database with VIDB (same
-    // helper ExecuteFetch/ExecuteSearch use) just to read its configured
-    // global doctype. A database that fails to open (corrupt, missing
-    // files, etc.) still gets listed by name -- "doctype" is simply
-    // omitted for that entry rather than aborting the whole listing.
+    // A database that cannot be opened (corrupt, missing files, etc.) is
+    // still listed, by name only.
     STRING doctype;
+    INT4 records = 0;
+    DFDT fields;
     VIDB *pdb = new VIDB(cfg.db_path, names[i]);
     if (pdb != nullptr) {
-      if (pdb->GetTotalRecords() > 0) {
+      records = pdb->GetTotalRecords();
+      if (records > 0) {
         pdb->GetGlobalDocType(&doctype);
+        pdb->GetDfdt(&fields);
       }
       delete pdb;
     }
@@ -137,6 +139,18 @@ void HandleDatabases(const ApiConfig& cfg)
     if (doctype.GetLength() > 0) {
       cout << ",\"doctype\":";
       WriteJsonEscaped(doctype);
+    }
+    if (records > 0) {
+      cout << ",\"total_records\":" << records << ",\"fields\":[";
+      for (INT f = 1; f <= fields.GetTotalEntries(); f++) {
+        DFD field;
+        STRING field_name;
+        fields.GetEntry(f, &field);
+        field.GetFieldName(&field_name);
+        if (f > 1) cout << ",";
+        WriteJsonEscaped(field_name);
+      }
+      cout << "]";
     }
     cout << "}";
   }

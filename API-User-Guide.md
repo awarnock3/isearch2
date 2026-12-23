@@ -209,16 +209,24 @@ curl -s http://localhost/api/v1/databases
 {
   "databases": [
     { "name": "FullCollection" },
-    { "name": "MDtest", "doctype": "MARKDOWN" },
-    { "name": "XMLtest", "doctype": "SGMLNORM" }
+    {
+      "name": "XMLtest",
+      "doctype": "SGMLNORM",
+      "total_records": 5,
+      "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"]
+    }
   ]
 }
 ```
 
-| Field                 | Type   | Description                                                 |
-| --------------------- | ------ | ----------------------------------------------------------- |
-| `databases[].name`    | string | Database name, for the `database` parameter                 |
-| `databases[].doctype` | string | The database's global document type; left out if it has none |
+| Field                       | Type             | Description                                                       |
+| --------------------------- | ---------------- | ----------------------------------------------------------------- |
+| `databases[].name`          | string           | Database name, for the `database` parameter                       |
+| `databases[].doctype`       | string           | The database's global document type; left out if it has none      |
+| `databases[].total_records` | integer          | Number of records                                                 |
+| `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
+
+A database that is empty or cannot be opened has only a `name`.
 
 If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
 are returned, and only those can be searched or fetched from.

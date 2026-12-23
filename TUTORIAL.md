@@ -402,6 +402,10 @@ For web pages and an HTTP API, see:
 - [Isearch-cgi/README-API.md](Isearch-cgi/README-API.md): installing the API
 - [API-User-Guide.md](API-User-Guide.md): using it
 
+An AI agent, such as Claude, can also search your databases and read the
+documents for you. [mcp-search-server/README.md](mcp-search-server/README.md)
+tells how to set that up.
+
 ## When something is not found
 
 - Is it a [common word](#common-words)?
