@@ -43,6 +43,7 @@ Version 2.00
 - Words with punctuation next to them are found: "patent, trademark" looked
   for "trademark" only.
 - Only a number after a colon is a weight: "re:invent" looked for "re".
+- Isearch says that a field does not exist also if the word is not found.
 - JSON requests can have any letter written as \uXXXX; those outside ISO
   8859-1, such as the French oe, were refused.  JSON output is always UTF-8.
 - New MCP server, so that AI agents can search and read databases

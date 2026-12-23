@@ -2191,8 +2191,22 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   if (FieldType.GetLength() == 0)
     FieldType = "TEXT";
   QueryTerm = Query;
-  if (FieldType.CaseEquals("TEXT"))
+  if (FieldType.CaseEquals("TEXT")) {
     TrimPunctuation(&QueryTerm);
+    // Say so also if the word is in no document.
+    if (FieldName.GetLength() > 0) {
+      STRING FieldFn;
+      Parent->DfdtGetFileName(FieldName, &FieldFn);
+      fx = Parent->ffopen(FieldFn, "rb");
+      if (!fx) {
+	fprintf(stderr,"Field ");
+	FieldName.Print(stderr);
+	fprintf(stderr," not present in this index.\n");
+	return new IRSET(Parent);
+      }
+      Parent->ffclose(fx);
+    }
+  }
 
   fx=Parent->ffopen(CheckName,"r");
   if(fx){
