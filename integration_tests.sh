@@ -293,6 +293,14 @@ assert_contains "$out" "IsearchTutorial.html" "Isearch -syn (synonyms of a datab
 out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d MANY -t -syn guidebook 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -syn (more than 100 synonyms)"
 
+# -syn used to make a plain list of words out of the query.
+out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn -infix 'isearch andnot guidebook' 2>&1)
+assert_contains "$(echo "$out" | grep -c 'IsearchTutorial.html')" "0" "Isearch -syn keeps the operators"
+out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn -and guidebook isearch 2>&1)
+assert_contains "$out" "IsearchTutorial.html" "Isearch -syn -and wants only one of the synonyms"
+out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn manual 2>&1)
+assert_contains "$out" "IsearchTutorial.html" "Isearch -syn finds the synonyms of the word on the left"
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.

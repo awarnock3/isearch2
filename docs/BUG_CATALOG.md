@@ -1792,6 +1792,13 @@ closing it out with one more confirmed defect found on a full re-read.
    `tests/src/test_marclib.cxx` still passes unchanged, confirming
    nothing legitimate regressed.
 
+5. **`SetSubF()` read on in memory if a record had no terminators** -- it
+   looked for the end of a field or of the record, but not for the end of the
+   text. Confirmed with a USMARC file whose length is right but which lacks
+   the last two bytes: `heap-buffer-overflow` when the record is shown.
+   `BUGFIX #5` in source; test `MARC stops at the end of a record without
+   terminators` in `tests/src/test_marc.cxx`.
+
 Also checked and left alone: `ReadMARC()` computes `read(file, buffer+5,
 lrecl-5L)`, which underflows to a huge `size_t` if a record claims a
 length under 5 bytes -- looks like the same class of bug as `BUGFIX #4`
@@ -4531,6 +4538,17 @@ load-bearing for `BUGFIX #1` below.
    repro after the fix, plus a normal multi-word case, to confirm both
    the fix and no regression to ordinary wrapping. Covered by `MARC::
    Print wraps a long space-less field instead of crashing`.
+4. **A long field wrote beyond two global buffers of 10,000 characters** --
+   a field may have 9,999 bytes, but the separators that `format_field()` puts
+   between subfields come on top: 3,300 subject headings of one letter made a
+   line of 16,500 characters. A field whose end is missing, or longer than
+   MARC allows, overflowed the buffer for the field itself (`fieldcopy()`).
+   The text comes from the documents, so a record that somebody else made
+   could write where it liked behind the buffers. Both confirmed with `Isearch
+   -p F`: `global-buffer-overflow` under AddressSanitizer. Without it, the
+   output just looked right. Fixed with strings that grow, in both `Print()`
+   functions. The output is the same as before for 150 random records in four
+   formats. `BUGFIX #4` in source; test `MARC prints a field of any length`.
 
 **Not otherwise pursued:** `class MARC`'s declaration is wrapped in
 `extern "C" { ... }` in `marc.hxx`, which doesn't really make sense for
@@ -8736,6 +8754,25 @@ tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
    AddressSanitizer. Fixed by making room for all entries first. `BUGFIX #11`
    in source; tests in `tests/src/test_thesaurus.cxx` and
    `integration_tests.sh`.
+7. **A line of blanks in a synonym file made every `Isearch -syn` crash, and
+   a blank before the `=` hid the synonyms** -- a line without a `=` was
+   stored too, and a line of blanks as just `=`. `GetIndirectString()` then
+   copied the null that `strtok()` returned for it. Confirmed: a null pointer
+   read under AddressSanitizer for any query. In `seek = find` the term was
+   "SEEK" with a blank after it, so a search for "seek" did not find "find".
+   Only the other way round worked, and `TUTORIAL.md` described that as if it
+   were meant. Fixed in the constructor: comments go first, terms and
+   synonyms are trimmed, and lines without a term or a `=` are skipped.
+   Databases indexed before the fix work too. `BUGFIX #12` in source.
+8. **Each search with `-syn` left two files open** -- `LoadParents()` and
+   `LoadChildren()` did not close the `.syn` file. Seen when reading the code,
+   and confirmed by counting `/proc/self/fd`. `BUGFIX #13` in source.
+9. **Synonyms were lost if a term had many** -- `GetChildren()` read at most
+   1,023 bytes of a line, so the rest was missing, and the last synonym read
+   could be half a word. Confirmed with 250 synonyms of five digits, where the
+   last one was "1016". `BUGFIX #14` in source.
+
+   Tests for items 7 to 9 in `tests/src/test_thesaurus.cxx`.
 
 ## src/tokengen.hxx
 
@@ -9019,6 +9056,27 @@ Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
 empty term, such as `""`: they looked at the character before its start.
 Covered by tests in `tests/src/test_squery.cxx`, and item 7 also by a check
 in `integration_tests.sh`.
+
+9. **`Isearch -syn` threw away most of the query** -- `ExpandQuery()` took the
+   words out of the query, added their synonyms, and made a plain list of
+   words out of all that. So:
+   - operators were lost: with the synonyms `manual=tutorial+guidebook`,
+     `-infix 'birds andnot manual'` found the documents with "manual";
+   - `-and` wanted all synonyms of a word at once, and so found next to
+     nothing;
+   - a phrase, in the query or among the synonyms, became separate words;
+   - weights and the `*` of `tutor*` were lost. "tutor" alone was looked for;
+   - the field of a word was used for later words that had none.
+
+   All confirmed with a mail folder of two messages. The same code serves the
+   API and `zsearch`. Rewritten to work on the query itself: a word becomes
+   the word or any of its synonyms, all with its field and weight, and the
+   rest stays. Beside a NEAR, each pair of synonyms gets a NEAR of its own.
+   `INDEX::AndSearch()` leaves the "or" between synonyms alone
+   (`OPERATOR::IsSynonym()`). Checked with 1,080 random queries on both
+   engines: each gives the same documents and scores as the query with the
+   synonyms written out by hand. `BUGFIX #9` in source; tests in
+   `tests/src/test_squery.cxx` and `integration_tests.sh`.
 
 ---
 

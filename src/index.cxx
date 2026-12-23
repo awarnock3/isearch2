@@ -1844,7 +1844,8 @@ INDEX::AndSearch(const SQUERY& SearchQuery) {
   }
   while (TempStack >> OpPtr) {
     if (OpPtr->GetOpType() == TypeOperator &&
-	OpPtr->GetOperatorType() != OperatorNear) {
+	OpPtr->GetOperatorType() != OperatorNear &&
+	!((POPERATOR)OpPtr)->IsSynonym()) {
       OpPtr->SetOperatorType(OperatorAnd);
     }
     NewStack << *OpPtr;

@@ -28,6 +28,12 @@ Version 2.00
 - The best result always has a score of 100; after ANDNOT it could be more.
 - Iindex -syn works for a database in the current directory.  INDEX AGAIN
   if you made one there with synonyms.
+- Isearch -syn keeps the operators, phrases, weights and * of the query; it
+  made a plain list of words out of it.  It no longer crashes when there are
+  more than 100 synonyms, or a line of blanks among them, and "seek = find"
+  works in both directions.
+- USMARC: records with very long fields, or without an end, are shown safely;
+  they made Isearch write or read outside its memory.
 - Iget reports a key that does not exist and goes on with the next.
 - Iutil -erase and -replace also remove the synonym files.
 - Search API: every term= of a request counts, operator works in all types
