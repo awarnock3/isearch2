@@ -1,5 +1,8 @@
 var NAVTREEINDEX5 =
 {
+"classSTRING.html#aefc55ebe0fa01476bbd8bf90fe37b166":[1,0,105,6],
+"classSTRING.html#af5ae86850eb5d3c3e39a23cf64a23b70":[1,0,105,10],
+"classSTRING.html#af89ba069bc60d050d4235601b90a6a62":[1,0,105,46],
 "classSTRING.html#af9988f214e82c73996dc89e131a2a647":[1,0,105,16],
 "classSTRLIST.html":[1,0,106],
 "classSTRLIST.html#a1ac2a1b46938711523304593881f1c16":[1,0,106,4],
@@ -246,8 +249,5 @@ var NAVTREEINDEX5 =
 "defs_8cxx.html#a3930ee45cfb8d968d752e89d481d3550":[2,0,2,10,9],
 "defs_8cxx.html#a46b42c162a235d892d8d308352a10188":[2,0,2,10,19],
 "defs_8cxx.html#a4c4a9b65ab9995cfc4b5ad3657089234":[2,0,2,10,14],
-"defs_8cxx.html#a4cfbcd66e4ce63e034224bbe09aad173":[2,0,2,10,1],
-"defs_8cxx.html#a5213f9dfefe16d59c1af4f7f28941fef":[2,0,2,10,28],
-"defs_8cxx.html#a52850f636a90847cf8c442bafa057b07":[2,0,2,10,17],
-"defs_8cxx.html#a597298a67b0f228d862f9640e8311ae4":[2,0,2,10,8]
+"defs_8cxx.html#a4cfbcd66e4ce63e034224bbe09aad173":[2,0,2,10,1]
 };

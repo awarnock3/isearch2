@@ -1,5 +1,7 @@
 var NAVTREEINDEX3 =
 {
+"classMARCDUMP.html#add958b78116098591e617839210cc000":[1,0,64,5],
+"classMARCDUMP.html#ae4b13e380cb39e13ec832cfa628ad175":[1,0,64,7],
 "classMARCDUMP.html#ae9519afdbf07dd0cf0bbe69b3e50a6e4":[1,0,64,9],
 "classMARKDOWN.html":[1,0,65],
 "classMARKDOWN.html#a4283dc70353a70e90ba498f3760c8620":[1,0,65,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX3 =
 "classRECLIST.html#affec1f571e4797cf31b564f857414fed":[1,0,89,1],
 "classRECORD.html":[1,0,90],
 "classRECORD.html#a04b2929e9cce7b772ea02c2b42b7a01e":[1,0,90,7],
-"classRECORD.html#a08e34808b49344e215d541edf118ed17":[1,0,90,17],
-"classRECORD.html#a0cbb693888c74b61a82b60766521f408":[1,0,90,12],
-"classRECORD.html#a0d855183851ccfb273d403b34445a708":[1,0,90,14]
+"classRECORD.html#a08e34808b49344e215d541edf118ed17":[1,0,90,17]
 };
