@@ -10673,6 +10673,11 @@ this `/sync-upstream` — every file reopened or newly added by the
    that relied on the list to keep a database private should be updated.**
    `BUGFIX #3` in source.
 
+The published API description, `api/openapi/search-api.v1.yaml`, had a
+merge conflict marker left in it (`>>>>>>> api-refactor`), so no YAML parser
+could read the file. The line is removed; the file parses and all its
+references resolve.
+
 The six failing checks in `integration_tests.sh` led to these. Two of the
 six were the test's own fault: it ran the API under Python's built-in CGI
 server, which answers 200 whatever the program says, so the checks for 404
