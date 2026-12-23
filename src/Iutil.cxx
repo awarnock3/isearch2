@@ -209,7 +209,7 @@ main(int argc, char** argv) {
   INT Gils = 0;
   INT GilsIndex = 0;
   INT DbState = 0;
-  INT OptimizerMemory=1; // 1 MB by default
+  INT OptimizerMemory=32; // 32 MB by default
 			      INT View = 0;
   INT ViewInfo = 0;
   INT ViewFields = 0;

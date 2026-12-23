@@ -134,7 +134,9 @@ typedef IDBC* PIDBC;
 
 STRING Separator;
 STRING DocumentType;
-UINT4 MemoryUsage = 1;
+// In megabytes. Every load makes one index part, and a search has to look
+// in all of them.
+UINT4 MemoryUsage = 32;
 
 #if !defined(_MSDOS) && !defined(_WIN32)
 static void RemoveByPattern(const STRING& Pattern)
@@ -375,7 +377,7 @@ PrintUsage() {
     //cout << "       [-a]     // Add to existing database, instead of replacing it." << endl;
     fprintf(stderr,"-V  # Print the version number.\n");
     fprintf(stderr,"-m (X)  # Load (X) megabytes of data at a time for indexing\n");
-    fprintf(stderr,"        # (default=1). More is used if a single record needs it.\n");
+    fprintf(stderr,"        # (default=32). More is used if a single record needs it.\n");
     fprintf(stderr,"-s (X)  # Treat (X) as a separator for multiple documents within\n");
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
