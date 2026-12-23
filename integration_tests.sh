@@ -558,6 +558,35 @@ out="$(hits "$PARTS_DIR/ends" '"on service"') $(hits "$PARTS_DIR/ends" '"out and
 assert_contains "$out $(hits "$PARTS_DIR/ends" '"an information service"')" "0 0 1" \
   "Isearch: a phrase does not begin in the middle of a word"
 
+# USMARC: the first word of a subfield, fields of several subfields, a record
+# that is cut off, and records with more words than there is room for.
+python3 - "$PARTS_DIR" <<'EOF'
+import sys
+def record(entries, data):
+    base = 25 + 12 * len(entries)
+    return (b'%05dnam  22%05d a 4500' % (base + len(data) + 1, base)
+            + b''.join(b'%s%04d%05d' % e for e in entries) + b'\x1e' + data + b'\x1d')
+title = b'14\x1faThe birds :\x1fbhouse and garden /\x1fcJane.\x1e'
+author = b'1 \x1faDoe, Jane\x1e'
+book = record([(b'100', len(author), 0), (b'245', len(title), len(author))], author + title)
+open(sys.argv[1] + '/book.mrc', 'wb').write(book + book[:-8])
+many = b'10\x1fa' + b' '.join(b'w%d' % i for i in range(1700)) + b' lastword\x1e'
+fields = [(b'%d' % (500 + i), len(many), 0) for i in range(60)]
+open(sys.argv[1] + '/many.mrc', 'wb').write(
+    b''.join(record(fields, many.replace(b'lastword', b'lastwor%d' % i)) for i in range(8)))
+EOF
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/book" -engine $engine -t USMARC "$PARTS_DIR/book.mrc" >/dev/null 2>&1
+  out=""
+  for word in house bhouse title/garden author/doe '"the birds"' '"he birds"'; do
+    out="$out $(hits "$PARTS_DIR/book" "$word")"
+  done
+  assert_contains "$out" " 2 0 2 2 2 0" "USMARC: words of all subfields ($engine)"
+done
+"$IINDEX" -d "$PARTS_DIR/many" -t USMARC -m 1 "$PARTS_DIR/many.mrc" >/dev/null 2>&1
+assert_contains "$(hits "$PARTS_DIR/many" lastwor0) $(hits "$PARTS_DIR/many" lastwor7)" "1 1" \
+  "Iindex: more words than there is room for"
+
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
 "$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1

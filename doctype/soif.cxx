@@ -261,7 +261,10 @@ SOIF::ParseFields(PRECORD NewRecord) {
       strcpy (name, "url");
     }
     else if (sscanf(p, "%127[^{:\n \t]{%u}:%c", name, &val_len, &c) == 3 &&
-	     c == '\t' && strchr(p, '\t') + val_len < RecBuffer + RecLength) {
+	     c == '\t' && val_len >= 0 &&
+	     val_len < (RecBuffer + RecLength) - strchr(p, '\t')) {
+      // BUGFIX #4 (docs/BUG_CATALOG.md#doctypesoifcxx): a length of 2^31 or
+      // more became negative, and passed the check.
       name[127] = '\0';
       val_start = strchr(p, '\t') - RecBuffer + 1;
       val_end = val_start + val_len;

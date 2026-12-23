@@ -34,6 +34,10 @@ Version 2.00
   works in both directions.
 - USMARC: records with very long fields, or without an end, are shown safely;
   they made Isearch write or read outside its memory.
+- USMARC: the first word of every subfield is found; it was indexed together
+  with the code of the subfield.  title/ also finds the subtitle, and author/
+  and subject/ work for today's records.  INDEX USMARC FILES AGAIN.
+- Damaged USMARC, SOIF and USPAT files no longer crash Iindex or Isearch.
 - Iget reports a key that does not exist and goes on with the next.
 - Iutil -erase and -replace also remove the synonym files.
 - Search API: every term= of a request counts, operator works in all types

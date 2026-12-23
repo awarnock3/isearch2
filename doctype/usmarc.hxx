@@ -52,6 +52,7 @@ class USMARC
 public:
   USMARC(PIDBOBJ DbParent);
   void   ParseRecords(const RECORD& FileRecord);   
+  void   ReplaceWithSpace(PCHR data, INT length);
   void   ParseFields(PRECORD NewRecord);
   GPTYPE ParseWords(CHR* DataBuffer, INT DataLength, INT DataOffset, 
 		    GPTYPE* GpBuffer, INT GpLength);

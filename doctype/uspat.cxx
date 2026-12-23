@@ -4690,7 +4690,9 @@ USPAT::pato_html_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
     }
     
     Group = Group->Next;
-    if( strcmp(Group->ID, GID)==0)
+    // BUGFIX #6 (docs/BUG_CATALOG.md#doctypeuspatcxx): Group is null after
+    // the last group of a patent.
+    if (Group != NULL && strcmp(Group->ID, GID)==0)
       pato_Write(Output, ";\n");
     else
       pato_Write(Output, ".\n");

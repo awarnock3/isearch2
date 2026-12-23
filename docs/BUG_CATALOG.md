@@ -3500,6 +3500,14 @@ Items 7 and 8 are covered by checks in `integration_tests.sh`.
     out what is not a letter or a digit at both ends of a term. The FTS5
     engine did not have this fault. `BUGFIX #17` in source; covered by
     `integration_tests.sh`. **This changes search results**: more is found.
+16. **A record with too many words lost them all, and so did the ones after
+    it** -- there is room for one word in three bytes of text. If that was not
+    enough, the pass ended, but the record was in the document table by then,
+    so its words were never indexed. Only a document type that takes the same
+    text more than once gets that far. Confirmed with eight USMARC records
+    whose fields overlap and `-m 1`: words of the last five were found
+    nowhere. Fixed by making more room and asking again. `BUGFIX #18` in
+    source; covered by `integration_tests.sh`.
 
 Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
 phrases with `grep` and compares, and item 9 also by a unit test.
@@ -7428,6 +7436,13 @@ on each of the three malformed-record error paths (`BUGFIX #2`) and on
 a file that can't be opened (`BUGFIX #3`); and `Present()`'s `"F"`
 (whole record) and no-fields-yet-registered paths.
 
+4. **A length of 2^31 or more crashed `Iindex`** -- `title{4000000000}:` was
+   read into a signed number, became negative and passed the check against the
+   end of the record. The paragraph above says that this had no effect, which
+   was wrong. Confirmed with damaged files under AddressSanitizer: a crash in
+   `ParseFields()`. Fixed by refusing such a length. `BUGFIX #4` in source;
+   test in `tests/doctype/test_soif.cxx`.
+
 ## doctype/taglist.cxx
 
 `TAGLIST : public SGMLTAG` indexes only tag pairs whose name matches a
@@ -7710,6 +7725,40 @@ cleanup, since `RecBuffer`/`marcDir` being globals means one test's
 unclean state could otherwise leak into whichever other test Catch2's
 randomized run order happens to execute next.
 
+Items 10 to 13 were found later, by giving `Iindex` damaged files under
+AddressSanitizer, and by looking for the words of a sound record one by one:
+
+10. **The numbers in a record were believed** -- one that said that its text
+    begins at 99999 had thousands of directory entries behind its end, one
+    that said 0 had more than there is memory for, and the place and length of
+    each field were not checked either. Confirmed as `heap-buffer-overflow`,
+    a crash and `std::bad_array_new_length` while indexing. After a read
+    error, `RecBuffer` still pointed to memory that was freed, so the check
+    of item 3 did not work. Fixed: entries outside the record are left out,
+    and fields that go beyond its end are cut there. `BUGFIX #10` in source.
+11. **A last record that is cut off ended the whole run of `Iindex`**, with a
+    message such as `No such file or directory`. Now `Iindex` says that the
+    record is cut off and takes what there is of it. The place of a record in
+    its file was an `int` too, so it was wrong after 2 GB. `BUGFIX #11` in
+    source.
+12. **The first word of most subfields was not found** -- it was indexed with
+    the code of the subfield. With "Birds :$bhouse and garden", a search for
+    "house" found nothing, but "bhouse" did. Only the first subfield, and
+    those with no space or punctuation before them, were right. With the FTS5
+    engine it was the first word of all subfields, so that even the first
+    word of a title was missing. Fixed by taking the codes and the indicators
+    out of the text that is indexed. A phrase such as "the old man" is found
+    at the start of a title too (`INDEX::Match()`). `BUGFIX #12` in source.
+    **Index USMARC files again after this fix.**
+13. **`title/` only found words of `$a`** -- the search for the subfields that
+    make up a field stopped at the first one with another code, so the
+    subtitle in `$b` was never a part of the title. `BUGFIX #13` in source.
+
+Also added: `author` for records with a blank second indicator, as they have
+today, and `subject` for the fields 600, 610, 650 and 651. The table had only
+fields of the Icelandic library that it was made for. Tests for items 10 to 13
+in `tests/doctype/test_usmarc.cxx` and `integration_tests.sh`.
+
 ## doctype/uspat.cxx
 
 **Scope note, read first:** at 5039 lines, this is by far the largest
@@ -7839,6 +7888,12 @@ never defined anywhere in this tree — see `src/result.cxx`), so
 here regardless of what's on disk. Both fixes were verified by
 inspection only; this is stated explicitly in the test file's own
 header comment as well.
+
+6. **A patent whose last group is a list of names crashed the HTML display** --
+   `pato_html_Names()` looks at the group after the names to choose between
+   ";" and ".", and there was none. Found with damaged files: a patent that is
+   cut off after its inventors is enough. `BUGFIX #6` in source; test in
+   `tests/doctype/test_uspat.cxx`.
 
 ## src/Debug.h
 
