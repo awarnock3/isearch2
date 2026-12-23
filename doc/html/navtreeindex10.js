@@ -1,5 +1,6 @@
 var NAVTREEINDEX10 =
 {
+"string_8cxx.html#ad5114737dda207e638f729d8f251cc82":[2,0,2,126,8],
 "string_8hxx.html":[2,0,2,127],
 "string_8hxx.html#a0b8a8ec4b7a533ce6e52f83ea9a74b2e":[2,0,2,127,7],
 "string_8hxx.html#a13d08470e33bc2744894e2370f640f24":[2,0,2,127,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX10 =
 "taglist_8hxx.html#a700f473a87b8cd95aeeaaa476bdf33b6":[2,0,0,53,2],
 "taglist_8hxx_source.html":[2,0,0,53],
 "termobj_8cxx.html":[2,0,2,133],
-"termobj_8hxx.html":[2,0,2,134],
-"termobj_8hxx.html#a617db367dad018f20d94a70403152d0b":[2,0,2,134,1]
+"termobj_8hxx.html":[2,0,2,134]
 };

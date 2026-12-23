@@ -7,5 +7,6 @@ var cgi_util_8cxx =
     [ "spacetoplus", "cgi-util_8cxx.html#af8359651972edafdf04cd7fdcdf736bb", null ],
     [ "unescape_url", "cgi-util_8cxx.html#af05720a8cbe9affba9439c6caf0d4136", null ],
     [ "UrlEncode", "cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669", null ],
+    [ "UrlOfFile", "cgi-util_8cxx.html#aefb6178f2f0e9a0b4a45b1ad2c44ac88", null ],
     [ "x2c", "cgi-util_8cxx.html#a9c7fbf158ba489198c2f53db1c5b8795", null ]
 ];

@@ -112,19 +112,31 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classJsonReade
   <div class="headertitle"><div class="title">JsonReader Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><code>#include &lt;<a class="el" href="api__json_8hxx_source.html">api_json.hxx</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa4477969704f1c2149d1b79d09841586" id="r_aa4477969704f1c2149d1b79d09841586"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa4477969704f1c2149d1b79d09841586">JsonReader</a> (const CHR *text)</td></tr>
+<tr class="memdesc:aa4477969704f1c2149d1b79d09841586"><td class="mdescLeft">&#160;</td><td class="mdescRight">A reader for a JSON text, which has to stay in memory.  <br /></td></tr>
 <tr class="memitem:a6e8581e35247bcc69b32192dfb3b1007" id="r_a6e8581e35247bcc69b32192dfb3b1007"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6e8581e35247bcc69b32192dfb3b1007">SkipWs</a> ()</td></tr>
+<tr class="memdesc:a6e8581e35247bcc69b32192dfb3b1007"><td class="mdescLeft">&#160;</td><td class="mdescRight">Goes past spaces and line ends.  <br /></td></tr>
 <tr class="memitem:a80ef8fd719792fed78ea52a4c5f45030" id="r_a80ef8fd719792fed78ea52a4c5f45030"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a80ef8fd719792fed78ea52a4c5f45030">Consume</a> (CHR c)</td></tr>
+<tr class="memdesc:a80ef8fd719792fed78ea52a4c5f45030"><td class="mdescLeft">&#160;</td><td class="mdescRight">Goes past c if it comes next. False if it does not.  <br /></td></tr>
 <tr class="memitem:ab07d5fe040b100f82cd635b9db30e2c6" id="r_ab07d5fe040b100f82cd635b9db30e2c6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ab07d5fe040b100f82cd635b9db30e2c6">Peek</a> (CHR c)</td></tr>
+<tr class="memdesc:ab07d5fe040b100f82cd635b9db30e2c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether c comes next.  <br /></td></tr>
 <tr class="memitem:a19084cbc2f7671fc15339d36c66c4740" id="r_a19084cbc2f7671fc15339d36c66c4740"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a19084cbc2f7671fc15339d36c66c4740">ParseString</a> (<a class="el" href="classSTRING.html">STRING</a> *out)</td></tr>
+<tr class="memdesc:a19084cbc2f7671fc15339d36c66c4740"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a string with its escapes. False if there is none here.  <br /></td></tr>
 <tr class="memitem:a94e3bb89e776c30886e174f7ea88f07f" id="r_a94e3bb89e776c30886e174f7ea88f07f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a94e3bb89e776c30886e174f7ea88f07f">ParseBool</a> (bool *out)</td></tr>
+<tr class="memdesc:a94e3bb89e776c30886e174f7ea88f07f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads true or false. False if neither is here.  <br /></td></tr>
 <tr class="memitem:a2ff7af3a5ebeedab2629d7d69870f148" id="r_a2ff7af3a5ebeedab2629d7d69870f148"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2ff7af3a5ebeedab2629d7d69870f148">ParseNumberToken</a> (<a class="el" href="classSTRING.html">STRING</a> *out)</td></tr>
+<tr class="memdesc:a2ff7af3a5ebeedab2629d7d69870f148"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a number as text. False if there is none here.  <br /></td></tr>
 <tr class="memitem:ac17613ca625f9e25a10d2e3ca153749c" id="r_ac17613ca625f9e25a10d2e3ca153749c"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac17613ca625f9e25a10d2e3ca153749c">AtEnd</a> ()</td></tr>
+<tr class="memdesc:ac17613ca625f9e25a10d2e3ca153749c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether nothing is left but spaces.  <br /></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Reads a JSON text from left to right, for the bodies of POST requests. Each method reads one thing if it comes next. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aa4477969704f1c2149d1b79d09841586" name="aa4477969704f1c2149d1b79d09841586"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa4477969704f1c2149d1b79d09841586">&#9670;&#160;</a></span>JsonReader()</h2>
 
@@ -147,6 +159,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>A reader for a JSON text, which has to stay in memory. </p>
 
 </div>
 </div>
@@ -174,6 +188,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Whether nothing is left but spaces. </p>
+
 </div>
 </div>
 <a id="a80ef8fd719792fed78ea52a4c5f45030" name="a80ef8fd719792fed78ea52a4c5f45030"></a>
@@ -198,6 +214,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Goes past c if it comes next. False if it does not. </p>
 
 </div>
 </div>
@@ -224,6 +242,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reads true or false. False if neither is here. </p>
+
 </div>
 </div>
 <a id="a2ff7af3a5ebeedab2629d7d69870f148" name="a2ff7af3a5ebeedab2629d7d69870f148"></a>
@@ -248,6 +268,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reads a number as text. False if there is none here. </p>
 
 </div>
 </div>
@@ -274,6 +296,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reads a string with its escapes. False if there is none here. </p>
+
 </div>
 </div>
 <a id="ab07d5fe040b100f82cd635b9db30e2c6" name="ab07d5fe040b100f82cd635b9db30e2c6"></a>
@@ -298,6 +322,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Whether c comes next. </p>
 
 </div>
 </div>
@@ -324,10 +350,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Goes past spaces and line ends. </p>
+
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>Isearch-cgi/<a class="el" href="api__request_8cxx.html">api_request.cxx</a></li>
+<li>Isearch-cgi/<a class="el" href="api__json_8hxx_source.html">api_json.hxx</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

@@ -140,8 +140,11 @@ int main(int argc, char **argv)
   // duplicating the fragile pointer arithmetic at both call sites.
   size_t namelen = strlen(name);
   GDT_BOOLEAN IsHtmlFile =
-    (namelen>=5 && strstr(name,".html")==name+namelen-5) ||
-    (namelen>=4 && strstr(name,".htm")==name+namelen-4);
+    // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiisrch_fetchcxx): this
+    // compared the end of the name with the first ".html" in it, so that
+    // a.html.html was shown as plain text.
+    (namelen>=5 && strcmp(name+namelen-5,".html")==0) ||
+    (namelen>=4 && strcmp(name+namelen-4,".htm")==0);
   if (!IsHtmlFile)
     cout << "\n<pre>" << endl;
 

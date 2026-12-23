@@ -38,6 +38,10 @@ Version 2.00
   with the code of the subfield.  title/ also finds the subtitle, and author/
   and subject/ work for today's records.  INDEX USMARC FILES AGAIN.
 - Damaged USMARC, SOIF and USPAT files no longer crash Iindex or Isearch.
+- CGI programs: only files in DOCUMENT_ROOT get a direct link; a folder
+  whose name begins the same way did too.
+- Search API: /fetch reads a POST body as real JSON, like /search, and
+  refuses fields that it does not know.
 - Iget reports a key that does not exist and goes on with the next.
 - Iutil -erase and -replace also remove the synonym files.
 - Search API: every term= of a request counts, operator works in all types

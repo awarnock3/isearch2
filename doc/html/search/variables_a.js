@@ -7,11 +7,10 @@ var searchData=
   ['length_4',['length',['../structEntryType.html#a5232698760fe594a4ac7bdd55ecfaa89',1,'EntryType::length'],['../structmde.html#a128715b2f93a05839fb86f0371965a83',1,'mde::length'],['../structmarc__field.html#a2f96b163fff9a7d7b69e722c8db20935',1,'marc_field::length'],['../structmarc__rec.html#ac00dc52566342853ea069cb5540cfedf',1,'marc_rec::length']]],
   ['lenlenf_5',['LenLenF',['../structmarc__leader__over.html#aca93c962e86cfa44459b213fee986f40',1,'marc_leader_over']]],
   ['lenstartf_6',['LenStartF',['../structmarc__leader__over.html#aa73355923ccbefa8c190e50105cf28fa',1,'marc_leader_over']]],
-  ['linebuffer_7',['linebuffer',['../marc_8cxx.html#af9b0286e9e4663f40b3841d177de019f',1,'marc.cxx']]],
-  ['localend_8',['LocalEnd',['../struct__table.html#afbe408fbe8744cdeff2bd1c828f8bd62',1,'_table']]],
-  ['localrecordend_9',['LocalRecordEnd',['../structMDTSPAN.html#af7aca04608a08da862f93d38b6bfec70',1,'MDTSPAN']]],
-  ['localrecordstart_10',['LocalRecordStart',['../structMDTSPAN.html#a6f41a274b0b538ee499425240b78952b',1,'MDTSPAN']]],
-  ['localstart_11',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
-  ['loose_5fmatch_12',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
-  ['lrecl_13',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
+  ['localend_7',['LocalEnd',['../struct__table.html#afbe408fbe8744cdeff2bd1c828f8bd62',1,'_table']]],
+  ['localrecordend_8',['LocalRecordEnd',['../structMDTSPAN.html#af7aca04608a08da862f93d38b6bfec70',1,'MDTSPAN']]],
+  ['localrecordstart_9',['LocalRecordStart',['../structMDTSPAN.html#a6f41a274b0b538ee499425240b78952b',1,'MDTSPAN']]],
+  ['localstart_10',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
+  ['loose_5fmatch_11',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
+  ['lrecl_12',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
 ];

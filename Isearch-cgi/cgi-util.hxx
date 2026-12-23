@@ -124,4 +124,8 @@ STRING UrlEncode(const STRING& Text);
 /// string.
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex);
 
+/// The path in the URL of a file below DOCUMENT_ROOT, such as /docs/a.html,
+/// or null for any other file. It points into file.
+const CHR *UrlOfFile(const CHR *file);
+
 #endif

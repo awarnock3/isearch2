@@ -141,6 +141,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a597fca585b4a780cc62ea5487f947f91" id="r_a597fca585b4a780cc62ea5487f947f91"><td class="memItemLeft">CHR&#160;</td><td class="memItemRight"><a class="el" href="#a597fca585b4a780cc62ea5487f947f91">x2c</a> (PCHR p)</td></tr>
 <tr class="memitem:a4545c8446e7433a492cbf8b45d22c669" id="r_a4545c8446e7433a492cbf8b45d22c669"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Text)</td></tr>
 <tr class="memitem:abe3c4a3c1e77904327d728fd64949fab" id="r_abe3c4a3c1e77904327d728fd64949fab"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe3c4a3c1e77904327d728fd64949fab">ExtractPathParam</a> (const CHR *pathInfo, INT paramIndex)</td></tr>
+<tr class="memitem:aefb6178f2f0e9a0b4a45b1ad2c44ac88" id="r_aefb6178f2f0e9a0b4a45b1ad2c44ac88"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#aefb6178f2f0e9a0b4a45b1ad2c44ac88">UrlOfFile</a> (const CHR *file)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="ae118cb94dc81f9424c85025b58b37e39" name="ae118cb94dc81f9424c85025b58b37e39"></a>
@@ -310,6 +311,24 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aefb6178f2f0e9a0b4a45b1ad2c44ac88" name="aefb6178f2f0e9a0b4a45b1ad2c44ac88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefb6178f2f0e9a0b4a45b1ad2c44ac88">&#9670;&#160;</a></span>UrlOfFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const CHR * UrlOfFile </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>file</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The path in the URL of a file below DOCUMENT_ROOT, such as /docs/a.html, or null for any other file. It points into file. </p>
 
 </div>
 </div>

@@ -109,13 +109,14 @@ var searchData=
   ['isrch_5fhtml_2ecxx_106',['isrch_html.cxx',['../isrch__html_8cxx.html',1,'']]],
   ['isrch_5fsrch_2ecxx_107',['isrch_srch.cxx',['../isrch__srch_8cxx.html',1,'']]],
   ['isstopword_108',['IsStopWord',['../classIDB.html#a7b520e752d230610138fef26e4b26a28',1,'IDB::IsStopWord()'],['../classIDBOBJ.html#ae84dd3e369cfe172d1a4796e8c201a7d',1,'IDBOBJ::IsStopWord()'],['../classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1',1,'INDEX::IsStopWord()'],['../classSTOPWORD.html#a5c1e3e43af0ea88b0ff2b56e58831f8a',1,'STOPWORD::IsStopWord()']]],
-  ['issystemfile_109',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
-  ['istoocommon_110',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
-  ['isvaliddate_111',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
-  ['iswrongendian_112',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
-  ['isyeardate_113',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]],
-  ['item_5ftag_114',['item_tag',['../structitem__tag.html',1,'']]],
-  ['item_5ftype_115',['Item_type',['../hash_8hxx.html#ae73cea844a0306dcf2a071792ea01b8d',1,'hash.hxx']]],
-  ['itextmem_116',['ITEXTMEM',['../memcntl_8hxx.html#a09305a62697b239fcdd68ac2089e8ee3',1,'memcntl.hxx']]],
-  ['iutil_2ecxx_117',['Iutil.cxx',['../Iutil_8cxx.html',1,'']]]
+  ['issynonym_109',['IsSynonym',['../classOPERATOR.html#a178c1a69c3585cd4954c4a14add63006',1,'OPERATOR']]],
+  ['issystemfile_110',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
+  ['istoocommon_111',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
+  ['isvaliddate_112',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
+  ['iswrongendian_113',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
+  ['isyeardate_114',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]],
+  ['item_5ftag_115',['item_tag',['../structitem__tag.html',1,'']]],
+  ['item_5ftype_116',['Item_type',['../hash_8hxx.html#ae73cea844a0306dcf2a071792ea01b8d',1,'hash.hxx']]],
+  ['itextmem_117',['ITEXTMEM',['../memcntl_8hxx.html#a09305a62697b239fcdd68ac2089e8ee3',1,'memcntl.hxx']]],
+  ['iutil_2ecxx_118',['Iutil.cxx',['../Iutil_8cxx.html',1,'']]]
 ];

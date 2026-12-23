@@ -9,6 +9,7 @@
 
 #include <string>
 
+#include "api_json.hxx"
 #include "api_response.hxx"
 #include "cgi-util.hxx"
 #include "common.hxx"
@@ -42,62 +43,61 @@ static STRING GetParam(CGIAPP* cgi, const CHR* name)
   return (raw != nullptr) ? raw : "";
 }
 
-/// The text of a field in a JSON body, or an empty string.
-static STRING GetJsonField(const CHR* body, const CHR* field)
+// BUGFIX #5 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+// this looked for the first "database" anywhere in the body, so that a value
+// with that text hid the field, and it took any text for JSON.
+/// Reads the JSON body of a request. A field that it does not know is an
+/// error, as in the parameters of a GET request.
+static bool ParseJsonBody(const CHR* body, ApiFetchRequest& out,
+                          STRING& error_detail)
 {
-  if (body == nullptr || field == nullptr) {
-    return "";
+  struct { const CHR *name; STRING *value; } fields[] = {
+    { "database", &out.database },
+    { "record_key", &out.record_key },
+    { "element_set", &out.element_set },
+    { "record_syntax", &out.record_syntax },
+    { "request_id", &out.request_id }
+  };
+  JsonReader jr(body);
+  if (!jr.Consume('{')) {
+    error_detail = "JSON body must be an object.";
+    return false;
   }
-  STRING needle = "\"";
-  needle.Cat(field);
-  needle.Cat("\"");
-  CHR *needle_cstr = needle.NewCString();
-  const CHR *start = strstr(body, needle_cstr);
-  delete [] needle_cstr;
-  if (start == nullptr) {
-    return "";
-  }
-  start += needle.GetLength();
-  while (*start == ' ' || *start == '\t' || *start == ':') ++start;
-  if (*start != '"') {
-    return "";
-  }
-  ++start;
-  STRING result;
-  while (*start && *start != '"') {
-    if (*start == '\\' && *(start + 1)) {
-      ++start;
-      switch (*start) {
-        case '"':  result.Cat("\""); break;
-        case '\\': result.Cat("\\"); break;
-        case '/':  result.Cat("/"); break;
-        case 'b':  result.Cat("\b"); break;
-        case 'f':  result.Cat("\f"); break;
-        case 'n':  result.Cat("\n"); break;
-        case 'r':  result.Cat("\r"); break;
-        case 't':  result.Cat("\t"); break;
-        // BUGFIX #1 and #4 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
-        // this was missing, and later left out what is not in ISO 8859-1.
-        case 'u': {
-          std::string character;
-          const INT read = ReadJsonEscape(start + 1, strlen(start + 1),
-                                          &character);
-          if (read > 0) {
-            result.Cat(character.c_str());
-            start += read;
-          } else {
-            result.Cat(*start);
-          }
-          break;
-        }
-        default:   result.Cat(*start); break;
+  if (!jr.Consume('}')) {
+    do {
+      STRING key;
+      if (!jr.ParseString(&key)) {
+        error_detail = "Invalid JSON object key.";
+        return false;
       }
-    } else {
-      result.Cat(*start);
+      if (!jr.Consume(':')) {
+        error_detail = "Invalid JSON object syntax.";
+        return false;
+      }
+      STRING *value = nullptr;
+      for (auto& field : fields) {
+        if (key.CaseEquals(field.name)) value = field.value;
+      }
+      if (value == nullptr) {
+        error_detail = "Unsupported JSON field in request body.";
+        return false;
+      }
+      if (!jr.ParseString(value)) {
+        error_detail = key;
+        error_detail.Cat(" must be a string.");
+        return false;
+      }
+    } while (jr.Consume(','));
+    if (!jr.Consume('}')) {
+      error_detail = "Invalid JSON delimiter.";
+      return false;
     }
-    ++start;
   }
-  return result;
+  if (!jr.AtEnd()) {
+    error_detail = "Unexpected trailing content in JSON body.";
+    return false;
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -151,16 +151,14 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
       error_detail = "Request body is empty.";
       return false;
     }
-    out.database      = GetJsonField(body, "database");
+    if (!ParseJsonBody(body, out, error_detail)) {
+      return false;
+    }
     // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
     // the database named in the path was ignored for POST.
     if (out.database.GetLength() == 0) {
       out.database = GetParam(nullptr, "database");
     }
-    out.record_key    = GetJsonField(body, "record_key");
-    out.element_set   = GetJsonField(body, "element_set");
-    out.record_syntax = GetJsonField(body, "record_syntax");
-    out.request_id    = GetJsonField(body, "request_id");
   } else {
     out.database      = GetParam(cgi, "database");
     out.record_key    = GetParam(cgi, "record_key");
