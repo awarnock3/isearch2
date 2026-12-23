@@ -66,7 +66,9 @@ public:
   // heap-use-after-free (ASan) on copy. No live call site ever copies a
   // TH_PARENT_LIST, so it's made explicitly non-copyable rather than
   // given deep-copy semantics.
+  /// Not possible: the list owns its table.
   TH_PARENT_LIST(const TH_PARENT_LIST&) = delete;
+  /// Not possible: the list owns its table.
   TH_PARENT_LIST& operator=(const TH_PARENT_LIST&) = delete;
   void AddEntry(const TH_PARENT& NewParent);
   void GetEntry(const INT4 index, TH_PARENT* TheParent);
@@ -130,7 +132,9 @@ class TH_ENTRY_LIST {
 public:
   TH_ENTRY_LIST();
   // BUGFIX #3, second class -- see TH_PARENT_LIST above.
+  /// Not possible: the list owns its table.
   TH_ENTRY_LIST(const TH_ENTRY_LIST&) = delete;
+  /// Not possible: the list owns its table.
   TH_ENTRY_LIST& operator=(const TH_ENTRY_LIST&) = delete;
   void AddEntry(const TH_ENTRY& NewEntry);
   void GetEntry(const INT4 index, TH_ENTRY* TheEntry);

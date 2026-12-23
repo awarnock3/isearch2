@@ -24,6 +24,7 @@ static const char* SchemaSql =
   "CREATE INDEX IF NOT EXISTS docs_key ON docs(key);"
   "CREATE INDEX IF NOT EXISTS docs_gp ON docs(gstart);";
 
+/// Prints the message of SQLite and ends the program.
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "MdtSqlite: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
   exit(1);
@@ -42,8 +43,8 @@ void MdtSqlite::Prepare(sqlite3_stmt** Stmt, const char* Sql) {
   if (sqlite3_prepare_v2(Db, Sql, -1, Stmt, 0) != SQLITE_OK) Fail(Sql, Db);
 }
 
-// One step of a query: true if it gave a row, false if there are no more.
-// Any other answer is an error, and must not pass for "not found".
+/// One step of a query: true if it gave a row, false if there are no more.
+/// Any other answer is an error, and must not pass for "not found".
 static bool HaveRow(sqlite3_stmt* Stmt) {
   const int Rc = sqlite3_step(Stmt);
   if (Rc != SQLITE_ROW && Rc != SQLITE_DONE) {
@@ -74,8 +75,8 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   }
 }
 
-// True if the table uses SQLite's write-ahead log, as those made before
-// BUGFIX #4 do, and the log is empty: everything is in the .mdb itself.
+/// True if the table uses SQLite's write-ahead log, as those made before
+/// BUGFIX #4 do, and the log is empty: everything is in the .mdb itself.
 static bool IsQuietWal(const std::string& Path) {
   unsigned char Head[20];
   FILE* Fp = fopen(Path.c_str(), "rb");
@@ -90,7 +91,7 @@ static bool IsQuietWal(const std::string& Path) {
   return Empty;
 }
 
-// Path as a file: URI, which is how SQLite takes the "immutable" option.
+/// Path as a file: URI, which is how SQLite takes the "immutable" option.
 static std::string ImmutableUri(const std::string& Path) {
   std::string Uri = "file:";
 #if defined(_MSDOS) || defined(_WIN32)

@@ -34,10 +34,14 @@ struct MD5Context {
 	unsigned char in[64];
 };
 
+/// Starts a digest.
 void MD5Init(struct MD5Context *context);
+/// Adds len bytes to a digest.
 void MD5Update(struct MD5Context *context, unsigned char const *buf,
 	       unsigned len);
+/// Ends a digest, and gives its 16 bytes.
 void MD5Final(unsigned char digest[16], struct MD5Context *context);
+/// Works on a block of 64 bytes. The other functions call it.
 void MD5Transform(uint32 buf[4], uint32 const in[16]);
 
 /*

@@ -63,6 +63,7 @@ Author:		A. Warnock (warnock@awcubed.com), adapted from Isearch.cxx
 #include "idb.hxx"
 #include "vidb.hxx"
 
+/// Prints an error as XML and ends the program.
 void
 XmlBail(const STRING& DBName, const STRING& error_message) {
   STRING XmlBuffer;
@@ -83,6 +84,7 @@ XmlBail(const STRING& DBName, const STRING& error_message) {
 }
 
 
+/// Shows documents of a database, as XML.
 int 
 main(int argc, char** argv) {
   if (argc < 2) {

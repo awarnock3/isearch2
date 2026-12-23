@@ -91,9 +91,9 @@ typedef int64_t GPSIGNED;
 typedef INT4 GPSIGNED;
 #endif
 
-// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
-// of subtracting: the difference of two unsigned offsets narrowed to int
-// gets the wrong sign once they are more than 2^31 apart.
+/// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
+/// of subtracting: the difference of two unsigned offsets narrowed to int
+/// gets the wrong sign once they are more than 2^31 apart.
 inline int GpOffsetCompare(const void* x, const void* y) {
   const GPTYPE a = *(const GPTYPE*)x;
   const GPTYPE b = *(const GPTYPE*)y;

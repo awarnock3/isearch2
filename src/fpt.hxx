@@ -77,7 +77,9 @@ public:
   // correct meaning (duplicate the descriptor? reopen by name? leave
   // the copy closed?), the same reasoning as MDT's non-copyable choice
   // this batch. See docs/BUG_CATALOG.md.
+  /// Not possible: the table owns its open files.
   FPT(const FPT&) = delete;
+  /// Not possible: the table owns its open files.
   FPT& operator=(const FPT&) = delete;
   PFILE ffopen(const STRING& FileName, const CHR *Type);
   /// Notes that the file is no longer needed. It stays open, in case

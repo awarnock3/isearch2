@@ -66,7 +66,9 @@ class MERGEUNIT{
  public:
   /// A unit without a file. Initialize() gives it one.
   MERGEUNIT();
+  /// Not possible: the unit owns its buffers.
   MERGEUNIT(const MERGEUNIT&) = delete;
+  /// Not possible: the unit owns its buffers.
   MERGEUNIT& operator=(const MERGEUNIT&) = delete;
 
   /// Memory used per entry, to choose a load limit by.

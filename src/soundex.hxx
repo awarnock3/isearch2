@@ -49,9 +49,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "gdt.h"
 #include "string.hxx"
 
-// Encodes EnglishWord into its 4-character Soundex code (one letter
-// plus three digits, zero-padded or truncated) and writes it into
-// *StringBuffer. Empty input produces an empty StringBuffer.
+/// Encodes EnglishWord into its 4-character Soundex code (one letter
+/// plus three digits, zero-padded or truncated) and writes it into
+/// *StringBuffer. Empty input produces an empty StringBuffer.
 void SoundexEncode(const STRING& EnglishWord, PSTRING StringBuffer);
 
 #endif /* SOUNDEX_HXX */

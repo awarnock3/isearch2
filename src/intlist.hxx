@@ -127,7 +127,9 @@ public:
   // level up too), confirmed to cause a heap-use-after-free (ASan) on
   // copy. No live call site ever copies an INTERVALLIST, so it's made
   // explicitly non-copyable rather than given deep-copy semantics.
+  /// Not possible: the list owns its table.
   INTERVALLIST(const INTERVALLIST&) = delete;
+  /// Not possible: the list owns its table.
   INTERVALLIST& operator=(const INTERVALLIST&) = delete;
   /// Sorts by the first value of each range.
   void   SortByStart();              // sort numeric field items

@@ -101,6 +101,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 class IDBC : public IDB {
 public:
+  /// Opens the database, as IDB does.
   IDBC(const STRING& NewPathName, const STRING& NewFileName, 
        const STRLIST& NewDocTypeOptions) 
     : IDB(NewPathName, NewFileName, NewDocTypeOptions) { };
@@ -142,6 +143,7 @@ STRING DocumentType;
 UINT4 MemoryUsage = 32;
 
 #if !defined(_MSDOS) && !defined(_WIN32)
+/// Deletes the files whose names match a pattern such as "DB.*".
 static void RemoveByPattern(const STRING& Pattern)
 {
   CHR *pattern = Pattern.NewCString();
@@ -162,8 +164,8 @@ static void RemoveByPattern(const STRING& Pattern)
 }
 #endif
 
-// The files in directory Dir and below, in order of name. Visited holds the
-// directories already read: a symbolic link can lead back to one of them.
+/// The files in directory Dir and below, in order of name. Visited holds the
+/// directories already read: a symbolic link can lead back to one of them.
 static void FilesBelow(const std::filesystem::path& Dir,
 		       std::set<std::filesystem::path>& Visited,
 		       std::vector<std::string>& Files)
@@ -198,8 +200,8 @@ static void FilesBelow(const std::filesystem::path& Dir,
 // "find ... > DB.ii~" in a shell. A check for unsafe characters, added later,
 // refused the "~" of that name, so both always failed. No shell is used now.
 //
-// Expands Argument, a file, a directory or a pattern such as "*.txt", to the
-// names of files. A directory gives its files only if Recursive.
+/// Expands Argument, a file, a directory or a pattern such as "*.txt", to the
+/// names of files. A directory gives its files only if Recursive.
 static std::vector<std::string> ExpandArgument(const CHR* Argument,
 					       const GDT_BOOLEAN Recursive)
 {

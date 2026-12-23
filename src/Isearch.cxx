@@ -79,6 +79,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 // BUGFIX #4 (docs/BUG_CATALOG.md#srcisearchcxx): the output was not valid for
 // documents that are not in UTF-8.
+/// Prints a string as JSON, with its quotes.
 static void PrintJsonEscaped(const STRING& Value) {
   fputs(JsonQuoted(Value).c_str(), stdout);
 }

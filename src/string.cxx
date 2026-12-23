@@ -1225,6 +1225,9 @@ STRING::XmlCleanup() {
  *                   the buffer is 6 times the original string length
  *             By John HLB Tyler (Credit please?)
  */
+/// Replaces each character by its string in transarray. If it has none,
+/// control characters become spaces and those from 128 on become "&#NNN;".
+/// The caller frees the result with delete [].
 char *transcode (char *buffer, const char *const *transarray)
 {
   char *obuf=buffer;            // Beginning of old buffer

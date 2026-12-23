@@ -219,9 +219,15 @@ DISP_FORMAT htmlformat[] = {
 };
 
 /* local prototypes */
+/// Puts a field together as a line of text, with the label unless repeat is
+/// set and the format does not repeat it.
 char *format_field(MARC_FIELD *mf,const DISP_FORMAT *format,CHR *buff,INT repeat);
+/// Prints a line, broken at spaces into parts of at most maxlen characters.
+/// The parts after the first are indented by indent + 3. outfunc is not
+/// used.
 void  outputline(void *(outfunc)(),CHR *line, INT maxlen, INT indent,
 	FILE *fp);
+/// The same into a string.
 void  OutputString(CHR *line, INT maxlen, INT indent, STRING* Buffer);
 
 void 

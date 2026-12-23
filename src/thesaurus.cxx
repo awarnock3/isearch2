@@ -537,6 +537,7 @@ const CHR* DbExtDbSynChildren  = ".scx";
 // BUGFIX #10 (docs/BUG_CATALOG.md#srcthesauruscxx): a database in the current
 // directory ("Iindex -d DB") has no path, and its synonyms went to "/DB.syn".
 // For anyone but root that failed, and nothing said so.
+/// The path of the files with the synonyms, without the extension.
 static STRING
 SynonymStem(const STRING& DbPathName, const STRING& DbFileName) {
   STRING Stem = DbPathName;

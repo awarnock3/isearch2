@@ -65,7 +65,9 @@ public:
 	// double-free (ASan) on copy. No live call site ever copies a
 	// TOKENGEN, so it's made explicitly non-copyable rather than given
 	// deep-copy semantics.
+	/// Not possible: the object owns its copy of the text.
 	TOKENGEN(const TOKENGEN&) = delete;
+	/// Not possible: the object owns its copy of the text.
 	TOKENGEN& operator=(const TOKENGEN&) = delete;
 	/// Frees the copy of the text.
 	~TOKENGEN();
