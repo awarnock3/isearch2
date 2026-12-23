@@ -430,6 +430,9 @@ The rules look only at the letters of a word, not at its meaning. They miss some
 forms, such as "went" for `go`, and sometimes join words that have little to do
 with each other: `musée` also finds "muse".
 
+With `-stem` the index of words is about a quarter larger, and indexing takes
+about half as long again. Searches take about the same time.
+
 Documents can be in UTF-8 or in the older ISO 8859-1 and Windows-1252. `Iindex`
 recognizes which, for each document. Accents are always different letters for the
 default engine, `isearch`, and it does not see that "É" and "é" are the same, so

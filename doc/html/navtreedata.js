@@ -39,7 +39,7 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ],
+        [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Enumerator", "functions_eval.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
@@ -62,17 +62,17 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Debug_8cc.html",
-"classDFT.html",
-"classIDB.html#a9c351091eb7d2431d89b0cb37c50474f",
-"classMAILDIGEST.html#a3202887fb9d19faaaf2c1411d237d70e",
-"classOPSTACK.html#a00f242f58d2c04d7d1fb0dff73296750",
-"classSTRING.html#a812a1a3616a2f90a4174ffafd2ebe37d",
-"date_8hxx.html#a24e91268825c81d3ae5aa49b06793d9d",
-"doc__conf_8hxx_source.html",
-"iafadoc_8hxx.html#a8ea1f4c895666ec205dadd1503975c08",
-"md5sum_8cxx.html",
-"string_8hxx.html",
-"termobj_8hxx_source.html"
+"classDFDT.html#ad724850d928be2121b8b8bc195ccfa7f",
+"classIDB.html#a92a69df111fa86b995ea99fe82e92041",
+"classLISTDIGEST.html",
+"classOPOBJ.html#ac70de460aca917af1dc7f8c231b6f62e",
+"classSTRING.html#a7a2f815eb637e9b78efb37bed3092332",
+"config_8hxx.html#add48c212537b79557582baf1a2091a42",
+"doc__conf_8hxx.html#a7484b5b8647766f35a51bf666e214f62",
+"globals_z.html",
+"marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22",
+"soif_8hxx_source.html",
+"structmarc__leader__over.html#aa73355923ccbefa8c190e50105cf28fa"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

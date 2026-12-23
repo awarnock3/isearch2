@@ -231,9 +231,19 @@ TH_PARENT_LIST::LoadTable(PFILE fp) {
   STRING str;
 
   if (fp) {
+    // BUGFIX #11 (docs/BUG_CATALOG.md#srcthesauruscxx): the entries were
+    // read into the table from the constructor, which has room for 100. With
+    // more synonyms, "Isearch -syn" wrote past its end and crashed.
     x = fread((CHR*)&Count,1,sizeof(INT4),fp);
-    if (x == 0)
+    if (x != sizeof(INT4) || Count < 0) {
+      Count = 0;
       return;
+    }
+    if (Count > MaxEntries) {
+      delete [] table;
+      table = new TH_PARENT[Count];
+      MaxEntries = Count;
+    }
 
     for (INT4 i=0;i<Count;i++) {
       x = fread((CHR*)&ptr,1,sizeof(INT4),fp);
@@ -456,9 +466,17 @@ TH_ENTRY_LIST::LoadTable(PFILE fp) {
   STRING str;
 
   if (fp) {
+    // BUGFIX #11, second class -- see TH_PARENT_LIST::LoadTable() above.
     x = fread((CHR*)&Count,1,sizeof(INT4),fp);
-    if (x == 0)
+    if (x != sizeof(INT4) || Count < 0) {
+      Count = 0;
       return;
+    }
+    if (Count > MaxEntries) {
+      delete [] table;
+      table = new TH_ENTRY[Count];
+      MaxEntries = Count;
+    }
 
     for (INT4 i=0;i<Count;i++) {
       x = fread((CHR*)&ptr,1,sizeof(INT4),fp);

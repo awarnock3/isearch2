@@ -276,3 +276,35 @@ TEST_CASE("THESAURUS works for a database without a path", "[thesaurus]") {
 	CHECK(remove("isearch2_test_thesaurus_here.spx") == 0);
 	CHECK(remove("isearch2_test_thesaurus_here.scx") == 0);
 }
+
+TEST_CASE("THESAURUS reads more than 100 synonyms", "[thesaurus]") {
+	// BUGFIX #11: reading them wrote past the end of tables with room for
+	// 100, a heap-buffer-overflow under ASan.
+	std::string Lines;
+	for (int i = 0; i < 400; i++) {
+		const std::string Number = std::to_string(i);
+		Lines += "P" + Number + "=A" + Number + "+B" + Number + "\n";
+	}
+	TempFile Src(Lines.c_str());
+	STRING SourceFileName(Src.Path);
+	STRING DbPathName("/tmp");
+	STRING DbFileName("isearch2_test_thesaurus_many");
+	{
+		THESAURUS Written(SourceFileName, DbPathName, DbFileName);
+	}
+	{
+		THESAURUS Read(DbPathName, DbFileName);
+		for (int i = 0; i < 400; i++) {
+			const std::string Number = std::to_string(i);
+			STRING Parent;
+			Read.GetParent(STRING(("B" + Number).c_str()), &Parent);
+			CHECK(Parent == ("P" + Number).c_str());
+			STRLIST Children;
+			Read.GetChildren(STRING(("P" + Number).c_str()), &Children);
+			CHECK(Children.GetTotalEntries() == 3);
+		}
+	}
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.syn") == 0);
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.spx") == 0);
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.scx") == 0);
+}

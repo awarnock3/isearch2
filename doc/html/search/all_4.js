@@ -44,8 +44,10 @@ var searchData=
   ['consume_41',['Consume',['../classJsonReader.html#a80ef8fd719792fed78ea52a4c5f45030',1,'JsonReader']]],
   ['contains_42',['Contains',['../classDATERANGE.html#a50ac5c3ce6a3bda2a8319bc55de681be',1,'DATERANGE']]],
   ['content_43',['content',['../structApiFetchResult.html#a65c02e65696bf01a0dd2a9e049ce73c1',1,'ApiFetchResult']]],
-  ['copy_44',['Copy',['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT']]],
-  ['copyrest_45',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
-  ['cout_46',['COUT',['../uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;uspat.cxx'],['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;defs.hxx']]],
-  ['cut_5foff_47',['CUT_OFF',['../iafadoc_8cxx.html#a5be4fd95f1a91d69a4b0bed184d40080',1,'iafadoc.cxx']]]
+  ['context_44',['Context',['../structSTEMCALL.html#a412922e4e99d62cbc377be1423afaf0c',1,'STEMCALL']]],
+  ['copy_45',['Copy',['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT']]],
+  ['copyrest_46',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
+  ['cout_47',['COUT',['../uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;uspat.cxx'],['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;defs.hxx']]],
+  ['cut_48',['Cut',['../struct_0fstruct_0e_8FrenchForms.html#a56c260fa5ad91e5ac12cddd9f509c564',1,'[struct].FrenchForms']]],
+  ['cut_5foff_49',['CUT_OFF',['../iafadoc_8cxx.html#a5be4fd95f1a91d69a4b0bed184d40080',1,'iafadoc.cxx']]]
 ];
