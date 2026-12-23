@@ -77,7 +77,8 @@ var searchData=
   ['ftp_74',['FTP',['../classFTP.html',1,'FTP'],['../classFTP.html#a93a0afe30513c20da2e65780a528f5d1',1,'FTP::FTP()']]],
   ['ftp_2ecxx_75',['ftp.cxx',['../ftp_8cxx.html',1,'']]],
   ['ftp_2ehxx_76',['ftp.hxx',['../ftp_8hxx.html',1,'']]],
-  ['ftsindex_77',['FTSINDEX',['../classFTSINDEX.html',1,'FTSINDEX'],['../classIDBOBJ.html#af5f80bf88948732a088e73e4c7c7ba48',1,'IDBOBJ::FTSINDEX()'],['../classFTSINDEX.html#a3abdb05b74d5189c761d93e9d7759fcf',1,'FTSINDEX::FTSINDEX()']]],
+  ['ftsindex_77',['FTSINDEX',['../classFTSINDEX.html',1,'FTSINDEX'],['../classIDBOBJ.html#af5f80bf88948732a088e73e4c7c7ba48',1,'IDBOBJ::FTSINDEX()'],['../classFTSINDEX.html#ac480ab19c31d26e6b657af03efefa55f',1,'FTSINDEX::FTSINDEX()']]],
   ['ftsindex_2ecxx_78',['ftsindex.cxx',['../ftsindex_8cxx.html',1,'']]],
-  ['ftsindex_2ehxx_79',['ftsindex.hxx',['../ftsindex_8hxx.html',1,'']]]
+  ['ftsindex_2ehxx_79',['ftsindex.hxx',['../ftsindex_8hxx.html',1,'']]],
+  ['functions_80',['Functions',['../structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994',1,'STEMTOKENIZER']]]
 ];
