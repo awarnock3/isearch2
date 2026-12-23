@@ -631,6 +631,10 @@ for db in "$O" "$D"; do
     pass "Isearch: no operator before a parenthesis means and ($(basename "$db"))" ||
     fail "Isearch: no operator before a parenthesis means and ($(basename "$db"): $got)"
 done
+for db in "$O" "$D"; do
+  out=$("$ISEARCH" -d "$db" -t nofield/nosuchword 2>&1)
+  assert_contains "$out" "Field NOFIELD not present" "Isearch: says that a field is unknown ($(basename "$db"))"
+done
 check 'patent near office' '1 2 3 '
 check 'body/patent near office' '1 3 '
 check 'office near body/patent' '1 3 '

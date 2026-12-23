@@ -11223,6 +11223,16 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
    own exit status: both targets now end with `TESTS FAILED` and an error.
    The output is shown when the tests end, no longer line by line.
 
+7. **An update that adds a source file does not link** -- `dtconf` makes
+   `src/Makefile` out of `src/Makefile.000`, but only when `dtconf` or
+   `dtconf.inf` had changed. In a checkout that was built before,
+   `./configure && make` therefore went on with the old list of files:
+   a new object was not compiled, and `Iindex` and `Isearch` failed with
+   "undefined reference". Confirmed by adding a file to
+   `src/Makefile.000.in` in a built checkout. Everyone who updates to the
+   version with `ftsindex.cxx` would have met it. Fixed by making
+   `src/Makefile.000` a prerequisite in `doctype/Makefile`.
+
 Checked on Linux with GNU make: `make clean` before `./configure`; a
 `make -j3` build from clean; `make install` with no `Isearch-tui/`; a
 second `make`, which compiles nothing; a touched `mdtsqlite.hxx`, which
