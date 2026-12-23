@@ -103,6 +103,13 @@ Each plugin fills those. The rules:
 - Right truncation maps to `term*`. Left truncation is not supported by
   either engine.
 - Fielded search maps to FTS5 column filters when fields are declared.
+- `near` maps to FTS5's own `NEAR(a b, n)`; `Caps()` has `Proximity`. The
+  Isearch engine has no `near`: it never worked there, and now gives an error
+  message. FTS5 counts the distance in words, 10 unless told otherwise, not in
+  characters as the unused code in `IRSET::CharProx` does. The operands must
+  be words or phrases, so `(a or b) near c` has to be written out, or refused.
+- The SQLite in `vendor/` has FTS5 in it, but has to be compiled with
+  `-DSQLITE_ENABLE_FTS5`.
 - No `snippet()`/`highlight()` in contentless mode; `Caps()` says so, and
   presentation reads text from the collection file as Isearch does today.
 

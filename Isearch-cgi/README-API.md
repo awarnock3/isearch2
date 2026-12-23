@@ -9,6 +9,10 @@ The API endpoints are:
 - `/api/v1/capabilities`
 - `/api/v1/databases`
 - `/api/v1/search` (GET and POST JSON)
+- `/api/v1/{database}/search`: the same, with the database in the path
+- `/api/v1/{database}/fetch` (GET and POST JSON)
+
+`/v1/api/...` works as well.
 
 ## Databases response
 
@@ -18,8 +22,8 @@ bare string:
 ```json
 {
   "databases": [
-    { "name": "XMLtest", "doctype": "xml" },
-    { "name": "patents", "doctype": "usmarc" }
+    { "name": "XMLtest", "doctype": "SGMLNORM" },
+    { "name": "patents", "doctype": "USPAT" }
   ]
 }
 ```
@@ -38,7 +42,7 @@ Core fields:
 - `database` (required when not supplied by path)
 - `q` or `terms[]`
 - `search_type` (`simple|advanced|boolean`)
-- `operator` (`and|or|andnot|near`)
+- `operator` (`and|or|andnot`; `near` is refused with status 422)
 - `element_set`
 - `record_syntax` (`TEXT|SUTRS|USMARC|HTML|SGML|XML|GRS-1` and supported OIDs)
 - `start`, `max_hits`
@@ -50,10 +54,11 @@ Additional option fields:
 - `rpn`, `infix`, `and_mode` (mutually exclusive controls)
 - `synonyms`
 - `doc_type_option` (GET repeatable) / `doc_type_options` (POST array)
-- `highlight_prefix`, `highlight_suffix`
 - `byte_range` (include structured byte offsets in response hits)
 - `start_doc`, `end_doc`
-- `rect` (north,south,west,east)
+
+Accepted, but without effect in this version: `highlight_prefix`,
+`highlight_suffix` and `rect` (north,south,west,east).
 
 Byte range response fields:
 

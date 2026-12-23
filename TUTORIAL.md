@@ -1,206 +1,456 @@
-# A BRIEF TUTORIAL ON USING ISEARCH
+# Using Isearch
 
-This document is work in progress (8/11/95).  Send comments to Nassib
-Nassar (nrn@cnidr.org).
+Isearch finds words and phrases in a collection of files. You index the
+collection once with `Iindex`, search it as often as you like with `Isearch`,
+and look after the index with `Iutil`.
 
-Isearch is included as part of Isite; however, Isearch is updated more
-frequently than Isite, and it is a good idea to use the latest version
-of Isearch instead of the version that comes with Isite.  The latest
-stable version of Isearch is available from ftp.cnidr.org in
-`/pub/software/Isearch/`.  Binaries for some systems may be available
-in that same directory.
+This guide starts with a small example that you can type in, and then takes
+each subject in turn. It describes version 2.00.
 
-Following are the usage details for the Iindex and Isearch utilities.
-You can view them at any time by simply typing `Iindex` and `Isearch`
-with no options.
-```
-Iindex [-d (X)]  // Use (X) as the root name for database files.
-       [-a]  // Add to existing database, instead of replacing it.
-       [-m (X)]  // Load (X) megabytes of data at a time for indexing
-                 // (default=1).
-       [-s (X)]  // Treat (X) as a separator for multiple documents within
-                 // a single file.
-       [-t (X)]  // Index as files of document type (X).
-       [-f (X)]  // Read list of file names to be indexed from file (X).
-       [-r]  // Recursively descend subdirectories.
-       [-o (X)]  // Document type specific option.
-       (X) (Y) (...)  // Index files (X), (Y), etc.
+- [Installing](#installing)
+- [A first database](#a-first-database)
+- [Searching](#searching)
+- [Fields and document types](#fields-and-document-types)
+- [More about indexing](#more-about-indexing)
+- [Looking after a database](#looking-after-a-database)
+- [Using Isearch from a program or the web](#using-isearch-from-a-program-or-the-web)
+- [When something is not found](#when-something-is-not-found)
+- [Options](#options)
 
-Isearch [-d (X)]  // Search database with root name (X).
-        [-p (X)]  // Present element set (X) with results.
-        [-q]  // Print results and exit immediately.
-        [-and]  // Perform boolean "and" on results.
-        [-byterange]  // Print the byte range of each document within
-                      // the file that contains it.
-        [-o (X)]  // Document type specific option.
-        (X) (Y) (...)  // Search for words (X), (Y), etc.
-                       // [fieldname/]searchterm[*][:n]
-                       // Prefix with fieldname/ for fielded searching.
-                       // Append * for right truncation.
-                       // Append :n for term weighting (default=1).
-                       //   (Use negative values to lower rank.)
+## Installing
+
+You need a Unix-like system, `make`, and a C++17 compiler such as `g++`.
+
+```bash
+./configure
+make
 ```
 
-## INSTALLING ISEARCH
+The programs are then in `bin/`. To install them in `/usr/local/bin`, run
+`make install` as root; for another place, `make install INSTALL=/your/path`.
 
-In order to compile Isearch, you must have Gnu C/C++ properly
-installed.  Both gcc and the g++ library must be installed.
+## A first database
 
-To install Isearch, simply gunzip and untar, cd into the Isearch
-directory, and type
+Make a folder with three small files:
 
-	make
+```bash
+mkdir letters
+cat > letters/one.txt <<'END'
+Dear Archie,
+The search engine was finished in Raleigh. The patent collection is next.
+END
+cat > letters/two.txt <<'END'
+Dear Nassib,
+The patent office sent more tapes. A search of the tapes takes a day.
+END
+cat > letters/three.txt <<'END'
+Dear all,
+Boolean search is working: read/write memory and patents pending.
+END
+```
 
-to compile.
+Index them:
 
-After this step (or if you downloaded precompiled binaries) you will
-probably want to install the executables somewhere.
+```bash
+Iindex -d MAIL letters/*.txt
+```
 
-To install the executables in `/usr/local/bin/`, type
-(as root)
+`-d` names the database. This one consists of several files in the current
+folder, all beginning with `MAIL.`. A name with a path, such as
+`-d /srv/isearch/MAIL`, puts them somewhere else.
 
-	make install
+Now search:
 
-Or, for example, to install into `/mylocal/bin/`, type
+```bash
+Isearch -d MAIL patent
+```
 
-	make install INSTALL=/mylocal/bin
+```
+Searching database MAIL:
+Query String = patent
 
-Isearch should compile cleanly and without modification under most
-UNIX platforms.
+2 document(s) matched your query, 2 document(s) displayed.
 
+      Score   File
+   1.   100   /home/you/letters/one.txt
+one.txt
+   2.   100   /home/you/letters/two.txt
+two.txt
 
-## INDEXING AND SEARCHING A SIMPLE DATABASE (-d)
+Select file #:
+```
 
-The simplest way to use these utilities is to index and search a 
-collection of text files (e.g., `*.txt`) with the following commands:
+Type a number to read that document, or press Return to leave.
 
-(1)	Iindex -d /db/MYDB /data/*.txt
-(2)	Isearch -d /db/MYDB computer
+Two things to know:
 
-In the first example Iindex will read all `*.txt` files in the /data/
-directory and create several database files in the /db/ directory
-beginning with `MYDB.`.  In the second example Isearch will search on
-those database files that Iindex had created and will display all
-documents that contain the word `computer`.
+- The index does not contain the text. Isearch reads the documents
+  themselves, so keep them where they were when you indexed them. If you move
+  them, see [Moved files](#moved-files). If you change them, index again.
+- `Iindex` replaces a database that already exists. To add to it, use
+  [`-a`](#adding-documents).
 
-Note that if you move or rename any of the text files you have
-indexed, you must then re-index (by running Iindex again).
+If you run `Iindex` in a terminal without a database name or without files, it
+asks for what is missing, and shows the command before it runs it.
 
+## Searching
 
-## INDEXING AND SEARCHING FIELDED DATA (-t)
+Upper and lower case make no difference anywhere in a query.
 
-Isearch supports field-based searching via `document types`.  A document
-type is a self-contained C++ class that defines how to index a certain
-class of fielded documents.  At present, the only document type
-distributed with Isearch is the SGMLTAG document type.  SGMLTAG is able to
-parse SGML-like files such as HTML, and it treats tag pairs as field
-delimiters. 
+| To find documents with | Type |
+|---|---|
+| any of these words | `Isearch -d MAIL patent search` |
+| all of these words | `Isearch -d MAIL -and patent search` |
+| a phrase | `Isearch -d MAIL '"patent collection"'` |
+| words that begin with | `Isearch -d MAIL 'patent*'` |
+| a word in one field | `Isearch -d WEB title/library` |
+| one but not the other | `Isearch -d MAIL -infix 'patent andnot tapes'` |
 
-For example, to index HTML files using the SGMLTAG document type,
+### Several words
 
-	Iindex -d WEBPAGES -t SGMLTAG *.html
+Without options, a document matches if it has any of the words. That finds
+too much rather than too little, but the best matches come first. With `-and`
+a document must have all of them.
 
-The `-t` option tells Iindex to use the SGMLTAG document type, to treat
-the files it indexes as SGML-like tagged data.  For example, to search the
-WEBPAGES database for the word `music' in the `title` field,
+### Phrases
 
-	Isearch -d WEBPAGES title/music
+Put a phrase in double quotes. The shell removes double quotes, so put single
+quotes around them, as in `'"patent collection"'`.
 
-Isearch will display all the indexed documents that contain the word
-`music` between `title` and `/title` tags.  Note that field names and
-search terms are not case-sensitive, which means that all of the following
-would behave identically: 
+Punctuation inside a phrase counts as a space: `"read/write memory"` finds
+"read write memory" as well. The number of spaces does matter, and so does a
+line break in the place of a space: it is a space too.
 
-	Isearch -d WEBPAGES title/Music
-	Isearch -d WEBPAGES Title/MUSIC
-	Isearch -d WEBPAGES TITLE/music
+### Beginnings of words
 
-Document type names are also not case-sensitive; so that `-t sgmltag`
-is equivalent to `-t SGMLTAG`.
+A `*` at the end of a word stands for any ending: `patent*` finds "patent"
+and "patents". It only works at the end. Put quotes around the word, or the
+shell may replace it with file names.
 
+### And, or, not
 
-## INDEXING FILES CONTAINING MULTIPLE DOCUMENTS (-s)
+With `-infix` you write a query with operators and parentheses:
 
-Iindex allows you to have many documents per file.  Typically each
-document is separated by the others with a `separator string`.  The
-separator might be a line of dashes (e.g., `-----`) or any other string
-you choose.  The `-s` option lets you tell Iindex what the separator
-string is in the files you are indexing.  For example,
+```bash
+Isearch -d MAIL -infix '(patent and search) andnot tapes'
+```
 
-	Iindex -d ARTICLES -s "###" *.txt
+| Operator | Also | Finds documents with |
+|---|---|---|
+| `and` | `&&` | both |
+| `or` | <code>&#124;&#124;</code> | either, or both |
+| `andnot` | `&!` | the first but not the second |
 
-will treat all occurrences of the string `###` as a delimiter of two
-different documents within the same `.txt` file.  For example, a file 
-containing
+`andnot` is one word. Without parentheses the query is read from left to
+right, whatever the operators are. Two words with no operator between them
+mean `and`.
 
-	sample text 1
-	abcde
-	### sample text 2
-	fghij
-	### sample text 3
-	klmno
+`-rpn` takes the same query with each operator after its two operands:
 
-would be interpreted by Iindex as three separate documents, the second two
-beginning with `###`. 
+```bash
+Isearch -d MAIL -rpn patent search and tapes andnot
+```
 
-It is not always necessary to use the quotation marks when specifying the
-separator string after `-s`, but it is a good habit, since some characters
-you might be using in the separator may be special commands to the system
-shell (e.g., `>`). 
+There is no `near` in this version. A query that uses it gets an error
+message.
 
+### Order and scores
 
-## SPEEDING UP INDEXING BY USING MORE MEMORY (-m)
+The best match has a score of 100, and the others are measured against it.
+A document scores higher the more often it has your words, and rare words
+count for more than common ones. The length of a document is not taken into
+account.
 
-By default, Iindex reads and indexes 1 MB of text at a time.  If the
-text exceeds that amount, Iindex must save parts of the index to disk
-and merge each part into the final index.  If you have enough memory
-on your system, you can tell Iindex to read more than 1 MB of text at
-a time.  For example,
+You can give a word more weight, or a negative one to push documents down the
+list without losing them:
 
-	Iindex -d MYDB -m 3 *.txt
+```bash
+Isearch -d MAIL patent:5 search
+Isearch -d MAIL patent tapes:-1
+```
 
-will read and index the text in 3 MB blocks.  The ideal case is to set
-the `-m` option to a value larger than the amount of text you have to
-index.  (So, if you are indexing 1500 KB of text, use `-m 2`.)
-However, in most cases there is not enough memory to hold the entire
-collection.  Iindex may actually use much more memory than what you
-specify with `-m`, depending on a wide range of data-specific
-variables.  The `-m` option specifies the amount of data to load, not
-the total amount of memory to use.
+### Common words
 
-If a single record is larger than the `-m` value, Iindex raises the value
-to fit it and says so.  The largest value is `-m 2047`, and a single record
-must be smaller than 2 GB.
+Very common words, such as "the", "and" and "is", and single letters and
+digits are not indexed. A search for one of them alone finds nothing. In a
+phrase they count, as long as the phrase also has another word: `"the patent
+office"` finds just that. The list is in `src/sw.hxx`.
 
+Leave them out of a query with `-and` or `and`: since "the" is in no document,
+`-and the patent` finds nothing at all.
 
-## INDEXING A LIST OF FILES (-f)
+### Synonyms
 
-Iindex lets you specify a list of files that you want to index.  For
-example,
+Write a file with a word on the left of each line and its synonyms on the
+right:
 
-	Iindex -d MYDB -f filelist
+```
+seek = search + find        # this is a comment
+```
 
-will expect the file `filelist` to be a text listing of file names
-that refer to the files you want to index.
+Name it when you index, and use `-syn` when you search:
 
+```bash
+Iindex -d MAIL -syn synonyms.txt letters/*.txt
+Isearch -d MAIL -syn find
+```
 
-## INDEXING FILES RECURSIVELY IN SUBDIRECTORIES (-r)
+That search looks for "find", "search" and "seek". Only the words on the
+right are looked up, so a search for "seek" stays as it is.
 
-Iindex can recursively descend subdirectories as it searches for files
-to index.  For example,
+### What is shown
 
-	Iindex -d MYDB -r ~/doc/
+`-p` chooses what is shown for each document:
 
-will index all files located below the directory `~/doc/`.  Note that
-when using `-r` the file specifications at the end of the line are
-taken to be directories that should be searched recursively.
-Specifying a mask with `-r`, for example,
+| | |
+|---|---|
+| `-p B` | the brief record: the title if there is one, otherwise the file name. This is the default. |
+| `-p F` | the full document |
+| `-p TITLE` | that field |
+| `-p TITLE,B` | several, separated by commas |
 
-	Iindex -d WEBPAGES -t SGMLTAG -r /webdata/*.html
-					   (Incorrect!)
+Some document types have more, such as `S` for a summary.
 
-is incorrect unless you actually have directory names ending in
-`.html`!  The correct way to recursively index your web site is
+For long lists, `-startdoc 11 -enddoc 20` shows only those places in the list.
+`-q` prints the results and stops instead of asking for a number, and
+`-prefix` and `-suffix` mark the words that were found in a document that you
+select.
 
-	find /webdata/ -name "*.html" -print |
-	Iindex -d WEBPAGES -t SGMLTAG -f -
+## Fields and document types
+
+A document type tells Isearch how to find the documents in a file, and the
+fields in a document. Give it with `-t` when you index:
+
+```bash
+Iindex -d WEB -t HTML pages/*.html
+Isearch -d WEB title/library
+Isearch -d WEB 'title/"satellite images"'
+```
+
+The field goes before a `/`, outside the quotes. To see which fields a
+database has:
+
+```bash
+Iutil -d WEB -vf
+```
+
+Without `-t`, each file is one document of plain text, without fields.
+
+| Type | For |
+|---|---|
+| `HTML` | web pages |
+| `HTMLTAG` | web pages, with only a title field |
+| `MARKDOWN` | Markdown; the first heading is the brief record |
+| `SGMLNORM` | SGML and XML-like files; attributes become fields too |
+| `SGMLTAG` | the same, simpler; only tags without attributes become fields |
+| `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
+| `USPAT` | US patents in the Green Book format; use it with `-s PATN` |
+| `BIBTEX`, `REFERBIB`, `MEDLINE`, `FILMLINE` | bibliographies |
+| `USMARC`, `MARCDUMP` | library records |
+| `MAILFOLDER`, `MAILDIGEST`, `LISTDIGEST` | mail |
+| `COLONDOC`, `IAFADOC`, `MEMODOC` | lines like `Subject: text` |
+| `SOIF`, `EMACSINFO` | Harvest records, GNU Info files |
+| `SIMPLE` | plain text; `-o lines=3` makes the brief record three lines |
+| `FIRSTLINE` | plain text whose first line is a headline |
+| `ONELINE` | every line is a document, as in a phone list |
+| `PARA` | every paragraph is a document |
+| `FILENAME` | finds files by their name, not by what is in them |
+| `FTP` | the first line describes the rest of the file |
+
+The files `doctype/*.doc` say more about some of them.
+
+## More about indexing
+
+### Several documents in one file
+
+`-s` gives the text that begins each new document:
+
+```bash
+Iindex -d ARTICLES -s '###' articles.txt
+```
+
+The separator is the beginning of the document that follows it.
+
+### Many files
+
+`-r` indexes everything in a folder and the folders in it. It takes folders,
+not patterns:
+
+```bash
+Iindex -d DOCS -r ~/doc
+```
+
+`-f` reads the names of the files from a file, or from another program if you
+give `-` as the name. This is the way to index only some of the files in a
+tree:
+
+```bash
+find ~/web -name '*.html' | Iindex -d WEB -t HTML -f -
+```
+
+### Adding documents
+
+`-a` adds to a database instead of replacing it:
+
+```bash
+Iindex -d MAIL -a letters/four.txt
+```
+
+Each time you do this, the index gets another part, and a search has to look
+in all of them. After many additions, join them:
+
+```bash
+Iutil -d MAIL -optimize
+```
+
+`Iindex -merge` does the same at the end of indexing.
+
+### Memory and speed
+
+`-m` says how many megabytes of text to load at a time. The default is 32.
+Every load makes a part of the index, so with a large collection a larger
+value gives fewer parts and faster searches:
+
+```bash
+Iindex -d BIG -m 400 -r /data/texts
+```
+
+`Iindex` uses several times this amount of memory. The largest value is 2047,
+and no document can be larger than 2 GB. If a document does not fit in the
+amount you gave, `Iindex` raises it and says so. See
+[docs/SEARCH-PERFORMANCE.md](docs/SEARCH-PERFORMANCE.md) for measurements.
+
+## Looking after a database
+
+```bash
+Iutil -d MAIL -vi    # how many documents there are
+Iutil -d MAIL -v     # list them
+Iutil -d MAIL -vf    # list the fields
+```
+
+### Removing documents
+
+The list from `-v` has the key of each document in square brackets:
+
+```
+(none): [10] (0 - 86) /home/you/letters/one.txt
+```
+
+`-del` takes one or more keys. The documents are no longer found, but can be
+brought back with `-undel`. `-c` removes them for good:
+
+```bash
+Iutil -d MAIL -del 10
+Iutil -d MAIL -undel 10
+Iutil -d MAIL -c
+```
+
+Do not delete the file itself before you have run `-c`.
+
+To replace a document that has changed, remove the old one and add the new
+one with `Iindex -a`. For a small collection it is easier to index it all
+again.
+
+### Moved files
+
+If the files are in another folder now, `Iutil -d MAIL -newpaths` shows each
+folder and lets you type the new one.
+
+### Several databases as one
+
+Put their names in a file that ends in `.vdb`, one on each line, such as
+`ALL.vdb`:
+
+```
+MAIL
+/srv/isearch/ARTICLES
+```
+
+Then search them together with `Isearch -d ALL`.
+
+### Erasing a database
+
+`Iutil -d MAIL -erase` deletes the index, not your documents.
+
+### Databases from older versions
+
+A database made before version 2.00 with 32-bit positions cannot be opened:
+index the collection again. Do that too if a database made before December
+2026 has more than one file in it, was merged, or was cleaned up with
+`Iutil -c`. It still opens, but misses some phrases.
+
+The list of documents is kept in an SQLite file, `.mdb`. Older databases with
+`.mdt`, `.mdk` and `.mdg` files work as they are, and `Iutil -convert-mdt
+sqlite` converts them.
+
+## Using Isearch from a program or the web
+
+`-t` prints one line for each match, with the score, file, key and brief
+record, and no other text:
+
+```
+100 | /home/you/letters/one.txt | 10 | one.txt |
+```
+
+`-json` prints the same as JSON, with the total number of matches and the
+place of each document in its file. `-byterange` adds those places to the
+other formats. `Iget -d MAIL -id 10 -p F` fetches one document by its key.
+
+For web pages and an HTTP API, see:
+
+- [Isearch-cgi/README.md](Isearch-cgi/README.md): search forms
+- [Isearch-cgi/README-API.md](Isearch-cgi/README-API.md): installing the API
+- [API-User-Guide.md](API-User-Guide.md): using it
+
+## When something is not found
+
+- Is it a [common word](#common-words)?
+- Is the word longer in the text? `patent` does not find "patents";
+  `patent*` does.
+- Did the shell change the query? Put single quotes around anything with
+  `*`, `"`, `(` or `&`.
+- Has the document changed or moved since it was indexed?
+- "Field X not present in this index": see the names with `Iutil -vf`, and
+  check that you indexed with the right `-t`.
+- "Database X does not exist": `-d` needs the same path as when you indexed,
+  without `.dbi` or another ending.
+
+## Options
+
+Run `Isearch` or `Iutil` without options, or `Iindex -h`, for the full list.
+The ones used most:
+
+| `Iindex` | |
+|---|---|
+| `-d NAME` | name of the database |
+| `-t TYPE` | document type |
+| `-a` | add to the database |
+| `-r` | go into folders |
+| `-f FILE` | read the file names from FILE, or `-` |
+| `-s TEXT` | separator between documents |
+| `-m N` | load N megabytes at a time |
+| `-merge` | join the parts of the index |
+| `-syn FILE` | synonyms |
+
+| `Isearch` | |
+|---|---|
+| `-d NAME` | name of the database |
+| `-and`, `-infix`, `-rpn` | how to read the query |
+| `-syn` | also look for synonyms |
+| `-p SET` | what to show: `B`, `F` or fields |
+| `-q`, `-t`, `-json` | print the results and stop |
+| `-startdoc N`, `-enddoc N` | part of the list |
+
+| `Iutil` | |
+|---|---|
+| `-vi`, `-v`, `-vf` | summary, documents, fields |
+| `-del KEY`, `-undel KEY`, `-c` | remove documents |
+| `-optimize` | join the parts of the index |
+| `-newpaths` | the files have moved |
+| `-erase` | delete the database |
+
+---
+
+Isearch was written by Nassib Nassar and Jim Fullton at MCNC/CNIDR, with
+later work by Archie Warnock and others; see `COPYRIGHT` and `CHANGES`. This
+guide replaces the brief tutorial of August 1995.

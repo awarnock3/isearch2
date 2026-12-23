@@ -331,10 +331,10 @@ components:
       name: operator
       in: query
       required: false
-      description: Boolean operator mode.
+      description: Put between terms, and between words of q that have no operator of their own.
       schema:
         type: string
-        enum: [and, or, andnot, near]
+        enum: [and, or, andnot]
         default: or
     rpn:
       name: rpn
@@ -383,7 +383,7 @@ components:
       name: field
       in: query
       required: false
-      description: Repeated fields aligned by index with term.
+      description: Repeated fields aligned by index with term. Give an empty one for a term without a field.
       style: form
       explode: true
       schema:
@@ -461,14 +461,14 @@ components:
       name: highlight_prefix
       in: query
       required: false
-      description: Prefix inserted before highlighted matched terms (CLI -prefix).
+      description: Prefix for matched terms. Accepted, but without effect in this version.
       schema:
         type: string
     highlightSuffix:
       name: highlight_suffix
       in: query
       required: false
-      description: Suffix inserted after highlighted matched terms (CLI -suffix).
+      description: Suffix for matched terms. Accepted, but without effect in this version.
       schema:
         type: string
     byteRange:
@@ -518,7 +518,7 @@ components:
       name: rect
       in: query
       required: false
-      description: Geographic rectangle filter corresponding to CLI -RECT {North South West East}.
+      description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
       style: form
       explode: false
       schema:
@@ -672,7 +672,7 @@ components:
           default: simple
         operator:
           type: string
-          enum: [and, or, andnot, near]
+          enum: [and, or, andnot]
           default: or
         rpn:
           type: boolean
@@ -725,10 +725,10 @@ components:
             type: string
         highlight_prefix:
           type: string
-          description: Prefix inserted before highlighted matched terms (CLI -prefix).
+          description: Prefix for matched terms. Accepted, but without effect in this version.
         highlight_suffix:
           type: string
-          description: Suffix inserted after highlighted matched terms (CLI -suffix).
+          description: Suffix for matched terms. Accepted, but without effect in this version.
         byte_range:
           type: boolean
           default: false
@@ -752,7 +752,7 @@ components:
           description: Last document rank to present (CLI -enddoc). Must be greater than or equal to start_doc.
         rect:
           type: array
-          description: Geographic rectangle filter corresponding to CLI -RECT {North South West East}.
+          description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
           minItems: 4
           maxItems: 4
           items:
@@ -784,7 +784,7 @@ components:
         field:
           type: string
         weight:
-          type: string
+          type: [string, number]
         phrase:
           type: boolean
           default: false
@@ -856,8 +856,9 @@ components:
         record_key:
           type: string
         url:
-          type: string
-          format: uri
+          type: [string, "null"]
+          format: uri-reference
+          description: Path below the web server's document root, or null.
         record_start:
           type: integer
           description: Byte offset where record starts in source file. Present when byte_range=true.
@@ -871,10 +872,10 @@ components:
       properties:
         next:
           type: [string, "null"]
-          format: uri
+          format: uri-reference
         prev:
           type: [string, "null"]
-          format: uri
+          format: uri-reference
     CapabilitiesResponse:
       type: object
       additionalProperties: false
@@ -898,7 +899,7 @@ components:
           type: array
           items:
             type: string
-            enum: [and, or, andnot, near]
+            enum: [and, or, andnot]
         defaults:
           type: object
           additionalProperties: false
@@ -966,8 +967,7 @@ components:
           type: string
           description: >-
             The database's configured global Isearch document type (e.g.
-            `html`, `usmarc`, `mailfolder`). Omitted if the database could
-            not be opened to determine its doctype.
+            `HTML`, `USMARC`, `MAILFOLDER`). Omitted if it has none.
     Problem:
       type: object
       additionalProperties: false
