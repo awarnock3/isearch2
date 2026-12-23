@@ -493,6 +493,13 @@ main(int argc, char** argv) {
     printf("Search engine: ");
     S.Print();
     printf("\n");
+    pdb->GetLanguage(&S);
+    printf("Language: ");
+    S.Print();
+    printf("\n");
+    printf("Accented letters: %s\n", pdb->GetDiacritics()
+	   ? "different from those without accents"
+	   : "the same as those without accents");
     y = pdb->GetTotalRecords();
     printf("Total number of documents: %i\n", y);
     z = 0;

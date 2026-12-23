@@ -27,7 +27,10 @@ struct sqlite3_stmt;
 // Words are ranked with BM25.
 class FTSINDEX : public INDEX {
 public:
-  FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName);
+  // KeepDiacritics says whether accented letters are letters of their own. It has
+  // to be what the index was made with.
+  FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
+	   const GDT_BOOLEAN KeepDiacritics);
   ~FTSINDEX() override;
 
   PIRSET      TermSearch(const STRING& SearchTerm, const STRING& FieldName,
@@ -74,6 +77,8 @@ private:
 
   sqlite3*      Db;
   GDT_BOOLEAN   Writing;
+  const GDT_BOOLEAN Diacritics;
+  const char*   TokenizerArguments[4];
   sqlite3_stmt *StmtText, *StmtExtent;
   std::string   Raw;		// the text of the record that is being added
   ROW           Row;

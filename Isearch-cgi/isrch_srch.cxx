@@ -1125,33 +1125,11 @@ void  PutHTMLBodyEnd()
   cout << "</body></html>" << endl;
 }
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the output was not
+// valid for documents that are not in UTF-8.
 void PrintJsonEscaped(const STRING& Value)
 {
-  CHR* Text = Value.NewCString();
-  cout << "\"";
-  for (const unsigned char* p = (const unsigned char*)Text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': cout << "\\\""; break;
-      case '\\': cout << "\\\\"; break;
-      case '\b': cout << "\\b"; break;
-      case '\f': cout << "\\f"; break;
-      case '\n': cout << "\\n"; break;
-      case '\r': cout << "\\r"; break;
-      case '\t': cout << "\\t"; break;
-      default:
-	if (c < 0x20) {
-	  CHR buf[7];
-	  snprintf(buf, sizeof(buf), "\\u%04x", (unsigned int)c);
-	  cout << buf;
-	} else {
-	  cout << (CHR)c;
-	}
-	break;
-    }
-  }
-  cout << "\"";
-  delete [] Text;
+  cout << JsonQuoted(Value);
 }
 
 void PrintJsonError(const CHR* Message)

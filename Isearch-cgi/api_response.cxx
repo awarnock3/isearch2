@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <time.h>
 
+#include "common.hxx"
+
 static STRING g_request_id;
 static LONG g_request_counter = 0;
 
@@ -154,31 +156,10 @@ void WriteProblem(const INT status, const CHR* type, const CHR* title,
   cout << "}" << endl;
 }
 
+// BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx):
+// this sent the bytes of ISO 8859-1 documents as they are, but JSON has to be
+// UTF-8.
 void WriteJsonEscaped(const STRING& value)
 {
-  CHR* text = value.NewCString();
-  cout << "\"";
-  for (const unsigned char* p = (const unsigned char*)text; *p; ++p) {
-    const unsigned char c = *p;
-    switch (c) {
-      case '\"': cout << "\\\""; break;
-      case '\\': cout << "\\\\"; break;
-      case '\b': cout << "\\b"; break;
-      case '\f': cout << "\\f"; break;
-      case '\n': cout << "\\n"; break;
-      case '\r': cout << "\\r"; break;
-      case '\t': cout << "\\t"; break;
-      default:
-        if (c < 0x20) {
-          CHR buf[7];
-          snprintf(buf, sizeof(buf), "\\u%04x", (unsigned int)c);
-          cout << buf;
-        } else {
-          cout << (CHR)c;
-        }
-        break;
-    }
-  }
-  cout << "\"";
-  delete [] text;
+  cout << JsonQuoted(value);
 }

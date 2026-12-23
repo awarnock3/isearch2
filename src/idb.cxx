@@ -170,10 +170,11 @@ IDB::OpenIndex() {
   GetEngine(&Engine);
   if (Engine == EngineFts5) {
     ComposeDbFn(&Fn, DbExtFts);
-    MainIndex = new FTSINDEX(this, Fn);
-    return;
-  }
-  if (Engine != EngineIsearch) {
+    MainIndex = new FTSINDEX(this, Fn, GetDiacritics());
+  } else if (Engine == EngineIsearch) {
+    ComposeDbFn(&Fn, DbExtIndex);
+    MainIndex = new INDEX(this, Fn);
+  } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
     fprintf(stderr, " was made with the search engine ");
@@ -181,8 +182,43 @@ IDB::OpenIndex() {
     fprintf(stderr, ", which this version of Isearch does not have.\n");
     exit(1);
   }
-  ComposeDbFn(&Fn, DbExtIndex);
-  MainIndex = new INDEX(this, Fn);
+  STRING Languages;
+  GetLanguage(&Languages);
+  if (!MainIndex->SetLanguage(Languages)) {
+    fprintf(stderr, "The database ");
+    DbFileName.Print(stderr);
+    fprintf(stderr, " was made for the language ");
+    Languages.Print(stderr);
+    fprintf(stderr, ", which this version of Isearch does not have.\n");
+    exit(1);
+  }
+}
+
+
+void
+IDB::GetLanguage(STRING *StringBuffer) const {
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Language");
+  MainRegistry->GetData(Position, &Value);
+  *StringBuffer = "";
+  Value.GetEntry(1, StringBuffer);
+  if (*StringBuffer == "")
+    *StringBuffer = "en";
+}
+
+
+GDT_BOOLEAN
+IDB::SetLanguage(const STRING& Languages) {
+  if (MainMdt->GetTotalEntries() > 0 || !MainIndex->SetLanguage(Languages))
+    return GDT_FALSE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Language");
+  Value.AddEntry(Languages);
+  MainRegistry->SetData(Position, Value);
+  DbInfoChanged = GDT_TRUE;
+  return GDT_TRUE;
 }
 
 
@@ -200,7 +236,22 @@ IDB::GetEngine(STRING *StringBuffer) const {
 
 
 GDT_BOOLEAN
-IDB::SetEngine(const STRING& Name) {
+IDB::GetDiacritics() const {
+  STRING Engine, Entry;
+  GetEngine(&Engine);
+  if (Engine == EngineIsearch)
+    return GDT_TRUE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Diacritics");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  return (Entry == "1") ? GDT_TRUE : GDT_FALSE;
+}
+
+
+GDT_BOOLEAN
+IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics) {
   if (!Name.Equals(EngineIsearch) && !Name.Equals(EngineFts5))
     return GDT_FALSE;
   if (MainMdt->GetTotalEntries() > 0)
@@ -210,6 +261,11 @@ IDB::SetEngine(const STRING& Name) {
   Position.AddEntry("Engine");
   Value.AddEntry(Name);
   MainRegistry->SetData(Position, Value);
+  if (Name.Equals(EngineFts5)) {
+    Position.SetEntry(2, "Diacritics");
+    Value.SetEntry(1, Diacritics ? "1" : "0");
+    MainRegistry->SetData(Position, Value);
+  }
   DbInfoChanged = GDT_TRUE;
   delete MainIndex;
   OpenIndex();

@@ -26,9 +26,9 @@ and the front ends did not have to change, except for one new question,
 | Fields | FTS5's own columns are fixed when the table is made, while Isearch finds fields as it reads. So all text is one column, and matches are compared with `extent` |
 | `near` | FTS5's `NEAR(a b, n)`. `a near b` is 10 words, `a near/3 b` is 3. The sides are words or phrases; anything else gets an error message |
 | Scores | BM25 with FTS5's constants for each word, except that a word in more than half of the records still counts for something; then combined by the same `IRSET` code as in the other engine |
-| Common words | They are in the table, so that phrases are exact, but a search ignores them, as in the other engine |
-| Character sets | UTF-8. Text that is not valid UTF-8 is taken as ISO 8859-1 |
-| Accents | Folded: `cafe` finds `café`. The choice that is proposed below was not made: it would have to be stored with each database |
+| Common words | They are in the table, so that phrases are exact, but a search ignores them, as in the other engine. `Iindex -language` chooses the list, for both engines; `Language` in `.dbi` records it |
+| Character sets | UTF-8. Text that is not valid UTF-8 is taken as Windows-1252, which has all the letters of ISO 8859-1 |
+| Accents | Folded: `cafe` finds `café`. FTS5 does not fold œ, æ and ß, so `FTSINDEX` writes them as two letters first. `Iindex -diacritics` turns both off; `Diacritics` in `.dbi` records it |
 | Removing | `Iutil -c` deletes the rows and leaves the positions of the others as they are |
 | `Iutil -optimize` | FTS5's own `optimize` |
 

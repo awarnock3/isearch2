@@ -8226,6 +8226,9 @@ test tree; 837 test cases, 3080 assertions, unchanged).
    422). Databases made with `Iindex -engine fts5` have a `NEAR` that works;
    see [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source;
    tests in `integration_tests.sh`.
+4. **`-json` was not valid for documents in ISO 8859-1** -- see `#2` of
+   [`api_response.cxx`](#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx).
+   `BUGFIX #4` in source.
 
 The usage text no longer lists `-RECT`, which never existed (see the note
 above).
@@ -10126,6 +10129,9 @@ live repro above instead. `make tests`/`make tests-asan` unaffected
    which is another program. Confirmed by following one. `PageLink()` now
    repeats the request with another `START`, URL-encoded. `BUGFIX #7` in
    source.
+8. **The JSON was not valid for documents in ISO 8859-1** -- see `#2` of
+   [`api_response.cxx`](#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx).
+   `BUGFIX #8` in source.
 
 ## Isearch-cgi/search_form.cxx
 
@@ -10331,6 +10337,18 @@ true) plus extended the existing default-construction test to check
 the three new fields' defaults. `make tests`/`make tests-asan`: 808
 test cases, 3006 assertions, clean (up from 806/2999).
 
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+2. **The JSON was not valid for documents in ISO 8859-1** -- their bytes were
+   sent as they are, under a header that says UTF-8. JSON has to be UTF-8, so a
+   strict reader refuses the whole answer, and others show a replacement sign
+   for every accented letter. Confirmed by reading the answer for a document
+   with "caf\xE9" in Python: `UnicodeDecodeError`. The same code was in
+   `src/Isearch.cxx` (`-json`, `BUGFIX #4` there) and `isrch_srch.cxx` (`#8`).
+   All three now use `JsonQuoted()` in `src/common.cxx`, which takes bytes that
+   are not UTF-8 for Windows-1252. `BUGFIX #2` in source; test in
+   `test_api_response.cxx`.
+
 ## Isearch-cgi/api_request.hxx, Isearch-cgi/api_request.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -10516,6 +10534,20 @@ clean.
 `doc_type_option=` can now be repeated, as the OpenAPI file says; only
 `doc_type_option_1` and so on were read. Tests in
 `tests/Isearch-cgi/test_api_request.cxx`.
+
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+7. **Words with letters outside ISO 8859-1 were refused in JSON** -- the fix #2
+   above turned `\u00e9` into one ISO 8859-1 byte and failed for anything above
+   `\u00ff`. Many programs write all letters but the English ones that way,
+   among them Python's `json` and so our own MCP server: a search for "œuvre"
+   got status 400, "q must be a string". And `\u00e9` was not the same as "é"
+   written out, so in a UTF-8 document the default search engine did not find
+   it. Found when an AI agent searched for "œuvre". Now every escape becomes
+   UTF-8, with `ReadJsonEscape()` in `src/common.cxx`, also for characters
+   above `\uffff`, which come in two halves. With the default engine, a word
+   with accents in an ISO 8859-1 document has to be sent as ISO 8859-1 in a GET
+   request; the FTS5 engine finds it either way. `BUGFIX #7` in source.
 
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
@@ -11060,6 +11092,12 @@ passes the status on, and leaves stdin open as real servers may. The two
 answer; they now check that the record comes back.
 The POST check with several terms sent plain strings, where the user guide
 asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
+
+**Added 2026-12-23, while testing French, German, Italian and Romansh:**
+
+4. **Letters outside ISO 8859-1 disappeared from a JSON request** -- see `#7`
+   of [`api_request.cxx`](#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx).
+   `BUGFIX #4` in source.
 
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 

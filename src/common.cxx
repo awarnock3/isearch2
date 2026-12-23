@@ -427,6 +427,143 @@ CHARTABLE::CHARTABLE()
     }
     */
 
+INT
+Utf8Length(const CHR* Text, const size_t Length) {
+  const UCHR* p = (const UCHR*)Text;
+  if (Length == 0)
+    return 0;
+  INT Bytes;
+  UCHR Low = 0x80, High = 0xBF;		// of the second byte
+  if (p[0] < 0x80) return 1;
+  else if (p[0] >= 0xC2 && p[0] <= 0xDF) Bytes = 2;
+  else if (p[0] >= 0xE0 && p[0] <= 0xEF) Bytes = 3;
+  else if (p[0] >= 0xF0 && p[0] <= 0xF4) Bytes = 4;
+  else return 0;
+  if (p[0] == 0xE0) Low = 0xA0;		// has a shorter form
+  if (p[0] == 0xED) High = 0x9F;	// half of a UTF-16 pair
+  if (p[0] == 0xF0) Low = 0x90;
+  if (p[0] == 0xF4) High = 0x8F;	// more than Unicode has
+  if (Length < (size_t)Bytes || p[1] < Low || p[1] > High)
+    return 0;
+  for (INT x = 2; x < Bytes; x++)
+    if ((p[x] & 0xC0) != 0x80)
+      return 0;
+  return Bytes;
+}
+
+
+void
+AppendUtf8(const UINT4 Character, std::string* Text) {
+  if (Character < 0x80) {
+    *Text += (char)Character;
+  } else if (Character < 0x800) {
+    *Text += (char)(0xC0 | (Character >> 6));
+    *Text += (char)(0x80 | (Character & 0x3F));
+  } else if (Character < 0x10000) {
+    *Text += (char)(0xE0 | (Character >> 12));
+    *Text += (char)(0x80 | ((Character >> 6) & 0x3F));
+    *Text += (char)(0x80 | (Character & 0x3F));
+  } else {
+    *Text += (char)(0xF0 | (Character >> 18));
+    *Text += (char)(0x80 | ((Character >> 12) & 0x3F));
+    *Text += (char)(0x80 | ((Character >> 6) & 0x3F));
+    *Text += (char)(0x80 | (Character & 0x3F));
+  }
+}
+
+
+UINT4
+Windows1252(const UCHR Byte) {
+  // 0x80 to 0x9F. The five that mean nothing stay as they are.
+  static const UINT2 Table[32] = {
+    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+    0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
+    0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+    0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178
+  };
+  return (Byte >= 0x80 && Byte < 0xA0) ? Table[Byte - 0x80] : Byte;
+}
+
+
+std::string
+JsonQuoted(const STRING& Value) {
+  CHR* Copy = Value.NewCString();
+  const CHR* const End = Copy + strlen(Copy);
+  std::string Result = "\"";
+  for (const CHR* p = Copy; p < End; ) {
+    const UCHR c = (UCHR)*p;
+    if (c >= 0x80) {
+      const INT Bytes = Utf8Length(p, End - p);
+      if (Bytes == 0)
+	AppendUtf8(Windows1252(c), &Result);
+      else
+	Result.append(p, Bytes);
+      p += Bytes ? Bytes : 1;
+      continue;
+    }
+    switch (c) {
+      case '"':  Result += "\\\""; break;
+      case '\\': Result += "\\\\"; break;
+      case '\b': Result += "\\b"; break;
+      case '\f': Result += "\\f"; break;
+      case '\n': Result += "\\n"; break;
+      case '\r': Result += "\\r"; break;
+      case '\t': Result += "\\t"; break;
+      default:
+	if (c < 0x20) {
+	  CHR Buffer[8];
+	  snprintf(Buffer, sizeof(Buffer), "\\u%04x", (unsigned)c);
+	  Result += Buffer;
+	} else {
+	  Result += (char)c;
+	}
+    }
+    p++;
+  }
+  delete [] Copy;
+  return Result + "\"";
+}
+
+
+// Four hexadecimal digits, or -1.
+static INT4
+FourDigits(const CHR* Digits, const size_t Length) {
+  if (Length < 4)
+    return -1;
+  INT4 Result = 0;
+  for (INT x = 0; x < 4; x++) {
+    const UCHR c = (UCHR)Digits[x];
+    if (!isxdigit(c))
+      return -1;
+    Result = Result * 16 + (isdigit(c) ? c - '0' : tolower(c) - 'a' + 10);
+  }
+  return Result;
+}
+
+
+INT
+ReadJsonEscape(const CHR* Digits, const size_t Length, std::string* Text) {
+  INT4 Character = FourDigits(Digits, Length);
+  INT Read = 4;
+  if (Character >= 0xD800 && Character < 0xDC00) {
+    // The first half of a character beyond 0xFFFF.
+    if (Length < 10 || Digits[4] != '\\' || Digits[5] != 'u')
+      return 0;
+    const INT4 Second = FourDigits(Digits + 6, Length - 6);
+    if (Second < 0xDC00 || Second > 0xDFFF)
+      return 0;
+    Character = 0x10000 + ((Character - 0xD800) << 10) + (Second - 0xDC00);
+    Read = 10;
+  } else if (Character >= 0xDC00 && Character <= 0xDFFF) {
+    return 0;
+  }
+  if (Character <= 0)		// a STRING here cannot have a zero in it
+    return 0;
+  AppendUtf8((UINT4)Character, Text);
+  return Read;
+}
+
+
 void 
 trimWhitespace(char* s) {
   // trim off end space

@@ -77,30 +77,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "vidb.hxx"
 #include "thesaurus.hxx"
 
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcisearchcxx): the output was not valid for
+// documents that are not in UTF-8.
 static void PrintJsonEscaped(const STRING& Value) {
-  CHR* text = Value.NewCString();
-  putchar('"');
-  for (const unsigned char* p = (const unsigned char*)text; *p; ++p) {
-    unsigned char c = *p;
-    switch (c) {
-      case '\"': fputs("\\\"", stdout); break;
-      case '\\': fputs("\\\\", stdout); break;
-      case '\b': fputs("\\b", stdout); break;
-      case '\f': fputs("\\f", stdout); break;
-      case '\n': fputs("\\n", stdout); break;
-      case '\r': fputs("\\r", stdout); break;
-      case '\t': fputs("\\t", stdout); break;
-      default:
-        if (c < 0x20) {
-          printf("\\u%04x", (unsigned int)c);
-        } else {
-          putchar((int)c);
-        }
-        break;
-    }
-  }
-  putchar('"');
-  delete [] text;
+  fputs(JsonQuoted(Value).c_str(), stdout);
 }
 
 /// Parses search flags (-d/-p/-f/-json/-and/-rpn/-infix/-syn/...) and a

@@ -194,7 +194,8 @@ Very common words, such as "the", "and" and "is", and single letters and
 digits are not indexed. Searches ignore them: `-and the patent` finds the same
 as `patent`, and a search for "the" alone finds nothing. In a phrase they
 count, as long as the phrase also has another word: `"the patent office"` finds
-just that. The list is in `src/sw.hxx`.
+just that. The list is in `src/sw.hxx`. For documents that are not in English,
+choose [another list](#french-german-italian-and-other-languages).
 
 ### Synonyms
 
@@ -350,7 +351,7 @@ Iindex -d MAIL -engine fts5 letters/*.txt
 |---|---|---|
 | The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
 | `near` | no | yes |
-| Accents | `café` and `cafe` are different words | they are the same word |
+| Accents | `café` and `cafe` are different words | they are the same word, unless you [choose otherwise](#french-german-italian-and-other-languages) |
 | Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
 | `the*` | finds "theory" but not "the" | finds both |
 | Order of the results | by how often the words are in the document | the same, but also by the length of the document (BM25) |
@@ -363,6 +364,51 @@ one that matches every document takes longer.
 `Iutil -d MAIL -vi` shows which one a database has. To change it, index the
 documents again. Databases with different engines can be searched
 [together](#several-databases-as-one), but their scores cannot be compared.
+
+### French, German, Italian and other languages
+
+Use the `fts5` engine and say which language the documents are in:
+
+```bash
+Iindex -d LOIS -engine fts5 -language fr lois/*.txt
+```
+
+**Accents.** You can type them or leave them out, in small letters or capitals:
+`ete`, `été` and `ÉTÉ` find the same documents. The letters œ, æ and ß are found
+as `oe`, `ae` and `ss`, so `coeur` finds "cœur" and `strasse` finds "Straße".
+Only `ue` does not stand for ü: to find "München", type `munchen`, not
+`muenchen`.
+
+If accents matter, add `-diacritics` when you index. Then `cafe` and `café` are
+different words, and so are "Strasse" and "Straße":
+
+```bash
+Iindex -d LOIS -engine fts5 -diacritics -language fr lois/*.txt
+```
+
+**Common words.** Searches normally ignore the most common English words, and
+"or" and "but" are among them. A French user may well be looking for gold or for
+a goal. `-language` chooses the list of the language instead. The languages are
+`de` (German), `en` (English, the default), `fr` (French), `it` (Italian) and
+`rm` (Romansh). For documents in several languages, give all of them:
+`-language de,fr,it,rm`. The lists are in `src/language.hxx`.
+
+In an `-infix` query, `and`, `or`, `andnot` and `near` are operators in every
+language. Put them in double quotes to search for the word: `lingot and "or"`.
+
+**Apostrophes.** `hôtel` finds "l'hôtel", and `arte` finds "dell'arte", with
+either kind of apostrophe.
+
+**Endings.** Isearch does not know grammar: `loi` does not find "lois". `loi*`
+finds both, and also "loin".
+
+Documents can be in UTF-8 or in the older ISO 8859-1 and Windows-1252. `Iindex`
+recognizes which, for each document. Accents are always different letters for the
+default engine, `isearch`, and it does not see that "É" and "é" are the same, so
+it is not a good choice for these languages.
+
+`-diacritics` and `-language` are chosen when the database is made. To change
+them, index the documents again. `Iutil -vi` shows them.
 
 ## Looking after a database
 
@@ -478,6 +524,8 @@ The ones used most:
 | `-s TEXT` | separator between documents |
 | `-m N` | load N megabytes at a time |
 | `-engine fts5` | use the search engine that has `near` |
+| `-diacritics` | with `-engine fts5`: letters with and without accents are different |
+| `-language fr` | the language of the documents: `de`, `en`, `fr`, `it`, `rm`, or several, as in `de,fr` |
 | `-merge` | join the parts of the index |
 | `-syn FILE` | synonyms |
 

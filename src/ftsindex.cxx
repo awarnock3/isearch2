@@ -24,10 +24,6 @@ static const int FtsVersion = 1;
 static const char NearMark = '\002';
 static const char NearSeparator = '\001';
 
-static const char* const TokenizerArguments[] = {
-  "remove_diacritics", "2", "tokenchars", "_"
-};
-
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "FTS5 index: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
   exit(1);
@@ -41,41 +37,49 @@ static std::string Text(const STRING& Value) {
 }
 
 static GDT_BOOLEAN IsUtf8(const std::string& Value) {
-  const unsigned char* p = (const unsigned char*)Value.data();
-  const unsigned char* const End = p + Value.size();
-  while (p < End) {
-    int More;
-    if (*p < 0x80) More = 0;
-    else if (*p >= 0xC2 && *p <= 0xDF) More = 1;
-    else if (*p >= 0xE0 && *p <= 0xEF) More = 2;
-    else if (*p >= 0xF0 && *p <= 0xF4) More = 3;
-    else return GDT_FALSE;
-    if (End - p <= More) return GDT_FALSE;
-    for (p++; More > 0; More--, p++)
-      if ((*p & 0xC0) != 0x80) return GDT_FALSE;
+  for (size_t x = 0; x < Value.size(); ) {
+    const INT Bytes = Utf8Length(Value.data() + x, Value.size() - x);
+    if (Bytes == 0) return GDT_FALSE;
+    x += Bytes;
   }
   return GDT_TRUE;
 }
 
-// FTS5 wants UTF-8. Text that is not is taken for ISO 8859-1, in which many
-// older documents are written. If Shift is given, it gets the positions of the
-// characters that take two bytes now, so that places can still be found.
+// FTS5 wants UTF-8. Text that is not is taken for Windows-1252, or ISO 8859-1,
+// in which many older documents are written. If Shift is given, it gets the
+// position of a character once for each byte that it takes more than before, so
+// that places can still be found.
 static void MakeUtf8(std::string* Value, std::vector<int>* Shift = nullptr) {
   if (IsUtf8(*Value))
     return;
   std::string Result;
   Result.reserve(Value->size() + Value->size() / 8);
   for (size_t x = 0; x < Value->size(); x++) {
-    const unsigned char c = (unsigned char)(*Value)[x];
-    if (c < 0x80) {
-      Result += (char)c;
-    } else {
-      Result += (char)(0xC0 | (c >> 6));
-      Result += (char)(0x80 | (c & 0x3F));
-      if (Shift) Shift->push_back((int)x);
-    }
+    const size_t Before = Result.size();
+    AppendUtf8(Windows1252((UCHR)(*Value)[x]), &Result);
+    if (Shift)
+      Shift->insert(Shift->end(), Result.size() - Before - 1, (int)x);
   }
   Value->swap(Result);
+}
+
+// Writes the letters that stand for two as those two, so that "soeur" and
+// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
+// UTF-8, and no character moves: the two letters take as many bytes as the one.
+static void SplitLetters(std::string* Value) {
+  static const struct { const char *Letter, *Two; } Letters[] = {
+    { "\xC5\x93", "oe" }, { "\xC5\x92", "OE" },
+    { "\xC3\xA6", "ae" }, { "\xC3\x86", "AE" },
+    { "\xC3\x9F", "ss" },
+    // The capital sharp s takes three bytes: S, and an s with an accent.
+    { "\xE1\xBA\x9E", "S\xC5\x9B" }
+  };
+  for (const auto& Entry : Letters) {
+    const size_t Length = strlen(Entry.Letter);
+    for (size_t x = Value->find(Entry.Letter); x != std::string::npos;
+	 x = Value->find(Entry.Letter, x + Length))
+      Value->replace(x, Length, Entry.Two);
+  }
 }
 
 // Value as a string in an FTS5 query. A * at the end stays outside of it.
@@ -93,8 +97,12 @@ static std::string Quoted(std::string Value) {
 }
 
 
-FTSINDEX::FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
+FTSINDEX::FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
+		   const GDT_BOOLEAN KeepDiacritics)
   : INDEX(DbParent, NewFileName), Db(nullptr), Writing(GDT_FALSE),
+    Diacritics(KeepDiacritics),
+    TokenizerArguments{"remove_diacritics", KeepDiacritics ? "0" : "2",
+		       "tokenchars", "_"},
     StmtText(nullptr), StmtExtent(nullptr) {
 }
 
@@ -269,6 +277,8 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
 
   std::vector<int> Shift;
   MakeUtf8(&Raw, &Shift);
+  if (!Diacritics)
+    SplitLetters(&Raw);
 
   if (!StmtText)
     StmtText = Prepare("INSERT INTO words(rowid, text) VALUES(?1, ?2)");
@@ -322,7 +332,7 @@ FTSINDEX::AddExtents(const RECORD& Record, const GPTYPE Start,
   void* Data = nullptr;
   Fts5Tokenizer* Tokenizer = nullptr;
   if (Api->xFindTokenizer(Api, "unicode61", &Data, &Functions) != SQLITE_OK ||
-      Functions.xCreate(Data, (const char**)TokenizerArguments,
+      Functions.xCreate(Data, TokenizerArguments,
 			sizeof(TokenizerArguments) / sizeof(char*),
 			&Tokenizer) != SQLITE_OK)
     Fail("no tokenizer", Db);
@@ -579,6 +589,8 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
 
   std::string Term = Text(SearchTerm), Query;
   MakeUtf8(&Term);
+  if (!Diacritics)
+    SplitLetters(&Term);
   if (!Term.empty() && Term[0] == NearMark) {
     size_t Position = Term.find(NearSeparator);
     Query = "NEAR(";

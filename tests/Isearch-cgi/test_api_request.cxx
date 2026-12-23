@@ -150,29 +150,37 @@ TEST_CASE("ParseRequest parses a JSON terms array with mixed string/numeric weig
 	REQUIRE(req.terms[1].phrase == true);
 }
 
-TEST_CASE("ParseRequest decodes a \\u00XX JSON escape to the matching Latin-1 byte", "[api_request]") {
-	// BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx): confirmed
-	// via a standalone repro before this fix that é (e-acute) was
-	// silently replaced with a literal '?' instead of being decoded.
+TEST_CASE("ParseRequest reads \\uXXXX JSON escapes as UTF-8", "[api_request]") {
+	// BUGFIX #2 and #7 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx)
 	setenv("REQUEST_METHOD", "POST", 1);
-	CGIAPP cgi;
 	setenv("CONTENT_TYPE", "application/json", 1);
-	ApiRequest req;
-	STRING error_detail;
-	const CHR* body = "{\"database\":\"mydb\",\"q\":\"caf\\u00e9\"}";
-	REQUIRE(ParseRequest(&cgi, "POST", body, req, error_detail));
-	REQUIRE(req.q.GetLength() == 4);
-	REQUIRE((unsigned char)req.q.GetChr(4) == 0xe9);
+	const struct { const CHR *Json, *Text; } Cases[] = {
+		{ "caf\\u00e9", "caf\xC3\xA9" },
+		{ "c\\u0153ur", "c\xC5\x93ur" },
+		{ "l\\u2019art", "l\xE2\x80\x99" "art" },
+		{ "\\uD83D\\uDE00", "\xF0\x9F\x98\x80" },
+		{ "caf\xC3\xA9", "caf\xC3\xA9" }
+	};
+	for (const auto& Case : Cases) {
+		CGIAPP cgi;
+		ApiRequest req;
+		STRING error_detail;
+		const std::string body = std::string("{\"database\":\"mydb\",\"q\":\"") + Case.Json + "\"}";
+		REQUIRE(ParseRequest(&cgi, "POST", body.c_str(), req, error_detail));
+		REQUIRE(req.q == Case.Text);
+	}
 }
 
-TEST_CASE("ParseRequest rejects a \\uXXXX escape above 0xFF instead of silently substituting a placeholder", "[api_request]") {
+TEST_CASE("ParseRequest rejects \\uXXXX escapes that are no character", "[api_request]") {
 	setenv("REQUEST_METHOD", "POST", 1);
-	CGIAPP cgi;
 	setenv("CONTENT_TYPE", "application/json", 1);
-	ApiRequest req;
-	STRING error_detail;
-	const CHR* body = "{\"database\":\"mydb\",\"q\":\"snow\\u2603man\"}";
-	REQUIRE_FALSE(ParseRequest(&cgi, "POST", body, req, error_detail));
+	for (const CHR* Json : { "\\u00", "\\u00g9", "\\u0000", "\\uD83D", "\\uD83Dx", "\\uD83D\\u0041", "\\uDE00" }) {
+		CGIAPP cgi;
+		ApiRequest req;
+		STRING error_detail;
+		const std::string body = std::string("{\"database\":\"mydb\",\"q\":\"") + Json + "\"}";
+		REQUIRE_FALSE(ParseRequest(&cgi, "POST", body.c_str(), req, error_detail));
+	}
 }
 
 TEST_CASE("ParseRequest rejects an unsupported HTTP method", "[api_request]") {

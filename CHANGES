@@ -18,6 +18,11 @@ Version 2.00
   nothing), also with spaces in names.
 - New search engine that keeps the index of words in SQLite FTS5 and has
   NEAR: Iindex -engine fts5.  The old one stays the default (TUTORIAL.md).
+- With that engine, words are found with or without their accents: "cafe"
+  finds "café", and "strasse" also finds it written with a sharp s.  Iindex
+  -diacritics makes them different.
+- Iindex -language chooses which common words searches ignore: those of
+  German, English (the default), French, Italian or Romansh, or several.
 - NEAR has never worked in the old engine and returned an empty list.  It
   is an error there now.
 - The best result always has a score of 100; after ANDNOT it could be more.
@@ -32,6 +37,8 @@ Version 2.00
   longer one: "on service" found "information service".
 - Searches for all words ignore very common ones, such as "the".  They
   made the result empty.
+- JSON requests can have any letter written as \uXXXX; those outside ISO
+  8859-1, such as the French oe, were refused.  JSON output is always UTF-8.
 - New MCP server, so that AI agents can search and read databases
   (mcp-search-server/README.md)
 - Search API: /databases also gives the number of records and the fields

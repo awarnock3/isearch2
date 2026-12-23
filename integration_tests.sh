@@ -639,6 +639,66 @@ for q in 'patent near (office or whale)' 'title/patent near body/office'; do
     fail "Isearch, FTS5: refused with a message: $q ($out)"
   fi
 done
+
+# Languages: 1-3 are UTF-8, 4 is Windows-1252
+L="$FTS_DIR/lang"
+mkdir -p "$L"
+printf 'Le c\305\223ur de l\342\200\231h\303\264tel. Un lingot en or, un but, l\047\303\211t\303\251.\n' > "$L/1.sgml"
+printf 'Die gro\303\237e STRA\341\272\236E nach M\303\274nchen, in Not.\n' > "$L/2.sgml"
+printf 'La citt\303\240 dell\047arte. Tgi ha il dretg? un ete, un cafe.\n' > "$L/3.sgml"
+printf 'Le c\234ur, le caf\351, la stra\337e.\n' > "$L/4.sgml"
+"$IINDEX" -d "$L/fold" -engine fts5 -language de,fr,it,rm "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/exact" -engine fts5 -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/english" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/old" -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+lang() {
+  got=$(found "$L/$1" "$2")
+  if [ "$got" = "$3" ]; then pass "Isearch, languages ($1): $2"; else fail "Isearch, languages ($1): $2 (found: $got, not: $3)"; fi
+}
+lang fold coeur '1 4 '
+lang fold "$(printf 'c\305\223ur')" '1 4 '
+lang fold "$(printf 'C\305\222UR')" '1 4 '
+lang fold strasse '2 4 '
+lang fold 'grosse near strasse' '2 '
+lang fold munchen '2 '
+lang fold hotel '1 '
+lang fold "$(printf '\303\211T\303\211')" '1 3 '
+lang fold arte '3 '
+lang fold cafe '3 4 '
+lang fold '"or"' '1 '
+lang fold 'lingot and "or"' '1 '
+lang fold but '1 '
+lang fold not '2 '
+lang fold 'le and arte' '3 '
+lang fold der ''
+lang exact cafe '3 '
+lang exact "$(printf 'caf\303\251')" '4 '
+lang exact "$(printf 'CAF\303\211')" '4 '
+lang exact coeur ''
+lang exact "$(printf 'c\305\223ur')" '1 4 '
+lang exact strasse ''
+lang english but ''
+lang old but '1 '
+lang old 'le and arte' '3 '
+out=$("$IUTIL" -d "$L/exact" -vi 2>&1)
+assert_contains "$out" "Language: fr" "Iutil -vi shows the language"
+assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics"
+refused() {
+  what=$1; shift
+  if "$IINDEX" "$@" "$L/3.sgml" >/dev/null 2>&1; then fail "Iindex refuses $what"; else pass "Iindex refuses $what"; fi
+}
+refused "-diacritics with the other engine" -d "$L/old" -diacritics
+refused "an unknown language" -d "$L/fold" -language de,xx
+refused "-a with another language" -d "$L/fold" -a -language fr
+refused "-a -diacritics when the database has none" -d "$L/fold" -a -diacritics
+lang fold arte '3 '
+"$IINDEX" -d "$L/exact" -a "$L/3.sgml" >/dev/null 2>&1
+lang exact strasse ''
+lang exact but '1 '
+"$IINDEX" -d "$L/exact" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
+lang exact strasse '2 4 '
+lang exact but ''
+
 printf '%s\n' "$D" "$O" > "$FTS_DIR/both.vdb"
 assert_contains "$(hits "$FTS_DIR/both" patent)" "6" "Isearch: two databases with different engines together"
 

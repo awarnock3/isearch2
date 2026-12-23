@@ -71,6 +71,9 @@ class Tests(unittest.TestCase):
         with open(os.path.join(texts, 'old.html'), 'wb') as f:
             f.write(b'<html><head><title>Latin</title></head>'
                     b'<body>caf\xe9 walrus</body></html>')
+        with open(os.path.join(texts, 'french.html'), 'wb') as f:
+            f.write('<html><head><title>French</title></head>'
+                    '<body>Un chef-d\u2019\u0153uvre \u00e9crit</body></html>'.encode())
         cls.path = os.path.join(cls.folder.name, 'db')
         os.mkdir(cls.path)
         subprocess.run([os.path.join(ROOT, 'bin', 'Iindex'), '-d',
@@ -132,7 +135,7 @@ class Tests(unittest.TestCase):
     def test_databases(self):
         entry, = self.ok(self.client.tool('list_databases'))['databases']
         self.assertEqual(entry['name'], 'LETTERS')
-        self.assertEqual(entry['total_records'], 13)
+        self.assertEqual(entry['total_records'], 14)
         self.assertIn('TITLE', entry['fields'])
         self.assertEqual(entry['operators'], ['or', 'and', 'andnot'])
 
@@ -159,6 +162,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(search('nothinglikethis')['matching_record_count'], 0)
         self.assertNotIn('note', search('nothinglikethis'))
         self.assertIn('No field author', search('author/whale')['note'])
+        # json.dumps() writes these as \u0153 and \u00e9.
+        self.assertEqual(search('\u00e9crit')['results'][0]['headline'], 'French')
+        self.assertEqual(search('chef-d\u2019\u0153uvre \u00e9crit', match='all')['matching_record_count'], 1)
         self.assertNotIn('note', search('"read/write whale"'))
 
     def test_fetch(self):

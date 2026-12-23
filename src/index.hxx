@@ -48,6 +48,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef INDEX_HXX
 #define INDEX_HXX
 
+#include <memory>
 #include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
@@ -232,6 +233,9 @@ public:
   virtual GDT_BOOLEAN KeepsPositions() const { return GDT_FALSE; }
   // Removes the records that begin at these positions.
   virtual void RemoveRecords(const std::vector<GPTYPE>& Starts) { }
+  static GDT_BOOLEAN IsLanguage(const STRING& Languages);
+  // The languages whose common words are ignored. The default is "en".
+  GDT_BOOLEAN SetLanguage(const STRING& Languages);
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
@@ -244,6 +248,7 @@ protected:
   PIDBOBJ Parent;
 
 private:
+  std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
   // Writes each word and how often it occurs, for WriteCentroid().
   virtual void WriteWords(FILE* fp);
   // One open field file during indexing (see GetFieldFile()).

@@ -141,7 +141,15 @@ public:
     // The search engine: EngineIsearch or EngineFts5. It can only be set
     // while the database is empty.
     void        GetEngine(STRING *StringBuffer) const;
-    GDT_BOOLEAN SetEngine(const STRING& Name);
+    GDT_BOOLEAN SetEngine(const STRING& Name,
+			  const GDT_BOOLEAN Diacritics = GDT_FALSE);
+    // TRUE if accented letters are letters of their own, so that "cafe" does
+    // not find "café". EngineFts5 has the choice; EngineIsearch is always so.
+    GDT_BOOLEAN GetDiacritics() const;
+    // The languages whose common words are ignored, such as "en" (the default)
+    // or "de,fr". They can only be set while the database is empty.
+    void        GetLanguage(STRING *StringBuffer) const;
+    GDT_BOOLEAN SetLanguage(const STRING& Languages);
     void        DfdtGetFileName(const STRING& FieldName, 
 				STRING *StringBuffer) const;
     //	void GetRecordData(const RESULT& ResultRecord, PSTRING StringBuffer) const;

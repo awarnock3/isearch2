@@ -64,7 +64,7 @@ OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
 	thesaurus.o md5.o md5sum.o \
 ###DTOBJ###
 
-H= gdt.h vlist.hxx sw.hxx opobj.hxx operand.hxx operator.hxx \
+H= gdt.h vlist.hxx sw.hxx language.hxx opobj.hxx operand.hxx operator.hxx \
         termobj.hxx sterm.hxx opstack.hxx squery.hxx registry.hxx \
         fprec.hxx fpt.hxx strlist.hxx dtreg.hxx idb.hxx \
         string.hxx common.hxx result.hxx rset.hxx iresult.hxx \

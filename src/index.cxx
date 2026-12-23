@@ -48,6 +48,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #include <algorithm>
 #include <memory>
+#include <sstream>
+#include <string>
 #include <vector>
 #include <stdlib.h>
 #include <stdio.h>
@@ -61,6 +63,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "strlist.hxx"
 #include "common.hxx"
 #include "sw.hxx"
+#include "language.hxx"
 #include "soundex.hxx"
 #include "nfield.hxx"
 #include "nlist.hxx"
@@ -1196,9 +1199,9 @@ INDEX::GetFilePointer(const GPTYPE gp) const {
 // and a binary search took 9 string comparisons each time.
 struct STOPHASH {
   enum { Size = 1024 };
-  INT4 First[Size];		// index in stoplist, or -1
-  INT4 Next[StopWordSize];	// the next one with the same hash, or -1
-  INT4 Length[StopWordSize];
+  std::vector<std::string> Words;
+  INT4 First[Size];		// index in Words, or -1
+  std::vector<INT4> Next;	// the next one with the same hash, or -1
   INT4 MaxLength;
 
   // "| 0x20" makes upper and lower case letters hash alike.
@@ -1209,24 +1212,71 @@ struct STOPHASH {
     return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
   }
 
-  STOPHASH() : MaxLength(0) {
-    INT x;
-    for (x=0; x<Size; x++)
-      First[x] = -1;
-    for (x=StopWordSize-1; x>=0; x--) {
-      Length[x] = (INT4)strlen(stoplist[x]);
-      if (Length[x] > MaxLength)
-	MaxLength = Length[x];
-      const INT h = Hash(stoplist[x], Length[x]);
+  // Languages is as INDEX::SetLanguage() wants it.
+  explicit STOPHASH(const std::string& Languages) : MaxLength(0) {
+    std::istringstream Codes(Languages);
+    std::string Code, Word;
+    for (char c = '0'; c <= '9'; c++) Words.push_back(std::string(1, c));
+    for (char c = 'a'; c <= 'z'; c++) Words.push_back(std::string(1, c));
+    while (std::getline(Codes, Code, ',')) {
+      if (Code == "en")
+	Words.insert(Words.end(), stoplist, stoplist + StopWordSize);
+      for (const auto& Language : LanguageWords) {
+	std::istringstream List(Code == Language.Code ? Language.Words : "");
+	while (List >> Word)
+	  Words.push_back(Word);
+      }
+    }
+    std::fill(First, First + Size, -1);
+    Next.resize(Words.size());
+    for (size_t x = 0; x < Words.size(); x++) {
+      const INT Length = (INT)Words[x].size();
+      MaxLength = std::max(MaxLength, (INT4)Length);
+      const INT h = Hash((const CHR*)Words[x].c_str(), Length);
       Next[x] = First[h];
-      First[h] = x;
+      First[h] = (INT4)x;
     }
   }
 };
 
 
+static const STOPHASH& EnglishStopWords() {
+  static const STOPHASH Stop("en");
+  return Stop;
+}
+
+
+// TRUE for one or more codes of languages that Isearch has a list of common
+// words for, such as "en" or "de,fr,it,rm".
+GDT_BOOLEAN
+INDEX::IsLanguage(const STRING& Languages) {
+  std::istringstream Codes((const char*)Languages);
+  std::string Code;
+  INT Count = 0;
+  while (std::getline(Codes, Code, ',')) {
+    bool Known = (Code == "en");
+    for (const auto& Language : LanguageWords)
+      Known = Known || (Code == Language.Code);
+    if (!Known)
+      return GDT_FALSE;
+    Count++;
+  }
+  return (Count > 0) ? GDT_TRUE : GDT_FALSE;
+}
+
+
+GDT_BOOLEAN
+INDEX::SetLanguage(const STRING& Languages) {
+  if (!IsLanguage(Languages))
+    return GDT_FALSE;
+  StopWords = std::make_shared<const STOPHASH>((const char*)Languages);
+  return GDT_TRUE;
+}
+
+
 // Looks up the alphanumeric word starting at WordStart (at most
-// WordMaximum bytes) in stoplist[] (see sw.hxx, StopWordSize entries),
+// WordMaximum bytes) in the lists of the database's languages (see sw.hxx,
+// language.hxx and SetLanguage()),
 // case-insensitively. Returns 1 if it's a stop
 // word, 0 otherwise. Called via IDB::IsStopWord() -> MainIndex-
 // >IsStopWord() from every DOCTYPE parser during real indexing.
@@ -1240,7 +1290,7 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   // word as NOT a stop word. Stop-word filtering was completely
   // disabled for any real index built through IDB. See
   // docs/BUG_CATALOG.md#srcindexcxx.
-  static const STOPHASH Stop;
+  const STOPHASH& Stop = StopWords ? *StopWords : EnglishStopWords();
   const CHARTABLE& Chars = CharTable();
   INT WordLength = 0;
   // Most words are longer than any stop word: no need to find their end.
@@ -1254,8 +1304,8 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   INT x;
   for (x = Stop.First[STOPHASH::Hash(WordStart, WordLength)]; x >= 0;
        x = Stop.Next[x]) {
-    if (Stop.Length[x] == WordLength &&
-	StrNCaseCmp(WordStart, stoplist[x], WordLength) == 0)
+    if ((INT)Stop.Words[x].size() == WordLength &&
+	StrNCaseCmp(WordStart, (const CHR*)Stop.Words[x].c_str(), WordLength) == 0)
       return 1;
   }
   return 0;
