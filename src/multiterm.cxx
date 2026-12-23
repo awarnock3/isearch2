@@ -100,7 +100,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifdef DICTIONARY
 #include "dictionary.hxx"
 #endif
-#define CACHELIMIT 50000	// 50,000 entries, at 8 bytes each
 
 
 PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm, 
@@ -392,7 +391,6 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     
       // sort gplist
       std::sort(gplist, gplist + (last-first)+1);  // GpOffsetCompare order, inlined
-      Parent->GetMainMdt()->ExpectLookups(x);
       // Room for every hit at once, instead of doubling and copying as
       // the hits are added (index.cxx does the same).
       pirset->Reserve(pirset->GetTotalEntries() + x);
@@ -415,6 +413,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       GPSIGNED Total=0;
       INT Disk=0;
       INT CacheSize=0;
+      GPSIGNED CacheBase=0;
       GPTYPE *Cache=nullptr;
       FILE *fpf=nullptr;
     
@@ -432,17 +431,24 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	  Fseek64(fpf, 0L, SEEK_END);
 	  Total = Ftell64(fpf) / ( sizeof(GPTYPE) * 2 );
 	  rewind(fpf);
-	  CacheSize=CACHELIMIT;
-	  Cache=new GPTYPE[CacheSize*2];
-	  Parent->GpFread(Cache,sizeof(GPTYPE),CacheSize*2,fpf);
-	  Disk=0;
+	  Disk=((GPSIGNED)x < Total/FIELDCACHERATIO) ? 1 : 0;
+	  if (!Disk && Total>0) {
+	    CacheSize=(INT)((Total<=FIELDCACHEWHOLE) ? Total : FIELDCACHEWINDOW);
+	    Cache=new GPTYPE[(size_t)CacheSize*2];
+	    Parent->GpFread(Cache,sizeof(GPTYPE),(SIZE_T)CacheSize*2,fpf);
+	  }
 	} else {
 	  // field file not found - return an empty irset
 	  cerr << "Field " << FieldName << " not present in this index." 
 	       << endl;
+	  delete Pfct;
+	  delete [] gplist;
 	  return pirset;
 	}
       }
+      // Only now: this may read a table of all documents, for nothing if
+      // the field does not exist.
+      Parent->GetMainMdt()->ExpectLookups(x);
     
       for (ip=0; ip<x; ip++) {
 	OK = 0;
@@ -461,7 +467,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	      OK=1;
 	    }
 	  } else if (ValidateInField(gplist[ip], fpf, Total, Disk, 
-				     Cache, CacheSize,0)) { 
+				     Cache, CacheSize, CacheBase)) { 
 	    OK = 1;
 	  }
 	} else

@@ -68,6 +68,21 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // tests/src/test_index.cxx, without pulling in the whole doctype/ tree.
 class DOCTYPE;
 
+// How a search holds a field's (start,end) table while it checks hits.
+// Tables of up to FIELDCACHEWHOLE entries (16 bytes each) are read in whole.
+// Larger ones go through a window of FIELDCACHEWINDOW entries that slides
+// along with the hits. With fewer than one hit per FIELDCACHERATIO entries
+// it is quicker to read just the entries needed straight from the file.
+#ifndef FIELDCACHEWHOLE
+#define FIELDCACHEWHOLE 4000000
+#endif
+#ifndef FIELDCACHEWINDOW
+#define FIELDCACHEWINDOW 50000
+#endif
+#ifndef FIELDCACHERATIO
+#define FIELDCACHERATIO 4000
+#endif
+
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
 // the per-field, numeric, and date search paths that read them back.
@@ -95,7 +110,7 @@ public:
   void        AddRecordList(PFILE RecordListFp);
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
-			      GPSIGNED CacheBase );
+			      GPSIGNED& CacheBase );
   GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   PIRSET      Search(const SQUERY& SearchQuery);

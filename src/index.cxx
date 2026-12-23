@@ -100,7 +100,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 //const INT StopWordSize = 400;
 const INT StopWordSize = (sizeof(stoplist)/sizeof(stoplist[0]));
-#define CACHELIMIT 50000	// 50,000 entries, at 8 bytes each
 #define MAXINDEXNUM 20
 
 static PCHR MemoryData;
@@ -1033,6 +1032,9 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
 			   FILE *Fp, GPSIGNED Total)
 {
   
+  if (Total <= 0)
+    return GDT_FALSE;	// the field table is empty
+
   GPSIGNED Low = 0;
   GPSIGNED High = Total - 1;
   GPSIGNED X = High / 2;
@@ -1075,16 +1077,27 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
 // back to disk and, once this INDEX's Accesses member counter (see
 // BUGFIX #3) exceeds 10, re-centers the cache on the window containing
 // the hit. Disk forces the no-cache path outright.
+//
+// CacheBase is the entry the window starts at, and belongs to the caller.
+// It used to be passed by value, so the window's new place was forgotten
+// after each slide. Results were still right, because hits come in
+// increasing order: an entry read from the wrong place was always past the
+// hit, and that sent the search back to the start of the window, where the
+// right entries were. But the next hit was then looked for outside the
+// window again, and the window (800 KB) was read again every 12 hits.
 GDT_BOOLEAN
 INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
 		       GPSIGNED Total, INT Disk, 
 		       GPTYPE *Cache, INT CacheSize, 
-		       GPSIGNED CacheBase) 
+		       GPSIGNED& CacheBase) 
 {
   
   // Hit Gps increase.  So, when are over 5% out of the cache  
   // in the upper direction, load a new cache
   
+  if (Total <= 0)
+    return GDT_FALSE;	// the field table is empty
+
   GPSIGNED Low = 0;
   GPSIGNED High = Total - 1;
   GPSIGNED X = High / 2;
@@ -1104,9 +1117,9 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
       Current=0;
       
     } else {
-      GPSIGNED y=X*2;
-      GpS=Cache[y-CacheBase];
-      GpE=Cache[y+1-CacheBase];
+      GPSIGNED y=(X-CacheBase)*2;
+      GpS=Cache[y];
+      GpE=Cache[y+1];
       Current=1;
     }
     
@@ -1890,7 +1903,6 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   
   // sort gplist
   std::sort(gplist, gplist + (last-first)+1);  // GpOffsetCompare order, inlined
-  Parent->GetMainMdt()->ExpectLookups(x);
   pirset->Resize(pirset->GetTotalEntries() + x); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
@@ -1907,6 +1919,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
   GPSIGNED Total=0;
   INT Disk=0;
   INT CacheSize=0;
+  GPSIGNED CacheBase=0;
   GPTYPE *Cache=nullptr;
   FILE *fpf=nullptr;
   
@@ -1925,18 +1938,25 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
       Fseek64(fpf, 0L, SEEK_END);
       Total = Ftell64(fpf) / ( sizeof(GPTYPE) * 2 );
       rewind(fpf);
-      CacheSize=CACHELIMIT;
-      Cache=new GPTYPE[CacheSize*2];
-      Parent->GpFread(Cache,sizeof(GPTYPE),CacheSize*2,fpf);
-      Disk=0;
+      Disk=((GPSIGNED)x < Total/FIELDCACHERATIO) ? 1 : 0;
+      if (!Disk && Total>0) {
+        CacheSize=(INT)((Total<=FIELDCACHEWHOLE) ? Total : FIELDCACHEWINDOW);
+        Cache=new GPTYPE[(size_t)CacheSize*2];
+        Parent->GpFread(Cache,sizeof(GPTYPE),(SIZE_T)CacheSize*2,fpf);
+      }
     } else {
       // field file not found - return an empty irset
       fprintf(stderr,"Field ");
       FieldName.Print(stderr);
       fprintf(stderr," not present in this index.\n"); 
+      delete Pfct;
+      delete [] gplist;
       return pirset;
     }
   }
+  // Only now: this may read a table of all documents, for nothing if the
+  // field does not exist.
+  Parent->GetMainMdt()->ExpectLookups(x);
   
   for (ip=0; ip<x; ip++) {
     OK = 0;
@@ -1957,7 +1977,7 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName,
 	    OK=1;
 	  }
 	} else if (ValidateInField(gplist[ip], fpf, Total, Disk, 
-				   Cache, CacheSize,0)) { 
+				   Cache, CacheSize, CacheBase)) { 
 	  OK = 1;
 	}
       } else
