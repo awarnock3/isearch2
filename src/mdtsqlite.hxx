@@ -21,7 +21,8 @@ struct sqlite3_stmt;
 // Document table kept in SQLite. Record numbers are 1..N and stay dense, as
 // in MdtFlat. Directory paths are stored once, in a separate table, and
 // lookups by key and by global pointer go through B-tree indexes, so opening
-// a database does not read the table into memory.
+// a database does not read the table into memory. A table is opened read-only
+// until something is changed, so a search needs no write permission.
 class MdtSqlite : public MDT {
 public:
 	explicit MdtSqlite(const STRING& DbFileStem);
@@ -45,6 +46,11 @@ public:
 private:
 	void Exec(const char* Sql);
 	void Prepare(sqlite3_stmt** Stmt, const char* Sql);
+	void OpenRead();
+	void OpenWrite();
+	void Close();
+	void PrepareAll();
+	void CountEntries();
 	void BeginIfNeeded();
 	long long PathId(const CHR* Path);
 	void Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First);
@@ -54,7 +60,7 @@ private:
 	                     *StmtPathFind, *StmtPathAdd;
 	SIZE_T TotalEntries;
 	GDT_BOOLEAN Changed;
-	GDT_BOOLEAN ReadOnly;
+	GDT_BOOLEAN ReadOnly;  // until the first change
 	bool CreatedHere;      // the file did not exist when we opened it
 	std::string FilePath;
 	bool InTransaction;

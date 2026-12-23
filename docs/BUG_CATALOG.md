@@ -3939,7 +3939,7 @@ alone). Added class-level and per-function doc comments to `IDB`,
 `Initialize()`, the destructor, `Index()`, `KillAll()`, `CleanupDb()`,
 and `MakeDbGilsRec()`.
 
-**Added 2026-12-23**, two bugs that came with the SQLite document table
+**Added 2026-12-23**, three bugs that came with the SQLite document table
 (`src/mdtsqlite.cxx`), which stores its data in `<database>.mdb`. Several
 places that knew the names of the old table's files were not told about
 the new one.
@@ -3971,9 +3971,28 @@ the new one.
    index parts (`.inx.1`, `.inx.2`, ...). Confirmed with `Iindex -d T *`
    run twice in one directory: the second run indexed `T.mdb`, and with
    `-a` also `T.num`. Fixed by adding all three. `BUGFIX #3` in source.
+4. **A database could not be searched without write permission, and
+   simultaneous searches could fail** -- every program opened the SQLite
+   table for writing, with a write-ahead log, even to search. SQLite then
+   has to write in the database's directory just to read. Confirmed with a
+   read-only directory, which is what a web server usually has: every
+   search stopped with "attempt to write a readonly database". Confirmed
+   also with 8 clients searching at once: 19 of 800 searches stopped with
+   "database is locked". The old table had neither fault. Fixed in
+   `src/mdtsqlite.cxx`: a table is opened read-only, and opened for writing
+   at the first change; it uses SQLite's ordinary journal, so reading
+   writes nothing; and a program waits up to 60 seconds for a lock before
+   it gives up. A lock or read error now stops the program with a message,
+   where some were taken for "document not found". A change to a table that
+   may not be written, such as `Iutil -del`, now says so. Tables made
+   before this fix can be searched as they are, and are converted the next
+   time something is changed in them. After the fix, 800 of 800 searches
+   succeeded, and so did 295 searches made while `Iindex -a` was adding
+   150,000 documents. `BUGFIX #4` in source.
 
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
-`MDT::DeleteFiles()`) and by the "rebuilding a database" section of
+`MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
+"rebuilding a database" and "read-only databases" sections of
 `integration_tests.sh`. See also entry 3 under
 [`src/Iindex.cxx`](#srciindexcxx).
 

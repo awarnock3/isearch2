@@ -3,6 +3,7 @@ File:		mdtsqlite.cxx
 Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 @@@*/
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +42,19 @@ void MdtSqlite::Prepare(sqlite3_stmt** Stmt, const char* Sql) {
   if (sqlite3_prepare_v2(Db, Sql, -1, Stmt, 0) != SQLITE_OK) Fail(Sql, Db);
 }
 
+// One step of a query: true if it gave a row, false if there are no more.
+// Any other answer is an error, and must not pass for "not found".
+static bool HaveRow(sqlite3_stmt* Stmt) {
+  const int Rc = sqlite3_step(Stmt);
+  if (Rc != SQLITE_ROW && Rc != SQLITE_DONE) {
+    Fail("cannot read the document table", sqlite3_db_handle(Stmt));
+  }
+  return Rc == SQLITE_ROW;
+}
+
+// How long to wait for another program that has the table locked.
+static const int BusyMilliseconds = 60000;
+
 MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   : Db(0), StmtAdd(0), StmtGet(0), StmtByKey(0), StmtByGp(0), StmtSet(0),
     StmtPathFind(0), StmtPathAdd(0), TotalEntries(0), Changed(GDT_FALSE),
@@ -49,23 +63,111 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   STRING Fn;
   Fn = DbFileStem;
   Fn += DbExtMdtSqlite;
-  {
-    FILE* Probe = fopen(Fn, "rb");
-    if (Probe) fclose(Probe); else CreatedHere = true;
-    FilePath = (const char*)Fn;
+  FilePath = (const char*)Fn;
+  FILE* Probe = fopen(Fn, "rb");
+  if (Probe) {
+    fclose(Probe);
+    OpenRead();
+  } else {
+    CreatedHere = true;
+    OpenWrite();
   }
-  if (sqlite3_open_v2(Fn, &Db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, 0) != SQLITE_OK) {
-    sqlite3_close(Db);
-    Db = 0;
-    if (sqlite3_open_v2(Fn, &Db, SQLITE_OPEN_READONLY, 0) != SQLITE_OK) {
-      perror(Fn);
-      exit(1);
+}
+
+// True if the table uses SQLite's write-ahead log, as those made before
+// BUGFIX #4 do, and the log is empty: everything is in the .mdb itself.
+static bool IsQuietWal(const std::string& Path) {
+  unsigned char Head[20];
+  FILE* Fp = fopen(Path.c_str(), "rb");
+  if (!Fp) return false;
+  const size_t Got = fread(Head, 1, sizeof(Head), Fp);
+  fclose(Fp);
+  if (Got != sizeof(Head) || Head[18] != 2) return false;
+  Fp = fopen((Path + "-wal").c_str(), "rb");
+  if (!Fp) return true;
+  const bool Empty = (fgetc(Fp) == EOF);
+  fclose(Fp);
+  return Empty;
+}
+
+// Path as a file: URI, which is how SQLite takes the "immutable" option.
+static std::string ImmutableUri(const std::string& Path) {
+  std::string Uri = "file:";
+#if defined(_MSDOS) || defined(_WIN32)
+  if (Path.size() > 1 && Path[1] == ':') Uri += "///";
+#endif
+  if (Path[0] == '/') Uri += "//";
+  for (const char c : Path) {
+    const unsigned char u = (unsigned char)c;
+#if defined(_MSDOS) || defined(_WIN32)
+    if (c == '\\') { Uri += '/'; continue; }
+#endif
+    if (isalnum(u) || strchr("/._-~:", c)) {
+      Uri += c;
+    } else {
+      char Hex[4];
+      snprintf(Hex, sizeof(Hex), "%%%02X", u);
+      Uri += Hex;
     }
-    ReadOnly = GDT_TRUE;
   }
-  if (ReadOnly == GDT_FALSE) {
-    Exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;");
-    Exec(SchemaSql);
+  return Uri + "?immutable=1";
+}
+
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcidbhxx): a table was always opened for
+// writing, with a write-ahead log. A search then failed for a user who may
+// not write in the database's directory, as a web server usually may not,
+// and now and then when several searches ran at once. A table that exists
+// is now opened read-only; the first change opens it for writing.
+void MdtSqlite::OpenRead() {
+  int Rc;
+  if (IsQuietWal(FilePath)) {
+    // SQLite needs to write next to a table with a write-ahead log even to
+    // read it. "immutable" avoids that, and is safe while the log is empty.
+    Rc = sqlite3_open_v2(ImmutableUri(FilePath).c_str(), &Db,
+                         SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, 0);
+  } else {
+    Rc = sqlite3_open_v2(FilePath.c_str(), &Db, SQLITE_OPEN_READONLY, 0);
+  }
+  if (Rc != SQLITE_OK) Fail(FilePath.c_str(), Db);
+  sqlite3_busy_timeout(Db, BusyMilliseconds);
+  ReadOnly = GDT_TRUE;
+  PrepareAll();
+}
+
+void MdtSqlite::OpenWrite() {
+  // SQLite opens a file it may not write read-only, and calls that success.
+  if (sqlite3_open_v2(FilePath.c_str(), &Db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, 0)
+        != SQLITE_OK || sqlite3_db_readonly(Db, "main") == 1) {
+    fprintf(stderr, "MdtSqlite: cannot open %s for writing\n", FilePath.c_str());
+    exit(1);
+  }
+  sqlite3_busy_timeout(Db, BusyMilliseconds);
+  // This also converts a table that has a write-ahead log. If another
+  // program has it open that fails, and the log goes on being used.
+  sqlite3_exec(Db, "PRAGMA journal_mode=DELETE", 0, 0, 0);
+  // Changes stay in memory up to this many pages (64 MB). Beyond that they
+  // go to the file early, and searches have to wait for the end of the run.
+  Exec("PRAGMA cache_spill=16384");
+  Exec(SchemaSql);
+  ReadOnly = GDT_FALSE;
+  PrepareAll();
+}
+
+void MdtSqlite::Close() {
+  for (sqlite3_stmt** Stmt : { &StmtAdd, &StmtGet, &StmtByKey, &StmtByGp, &StmtSet,
+                               &StmtPathFind, &StmtPathAdd, &StmtRowByGp }) {
+    sqlite3_finalize(*Stmt);
+    *Stmt = 0;
+  }
+  sqlite3_close(Db);
+  Db = 0;
+}
+
+void MdtSqlite::PrepareAll() {
+  for (sqlite3_stmt** Stmt : { &StmtAdd, &StmtGet, &StmtByKey, &StmtByGp, &StmtSet,
+                               &StmtPathFind, &StmtPathAdd, &StmtRowByGp }) {
+    sqlite3_finalize(*Stmt);
+    *Stmt = 0;
   }
   Prepare(&StmtGet,
     "SELECT d.key,d.doctype,p.path,d.filename,d.gfs,d.gfe,d.lrs,d.lre,d.deleted "
@@ -85,17 +187,26 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
       "UPDATE docs SET key=?2,doctype=?3,path=?4,filename=?5,gfs=?6,gfe=?7,lrs=?8,lre=?9,"
       "deleted=?10,gstart=?11,gend=?12 WHERE id=?1");
   }
+  CountEntries();
+}
+
+void MdtSqlite::CountEntries() {
   sqlite3_stmt* Count = 0;
   Prepare(&Count, "SELECT count(*) FROM docs");
-  if (sqlite3_step(Count) == SQLITE_ROW) TotalEntries = (SIZE_T)sqlite3_column_int64(Count, 0);
+  if (HaveRow(Count)) TotalEntries = (SIZE_T)sqlite3_column_int64(Count, 0);
   sqlite3_finalize(Count);
 }
 
+// Call before any change to the table.
 void MdtSqlite::BeginIfNeeded() {
-  if (!InTransaction) {
-    Exec("BEGIN");
-    InTransaction = true;
+  if (InTransaction) return;
+  if (ReadOnly == GDT_TRUE) {
+    Close();
+    OpenWrite();
   }
+  Exec("BEGIN IMMEDIATE");
+  InTransaction = true;
+  CountEntries();	// another program may have changed it since
 }
 
 long long MdtSqlite::PathId(const CHR* Path) {
@@ -103,7 +214,7 @@ long long MdtSqlite::PathId(const CHR* Path) {
   long long Id = 0;
   sqlite3_reset(StmtPathFind);
   sqlite3_bind_text(StmtPathFind, 1, Path, -1, SQLITE_TRANSIENT);
-  if (sqlite3_step(StmtPathFind) == SQLITE_ROW) {
+  if (HaveRow(StmtPathFind)) {
     Id = sqlite3_column_int64(StmtPathFind, 0);
   } else {
     sqlite3_reset(StmtPathAdd);
@@ -145,7 +256,6 @@ void MdtSqlite::Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First) {
 }
 
 void MdtSqlite::AddEntry(const MDTREC& MdtRecord) {
-  if (ReadOnly == GDT_TRUE) return;
   DropCache();
   BeginIfNeeded();
   sqlite3_reset(StmtAdd);
@@ -166,7 +276,7 @@ void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   }
   sqlite3_reset(StmtGet);
   sqlite3_bind_int64(StmtGet, 1, (sqlite3_int64)Index);
-  if (sqlite3_step(StmtGet) != SQLITE_ROW) {
+  if (!HaveRow(StmtGet)) {
     *MdtrecPtr = MDTREC();
     sqlite3_reset(StmtGet);
     return;
@@ -189,7 +299,6 @@ void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
 }
 
 void MdtSqlite::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
-  if (ReadOnly == GDT_TRUE) return;
   if (Index == 0 || Index > TotalEntries) return;
   DropCache();
   BeginIfNeeded();
@@ -208,7 +317,7 @@ SIZE_T MdtSqlite::LookupByKey(const STRING& Key) {
   sqlite3_reset(StmtByKey);
   sqlite3_bind_text(StmtByKey, 1, K, -1, SQLITE_TRANSIENT);
   SIZE_T Id = 0;
-  if (sqlite3_step(StmtByKey) == SQLITE_ROW) Id = (SIZE_T)sqlite3_column_int64(StmtByKey, 0);
+  if (HaveRow(StmtByKey)) Id = (SIZE_T)sqlite3_column_int64(StmtByKey, 0);
   sqlite3_reset(StmtByKey);
   return Id;
 }
@@ -231,7 +340,7 @@ void MdtSqlite::LoadAllRows() {
   Prepare(&StmtAllRows, "SELECT id,gfs,lrs,lre,deleted,gstart,gend FROM docs");
   AllRows.clear();
   AllRows.reserve(TotalEntries);
-  while (sqlite3_step(StmtAllRows) == SQLITE_ROW) {
+  while (HaveRow(StmtAllRows)) {
     Row R;
     R.Id = (SIZE_T)sqlite3_column_int64(StmtAllRows, 0);
     R.Gfs = (GPTYPE)sqlite3_column_int64(StmtAllRows, 1);
@@ -276,7 +385,7 @@ const MdtSqlite::Row* MdtSqlite::FindRow(const GPTYPE Gp) {
   sqlite3_reset(StmtRowByGp);
   sqlite3_bind_int64(StmtRowByGp, 1, (sqlite3_int64)Gp);
   const Row* Found = 0;
-  if (sqlite3_step(StmtRowByGp) == SQLITE_ROW) {
+  if (HaveRow(StmtRowByGp)) {
     Row R;
     R.Id = (SIZE_T)sqlite3_column_int64(StmtRowByGp, 0);
     R.Gfs = (GPTYPE)sqlite3_column_int64(StmtRowByGp, 1);
@@ -315,7 +424,7 @@ SIZE_T MdtSqlite::GetSpan(const GPTYPE Gp, MDTSPAN* Span) {
 
 // Drops deleted documents and renumbers the rest 1..N in their old order.
 SIZE_T MdtSqlite::RemoveDeleted() {
-  if (ReadOnly == GDT_TRUE) return 0;
+  DropCache();
   BeginIfNeeded();
   const SIZE_T Before = TotalEntries;
   Exec("CREATE TABLE docs_new AS SELECT row_number() OVER (ORDER BY id) AS id,"
@@ -326,31 +435,7 @@ SIZE_T MdtSqlite::RemoveDeleted() {
        "CREATE UNIQUE INDEX docs_id ON docs(id);"
        "CREATE INDEX docs_key ON docs(key);"
        "CREATE INDEX docs_gp ON docs(gstart);");
-  sqlite3_finalize(StmtGet);   StmtGet = 0;
-  sqlite3_finalize(StmtByKey); StmtByKey = 0;
-  sqlite3_finalize(StmtByGp);  StmtByGp = 0;
-  sqlite3_finalize(StmtAdd);   StmtAdd = 0;
-  sqlite3_finalize(StmtSet);   StmtSet = 0;
-  sqlite3_finalize(StmtRowByGp); StmtRowByGp = 0;
-  DropCache();
-  Prepare(&StmtRowByGp,
-    "SELECT id,gfs,lrs,lre,deleted,gstart,gend FROM docs WHERE gstart<=?1 "
-    "ORDER BY gstart DESC LIMIT 1");
-  Prepare(&StmtGet,
-    "SELECT d.key,d.doctype,p.path,d.filename,d.gfs,d.gfe,d.lrs,d.lre,d.deleted "
-    "FROM docs d JOIN paths p ON p.id=d.path WHERE d.id=?1");
-  Prepare(&StmtByKey, "SELECT id FROM docs WHERE key=?1 ORDER BY id LIMIT 1");
-  Prepare(&StmtByGp, "SELECT id,gend FROM docs WHERE gstart<=?1 ORDER BY gstart DESC LIMIT 1");
-  Prepare(&StmtAdd,
-    "INSERT INTO docs(id,key,doctype,path,filename,gfs,gfe,lrs,lre,deleted,gstart,gend) "
-    "VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)");
-  Prepare(&StmtSet,
-    "UPDATE docs SET key=?2,doctype=?3,path=?4,filename=?5,gfs=?6,gfe=?7,lrs=?8,lre=?9,"
-    "deleted=?10,gstart=?11,gend=?12 WHERE id=?1");
-  sqlite3_stmt* Count = 0;
-  Prepare(&Count, "SELECT count(*) FROM docs");
-  if (sqlite3_step(Count) == SQLITE_ROW) TotalEntries = (SIZE_T)sqlite3_column_int64(Count, 0);
-  sqlite3_finalize(Count);
+  PrepareAll();
   Changed = GDT_TRUE;
   return Before - TotalEntries;
 }
@@ -374,20 +459,10 @@ void MdtSqlite::FlushMDTIndexes() {
 
 MdtSqlite::~MdtSqlite() {
   FlushMDTIndexes();
-  sqlite3_finalize(StmtAdd);
-  sqlite3_finalize(StmtGet);
-  sqlite3_finalize(StmtByKey);
-  sqlite3_finalize(StmtByGp);
-  sqlite3_finalize(StmtSet);
-  sqlite3_finalize(StmtPathFind);
-  sqlite3_finalize(StmtPathAdd);
-  sqlite3_finalize(StmtRowByGp);
-  sqlite3_close(Db);
+  Close();
   // Opening a database that does not exist (a failed search, say) must not
   // leave an empty table behind.
   if (CreatedHere && TotalEntries == 0 && Changed == GDT_FALSE) {
     remove(FilePath.c_str());
-    remove((FilePath + "-wal").c_str());
-    remove((FilePath + "-shm").c_str());
   }
 }

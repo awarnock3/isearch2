@@ -5,10 +5,12 @@
 
 #include "mdt.hxx"
 #include "mdtsqlite.hxx"
+#include "../../vendor/sqlite/sqlite3.h"
 
 #include <cstdio>
 #include <memory>
 #include <cstdlib>
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace {
@@ -29,7 +31,7 @@ MDT* OpenKind(Kind k, const STRING& Stem) {
 }
 
 void RemoveFiles(const STRING& Stem) {
-	const char* exts[] = {".mdt", ".mdg", ".mdk", ".mdb", ".mdb-wal", ".mdb-shm"};
+	const char* exts[] = {".mdt", ".mdg", ".mdk", ".mdb", ".mdb-wal", ".mdb-shm", ".mdb-journal"};
 	for (const char* e : exts) {
 		STRING Fn;
 		Fn = Stem;
@@ -171,6 +173,71 @@ TEST_CASE("opening a table that does not exist leaves no file behind", "[mdtb]")
 	Fn = Stem;
 	Fn.Cat(".mdb");
 	REQUIRE(access(Fn, F_OK) != 0);
+}
+
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcidbhxx)
+TEST_CASE("reading a SQLite table writes nothing", "[mdtb]") {
+	const bool wal = GENERATE(false, true);
+	CAPTURE(wal);
+	STRING Stem = NewStem();
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		m->AddEntry(Rec("alpha", 0, 0, 99));
+		m->AddEntry(Rec("beta", 100, 0, 99));
+	}
+	STRING Fn;
+	Fn = Stem;
+	Fn.Cat(".mdb");
+	if (wal) {	// as tables were made before the fix
+		sqlite3* db = nullptr;
+		REQUIRE(sqlite3_open(Fn, &db) == SQLITE_OK);
+		REQUIRE(sqlite3_exec(db, "PRAGMA journal_mode=WAL", 0, 0, 0) == SQLITE_OK);
+		sqlite3_close(db);
+	}
+	REQUIRE(chmod(Fn, 0444) == 0);
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		REQUIRE(m->GetTotalEntries() == 2);
+		REQUIRE(m->LookupByKey("beta") == 2);
+		REQUIRE(m->LookupByGp(150) == 2);
+		for (const char* e : {"-wal", "-shm", "-journal"}) {
+			STRING Side;
+			Side = Fn;
+			Side.Cat(e);
+			CAPTURE(e);
+			REQUIRE(access(Side, F_OK) != 0);
+		}
+	}
+	REQUIRE(chmod(Fn, 0644) == 0);
+	{	// the first change opens it for writing
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		m->AddEntry(Rec("gamma", 200, 0, 99));
+		REQUIRE(m->GetTotalEntries() == 3);
+		REQUIRE(m->LookupByKey("alpha") == 1);
+		REQUIRE(m->LookupByKey("gamma") == 3);
+	}
+	std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+	REQUIRE(m->GetTotalEntries() == 3);
+	RemoveFiles(Stem);
+}
+
+TEST_CASE("two readers and a writer can share a SQLite table", "[mdtb]") {
+	STRING Stem = NewStem();
+	{
+		std::unique_ptr<MDT> m(new MdtSqlite(Stem));
+		m->AddEntry(Rec("alpha", 0, 0, 99));
+	}
+	std::unique_ptr<MDT> a(new MdtSqlite(Stem));
+	std::unique_ptr<MDT> b(new MdtSqlite(Stem));
+	REQUIRE(a->LookupByKey("alpha") == 1);
+	{
+		std::unique_ptr<MDT> w(new MdtSqlite(Stem));
+		w->AddEntry(Rec("beta", 100, 0, 99));
+		REQUIRE(b->LookupByKey("alpha") == 1);	// the change is not saved yet
+		REQUIRE(b->LookupByKey("beta") == 0);
+	}
+	REQUIRE(b->LookupByKey("beta") == 2);
+	RemoveFiles(Stem);
 }
 
 TEST_CASE("MDT::Exists and MDT::DeleteFiles handle both kinds of table", "[mdtb]") {
