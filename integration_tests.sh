@@ -336,6 +336,43 @@ for kind in sqlite flat; do
 done
 
 # ---------------------------------------------------------------------------
+# Searching a database one may not write to, and several searches at once
+# ---------------------------------------------------------------------------
+
+section "Isearch: read-only databases and simultaneous searches"
+
+RO_DIR="$WORK_DIR/readonly"
+mkdir -p "$RO_DIR/db"
+echo "alphaword" > "$RO_DIR/a.txt"
+"$IINDEX" -d "$RO_DIR/db/T" "$RO_DIR/a.txt" >/dev/null 2>&1
+if [ "$(id -u)" -eq 0 ]; then
+  echo "  SKIP: read-only database (running as root)"
+else
+  chmod 444 "$RO_DIR"/db/T.*
+  chmod 555 "$RO_DIR/db"
+  out=$("$ISEARCH" -d "$RO_DIR/db/T" -q alphaword 2>&1 </dev/null)
+  chmod 755 "$RO_DIR/db"
+  chmod 644 "$RO_DIR"/db/T.*
+  assert_contains "$out" "1 document(s) matched" "Isearch searches a read-only database"
+fi
+
+for client in 1 2 3 4 5 6 7 8; do
+  (
+    for _ in $(seq 25); do
+      "$ISEARCH" -d "$RO_DIR/db/T" -q alphaword 2>&1 </dev/null |
+        grep -q "1 document(s) matched" || echo "failed"
+    done > "$RO_DIR/client.$client"
+  ) &
+done
+wait
+failures=$(cat "$RO_DIR"/client.* | wc -l)
+if [ "$failures" -eq 0 ]; then
+  pass "200 searches by 8 clients at once all succeed"
+else
+  fail "200 searches by 8 clients at once: $failures failed"
+fi
+
+# ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under Python's CGI HTTP server and drive it
 # with curl.
 # ---------------------------------------------------------------------------
