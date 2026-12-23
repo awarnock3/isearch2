@@ -119,11 +119,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classTOKENGEN.
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7d98a6457c1e551032496d85f84531ee" id="r_a7d98a6457c1e551032496d85f84531ee"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7d98a6457c1e551032496d85f84531ee">TOKENGEN</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;InString)</td></tr>
 <tr class="memitem:a877aaafde71869cef67fca0af8e8016f" id="r_a877aaafde71869cef67fca0af8e8016f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a877aaafde71869cef67fca0af8e8016f">TOKENGEN</a> (const <a class="el" href="classTOKENGEN.html">TOKENGEN</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a877aaafde71869cef67fca0af8e8016f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the object owns its copy of the text.  <br /></td></tr>
 <tr class="memitem:a8dab2c3fbc7ef61523c6e52acfbdaed2" id="r_a8dab2c3fbc7ef61523c6e52acfbdaed2"><td class="memItemLeft"><a class="el" href="classTOKENGEN.html">TOKENGEN</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8dab2c3fbc7ef61523c6e52acfbdaed2">operator=</a> (const <a class="el" href="classTOKENGEN.html">TOKENGEN</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a8dab2c3fbc7ef61523c6e52acfbdaed2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the object owns its copy of the text.  <br /></td></tr>
 <tr class="memitem:a57242fb9e95f1a25062592a4b7af9526" id="r_a57242fb9e95f1a25062592a4b7af9526"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a57242fb9e95f1a25062592a4b7af9526">~TOKENGEN</a> ()</td></tr>
+<tr class="memdesc:a57242fb9e95f1a25062592a4b7af9526"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the copy of the text.  <br /></td></tr>
 <tr class="memitem:ab00b71973a27fc599b2ef42c74a365ca" id="r_ab00b71973a27fc599b2ef42c74a365ca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab00b71973a27fc599b2ef42c74a365ca">GetEntry</a> (const SIZE_T Index, <a class="el" href="classSTRING.html">STRING</a> *StringEntry)</td></tr>
+<tr class="memdesc:ab00b71973a27fc599b2ef42c74a365ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives token number Index, from 1.  <br /></td></tr>
 <tr class="memitem:a19496d4f29da06da67036489198879c1" id="r_a19496d4f29da06da67036489198879c1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a19496d4f29da06da67036489198879c1">SetQuoteStripping</a> (GDT_BOOLEAN)</td></tr>
 <tr class="memitem:acead8dfd8355dcb9a89f3f3d253d12fc" id="r_acead8dfd8355dcb9a89f3f3d253d12fc"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#acead8dfd8355dcb9a89f3f3d253d12fc">GetTotalEntries</a> (void)</td></tr>
+<tr class="memdesc:acead8dfd8355dcb9a89f3f3d253d12fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of tokens.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Splits a search-query string into tokens (words, quoted literals, <span class="tt">{...}</span> groups, and the <span class="tt">( ) !</span>/<span class="tt">&amp;&amp; ||</span>-family operator tokens), lazily parsed on first use (see DoParse()). Non-copyable: no live call site ever copies one (see BUGFIX #1), so the copy constructor and operator= are both deleted rather than given deep-copy semantics. </p>
@@ -142,7 +147,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Constructs a tokenizer over a copy of InString; nothing is parsed until the first <a class="el" href="#acead8dfd8355dcb9a89f3f3d253d12fc">GetTotalEntries()</a>/GetEntry()/SetQuoteStripping() call (see DoParse()). </p>
+<p>Constructs a tokenizer over a copy of InString; nothing is parsed until the first <a class="el" href="#acead8dfd8355dcb9a89f3f3d253d12fc" title="The number of tokens.">GetTotalEntries()</a>/GetEntry()/SetQuoteStripping() call (see DoParse()). </p>
 
 </div>
 </div>
@@ -169,6 +174,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the object owns its copy of the text. </p>
+
 </div>
 </div>
 <a id="a57242fb9e95f1a25062592a4b7af9526" name="a57242fb9e95f1a25062592a4b7af9526"></a>
@@ -185,6 +192,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the copy of the text. </p>
 
 </div>
 </div>
@@ -208,6 +217,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Gives token number Index, from 1. </p>
+
 </div>
 </div>
 <a id="acead8dfd8355dcb9a89f3f3d253d12fc" name="acead8dfd8355dcb9a89f3f3d253d12fc"></a>
@@ -224,6 +235,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number of tokens. </p>
 
 </div>
 </div>
@@ -250,6 +263,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the object owns its copy of the text. </p>
+
 </div>
 </div>
 <a id="a19496d4f29da06da67036489198879c1" name="a19496d4f29da06da67036489198879c1"></a>
@@ -266,6 +281,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Sets whether the quotes around a phrase are taken off, and reads the text again. </p>
 
 </div>
 </div>

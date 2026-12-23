@@ -128,9 +128,13 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a6bdca55813077d1c652a1f63608dac30" id="r_a6bdca55813077d1c652a1f63608dac30"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6bdca55813077d1c652a1f63608dac30">MD5Init</a> (struct <a class="el" href="structMD5Context.html">MD5Context</a> *context)</td></tr>
+<tr class="memdesc:a6bdca55813077d1c652a1f63608dac30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a digest.  <br /></td></tr>
 <tr class="memitem:a2a146d25ee54b589dd79d776522ef742" id="r_a2a146d25ee54b589dd79d776522ef742"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2a146d25ee54b589dd79d776522ef742">MD5Update</a> (struct <a class="el" href="structMD5Context.html">MD5Context</a> *context, unsigned char const *buf, unsigned len)</td></tr>
+<tr class="memdesc:a2a146d25ee54b589dd79d776522ef742"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds len bytes to a digest.  <br /></td></tr>
 <tr class="memitem:a7132b90c03637ae151c1a8befd7989f2" id="r_a7132b90c03637ae151c1a8befd7989f2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7132b90c03637ae151c1a8befd7989f2">MD5Final</a> (unsigned char digest[16], struct <a class="el" href="structMD5Context.html">MD5Context</a> *context)</td></tr>
+<tr class="memdesc:a7132b90c03637ae151c1a8befd7989f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ends a digest, and gives its 16 bytes.  <br /></td></tr>
 <tr class="memitem:ac9d04c26d536265a2cbab78fc21d703f" id="r_ac9d04c26d536265a2cbab78fc21d703f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9d04c26d536265a2cbab78fc21d703f">MD5Transform</a> (<a class="el" href="#acbd4acd0d29e2d6c43104827f77d9cd2">uint32</a> buf[4], <a class="el" href="#acbd4acd0d29e2d6c43104827f77d9cd2">uint32</a> const in[16])</td></tr>
+<tr class="memdesc:ac9d04c26d536265a2cbab78fc21d703f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Works on a block of 64 bytes. The other functions call it.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="acf46d1ff29aa6a014a24cbd08174d351" name="acf46d1ff29aa6a014a24cbd08174d351"></a>
@@ -181,6 +185,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Ends a digest, and gives its 16 bytes. </p>
+
 </div>
 </div>
 <a id="a6bdca55813077d1c652a1f63608dac30" name="a6bdca55813077d1c652a1f63608dac30"></a>
@@ -197,6 +203,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Starts a digest. </p>
 
 </div>
 </div>
@@ -218,6 +226,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Works on a block of 64 bytes. The other functions call it. </p>
 
 </div>
 </div>
@@ -244,6 +254,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Adds len bytes to a digest. </p>
 
 </div>
 </div>

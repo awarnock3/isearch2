@@ -133,10 +133,14 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a59a33ac83dad7bcf63520252e103e673" id="r_a59a33ac83dad7bcf63520252e103e673"><td class="memItemLeft">CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a59a33ac83dad7bcf63520252e103e673">transcode</a> (CHR *buffer, const CHR *const *transarray)</td></tr>
 <tr class="memitem:ac521867d85e63ca9c7211b6c3678ac82" id="r_ac521867d85e63ca9c7211b6c3678ac82"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ac521867d85e63ca9c7211b6c3678ac82">StrUnlink</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
+<tr class="memdesc:ac521867d85e63ca9c7211b6c3678ac82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes a file. Returns 0 if that went well.  <br /></td></tr>
 <tr class="memitem:a13d08470e33bc2744894e2370f640f24" id="r_a13d08470e33bc2744894e2370f640f24"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a13d08470e33bc2744894e2370f640f24">StrCaseCmp</a> (const CHR *s1, const CHR *s2)</td></tr>
 <tr class="memitem:a1771a50ce157025b13af6b6a439e5f1e" id="r_a1771a50ce157025b13af6b6a439e5f1e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a1771a50ce157025b13af6b6a439e5f1e">StrCaseCmp</a> (const UCHR *s1, const UCHR *s2)</td></tr>
+<tr class="memdesc:a1771a50ce157025b13af6b6a439e5f1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for unsigned characters.  <br /></td></tr>
 <tr class="memitem:a26578b41b899556160d94f9b10cbc4be" id="r_a26578b41b899556160d94f9b10cbc4be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a26578b41b899556160d94f9b10cbc4be">StrNCaseCmp</a> (const CHR *s1, const CHR *s2, const size_t n)</td></tr>
+<tr class="memdesc:a26578b41b899556160d94f9b10cbc4be"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for at most n characters.  <br /></td></tr>
 <tr class="memitem:a0b8a8ec4b7a533ce6e52f83ea9a74b2e" id="r_a0b8a8ec4b7a533ce6e52f83ea9a74b2e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a0b8a8ec4b7a533ce6e52f83ea9a74b2e">StrNCaseCmp</a> (const UCHR *s1, const UCHR *s2, const size_t n)</td></tr>
+<tr class="memdesc:a0b8a8ec4b7a533ce6e52f83ea9a74b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for at most n unsigned characters.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a5ec94aadb53d4c45441b96dacfc08379" name="a5ec94aadb53d4c45441b96dacfc08379"></a>
@@ -200,6 +204,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Compares two C strings without regard to capital and small letters. Returns 0 if they are the same, and like strcmp() otherwise. </p>
 
 </div>
 </div>
@@ -221,6 +226,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The same for unsigned characters. </p>
 
 </div>
 </div>
@@ -248,6 +255,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for at most n characters. </p>
+
 </div>
 </div>
 <a id="a0b8a8ec4b7a533ce6e52f83ea9a74b2e" name="a0b8a8ec4b7a533ce6e52f83ea9a74b2e"></a>
@@ -274,6 +283,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for at most n unsigned characters. </p>
+
 </div>
 </div>
 <a id="ac521867d85e63ca9c7211b6c3678ac82" name="ac521867d85e63ca9c7211b6c3678ac82"></a>
@@ -290,6 +301,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Deletes a file. Returns 0 if that went well. </p>
 
 </div>
 </div>
@@ -319,6 +332,7 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>A copy of buffer in which every character that has an entry in transarray is replaced by an entity, such as &lt;. The caller deletes it with delete []. </p>
 
 </div>
 </div>

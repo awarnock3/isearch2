@@ -118,22 +118,31 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classREGISTRY.
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac684c39336f8c2af6bf601a37084524a" id="r_ac684c39336f8c2af6bf601a37084524a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac684c39336f8c2af6bf601a37084524a">REGISTRY</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Title)</td></tr>
+<tr class="memdesc:ac684c39336f8c2af6bf601a37084524a"><td class="mdescLeft">&#160;</td><td class="mdescRight">A tree with nothing in it but its title.  <br /></td></tr>
 <tr class="memitem:ab756178fa7605db3f2b22c34039fa64d" id="r_ab756178fa7605db3f2b22c34039fa64d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab756178fa7605db3f2b22c34039fa64d">REGISTRY</a> (const CHR *Title)</td></tr>
+<tr class="memdesc:ab756178fa7605db3f2b22c34039fa64d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with a C string as the title.  <br /></td></tr>
 <tr class="memitem:a1c6b035df846d4f7fb0fa6df6b90bd15" id="r_a1c6b035df846d4f7fb0fa6df6b90bd15"><td class="memItemLeft"><a class="el" href="classREGISTRY.html">REGISTRY</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a1c6b035df846d4f7fb0fa6df6b90bd15">operator=</a> (const <a class="el" href="classREGISTRY.html">REGISTRY</a> &amp;OtherRegistry)</td></tr>
 <tr class="memitem:a5cb2b340bb1799d2ee58ea5ca294c41f" id="r_a5cb2b340bb1799d2ee58ea5ca294c41f"><td class="memItemLeft"><a class="el" href="classREGISTRY.html">REGISTRY</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a5cb2b340bb1799d2ee58ea5ca294c41f">clone</a> () const</td></tr>
+<tr class="memdesc:a5cb2b340bb1799d2ee58ea5ca294c41f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recursively deep-copies this node and its whole subtree.  <br /></td></tr>
 <tr class="memitem:a0c99162bfe379b382d091cb62a00611a" id="r_a0c99162bfe379b382d091cb62a00611a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0c99162bfe379b382d091cb62a00611a">PrintSgml</a> (FILE *fp, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
+<tr class="memdesc:a0c99162bfe379b382d091cb62a00611a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes everything below Position as nested tags.  <br /></td></tr>
 <tr class="memitem:aa222dbfb661acafc2b1391ca3a445d63" id="r_aa222dbfb661acafc2b1391ca3a445d63"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa222dbfb661acafc2b1391ca3a445d63">SetData</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Value)</td></tr>
 <tr class="memitem:a415e54ecfe6b8d2adbca3c967af27594" id="r_a415e54ecfe6b8d2adbca3c967af27594"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a415e54ecfe6b8d2adbca3c967af27594">AddData</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Value)</td></tr>
+<tr class="memdesc:a415e54ecfe6b8d2adbca3c967af27594"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends Value's entries as additional children of Position.  <br /></td></tr>
 <tr class="memitem:ad01074af349aa1cb6cf51c72a54aa51b" id="r_ad01074af349aa1cb6cf51c72a54aa51b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad01074af349aa1cb6cf51c72a54aa51b">GetData</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer)</td></tr>
 <tr class="memitem:a7b27dda5279f5bc9ed85307039190bb2" id="r_a7b27dda5279f5bc9ed85307039190bb2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a934fc54a3c00a45d7566ba393b68b27e" id="r_a934fc54a3c00a45d7566ba393b68b27e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a934fc54a3c00a45d7566ba393b68b27e">LoadFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a5d395e1833e0f448b550e37931bb10a0" id="r_a5d395e1833e0f448b550e37931bb10a0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d395e1833e0f448b550e37931bb10a0">AddFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
+<tr class="memdesc:a5d395e1833e0f448b550e37931bb10a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a> below Position.  <br /></td></tr>
 <tr class="memitem:afad55f14bf2c72e4cfc5157d45143e64" id="r_afad55f14bf2c72e4cfc5157d45143e64"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Section, const <a class="el" href="classSTRING.html">STRING</a> &amp;Entry, const <a class="el" href="classSTRING.html">STRING</a> &amp;Default, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer)</td></tr>
 <tr class="memitem:aa4872fe70c1db976d64d3b845d3cf30b" id="r_aa4872fe70c1db976d64d3b845d3cf30b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4872fe70c1db976d64d3b845d3cf30b">ProfileWriteString</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Section, const <a class="el" href="classSTRING.html">STRING</a> &amp;Entry, const <a class="el" href="classSTRING.html">STRING</a> &amp;StringData)</td></tr>
+<tr class="memdesc:aa4872fe70c1db976d64d3b845d3cf30b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the value of Entry in Section. See <a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString()</a> for commas.  <br /></td></tr>
 <tr class="memitem:a9b36e83294c9319fb36f573fc6e086c8" id="r_a9b36e83294c9319fb36f573fc6e086c8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9b36e83294c9319fb36f573fc6e086c8">ProfileLoadFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a9ea5084a47cd13b7801dd8110350f362" id="r_a9ea5084a47cd13b7801dd8110350f362"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9ea5084a47cd13b7801dd8110350f362">ProfileAddFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
+<tr class="memdesc:a9ea5084a47cd13b7801dd8110350f362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds what is in an .ini file below Position.  <br /></td></tr>
 <tr class="memitem:ae52b8d4fcf37c60d2a6f4bdbbb159c6e" id="r_ae52b8d4fcf37c60d2a6f4bdbbb159c6e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae52b8d4fcf37c60d2a6f4bdbbb159c6e">ProfileWrite</a> (ostream &amp;os, const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a6bb7d5f6211d0c81384967f8eae621b5" id="r_a6bb7d5f6211d0c81384967f8eae621b5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6bb7d5f6211d0c81384967f8eae621b5">~REGISTRY</a> ()</td></tr>
+<tr class="memdesc:a6bb7d5f6211d0c81384967f8eae621b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees everything below, and the neighbours after this node.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac684c39336f8c2af6bf601a37084524a" name="ac684c39336f8c2af6bf601a37084524a"></a>
@@ -150,6 +159,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>A tree with nothing in it but its title. </p>
 
 </div>
 </div>
@@ -168,6 +179,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same with a C string as the title. </p>
+
 </div>
 </div>
 <a id="a6bb7d5f6211d0c81384967f8eae621b5" name="a6bb7d5f6211d0c81384967f8eae621b5"></a>
@@ -184,6 +197,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees everything below, and the neighbours after this node. </p>
 
 </div>
 </div>
@@ -207,6 +222,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Appends Value's entries as additional children of Position. </p>
+
 </div>
 </div>
 <a id="a5d395e1833e0f448b550e37931bb10a0" name="a5d395e1833e0f448b550e37931bb10a0"></a>
@@ -228,6 +245,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Adds what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a> below Position. </p>
+
 </div>
 </div>
 <a id="a5cb2b340bb1799d2ee58ea5ca294c41f" name="a5cb2b340bb1799d2ee58ea5ca294c41f"></a>
@@ -244,6 +263,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Recursively deep-copies this node and its whole subtree. </p>
 
 </div>
 </div>
@@ -265,6 +286,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Fills *StrlistBuffer with Position's direct children's data, or clears it if Position doesn't exist. </p>
 
 </div>
 </div>
@@ -286,6 +308,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Replaces everything below Position by what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a>. A file that is not there leaves nothing. </p>
 
 </div>
 </div>
@@ -303,6 +326,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Deep-copies OtherRegistry's whole subtree (via <a class="el" href="#a5cb2b340bb1799d2ee58ea5ca294c41f" title="Recursively deep-copies this node and its whole subtree.">clone()</a> below); safe under self-assignment. </p>
 
 </div>
 </div>
@@ -325,6 +349,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Writes everything below Position as nested tags. </p>
+
 </div>
 </div>
 <a id="a9ea5084a47cd13b7801dd8110350f362" name="a9ea5084a47cd13b7801dd8110350f362"></a>
@@ -345,6 +371,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Adds what is in an .ini file below Position. </p>
 
 </div>
 </div>
@@ -376,6 +404,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Note: <a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString()</a> and <a class="el" href="#aa4872fe70c1db976d64d3b845d3cf30b" title="Sets the value of Entry in Section. See ProfileGetString() for commas.">ProfileWriteString()</a> consider a comma-delimited string in Entry to be a list of values, and will store each as a separate node in the registry. That is the deepest level of nesting that these two functions allow. For access to full nesting, I recommend using <a class="el" href="#aa222dbfb661acafc2b1391ca3a445d63">SetData()</a>/AddData() and <a class="el" href="#ad01074af349aa1cb6cf51c72a54aa51b">GetData()</a>. </p>
 
 </div>
 </div>
@@ -397,6 +426,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Note: <a class="el" href="#a9b36e83294c9319fb36f573fc6e086c8">ProfileLoadFromFile()</a> and <a class="el" href="#a9ea5084a47cd13b7801dd8110350f362" title="Adds what is in an .ini file below Position.">ProfileAddFromFile()</a> also parse a comma-delimited list (e.g., tag=val1,val2,val3) into multiple nodes. </p>
 
 </div>
 </div>
@@ -423,6 +453,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes the whole tree in the form of an .ini file. FileName and Position are not used. </p>
 
 </div>
 </div>
@@ -450,6 +481,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets the value of Entry in Section. See <a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString()</a> for commas. </p>
+
 </div>
 </div>
 <a id="a7b27dda5279f5bc9ed85307039190bb2" name="a7b27dda5279f5bc9ed85307039190bb2"></a>
@@ -470,6 +503,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes everything from Position down to a file. If it cannot be written, nothing is said. </p>
 
 </div>
 </div>
@@ -491,6 +525,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Replaces Position's children with Value's entries (one child node per entry). </p>
 
 </div>
 </div>

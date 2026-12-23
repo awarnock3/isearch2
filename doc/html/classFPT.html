@@ -118,14 +118,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFPT.html'
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ae1c4b8e5e68d59636778129dc218bd86" id="r_ae1c4b8e5e68d59636778129dc218bd86"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae1c4b8e5e68d59636778129dc218bd86">FPT</a> ()</td></tr>
+<tr class="memdesc:ae1c4b8e5e68d59636778129dc218bd86"><td class="mdescLeft">&#160;</td><td class="mdescRight">A table for a few files less than the system lets a program open.  <br /></td></tr>
 <tr class="memitem:a68bf0881afc5380ffffe32b6a627ac27" id="r_a68bf0881afc5380ffffe32b6a627ac27"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a68bf0881afc5380ffffe32b6a627ac27">FPT</a> (const INT TableSize)</td></tr>
+<tr class="memdesc:a68bf0881afc5380ffffe32b6a627ac27"><td class="mdescLeft">&#160;</td><td class="mdescRight">A table for TableSize files.  <br /></td></tr>
 <tr class="memitem:aa618ea6bd9356ac16b9b4432dd509c62" id="r_aa618ea6bd9356ac16b9b4432dd509c62"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa618ea6bd9356ac16b9b4432dd509c62">FPT</a> (const <a class="el" href="classFPT.html">FPT</a> &amp;)=delete</td></tr>
+<tr class="memdesc:aa618ea6bd9356ac16b9b4432dd509c62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the table owns its open files.  <br /></td></tr>
 <tr class="memitem:a4120301da72bcdc0e925308737eed9de" id="r_a4120301da72bcdc0e925308737eed9de"><td class="memItemLeft"><a class="el" href="classFPT.html">FPT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a4120301da72bcdc0e925308737eed9de">operator=</a> (const <a class="el" href="classFPT.html">FPT</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a4120301da72bcdc0e925308737eed9de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the table owns its open files.  <br /></td></tr>
 <tr class="memitem:ab6bcd9dd41ddf58613c1ae47ffa00ead" id="r_ab6bcd9dd41ddf58613c1ae47ffa00ead"><td class="memItemLeft">PFILE&#160;</td><td class="memItemRight"><a class="el" href="#ab6bcd9dd41ddf58613c1ae47ffa00ead">ffopen</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const CHR *Type)</td></tr>
 <tr class="memdesc:ab6bcd9dd41ddf58613c1ae47ffa00ead"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens FileName in the given mode, reusing a cached handle if this table already has FileName open in the same mode.  <br /></td></tr>
 <tr class="memitem:a2db53a52df02fa00a81a85f877f0e1a8" id="r_a2db53a52df02fa00a81a85f877f0e1a8"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a2db53a52df02fa00a81a85f877f0e1a8">ffclose</a> (FILE *FilePointer)</td></tr>
 <tr class="memitem:aa390c6cc67e9b5e32e90444f9860f316" id="r_aa390c6cc67e9b5e32e90444f9860f316"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa390c6cc67e9b5e32e90444f9860f316">CloseAll</a> ()</td></tr>
 <tr class="memitem:a8936f8ef579b1fe4915917899ea3e0cf" id="r_a8936f8ef579b1fe4915917899ea3e0cf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8936f8ef579b1fe4915917899ea3e0cf">~FPT</a> ()</td></tr>
+<tr class="memdesc:a8936f8ef579b1fe4915917899ea3e0cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls <a class="el" href="#aa390c6cc67e9b5e32e90444f9860f316">CloseAll()</a> and frees the table.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae1c4b8e5e68d59636778129dc218bd86" name="ae1c4b8e5e68d59636778129dc218bd86"></a>
@@ -143,6 +148,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A table for a few files less than the system lets a program open. </p>
+
 </div>
 </div>
 <a id="a68bf0881afc5380ffffe32b6a627ac27" name="a68bf0881afc5380ffffe32b6a627ac27"></a>
@@ -159,6 +166,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>A table for TableSize files. </p>
 
 </div>
 </div>
@@ -185,6 +194,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the table owns its open files. </p>
+
 </div>
 </div>
 <a id="a8936f8ef579b1fe4915917899ea3e0cf" name="a8936f8ef579b1fe4915917899ea3e0cf"></a>
@@ -201,6 +212,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Calls <a class="el" href="#aa390c6cc67e9b5e32e90444f9860f316">CloseAll()</a> and frees the table. </p>
 
 </div>
 </div>
@@ -219,6 +232,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Closes the files that <a class="el" href="#a2db53a52df02fa00a81a85f877f0e1a8">ffclose()</a> was called for, and forgets the others, which stay open. </p>
 
 </div>
 </div>
@@ -236,6 +250,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Notes that the file is no longer needed. It stays open, in case <a class="el" href="#ab6bcd9dd41ddf58613c1ae47ffa00ead" title="Opens FileName in the given mode, reusing a cached handle if this table already has FileName open in ...">ffopen()</a> is asked for it again. A file that is not in the table is closed. </p>
 
 </div>
 </div>
@@ -293,6 +308,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Not possible: the table owns its open files. </p>
 
 </div>
 </div>

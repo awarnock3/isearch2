@@ -130,8 +130,11 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a85f0e6dc4f7b1eabc41ecd42a76767bb" id="r_a85f0e6dc4f7b1eabc41ecd42a76767bb"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a85f0e6dc4f7b1eabc41ecd42a76767bb">Fseek64</a> (FILE *fp, <a class="el" href="#a7888abd66cc6613ba1ecc809faf5cbdf">FOFF</a> off, int whence)</td></tr>
+<tr class="memdesc:a85f0e6dc4f7b1eabc41ecd42a76767bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">fseek() for files of more than 2 GiB.  <br /></td></tr>
 <tr class="memitem:aed70a09de72e205a81f682c74d8409a2" id="r_aed70a09de72e205a81f682c74d8409a2"><td class="memItemLeft"><a class="el" href="#a7888abd66cc6613ba1ecc809faf5cbdf">FOFF</a>&#160;</td><td class="memItemRight"><a class="el" href="#aed70a09de72e205a81f682c74d8409a2">Ftell64</a> (FILE *fp)</td></tr>
+<tr class="memdesc:aed70a09de72e205a81f682c74d8409a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">ftell() for files of more than 2 GiB.  <br /></td></tr>
 <tr class="memitem:ae9231b4bf2ea6dbd2b8803576bc05b3c" id="r_ae9231b4bf2ea6dbd2b8803576bc05b3c"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae9231b4bf2ea6dbd2b8803576bc05b3c">ReadAt</a> (FILE *fp, char *Buffer, int Len, <a class="el" href="#a7888abd66cc6613ba1ecc809faf5cbdf">FOFF</a> Off)</td></tr>
+<tr class="memdesc:ae9231b4bf2ea6dbd2b8803576bc05b3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads up to Len bytes at Off and returns how many it got.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a44d01ba0a136b8e27ad362f5a823d14e" name="a44d01ba0a136b8e27ad362f5a823d14e"></a>
@@ -196,6 +199,8 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>fseek() for files of more than 2 GiB. </p>
+
 </div>
 </div>
 <a id="aed70a09de72e205a81f682c74d8409a2" name="aed70a09de72e205a81f682c74d8409a2"></a>
@@ -220,6 +225,8 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>ftell() for files of more than 2 GiB. </p>
 
 </div>
 </div>
@@ -259,6 +266,8 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reads up to Len bytes at Off and returns how many it got. </p>
 
 </div>
 </div>
