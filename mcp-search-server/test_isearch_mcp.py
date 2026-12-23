@@ -134,6 +134,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(entry['name'], 'LETTERS')
         self.assertEqual(entry['total_records'], 13)
         self.assertIn('TITLE', entry['fields'])
+        self.assertEqual(entry['operators'], ['or', 'and', 'andnot'])
 
     def test_search(self):
         def search(query, **more):
@@ -151,6 +152,7 @@ class Tests(unittest.TestCase):
             page = search('whale', max_hits=5, start=page['next_start'])
         self.assertEqual(len(set(keys)), 12)
         self.assertEqual(search('whale tapes', match='all')['matching_record_count'], 1)
+        self.assertEqual(search('the whale tapes', match='all')['matching_record_count'], 1)
         self.assertEqual(search('whale andnot tapes', match='boolean')
                          ['matching_record_count'], 11)
         self.assertEqual(search('title/"letter 03"')['matching_record_count'], 1)
@@ -187,7 +189,7 @@ class Tests(unittest.TestCase):
                  {'database': 'LETTERS', 'query': 'x', 'start': True}),
                 ('one of: any', 'search_records',
                  {'database': 'LETTERS', 'query': 'x', 'match': 'near'}),
-                ('near is not supported', 'search_records',
+                ('This database has no NEAR', 'search_records',
                  {'database': 'LETTERS', 'query': 'whale near tapes', 'match': 'boolean'}),
                 ('404', 'search_records', {'database': 'NOPE', 'query': 'x'}),
                 ('404', 'search_records', {'database': '../db/LETTERS', 'query': 'whale'}),

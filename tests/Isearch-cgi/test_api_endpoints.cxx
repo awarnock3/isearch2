@@ -83,7 +83,7 @@ TEST_CASE("HandleCapabilities reports search types, operators, defaults, and lim
 	HandleCapabilities(cfg);
 	std::string out = cap.str();
 	REQUIRE(out.find("\"search_types\":[\"simple\",\"advanced\",\"boolean\"]") != std::string::npos);
-	REQUIRE(out.find("\"operators\":[\"or\",\"and\",\"andnot\"]") != std::string::npos);
+	REQUIRE(out.find("\"operators\":[\"or\",\"and\",\"andnot\",\"near\"]") != std::string::npos);
 	REQUIRE(out.find("\"max_hits_ceiling\":") != std::string::npos);
 }
 

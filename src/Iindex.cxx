@@ -414,7 +414,7 @@ static bool
 IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
-    "-r", "-V", "-debug", "-erase", "-syn", "-h", "--help", NULL
+    "-r", "-V", "-debug", "-erase", "-syn", "-engine", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -434,6 +434,8 @@ PrintUsage() {
     fprintf(stderr,"-V  # Print the version number.\n");
     fprintf(stderr,"-m (X)  # Load (X) megabytes of data at a time for indexing\n");
     fprintf(stderr,"        # (default=32). More is used if a single record needs it.\n");
+    fprintf(stderr,"-engine (X)  # Make the database for search engine (X):\n");
+    fprintf(stderr,"        # isearch (default) or fts5, which has NEAR.\n");
     fprintf(stderr,"-s (X)  # Treat (X) as a separator for multiple documents within\n");
     fprintf(stderr,"        # a single file.\n");
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
@@ -512,6 +514,7 @@ main(int argc, char** argv) {
   INT x = 0;
   INT LastUsed = 0;
   STRING SynonymFileName;
+  STRING Engine;
   GDT_BOOLEAN Synonyms=GDT_FALSE;
 	
   while (x < argc) {
@@ -626,6 +629,19 @@ main(int argc, char** argv) {
       if (Flag.Equals("-erase")) {
 	fprintf(stderr,"Please use Iutil for erasing databases; it is no longer supported in Iindex.\n");
 	RETURN_ZERO;
+      }
+      if (Flag.Equals("-engine")) {
+	if (++x >= argc) {
+	  fprintf(stderr,"ERROR: No search engine specified after -engine.\n\n");
+	  RETURN_ERROR;
+	}
+	Engine = argv[x];
+	if (!Engine.Equals(EngineIsearch) && !Engine.Equals(EngineFts5)) {
+	  fprintf(stderr,"ERROR: Unknown search engine. It can be %s or %s.\n\n",
+		  EngineIsearch, EngineFts5);
+	  RETURN_ERROR;
+	}
+	LastUsed = x;
       }
       if (Flag.Equals("-syn")) {
         if (++x >= argc) {
@@ -831,6 +847,12 @@ main(int argc, char** argv) {
     StrUnlink(KillFile);
 		
     KillFile = DBName;
+    KillFile.Cat(DbExtFts);
+    StrUnlink(KillFile);
+    KillFile.Cat("-journal");
+    StrUnlink(KillFile);
+
+    KillFile = DBName;
     KillFile.Cat(".dfd");
     StrUnlink(KillFile);
 
@@ -898,7 +920,17 @@ main(int argc, char** argv) {
 
   if (!AppendDb) {
     pdb->KillAll();
+    if (Engine.GetLength() > 0)
+      pdb->SetEngine(Engine);
   } else {
+    STRING OldEngine;
+    pdb->GetEngine(&OldEngine);
+    if (Engine.GetLength() > 0 && !Engine.Equals(OldEngine)) {
+      fprintf(stderr,"ERROR: The database was made with -engine %s. That can only be changed\n"
+	      "by indexing all documents again, without -a.\n", (const char *)OldEngine);
+      delete pdb;
+      RETURN_ERROR;
+    }
     if (!pdb->IsDbCompatible()) {
       fprintf(stderr,"The specified database is not compatible with this version of Iindex.\n");
       fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");

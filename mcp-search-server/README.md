@@ -78,8 +78,8 @@ All settings are environment variables.
 
 | Tool             | What it does                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `list_databases` | The databases, with the number of records, document type and fields of each                                   |
-| `search_records` | Searches one database: words, phrases, `word*`, `FIELD/word`; any word, all words, or and/or/andnot           |
+| `list_databases` | The databases, with the number of records, document type, fields and operators of each                        |
+| `search_records` | Searches one database: words, phrases, `word*`, `FIELD/word`; any word, all words, or and/or/andnot/near      |
 | `fetch_record`   | The text of one record or one of its fields. Long texts come in parts                                         |
 
 Isearch finds words, not meanings. The tools say so, and agents usually make

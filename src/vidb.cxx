@@ -298,8 +298,10 @@ VIDB::Search(const SQUERY& SearchQuery)
     // Combine results
     if (i==0)
       RsetPtr = RsetPtrs[i];
-    else
-      RsetPtr->Concat(*(RsetPtrs[i]));
+    else {
+      RsetPtr->Concat(*(RsetPtrs[i]));	// makes a copy
+      delete RsetPtrs[i];	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
+    }
   }
 
   if (DoctypePtrs)
@@ -364,8 +366,10 @@ VIDB::AndSearch(const SQUERY& SearchQuery)
     // Combine results
     if (i==0)
       RsetPtr = RsetPtrs[i];
-    else
-      RsetPtr->Concat(*(RsetPtrs[i]));
+    else {
+      RsetPtr->Concat(*(RsetPtrs[i]));	// makes a copy
+      delete RsetPtrs[i];	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
+    }
   }
 
   if (DoctypePtrs)
@@ -546,3 +550,11 @@ VIDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const
   c_dblist[0]->GetRecordDfdt(Key,DfdtBuffer);
 }
 
+
+GDT_BOOLEAN
+VIDB::CheckQuery(const SQUERY& Query, STRING *Error) const {
+  for (INT i=0; i<c_dbcount; i++)
+    if (!c_dblist[i]->CheckQuery(Query, Error))
+      return GDT_FALSE;
+  return GDT_TRUE;
+}

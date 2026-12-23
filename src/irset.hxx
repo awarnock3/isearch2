@@ -138,6 +138,7 @@ public:
   INT     GetTotalEntries() const;
   INT     GetHitTotal() const;
   void    ComputeScores(const INT TermWeight);
+  void    MultiplyScores(const DOUBLE Factor);
   void    Or(const OPOBJ& OtherIrset);
   void    And(const OPOBJ& OtherIrset);
   void    AndNot(const OPOBJ& OtherIrset);
@@ -149,6 +150,11 @@ public:
 #endif
   void    SortByScore();
   void    SortByIndex();
+  // Marks the result of a word that is too common to be in the index. It
+  // says nothing about which documents match, so INDEX::Search() leaves it
+  // out of an "and" instead of finding nothing.
+  void    SetIgnored(const GDT_BOOLEAN NewIgnored) { Ignored = NewIgnored; }
+  GDT_BOOLEAN IsIgnored() const { return Ignored; }
   void    SetParent(PIDBOBJ const NewParent);
   DOUBLE  GetMaxScore();
   DOUBLE  GetMinScore();
@@ -168,6 +174,7 @@ private:
   IDBOBJ*  Parent;
   INT      ScoreSort;
   DOUBLE   MaxScore,MinScore;
+  GDT_BOOLEAN Ignored = GDT_FALSE;
   // Add date & time of search
 };
 

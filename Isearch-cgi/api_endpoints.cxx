@@ -45,7 +45,7 @@ void HandleCapabilities(const ApiConfig& cfg)
   cout << "{";
   cout << "\"api_version\":\"" << API_VERSION << "\",";
   cout << "\"search_types\":[\"simple\",\"advanced\",\"boolean\"],";
-  cout << "\"operators\":[\"or\",\"and\",\"andnot\"],";
+  cout << "\"operators\":[\"or\",\"and\",\"andnot\",\"near\"],";
   cout << "\"element_sets\":[\"B\",\"F\",\"S\"],";
   cout << "\"record_syntaxes\":[\"HTML\",\"SUTRS\"],";
   cout << "\"defaults\":{";
@@ -124,12 +124,17 @@ void HandleDatabases(const ApiConfig& cfg)
     STRING doctype;
     INT4 records = 0;
     DFDT fields;
+    GDT_BOOLEAN has_near = GDT_FALSE;
     VIDB *pdb = new VIDB(cfg.db_path, names[i]);
     if (pdb != nullptr) {
       records = pdb->GetTotalRecords();
       if (records > 0) {
         pdb->GetGlobalDocType(&doctype);
         pdb->GetDfdt(&fields);
+        SQUERY near_query;
+        STRING no_near;
+        near_query.SetRpnTerm("a b near");
+        has_near = pdb->CheckQuery(near_query, &no_near);
       }
       delete pdb;
     }
@@ -150,7 +155,8 @@ void HandleDatabases(const ApiConfig& cfg)
         if (f > 1) cout << ",";
         WriteJsonEscaped(field_name);
       }
-      cout << "]";
+      cout << "],\"operators\":[\"or\",\"and\",\"andnot\""
+	   << (has_near ? ",\"near\"]" : "]");
     }
     cout << "}";
   }

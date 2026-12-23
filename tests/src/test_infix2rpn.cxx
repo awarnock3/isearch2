@@ -40,6 +40,8 @@ TEST_CASE("INFIX2RPN recognizes OR/ANDNOT/NEAR and their symbolic aliases", "[in
 	REQUIRE(out == "a b ANDNOT");
 	p.Parse(STRING("a NEAR b"), &out);
 	REQUIRE(out == "a b NEAR");
+	p.Parse(STRING("a near/5 b"), &out);
+	REQUIRE(out == "a b near/5");
 }
 
 TEST_CASE("INFIX2RPN inserts the default operator between adjacent terms", "[infix2rpn]") {

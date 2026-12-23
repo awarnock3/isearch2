@@ -1,0 +1,82 @@
+/*@@@
+File:		ftsindex.hxx
+Description:	Class FTSINDEX - the word index kept in SQLite FTS5 (<stem>.fts)
+@@@*/
+
+#ifndef FTSINDEX_HXX
+#define FTSINDEX_HXX
+
+#include <string>
+#include <vector>
+#include "index.hxx"
+
+struct sqlite3;
+struct sqlite3_stmt;
+
+// The second search engine. It takes the place of the sorted word index
+// (.inx) of INDEX and leaves everything else to it: the document table, the
+// document types, presentation, and searches in fields with numbers, dates and
+// places work as before.
+//
+// The text of a record is one row of the FTS5 table "words", with the
+// record's first global position as its row number, which is also how the
+// document table finds the record again. FTS5 keeps no copy of the text. The
+// table "extent" has the places of the text fields in each record, counted in
+// words, since that is how FTS5 gives the place of a match.
+//
+// Words are ranked with BM25.
+class FTSINDEX : public INDEX {
+public:
+  FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName);
+  ~FTSINDEX() override;
+
+  PIRSET      TermSearch(const STRING& SearchTerm, const STRING& FieldName,
+			 INT4 Relation) override;
+  GDT_BOOLEAN PrepareQuery(OPSTACK* Stack, STRING* Error) const override;
+  void        ScoreTerm(PIRSET Set, const INT TermWeight) const override;
+  void        KeepText(const CHR* Text, const INT Length) override;
+  INT         AddText(const RECORD& Record, const GPTYPE Start,
+		      const CHR* Text, const INT Length, const GPTYPE* Words,
+		      const INT WordCount, const GPTYPE Offset) override;
+  GDT_BOOLEAN KeepsPositions() const override { return GDT_TRUE; }
+  void        RemoveRecords(const std::vector<GPTYPE>& Starts) override;
+  void        DumpIndex(INT DebugSkip) override;
+
+private:
+  void        FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
+			      GPTYPE *MemoryIndex, INT MemoryIndexLength,
+			      GPTYPE GlobalStart) override;
+  void        MergeIndexFiles(INT MemMB) override;
+  void        CollapseIndexFiles(INT) override { }
+  void        WriteWords(FILE* fp) override;
+
+  void        OpenWrite();
+  GDT_BOOLEAN OpenRead();
+  void        Close();
+  void        Exec(const char* Sql);
+  sqlite3_stmt* Prepare(const char* Sql);
+  void        AddExtents(const RECORD& Record, const GPTYPE Start,
+			 const std::vector<int>& Shift);
+  INT8        FieldNumber(const STRING& FieldName, const GDT_BOOLEAN Create);
+  static void RowFunction(const struct Fts5ExtensionApi* Api,
+			  struct Fts5Context* Fts, struct sqlite3_context* Out,
+			  int Count, struct sqlite3_value** Values);
+
+  // What RowFunction() reports about the current row of a search.
+  struct ROW {
+    INT8   Rows;		// in the table
+    double AverageLength;	// in words
+    int    Length;
+    std::vector<int> PhraseLength;
+    struct MATCH { int Phrase, Word; };
+    std::vector<MATCH> Matches;
+  };
+
+  sqlite3*      Db;
+  GDT_BOOLEAN   Writing;
+  sqlite3_stmt *StmtText, *StmtExtent;
+  std::string   Raw;		// the text of the record that is being added
+  ROW           Row;
+};
+
+#endif

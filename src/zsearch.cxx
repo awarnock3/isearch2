@@ -416,9 +416,12 @@ int main(int argc, char** argv) {
     }
     squery.SetRpnTerm(QueryString);
     // BUGFIX #3 (docs/BUG_CATALOG.md#srczsearchcxx): NEAR gave an empty list.
-    if (squery.UsesOperator(OperatorNear)) {
+    STRING QueryError;
+    if (!Error && !pdb->CheckQuery(squery, &QueryError)) {
       Error=GDT_TRUE;
-      error_message.Cat("\t\t\t<isearch:error_text>NEAR is not supported");
+      error_message.Cat("\t\t\t<isearch:error_text>");
+      QueryError.XmlCleanup();
+      error_message.Cat(QueryError);
       error_message.Cat("</isearch:error_text>\n");
     }
   } else {

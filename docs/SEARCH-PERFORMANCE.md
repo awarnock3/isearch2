@@ -45,6 +45,28 @@ scores, for all 42 queries.
 `-O3 -flto` instead of `-O2` gained another 2%, which is not worth a change
 to the build.
 
+## The FTS5 engine
+
+`Iindex -engine fts5` keeps the index of words in SQLite FTS5. Measured on
+23 December 2026 with 198,175 US patents (1.7 GB of text), `-m 400`, and the
+same 53 queries, showing the first ten results. Best of 3 times each, with
+the files in memory:
+
+| | `isearch` | `fts5` |
+|---|---|---|
+| Indexing, elapsed | 193 s | 253 s |
+| Indexing, processor time | 113 s | 166 s |
+| Index of words | 1,106 MB | 596 MB |
+| All queries | 7.2 s | 8.7 s |
+| Median query | 96 ms | 66 ms |
+| Slowest query (`a*`, all documents) | 2.3 s | 4.0 s |
+
+The 37 queries without a phrase gave the same number of matches. Phrases gave
+the same or more, for example 2,848 instead of 2,789 for `"neural network"`:
+FTS5 also finds the words when a line break and an indent are between them.
+
+`near` took 32 to 60 ms: `neural near network` has 2,859 matches.
+
 ## 1. Document lookups
 
 A search has to find the document of every hit. Each lookup was two SQLite

@@ -156,7 +156,7 @@ curl -s http://localhost/api/v1/capabilities
 {
   "api_version": "1",
   "search_types": ["simple", "advanced", "boolean"],
-  "operators": ["or", "and", "andnot"],
+  "operators": ["or", "and", "andnot", "near"],
   "defaults": {
     "search_type": "simple",
     "operator": "or",
@@ -178,7 +178,7 @@ curl -s http://localhost/api/v1/capabilities
 | ------------------------- | ------- | ----------------------------------------------- |
 | `api_version`             | string  | Version of the API                              |
 | `search_types`            | array   | Supported `search_type` values                  |
-| `operators`               | array   | Supported `operator` values                     |
+| `operators`               | array   | `operator` values; not every database has `near` |
 | `defaults`                | object  | Default values used when parameters are omitted |
 | `limits.max_hits_ceiling` | integer | Maximum value accepted for `max_hits`           |
 | `element_sets`            | array   | Valid `element_set` codes                       |
@@ -213,7 +213,8 @@ curl -s http://localhost/api/v1/databases
       "name": "XMLtest",
       "doctype": "SGMLNORM",
       "total_records": 5,
-      "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"]
+      "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"],
+      "operators": ["or", "and", "andnot"]
     }
   ]
 }
@@ -225,6 +226,7 @@ curl -s http://localhost/api/v1/databases
 | `databases[].doctype`       | string           | The database's global document type; left out if it has none      |
 | `databases[].total_records` | integer          | Number of records                                                 |
 | `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
+| `databases[].operators`     | array of strings | The operators it has: `near` only if it was made with `Iindex -engine fts5` |
 
 A database that is empty or cannot be opened has only a `name`.
 
@@ -440,7 +442,7 @@ noted otherwise.
 | ------------- | ------ | -------- | ----------------------------------------------------------------------------- |
 | `q`           | string | —        | Free-text query string, interpreted according to `search_type`.               |
 | `search_type` | enum   | `simple` | Query parser mode: `simple`, `advanced`, or `boolean`.                        |
-| `operator`    | enum   | `or`     | How to combine several words or terms: `and`, `or` or `andnot`.   |
+| `operator`    | enum   | `or`     | How to combine several words or terms: `and`, `or`, `andnot` or `near`. |
 
 #### `search_type` values
 
@@ -457,12 +459,14 @@ noted otherwise.
 | `or`     | Match records containing any of the terms (broadest).             |
 | `and`    | Match records containing all of the terms.                        |
 | `andnot` | Match records containing the first term but not subsequent terms. |
-| `near`   | Not supported in this version: the answer is status `422`.        |
+| `near`   | Match records with the terms at most 10 words apart, in any order. Only for databases that were made with `Iindex -engine fts5`; with others the answer is status `422`. |
 
 `operator` is put between the entries of `terms`, and between the words of
 `q` that have no operator of their own. In all three types `q` can have
 fields (`TITLE/dust`), phrases (`"dust storm"`), a `*` at the end of a word,
-and weights (`dust:3`), as in [TUTORIAL.md](TUTORIAL.md#searching).
+and weights (`dust:3`), as in [TUTORIAL.md](TUTORIAL.md#searching). In an
+`advanced` or `boolean` search `near/3` asks for at most 3 words between the
+two.
 
 ### Structured terms (for targeted field searches)
 
@@ -638,7 +642,7 @@ NEXT=$(curl -s "http://localhost/api/v1/search?database=XMLtest&q=dust&start=1&m
 | `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; or an unrecognized endpoint path. |
 | `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header asks for `application/problem+json` and not for `application/json`.   |
 | `415 Unsupported Media Type` | Wrong content type     | POST body sent without `Content-Type: application/json`.                                   |
-| `422 Unprocessable Entity`   | Query parse failure    | The query could not be read, or uses `near`.                                               |
+| `422 Unprocessable Entity`   | Query parse failure    | The query could not be read, or uses `near` and the database does not have it.             |
 | `500 Internal Server Error`  | Engine failure         | An unexpected error occurred inside the search engine.                                     |
 
 All error responses include a `Problem` document (see [Error Responses](#3-error-responses)).

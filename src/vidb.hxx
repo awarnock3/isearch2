@@ -84,6 +84,9 @@ public:
   GDT_BOOLEAN IsDbVirtual(void);
   IRSET*      Search(const SQUERY& SearchQuery);
   IRSET*      AndSearch(const SQUERY& SearchQuery);
+  // FALSE, with a message for the user, if one of the databases cannot do
+  // the query, such as one with NEAR.
+  GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
   void        BeginRsetPresent(const STRING& RecordSyntax);
   void        Present(const RESULT& ResultRecord, const STRING& ElementSet, 
 		      const STRING& RecordSyntax, STRING* StringBuffer);

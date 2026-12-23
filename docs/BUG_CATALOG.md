@@ -3461,6 +3461,29 @@ Items 7 and 8 are covered by checks in `integration_tests.sh`.
     were wrong, all of this kind. Fixed by allowing the first position, and
     the last one. `BUGFIX #13` in source. This needs no new index.
 
+12. **A search for all words finds nothing if one of them is very common** --
+    `Isearch -and the patent` had an empty result, since stop words are not
+    in the index and "the" was taken for a word that no document has. Fixed
+    by leaving such a term out of an "and", and so also a phrase of stop words
+    only. In "or" and "andnot" it made no difference and still makes none.
+    `INDEX::IsTooCommon()` and `IRSET::IsIgnored()`; `BUGFIX #14` in source.
+    Covered by `integration_tests.sh`. This needs no new index.
+
+13. **Every search leaked a part of its query** -- `INDEX::Search()` takes
+    the operators and terms off the stack and never freed them, a few hundred
+    bytes for each search. Confirmed with AddressSanitizer's leak check on the
+    MCP server's tests. It costs nothing in a program that ends after one
+    search. Fixed with `delete OpPtr` in the three places where one is done
+    with; `BUGFIX #15` in source.
+
+14. **A phrase that begins with a common word also matches the end of another
+    word** -- `"on service"` found "informati*on service*", and `"he text"`
+    found "the text". The search looks up `service` and then compares the text
+    before it with "on ", but not what is before that. Found by comparing
+    1,350 random searches with those of the FTS5 engine. Fixed by looking at
+    one more character. `BUGFIX #16` in source; covered by
+    `integration_tests.sh`. This needs no new index.
+
 Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
 phrases with `grep` and compares, and item 9 also by a unit test.
 
@@ -4242,6 +4265,14 @@ category of this batch's non-index-parser files.
    `BUGFIX #4` in source. Re-verified `vidb.cxx` still compiles clean
    under `-Wall -Wextra` via direct `g++ -c`; full engine + CGI rebuild
    and a direct `isrch_api` invocation confirmed the corrected output.
+
+5. **A search of several databases together leaked their results** --
+   `Search()` and `AndSearch()` add the results of the second and later
+   databases to those of the first, which copies them, and never freed the
+   originals. AddressSanitizer reported 32 KB for a search with two hits in
+   two databases. Fixed by deleting them after the copy. `BUGFIX #5` in
+   source; found and confirmed with the checks of `.vdb` databases in
+   `integration_tests.sh`.
 
 **Not otherwise pursued:** `c_inconsistent_doctypes` is set to
 `GDT_FALSE` once in `Initialize()` and never set `GDT_TRUE` anywhere,
@@ -8189,12 +8220,12 @@ test tree; 837 test cases, 3080 assertions, unchanged).
    dropped the operator and both terms, so every query with `near` found
    nothing, as if there were no such documents. It has done so in every
    version we could test. The programs now ask
-   `SQUERY::UsesOperator(OperatorNear)` and print an error: `Isearch` (exit
-   status 1), `zsearch` (`BUGFIX #3` there), `isrch_html` (`#5`), `isrch_srch`
-   (`#6`) and the API (`#3` in `api_search.cxx`, status 422). `NEAR` itself is
-   planned with the FTS5 backend, which has it; see
-   [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source; tests in
-   `tests/src/test_squery.cxx` and `integration_tests.sh`.
+   `CheckQuery()` of the database before they search, and print its error:
+   `Isearch` (exit status 1), `zsearch` (`BUGFIX #3` there), `isrch_html`
+   (`#5`), `isrch_srch` (`#6`) and the API (`#3` in `api_search.cxx`, status
+   422). Databases made with `Iindex -engine fts5` have a `NEAR` that works;
+   see [PLUGIN-INTERFACE.md](PLUGIN-INTERFACE.md). `BUGFIX #3` in source;
+   tests in `integration_tests.sh`.
 
 The usage text no longer lists `-RECT`, which never existed (see the note
 above).

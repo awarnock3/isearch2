@@ -82,6 +82,7 @@ const CHR* CNIDRSgmlRecordSyntaxOID = "1.2.840.10003.5.1000.34.2";
 
 const CHR* DbExtDbInfo = ".dbi";
 const CHR* DbExtIndex = ".inx";
+const CHR* DbExtFts = ".fts";
 const CHR* DbExtMdt = ".mdt";
 const CHR* DbExtMdtKeyIndex = ".mdk";
 const CHR* DbExtMdtGpIndex = ".mdg";

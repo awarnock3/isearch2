@@ -78,7 +78,7 @@ static bool HasBooleanTokens(const STRING& query_text)
   for (INT i = 1; i <= total; i++) {
     token_gen.GetEntry(i, &token);
     if ((token ^= "AND") || (token ^= "OR") || (token ^= "ANDNOT") ||
-        (token == "||") || (token == "&&") || (token ^= "NEAR")) {
+        (token == "||") || (token == "&&") || OPERATOR::IsNear(token)) {
       return true;
     }
   }
@@ -220,12 +220,6 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     return 422;
   }
   meta.interpreted_query = interpreted_query;
-  if (query.UsesOperator(OperatorNear)) {
-    // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
-    // this was an empty list.
-    error_detail = "The operator near is not supported.";
-    return 422;
-  }
 
   STRLIST options;
   for (size_t i = 0; i < req.doc_type_options.size(); i++) {
@@ -247,6 +241,13 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     query.OpenThesaurus(db_path, req.database);
     query.ExpandQuery();
     query.CloseThesaurus();
+  }
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+  // NEAR gave an empty list.
+  if (!pdb->CheckQuery(query, &error_detail)) {
+    delete pdb;
+    return 422;
   }
 
   const time_t start_time = time(nullptr);

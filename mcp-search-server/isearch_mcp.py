@@ -69,8 +69,7 @@ TOOLS = [
             'quotes; patent* for any ending; TITLE/word or TITLE/"a phrase" '
             'for one field; word:5 to give a word more weight. Case does not '
             'matter. Very common words such as "the", and single letters and '
-            'digits, are not indexed: with match "all" or "boolean" they make '
-            'the result empty.',
+            'digits, are ignored except in phrases.',
         'inputSchema': {
             'type': 'object',
             'properties': {
@@ -84,7 +83,10 @@ TOOLS = [
                         'any: records with at least one of the words. all: '
                         'records with all of them. boolean: the query has the '
                         'operators and, or, andnot, with parentheses, for '
-                        'example (cat or dog) andnot fish.'},
+                        'example (cat or dog) andnot fish. If near is '
+                        'among the operators of the database: a near b finds '
+                        'them at most 10 words apart, and a near/3 b at most '
+                        '3; a and b are single words or phrases.'},
                 'start': {'type': 'integer', 'minimum': 1, 'default': 1,
                           'description': 'The first result to return. Use '
                                          'next_start for the next page.'},

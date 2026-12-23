@@ -478,13 +478,6 @@ int main(int argc, char** argv) {
       }
     }
     squery.SetRpnTerm(QueryString);
-    // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
-    if (squery.UsesOperator(OperatorNear)) {
-      fprintf(stderr,"ERROR: NEAR is not supported. Use AND, or a phrase in quotes.\n");
-      delete [] WordList;
-      delete pdb;
-      RETURN_ERROR;
-    }
   } else {
     squery.SetTerm(QueryString);
   }
@@ -504,6 +497,15 @@ int main(int argc, char** argv) {
       S.Print();
       printf("\n");
     }
+  }
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#srcisearchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(squery, &QueryError)) {
+    fprintf(stderr,"ERROR: %s\n", (const char *)QueryError);
+    delete [] WordList;
+    delete pdb;
+    RETURN_ERROR;
   }
 
   if (BooleanAnd) {

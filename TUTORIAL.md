@@ -105,6 +105,7 @@ Upper and lower case make no difference anywhere in a query.
 | words that begin with | `Isearch -d MAIL 'patent*'` |
 | a word in one field | `Isearch -d WEB title/library` |
 | one but not the other | `Isearch -d MAIL -infix 'patent andnot tapes'` |
+| two words close together | `Isearch -d MAIL -infix 'patent near search'` |
 
 ### Several words
 
@@ -118,8 +119,9 @@ Put a phrase in double quotes. The shell removes double quotes, so put single
 quotes around them, as in `'"patent collection"'`.
 
 Punctuation inside a phrase counts as a space: `"read/write memory"` finds
-"read write memory" as well. The number of spaces does matter, and so does a
-line break in the place of a space: it is a space too.
+"read write memory" as well. The number of spaces does matter, except in a
+database made with [`-engine fts5`](#two-search-engines). A line break in the
+place of a space counts as a space.
 
 ### Beginnings of words
 
@@ -151,15 +153,32 @@ mean `and`.
 Isearch -d MAIL -rpn patent search and tapes andnot
 ```
 
-There is no `near` in this version. A query that uses it gets an error
-message.
+### Near
+
+A database that was made with [`-engine fts5`](#two-search-engines) also has
+`near`. It finds words that are close to each other, in any order:
+
+```bash
+Isearch -d MAIL -infix 'patent near search'
+Isearch -d MAIL -infix 'patent near/3 search'
+```
+
+There may be 10 words between them, or as many as the number after the
+slash. On each side is one word or phrase: write
+`(patent near search) or (patent near tapes)`, not
+`patent near (search or tapes)`. In `a near b near c` all three have to be
+close together. With a field on one side, as in `title/patent near search`,
+both words have to be in that field.
+
+With other databases `near` gives an error message.
 
 ### Order and scores
 
 The best match has a score of 100, and the others are measured against it.
 A document scores higher the more often it has your words, and rare words
 count for more than common ones. The length of a document is not taken into
-account.
+account, except in a database made with `-engine fts5`, where a word counts
+for more in a short document.
 
 You can give a word more weight, or a negative one to push documents down the
 list without losing them:
@@ -172,12 +191,10 @@ Isearch -d MAIL patent tapes:-1
 ### Common words
 
 Very common words, such as "the", "and" and "is", and single letters and
-digits are not indexed. A search for one of them alone finds nothing. In a
-phrase they count, as long as the phrase also has another word: `"the patent
-office"` finds just that. The list is in `src/sw.hxx`.
-
-Leave them out of a query with `-and` or `and`: since "the" is in no document,
-`-and the patent` finds nothing at all.
+digits are not indexed. Searches ignore them: `-and the patent` finds the same
+as `patent`, and a search for "the" alone finds nothing. In a phrase they
+count, as long as the phrase also has another word: `"the patent office"` finds
+just that. The list is in `src/sw.hxx`.
 
 ### Synonyms
 
@@ -320,6 +337,33 @@ and no document can be larger than 2 GB. If a document does not fit in the
 amount you gave, `Iindex` raises it and says so. See
 [docs/SEARCH-PERFORMANCE.md](docs/SEARCH-PERFORMANCE.md) for measurements.
 
+### Two search engines
+
+Isearch can keep its index of words in two ways. You choose when you make the
+database, and after that everything in this guide works the same with both:
+
+```bash
+Iindex -d MAIL -engine fts5 letters/*.txt
+```
+
+| | `isearch` (the default) | `fts5` |
+|---|---|---|
+| The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
+| `near` | no | yes |
+| Accents | `café` and `cafe` are different words | they are the same word |
+| Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
+| `the*` | finds "theory" but not "the" | finds both |
+| Order of the results | by how often the words are in the document | the same, but also by the length of the document (BM25) |
+
+They find the same documents otherwise. For 198,175 patents (1.7 GB of text)
+the index is 596 MB with `fts5` and 1,106 MB with `isearch`. Indexing took 253
+seconds instead of 193. Most searches are about as fast or a little faster;
+one that matches every document takes longer.
+
+`Iutil -d MAIL -vi` shows which one a database has. To change it, index the
+documents again. Databases with different engines can be searched
+[together](#several-databases-as-one), but their scores cannot be compared.
+
 ## Looking after a database
 
 ```bash
@@ -433,6 +477,7 @@ The ones used most:
 | `-f FILE` | read the file names from FILE, or `-` |
 | `-s TEXT` | separator between documents |
 | `-m N` | load N megabytes at a time |
+| `-engine fts5` | use the search engine that has `near` |
 | `-merge` | join the parts of the index |
 | `-syn FILE` | synonyms |
 

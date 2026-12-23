@@ -16,7 +16,10 @@ Version 2.00
 - New guide for users: TUTORIAL.md
 - Iindex -r works again (since the security fixes of July 2026 it indexed
   nothing), also with spaces in names.
-- NEAR has never worked and returned an empty list.  It is an error now.
+- New search engine that keeps the index of words in SQLite FTS5 and has
+  NEAR: Iindex -engine fts5.  The old one stays the default (TUTORIAL.md).
+- NEAR has never worked in the old engine and returned an empty list.  It
+  is an error there now.
 - The best result always has a score of 100; after ANDNOT it could be more.
 - Iindex -syn works for a database in the current directory.  INDEX AGAIN
   if you made one there with synonyms.
@@ -25,6 +28,10 @@ Version 2.00
 - Search API: every term= of a request counts, operator works in all types
   of search, synonyms and doc_type_options are used, and links.next and
   links.prev can be followed.
+- A phrase that begins with a common word no longer matches the end of a
+  longer one: "on service" found "information service".
+- Searches for all words ignore very common ones, such as "the".  They
+  made the result empty.
 - New MCP server, so that AI agents can search and read databases
   (mcp-search-server/README.md)
 - Search API: /databases also gives the number of records and the fields

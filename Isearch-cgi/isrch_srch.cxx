@@ -703,16 +703,6 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   }
 
-  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the search does
-  // not know NEAR, and gave an empty list.
-  if (query.UsesOperator(OperatorNear)) {
-    if (JsonOutput)
-      PrintJsonError("NEAR is not supported.");
-    else
-      cout << "<B>NEAR is not supported. Use AND, or a phrase in quotes.</B>" << endl;
-    return -1;
-  }
-
   // Open database
   DBPathName=DBPath;
   DBRootName=DBName;
@@ -726,6 +716,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   if (pdb->GetTotalRecords() <= 0) {
     cout << "Database " << DBRootName;
     cout << " does not exist or is corrupted\n";
+    return -1;
+  }
+
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): NEAR gave an empty list.
+  STRING QueryError;
+  if (!pdb->CheckQuery(query, &QueryError)) {
+    if (JsonOutput)
+      PrintJsonError(QueryError);
+    else
+      cout << "<B>" << QueryError << "</B>" << endl;
+    delete pdb;
     return -1;
   }
 

@@ -434,8 +434,10 @@ main(int argc, char** argv) {
     pdb->DebugModeOn();
   }
   if (Optimize) {
+    STRING Engine;
+    pdb->GetEngine(&Engine);
     IndexFile = DBName;
-    IndexFile.Cat(".inx.1");
+    IndexFile.Cat(Engine == EngineFts5 ? DbExtFts : ".inx.1");
     PCHR CheckName;
     CheckName = IndexFile.NewCString();
     if (stat(CheckName, &info) !=0) {
@@ -485,6 +487,10 @@ main(int argc, char** argv) {
       S = "(none)";
     }
     printf("Global document type: ");
+    S.Print();
+    printf("\n");
+    pdb->GetEngine(&S);
+    printf("Search engine: ");
     S.Print();
     printf("\n");
     y = pdb->GetTotalRecords();

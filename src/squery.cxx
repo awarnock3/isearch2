@@ -250,7 +250,7 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       continue;
 
     if ( (StrTemp ^= "OR") || (StrTemp ^= "AND") 
-	 || (StrTemp ^= "ANDNOT") || (StrTemp ^= "NEAR") ) {
+	 || (StrTemp ^= "ANDNOT") || OPERATOR::IsNear(StrTemp) ) {
       if (StrTemp ^= "OR") {
 	Operator.SetOperatorType(OperatorOr);
       }
@@ -260,8 +260,10 @@ SQUERY::SetRpnTerm(const STRING& NewTerm) {
       if (StrTemp ^= "ANDNOT") {
 	Operator.SetOperatorType(OperatorAndNot);
       }
-      if (StrTemp ^= "NEAR") {
+      INT Distance;
+      if (OPERATOR::IsNear(StrTemp, &Distance)) {
 	Operator.SetOperatorType(OperatorNear);
+	Operator.SetDistance(Distance);
       }	
       Stack << Operator;
 
@@ -457,25 +459,6 @@ SQUERY::ExpandQuery() {
     delete OpPtr;
   }
   SetTerm(StringBuffer);
-}
-
-
-// The search does not know NEAR: it dropped the operator and both terms, and
-// returned an empty list, as if nothing had matched. The programs ask here
-// first and say so instead.
-GDT_BOOLEAN
-SQUERY::UsesOperator(const INT OperatorType) const {
-  OPSTACK Stack;
-  GetOpstack(&Stack);
-  POPOBJ OpPtr;
-  GDT_BOOLEAN Found = GDT_FALSE;
-  while (Stack >> OpPtr) {
-    if (OpPtr->GetOpType() == TypeOperator &&
-	OpPtr->GetOperatorType() == OperatorType)
-      Found = GDT_TRUE;
-    delete OpPtr;
-  }
-  return Found;
 }
 
 

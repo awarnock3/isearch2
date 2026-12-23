@@ -269,14 +269,3 @@ TEST_CASE("SQUERY's destructor frees an open Thesaurus without a matching CloseT
 	SUCCEED();
 	// Q goes out of scope here without CloseThesaurus() ever being called.
 }
-
-TEST_CASE("SQUERY::UsesOperator finds an operator, not a word", "[squery]") {
-	SQUERY Q;
-	Q.SetRpnTerm("search engine NEAR patent AND");
-	REQUIRE(Q.UsesOperator(OperatorNear));
-	REQUIRE(Q.UsesOperator(OperatorAnd));
-	REQUIRE_FALSE(Q.UsesOperator(OperatorAndNot));
-	// In a plain list of words "near" is a word.
-	Q.SetTerm("search near");
-	REQUIRE_FALSE(Q.UsesOperator(OperatorNear));
-}

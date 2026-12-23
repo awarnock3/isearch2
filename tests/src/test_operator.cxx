@@ -56,3 +56,16 @@ TEST_CASE("OPERATOR Duplicate creates an independent copy", "[operator]") {
 
 	delete copy;
 }
+
+TEST_CASE("OPERATOR::IsNear reads the distance of a NEAR", "[operator]") {
+	INT Distance = -1;
+	REQUIRE(OPERATOR::IsNear("near", &Distance));
+	REQUIRE(Distance == OPERATOR::DefaultDistance);
+	REQUIRE(OPERATOR::IsNear("NEAR/3", &Distance));
+	REQUIRE(Distance == 3);
+	REQUIRE_FALSE(OPERATOR::IsNear("near/", &Distance));
+	REQUIRE_FALSE(OPERATOR::IsNear("near/x", &Distance));
+	REQUIRE_FALSE(OPERATOR::IsNear("near/3x", &Distance));
+	REQUIRE_FALSE(OPERATOR::IsNear("nearby", &Distance));
+	REQUIRE_FALSE(OPERATOR::IsNear("", &Distance));
+}

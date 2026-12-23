@@ -71,9 +71,17 @@ public:
 	virtual OPOBJ& operator=(const OPOBJ& OtherOp);
 	void SetOperatorType(const INT OperatorType);
 	INT GetOperatorType() const;
+	// How far apart the words may be, for OperatorNear.
+	void SetDistance(const INT NewDistance) { Distance = NewDistance; }
+	INT GetDistance() const { return Distance; }
+	// True if Token is NEAR, or NEAR/ and a number, in any case. Distance is
+	// that number, or DefaultDistance.
+	static GDT_BOOLEAN IsNear(const STRING& Token, INT* Distance = nullptr);
+	enum { DefaultDistance = 10 };
 	~OPERATOR();
 private:
 	INT OperatorType;
+	INT Distance;
 };
 
 typedef OPERATOR* POPERATOR;

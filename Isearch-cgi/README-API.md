@@ -46,7 +46,8 @@ Core fields:
 - `database` (required when not supplied by path)
 - `q` or `terms[]`
 - `search_type` (`simple|advanced|boolean`)
-- `operator` (`and|or|andnot`; `near` is refused with status 422)
+- `operator` (`and|or|andnot|near`; `near` only with databases made with
+  `Iindex -engine fts5`, others answer with status 422)
 - `element_set`
 - `record_syntax` (`TEXT|SUTRS|USMARC|HTML|SGML|XML|GRS-1` and supported OIDs)
 - `start`, `max_hits`

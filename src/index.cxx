@@ -663,6 +663,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   INT FirstRecord = 1;
   INT CurrentRecord;
   INT MemoryIndexLength;
+  INT WordCount;		// for the message; they need not stay in MemoryIndex
   PFILE DataFp = nullptr;
   RECORD record;
   STRING s, DataFileName, OldDataFileName;
@@ -693,6 +694,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
     Error = 0;
     MemoryDataLength = 0;
     MemoryIndexLength = 0;
+    WordCount = 0;
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
     Breaks.clear();
@@ -801,6 +803,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
+	  KeepText(MemoryData + MemoryDataLength, (INT)DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -897,6 +900,14 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    break;
 	  }
 
+	  WordCount += GpListSize;
+	  GpListSize = AddText(record, mdtrec.GetGlobalFileStart() +
+			       mdtrec.GetLocalRecordStart(),
+			       MemoryData + MemoryDataLength,
+			       (INT)DataFileSize,
+			       MemoryIndex + MemoryIndexLength, GpListSize,
+			       MemoryDataLength);
+
 	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
 	    Breaks.push_back(LastEnd);
 	  MemoryDataLength += DataFileSize;
@@ -920,8 +931,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
       }
     } while (RecordFlag == "#");
     if (Error == 0) {
-      Parent->IndexingStatus(IndexingStatusIndexing, 0,
-			     MemoryIndexLength);
+      Parent->IndexingStatus(IndexingStatusIndexing, 0, WordCount);
       MemoryData[MemoryDataLength] = '\0';
       if (NextInFile >= 0)
 	Breaks.push_back(LastEnd);
@@ -1251,6 +1261,29 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   return 0;
 }
 
+// True if Term, a word or a phrase, has nothing in it that is indexed: only
+// stop words and punctuation. "the*" is not such a term, since it stands for
+// "theory" too.
+GDT_BOOLEAN
+INDEX::IsTooCommon(const STRING& Term) const {
+  const CHARTABLE& Chars = CharTable();
+  CHR *Text = Term.NewCString();
+  const INT Length = Term.GetLength();
+  GDT_BOOLEAN Common = (Length > 0 && Text[Length - 1] != '*');
+  for (INT x = 0; Common && x < Length; ) {
+    if (!Chars.Alnum[(UCHR)Text[x]]) {
+      x++;
+      continue;
+    }
+    if (!IsStopWord(Text + x, Length - x))
+      Common = GDT_FALSE;
+    while (x < Length && Chars.Alnum[(UCHR)Text[x]])
+      x++;
+  }
+  delete [] Text;
+  return Common;
+}
+
 
 GPTYPE 
 INDEX::BuildGpList(
@@ -1470,6 +1503,27 @@ INDEX::RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const
 }
 
 
+// The sorted word index has no "near": it kept no distances, and dropped the
+// operator and both terms.
+GDT_BOOLEAN
+INDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
+  OPSTACK Copy;
+  Copy = *Stack;
+  POPOBJ Op;
+  GDT_BOOLEAN Ok = GDT_TRUE;
+  while (Copy >> Op) {
+    if (Op->GetOpType() == TypeOperator &&
+	Op->GetOperatorType() == OperatorNear)
+      Ok = GDT_FALSE;
+    delete Op;
+  }
+  if (!Ok)
+    *Error = "This database has no NEAR. Use AND, or a phrase in quotes, or "
+      "index the documents again with -engine fts5.";
+  return Ok;
+}
+
+
 // Evaluates a parsed SQUERY by walking its RPN OPSTACK: operand nodes
 // are dispatched to the appropriate *Search() method for their term
 // type (text/numeric/date/soundex) to produce an IRSET, and operator
@@ -1483,6 +1537,12 @@ INDEX::Search(const SQUERY& SearchQuery)
   OPSTACK Stack;
   SearchQuery.GetOpstack(&Stack);
   Stack.Reverse();
+  STRING Error;
+  if (!PrepareQuery(&Stack, &Error)) {
+    // Programs ask VIDB::CheckQuery() first and do not get here.
+    fprintf(stderr, "ERROR: %s\n", (const char*)Error);
+    return new IRSET(Parent);
+  }
   // Pop OPOBJs, converting OPERANDs to result sets, and
   // executing OPERATORs
   OPSTACK TempStack;
@@ -1500,12 +1560,28 @@ INDEX::Search(const SQUERY& SearchQuery)
     if (OpPtr->GetOpType() == TypeOperator) {
       TempStack >> Op1;
       TempStack >> Op2;
+      // Words are missing, as in "Isearch -rpn patent or".
+      if (!Op1) Op1 = new IRSET(Parent);
+      if (!Op2) Op2 = new IRSET(Parent);
+      // Everything on TempStack is a result set.
+      const GDT_BOOLEAN Ignore1 = ((PIRSET)Op1)->IsIgnored();
+      const GDT_BOOLEAN Ignore2 = ((PIRSET)Op2)->IsIgnored();
       if (OpPtr->GetOperatorType() == OperatorOr) {
 	Op1->Or(*Op2);
+	((PIRSET)Op1)->SetIgnored(Ignore1 && Ignore2);
 	Stack << Op1;
       }
       if (OpPtr->GetOperatorType() == OperatorAnd) {
-	Op1->And(*Op2);
+	// BUGFIX #14 (docs/BUG_CATALOG.md#srcindexcxx): "the" is in no
+	// document as far as the index knows, so "the and patent" found
+	// nothing. Leave such a word out.
+	if (Ignore1) {
+	  POPOBJ Swap = Op1;
+	  Op1 = Op2;
+	  Op2 = Swap;
+	} else if (!Ignore2) {
+	  Op1->And(*Op2);
+	}
 	Stack << Op1;
       }
       if (OpPtr->GetOperatorType() == OperatorAndNot) {
@@ -1523,6 +1599,10 @@ INDEX::Search(const SQUERY& SearchQuery)
       }
       // delete Op1;
       delete Op2;
+      // BUGFIX #15 (docs/BUG_CATALOG.md#srcindexcxx): the operators and
+      // terms of the query were never freed.
+      delete OpPtr;
+      continue;
     }
     if (OpPtr->GetOpType() == TypeOperand) {
       if (OpPtr->GetOperandType() == TypeRset) {
@@ -1552,6 +1632,7 @@ INDEX::Search(const SQUERY& SearchQuery)
 #endif
 	    NewIrset->AddEntry(Iresult, 1);
 	  }
+	  delete OpPtr;		// BUGFIX #15, as above
 	  return NewIrset;
 	}
 
@@ -1575,6 +1656,8 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	
 	// process for bounding rectangle
+	GDT_BOOLEAN IsText = GDT_FALSE;
+	NewIrset = nullptr;
 	STRINGINDEX x;
 	INT i,tmp;
 	CHR TBuf[256];
@@ -1654,9 +1737,11 @@ INDEX::Search(const SQUERY& SearchQuery)
 	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&So,&W,&E);
 	  NewIrset=BoundingRectangle(N,So,W,E);
 	} else {
+	  IsText = GDT_TRUE;
 	  if(Attrlist.GetValue(Bib1AttributeSet,2,&Relation)==GDT_FALSE)
 	    Relation=3;
-	  NewIrset = TermSearch(Term, FieldName,Relation);
+	  if (!IsTooCommon(Term))
+	    NewIrset = TermSearch(Term, FieldName,Relation);
 	}
 	
 	if (Attrlist.AttrGetTermWeight(&S)) {
@@ -1666,9 +1751,15 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	if (!NewIrset)
 	  NewIrset = new IRSET(Parent);
-	NewIrset->ComputeScores(TermWeight);
+	if (IsText && IsTooCommon(Term))
+	  NewIrset->SetIgnored(GDT_TRUE);
+	if (IsText)
+	  ScoreTerm(NewIrset, TermWeight);
+	else
+	  NewIrset->ComputeScores(TermWeight);
 	TempStack << NewIrset;
 	//delete NewIrset;
+	delete OpPtr;		// BUGFIX #15, as above
       }
     }
   }
@@ -1692,7 +1783,8 @@ INDEX::AndSearch(const SQUERY& SearchQuery) {
     delete OpPtr;
   }
   while (TempStack >> OpPtr) {
-    if (OpPtr->GetOpType() == TypeOperator) {
+    if (OpPtr->GetOpType() == TypeOperator &&
+	OpPtr->GetOperatorType() != OperatorNear) {
       OpPtr->SetOperatorType(OperatorAnd);
     }
     NewStack << *OpPtr;
@@ -1961,6 +2053,14 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
     z = StrNCaseCmp(QueryTerm, Buffer, TermLength);
     //    if ( z == 0 && isalnum(Buffer[TermLength]) )
     if ( z == 0 && IsAlnum(Buffer[TermLength]) )
+      z = -1;
+  }
+  // BUGFIX #16 (docs/BUG_CATALOG.md#srcindexcxx): the words before the first
+  // indexed one of a phrase are found only here, and may be the end of another
+  // word: "on service" was found in "information service".
+  if (z == 0 && Offset < 0) {
+    CHR Before[2];
+    if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]))
       z = -1;
   }
 
@@ -2455,11 +2555,9 @@ INDEX::DumpIndex(INT DebugSkip) {
 }
 
 
-void 
-INDEX::WriteCentroid(FILE* fp) 
+void
+INDEX::WriteWords(FILE* fp)
 {
-
-  fprintf(fp, "  <centroid>\n");
 	
   STRING CheckName,TmpIndexFileName;
   FILE *fx=nullptr;
@@ -2571,6 +2669,20 @@ INDEX::WriteCentroid(FILE* fp)
   // output word and frequency
   fprintf(fp, "    <word freq=\"%i\">%s</word>\n",
 	  count, lastWord);
+}
+
+
+void 
+INDEX::WriteCentroid(FILE* fp) 
+{
+
+  fprintf(fp, "  <centroid>\n");
+
+  WriteWords(fp);
+
+  STRING CheckName;
+  FILE *fx=nullptr;
+  CHR buf[256];
 
   // Once the word centroid is written, dump out the numeric centroids
   // The easiest way is to walk through the DFD file, get the field

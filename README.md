@@ -159,6 +159,7 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dbi` | general information, such as the version and the document type |
 | `.mdb` | the table of documents, in SQLite (`.mdt`, `.mdk` and `.mdg` in older databases) |
 | `.inx`, or `.inx.1`, `.inx.2`, ... with `.num` | the index of words, in one part or several |
+| `.fts` | the index of words in SQLite FTS5, in place of `.inx` and only with `Iindex -engine fts5` |
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |

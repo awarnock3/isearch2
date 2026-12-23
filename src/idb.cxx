@@ -49,6 +49,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include "ftsindex.hxx"
 #include "idb.hxx"
 
 static FILE* GlobalFcFp;
@@ -99,9 +100,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   SetWrongEndian();
 
   // Create INDEX
-  STRING IndexFN;
-  ComposeDbFn(&IndexFN, DbExtIndex);
-  MainIndex = new INDEX(this, IndexFN);
+  OpenIndex();
 
   // Create and load MDT
   STRING MDTFN;
@@ -161,6 +160,69 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   }
 
   DocTypeReg = new DTREG(this);
+}
+
+
+// Makes MainIndex for the search engine that this database was made with.
+void
+IDB::OpenIndex() {
+  STRING Engine, Fn;
+  GetEngine(&Engine);
+  if (Engine == EngineFts5) {
+    ComposeDbFn(&Fn, DbExtFts);
+    MainIndex = new FTSINDEX(this, Fn);
+    return;
+  }
+  if (Engine != EngineIsearch) {
+    fprintf(stderr, "The database ");
+    DbFileName.Print(stderr);
+    fprintf(stderr, " was made with the search engine ");
+    Engine.Print(stderr);
+    fprintf(stderr, ", which this version of Isearch does not have.\n");
+    exit(1);
+  }
+  ComposeDbFn(&Fn, DbExtIndex);
+  MainIndex = new INDEX(this, Fn);
+}
+
+
+void
+IDB::GetEngine(STRING *StringBuffer) const {
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Engine");
+  MainRegistry->GetData(Position, &Value);
+  *StringBuffer = "";
+  Value.GetEntry(1, StringBuffer);
+  if (*StringBuffer == "")
+    *StringBuffer = EngineIsearch;
+}
+
+
+GDT_BOOLEAN
+IDB::SetEngine(const STRING& Name) {
+  if (!Name.Equals(EngineIsearch) && !Name.Equals(EngineFts5))
+    return GDT_FALSE;
+  if (MainMdt->GetTotalEntries() > 0)
+    return GDT_FALSE;
+  STRLIST Position, Value;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Engine");
+  Value.AddEntry(Name);
+  MainRegistry->SetData(Position, Value);
+  DbInfoChanged = GDT_TRUE;
+  delete MainIndex;
+  OpenIndex();
+  return GDT_TRUE;
+}
+
+
+GDT_BOOLEAN
+IDB::CheckQuery(const SQUERY& Query, STRING *Error) const {
+  OPSTACK Stack;
+  Query.GetOpstack(&Stack);
+  Stack.Reverse();
+  return MainIndex->PrepareQuery(&Stack, Error);
 }
 
 
@@ -1201,6 +1263,11 @@ IDB::IsSystemFile(const STRING& FileName) {
   // indexed them as if they were documents.
   STRING sqlite = DbExtMdtSqlite;
   sqlite.Cat("-");
+  STRING fts = DbExtFts;
+  fts.Cat("-");
+  if (ext == DbExtFts || ext.Search(fts) == 1)
+    return 1;
+
   if (ext == DbExtMdtSqlite
       || ext.Search(sqlite) == 1	// .mdb-wal, .mdb-shm, .mdb-journal
       || ext == ".num")
@@ -1264,6 +1331,10 @@ IDB::KillAll() {
     if (remove(s) != 0)
       break;
   }
+  ComposeDbFn(&s, DbExtFts);
+  StrUnlink(s);
+  s.Cat("-journal");
+  StrUnlink(s);
   ComposeDbFn(&s, DbExtDfd);
   StrUnlink(s);
   ComposeDbFn(&s, DbExtTemp);
@@ -1294,9 +1365,7 @@ IDB::KillAll() {
   }
   delete DocTypeReg;
   // Re-init objects
-  STRING IndexFN;
-  ComposeDbFn(&IndexFN, DbExtIndex);
-  MainIndex = new INDEX(this, IndexFN);
+  OpenIndex();
   MainMdt = MDT::Open(FileStem, GDT_FALSE);
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
@@ -1428,16 +1497,21 @@ IDB::CleanupDb() {
   PGPTYPE GpList;
   GpList = new GPTYPE[MdtTotalEntries];
   GPTYPE Offset = 0;
+  std::vector<GPTYPE> Removed;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {
     MainMdt->GetEntry(x, &Mdtrec);
     if (Mdtrec.GetDeleted() == GDT_TRUE) {
-      Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
+      Removed.push_back(Mdtrec.GetGlobalFileStart() +
+			Mdtrec.GetLocalRecordStart());
+      if (!MainIndex->KeepsPositions())
+	Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
     } else {
       GpList[x-1] = Offset;
     }
   }
+  MainIndex->RemoveRecords(Removed);
   // Remove deleted GPs from index and field files, also collapsing GP space
   //
   // BUGFIX #5 (docs/BUG_CATALOG.md#srcidbhxx): only .inx was rewritten, and

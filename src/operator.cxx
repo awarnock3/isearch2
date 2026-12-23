@@ -64,9 +64,11 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "opobj.hxx"
 #include "operand.hxx"
 #include "operator.hxx"
+#include "common.hxx"
 
 OPERATOR::OPERATOR() {
 	OperatorType = 0;
+	Distance = DefaultDistance;
 }
 
 void OPERATOR::SetOperatorType(const INT NewOperatorType) {
@@ -81,6 +83,8 @@ OPOBJ* OPERATOR::Duplicate() const {
 
 OPOBJ& OPERATOR::operator=(const OPOBJ& OtherOp) {
 	OperatorType = OtherOp.GetOperatorType();
+	const OPERATOR* Other = dynamic_cast<const OPERATOR*>(&OtherOp);
+	Distance = Other ? Other->Distance : (INT)DefaultDistance;
 	return *this;
 }
 
@@ -89,4 +93,29 @@ INT OPERATOR::GetOperatorType() const {
 }
 
 OPERATOR::~OPERATOR() {
+}
+
+GDT_BOOLEAN OPERATOR::IsNear(const STRING& Token, INT* Distance) {
+	CHR Text[16];
+	if (Token.GetLength() >= (STRINGINDEX)sizeof(Text))
+		return GDT_FALSE;
+	Token.GetCString(Text, sizeof(Text));
+	INT Number = DefaultDistance;
+	if (Text[0] == '\0' || StrNCaseCmp(Text, "NEAR", 4) != 0)
+		return GDT_FALSE;
+	const char* Rest = (const char*)Text + 4;
+	if (*Rest == '/') {
+		const char* p = Rest + 1;
+		Number = 0;
+		do {
+			if (!isdigit((unsigned char)*p) || Number > 100000)
+				return GDT_FALSE;
+			Number = Number * 10 + (*p - '0');
+		} while (*++p);
+	} else if (*Rest) {
+		return GDT_FALSE;
+	}
+	if (Distance)
+		*Distance = Number;
+	return GDT_TRUE;
 }

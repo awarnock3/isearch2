@@ -167,21 +167,3 @@ TEST_CASE("ExecuteSearch populates ApiSearchMeta's request-independent fields be
 	REQUIRE(meta.start == 3);
 	REQUIRE(meta.max_hits == 25);
 }
-
-TEST_CASE("ExecuteSearch says that near is not supported", "[api_search]") {
-	// BUGFIX #3: the answer was an empty list.
-	ApiConfig cfg;
-	cfg.db_path = "/tmp";
-	for (SearchType type : {SEARCH_SIMPLE, SEARCH_ADVANCED, SEARCH_BOOLEAN}) {
-		ApiRequest req;
-		req.database = "isearch2_test_api_search_definitely_does_not_exist";
-		req.q = "whale dolphin";
-		req.op = OP_NEAR;
-		req.search_type = type;
-		ApiSearchMeta meta;
-		std::vector<ApiHit> hits;
-		STRING error_detail;
-		REQUIRE(ExecuteSearch(req, cfg, meta, hits, error_detail) == 422);
-		REQUIRE(error_detail == "The operator near is not supported.");
-	}
-}
