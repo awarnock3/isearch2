@@ -68,6 +68,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // tests/src/test_index.cxx, without pulling in the whole doctype/ tree.
 class DOCTYPE;
 
+// The most text, in bytes, that Iindex can load at once: positions in the
+// buffer are INTs.
+#define MAXINDEXMEMORY 2147483647
+
 // Owns and searches one physical on-disk inverted index for an IDB: the
 // global-position (GPTYPE) postings files built during indexing, plus
 // the per-field, numeric, and date search paths that read them back.

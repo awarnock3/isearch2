@@ -162,6 +162,22 @@ out=$("$IINDEX" -d "$MTUNE_DB" -t HTML -m 4 "$TESTDOCS_DIR"/html/*.html 2>&1)
 status=$?
 assert_exit_zero "$status" "Iindex -m (load batch size in MB)"
 
+# A record larger than the -m value (default 1 MB), with a small file on
+# either side: Iindex has to enlarge its buffer and carry on.
+BIG_DIR="$WORK_DIR/bigrecord"
+mkdir -p "$BIG_DIR"
+echo "alphabefore" > "$BIG_DIR/a.txt"
+{ echo "alphabigstart"; yes "filler words here" | head -n 150000; echo "alphabigend"; } > "$BIG_DIR/b.txt"
+echo "alphaafter" > "$BIG_DIR/c.txt"
+BIG_DB="$DB_DIR/BIGRECORD"
+out=$("$IINDEX" -d "$BIG_DB" "$BIG_DIR"/a.txt "$BIG_DIR"/b.txt "$BIG_DIR"/c.txt 2>&1)
+status=$?
+assert_exit_zero "$status" "Iindex: record larger than the -m value"
+out=$(for w in alphabefore alphabigstart alphabigend alphaafter; do
+        "$ISEARCH" -d "$BIG_DB" -q -json "$w" 2>&1 | grep -ao '"total_matches":1,'
+      done | wc -l)
+assert_contains "$out" "4" "Isearch: finds the large record and both its neighbours"
+
 # -r: recursive descent, pointed at the whole testdocs tree (mixed doctypes
 # will be parsed as HTML here; this only checks that recursion + indexing
 # does not crash, not the semantic correctness of mixed-content parsing).
