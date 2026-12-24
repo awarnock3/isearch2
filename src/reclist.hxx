@@ -57,20 +57,32 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // RECLIST's own convention, independent of STRING's.
 class RECLIST {
 public:
+	/// An empty list.
 	RECLIST();
 	// BUGFIX #2: RECLIST owned a heap-allocated Table array but declared
 	// no copy constructor or operator=, so the compiler-generated ones
 	// did a shallow pointer copy -- confirmed to double-free Table under
 	// ASan. Both now deep-copy Table (sized to the source's MaxEntries),
 	// TotalEntries, and MaxEntries. See docs/BUG_CATALOG.md.
+	/// A copy with entries of its own.
 	RECLIST(const RECLIST& OtherReclist);
+	/// Replaces the list by a copy of another one.
 	RECLIST& operator=(const RECLIST& OtherReclist);
+	/// Adds a record at the end.
 	void AddEntry(const RECORD& RecordEntry);
+	/// Copies record number Index, from 1. If there is none, nothing is
+	/// copied.
 	void GetEntry(const INT Index, PRECORD RecordEntry) const;
+	/// Makes room for 1000 more records.
 	void Expand();
+	/// Gives back the room that is not used.
 	void CleanUp();
+	/// Makes room for exactly this many records. If there are more, the
+	/// last ones are lost.
 	void Resize(const INT Entries);
+	/// The number of records.
 	INT GetTotalEntries() const;
+	/// Frees the records.
 	~RECLIST();
 private:
 	PRECORD Table;

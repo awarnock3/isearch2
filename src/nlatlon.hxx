@@ -53,7 +53,11 @@ Author:		Archie Warnock (warnock@awcubed.com), A/WWW Enterprises
 // (>=180 for west), returning the matching *ERROR sentinel below on a
 // malformed term. See the doc comments above each definition in
 // nlatlon.cxx for the exact grammar.
+/// Turns a latitude such as "12.5N" into a number from -90 to 90, or gives
+/// LatERROR.
 double ParseLatToNum(char * Term);
+/// Turns a longitude such as "98.2W" into a number from 0 to 360, counted
+/// to the east, or gives LonERROR.
 double ParseLonToNum(char * Term);
 #define LatERROR -99.0
 #define LonERROR -99.0

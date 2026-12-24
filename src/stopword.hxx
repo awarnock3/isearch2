@@ -26,20 +26,21 @@ const INT MaxStopWordLength = 16;	// Should be moved to defs.hxx, ultimately sho
 //@ManMemo: Stop word list class.
 class STOPWORD {
 public:
-	//@ManMemo: Constructor must be called with the name of a file to map for the life of the object.
+	/// Reads the list from a file, if there is one. The destructor
+	/// writes changes to the same file.
 	STOPWORD(const STRING& FileName);
-	//@ManMemo: Adds a list of words to the stop word list.
+	/// Adds words to the list. Returns how many were not in it yet.
 	INT AddWords(const STRLIST& WordList);
-	//@ManMemo: Imports a list of words from a text file (one word per line).
+	/// Adds the words in a text file, one on each line.
 	INT ImportFromTextFile(const STRING& FileName);
-	//@ManMemo: Returns GDT_TRUE if given word is present in the stop word list.
+	/// Whether a word is in the list.
 	GDT_BOOLEAN IsStopWord(const CHR* WordPtr);
-	//@ManMemo: Sort stop word list if necessary (generally should not be called externally).
+	/// Sorts the list if necessary. The other functions call it.
 	void EnsureSortedList();
-	//@ManMemo: Automatically flushes any changes to disk.
+	/// Writes the list to its file if it has changed.
 	~STOPWORD();
 private:
-	//@ManMemo: Resizes the stop word list memory block (internal use only).
+	/// Makes room for this many words.
 	void Resize(const INT NewTotalEntries);
 	//@ManMemo: Pointer to the stop word list memory block.
 	CHR* BlockPtr;

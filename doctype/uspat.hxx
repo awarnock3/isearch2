@@ -106,6 +106,7 @@ public:
 	char pato_DBName[256];
 	//char RecBuffer[2000000];
 	PATO_PATENT *Patent;
+	/// A document type for US patents in the Green Book format.
 	USPAT(IDBOBJ* DbParent);
 	void AddFieldDefs();
 	void ParseRecords(const RECORD& FileRecord);
@@ -124,12 +125,18 @@ public:
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		const STRING &Rs, STRING* StringBuffer);
 	
+	/// Nothing to free.
 	~USPAT();
 private:
 	
+	/// Takes the blanks off both ends of a text, in place.
 	void pato_Cleanup(PCHR s) const;
+	/// Copies item number X, from 1, of a list to Item. Without such an
+	/// item, Item is empty.
 	PCHR pato_item(PCHR S, INT X, PCHR Item, CHR Delim)const ;
+	/// The number of items in a list, or 0 if it is blank.
 	INT pato_itemCount(PCHR S, CHR Delim) const;
+	/// Ends a line at its line end, and takes the blanks off that end.
 	PCHR RmTrailBlanks(PCHR S)const ;
 	/// Parses PatentSize bytes of raw Buffer into a linked PATO_PATENT
 	/// group/field structure. Copies up to 200 bytes per line into a
@@ -137,58 +144,112 @@ private:
 	/// BUGFIX #4 — memccpy() must never be asked to read past
 	/// Buffer + PatentSize).
 	PATO_PATENT* pato_ReadPatent(PCHR Buffer, INT PatentSize)const ;
+	/// Copies the title to S, with a line end. SSize is the room there
+	/// is. Null if the patent has no title.
 	PCHR pato_Get_TI(PATO_PATENT* Patent, PCHR S, INT SSize)const ;
+	/// Turns line ends and tabs into spaces, and several spaces into
+	/// one. Nothing calls it.
 	void CleanTextString(PSTRING StringBuffer)const ;
+	/// The first group with this name, such as "INVT", or null.
 	PATO_GROUP* pato_FindGroup(PATO_PATENT* Patent, char* Group)const ;
+	/// The first field with this name in a group, such as "NAM", or
+	/// null.
 	PATO_FIELD* pato_FindField(PATO_GROUP* Group, PCHR Field)const ;
+	/// Copies the number of the patent to S, with its letters first and
+	/// without leading zeros.
 	PCHR pato_Get_PN(PATO_PATENT* Patent, PCHR S, INT SSize)const ;
+	/// Frees a patent with its groups and fields.
 	void pato_DisposePatent(PATO_PATENT* Patent) const;
+	/// Makes Output write to a buffer.
 	void pato_OutputBuffer(PATO_OUTPUT* Output, PATO_BUFFER* Buffer)const ;
+	/// Makes an empty buffer of Size bytes. It grows as necessary.
 	void pato_InitBuffer(PATO_BUFFER* Buffer, INT Size) const;
+	/// Frees the text of a buffer.
 	void pato_FreeBuffer(PATO_BUFFER* Buffer) const;
+	/// Copies the text of a field to S, which has room for SSize
+	/// characters. It is empty if the group has no such field.
 	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S, size_t SSize) const;
 	// Takes the destination's size from its array type, so a call cannot
 	// copy past the end of it.
+	/// The same for an array, whose size it knows by itself.
 	template <size_t N>
 	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, CHR (&S)[N]) const {
 	  return pato_GetField(Group, Field, S, N);
 	}
 	//void InsertField(PDFT pdft,PCHR Field, INT Start, INT End) const;
+	/// Copies a number from S1 to S2, with a comma after each three
+	/// digits.
 	void AddCommas(PCHR S1, PCHR S2) const;
+	/// Puts ", " in place of each semicolon, in place.
 	void Semi_to_Comma(PCHR S1) const;
+	/// Gives the words for a code that says how two applications are
+	/// related, such as "continuation-in-part of Ser No. ".
 	void pato_Code(PCHR S, INT Code, INT Size, INT Flag) const;
+	/// Writes the elements in a list such as "PN,TI,AB" in the format
+	/// asked for: HTML, TEXTHTML or plain text. B stands for the number
+	/// and the title, and so does what it does not know.
 	void pato_ElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PSTRING ElementSet, PCHR Format) const;
+	/// Writes one element, such as TI, as plain text.
 	void pato_TextElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR Element) const;
+	/// The same as HTML.
 	void pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR Element) const;
+  	/// The same as HTML that looks like the plain text.
   	void pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR Element) const;
+	/// The path of a patent in a tree of directories made from its
+	/// number. Nothing calls it.
 	void PatentPath(PCHR fn, PCHR path)const ;
+	/// Writes as many spaces as S is short of length.
 	void space(CHR* S, INT length, PATO_OUTPUT* Output) const;
+	/// Writes a text to where Output says: the screen, a file or a
+	/// buffer.
 	void pato_Write(PATO_OUTPUT* Output, const CHR* S) const;
+	/// Writes a list of elements as HTML.
 	void pato_HtmlElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR ElementSet)const ; 
+   	/// The same with pato_TextHtmlElement().
    	void pato_TextHtmlElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR ElementSet)const ; 
+	/// The same as plain text.
 	void pato_TextElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR ElementSet)const ;
+	/// Writes the number of a class with three digits before and after
+	/// the point.
 	void pato_ClassFixup(PCHR S)const ;
+	/// Adds a text to a buffer. Returns its length, or 0 if there is no
+	/// memory.
 	int pato_WriteBuffer(PATO_BUFFER* Buffer, const CHR* S)const ;
+	/// Whether a text is a number of a subclass. If so, it gets a point
+	/// and two digits after it.
 	INT pato_GoodClass(PCHR Sub)const ;
+	/// Writes the paragraphs, tables and equations of a group as HTML.
 	void pato_html_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group)const ;
+	/// The same as plain text.
 	void pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group)const ;
+	/// Makes a link of each "FIG." in a text. Nothing calls it.
 	void pato_html_FigLinks(PCHR Data, PCHR Buffer)const ;
+	/// Turns names of signs, such as ".degree.", into HTML.
 	void pato_html_Special(PCHR Data, PCHR Buffer)const ;
+	/// Writes the end tags for a paragraph, table or equation.
 	void pato_html_CloseFormat(PATO_OUTPUT* Output, PCHR Format)const ;
+	/// Turns a date such as 19990126 into "Jan. 26, 1999". Changes S.
 	void pato_ExpandDate(PCHR S, PCHR Buffer) const;
+	/// Writes the further lines of a field.
 	void pato_html_Continue(PATO_OUTPUT* Output, PATO_FIELD* Field) const;
+	/// Gives the short name of month x, from 1.
 	PCHR pato_GetMonth(INT x, PCHR S) const;
+	/// Whether this is a field with a paragraph. Nothing calls it.
 	INT pato_PA(PCHR ID)const ;
+	/// Writes the names and addresses of the inventors or others, from
+	/// GroupStart on, as HTML.
 	void pato_html_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
 		INT MaxNumNames)const ;
+	/// The same as plain text.
 	void pato_text_Names(PATO_OUTPUT* Output, PATO_GROUP* GroupStart)const ;
+	/// Writes the first name, and "et. al." if there are more.
 	void pato_NameCount(PATO_OUTPUT* Output, PATO_GROUP* GroupStart,
 			    INT MaxNumNames) const;
 };
@@ -223,12 +284,17 @@ class GB {
 	/// record ending without a trailing delimiter (see BUGFIX #3).
 	/// Returns nonzero (Done) once no further field remains.
 	INT GetFieldName(const INT4 Start, STRING *Name, INT4 *NextFieldStart);
+	/// Adds a field to pdft, under the short name for a group and a
+	/// field, such as AN for "ASSG-NAM".
 	void InsertField(PIDBOBJ Db, PDFT pdft, const STRING& Field, INT Start, 
 		INT End) const;
 public:
 	GB(CHR *Record, const INT4 Length);
+	/// Nothing to free.
 	~GB();
 
+	/// Finds the fields of the record that are in FieldNames, within
+	/// the groups in Hierarchies. The caller has to delete the result.
 	PDFT BuildDft(PIDBOBJ Db, STRLIST& FieldNames, STRLIST& Hierarchies);
 };
 

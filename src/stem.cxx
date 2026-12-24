@@ -15,6 +15,7 @@ Description:	The stems of words, for Iindex -stem
 
 typedef int (*STEMMER)(struct SN_env*);
 
+/// The stemmer for a language, or null if there is none.
 static STEMMER Find(const char* Language) {
   static const struct { const char* Code; STEMMER Function; } Stemmers[] = {
     { "de", german_UTF_8_stem }, { "en", english_UTF_8_stem },
@@ -32,6 +33,7 @@ int StemKnown(const char* Language) {
 }
 
 
+/// Whether the last letters of Word are End.
 static bool EndsWith(const char* Word, const int Length, const char* End) {
   const int EndLength = (int)strlen(End);
   return Length >= EndLength &&
@@ -78,6 +80,7 @@ FrenchForms[] = {
 static const char* const FrenchStems[] = { "foyer", "loyer" };
 
 
+/// Whether the last letters of Word are one of Ends.
 static bool EndsWithOne(const char* Word, const int Length,
 			std::initializer_list<const char*> Ends) {
   for (const char* End : Ends)
@@ -87,8 +90,8 @@ static bool EndsWithOne(const char* Word, const int Length,
 }
 
 
-// Makes a plural singular where the stemmer would not do so by itself. Returns
-// the new length.
+/// Makes a plural singular where the stemmer would not do so by itself. Returns
+/// the new length.
 static int SingularFrench(char* Word, const int Length) {
   char Plain[StemSize];
   int PlainLength = 0;
@@ -131,10 +134,10 @@ static int SingularFrench(char* Word, const int Length) {
 }
 
 
-// The stemmer takes "interdit", "satisfait" and "compris" for forms of verbs in
-// -ir and -er, and "divers" for a plural, but does well with "interdite",
-// "satisfaite", "comprise" and "diverse".
-// Returns the new length. Word has room for one letter more.
+/// The stemmer takes "interdit", "satisfait" and "compris" for forms of verbs in
+/// -ir and -er, and "divers" for a plural, but does well with "interdite",
+/// "satisfaite", "comprise" and "diverse".
+/// Returns the new length. Word has room for one letter more.
 static int FeminineFrench(char* Word, const int Length) {
   // natif, natifs
   const int S = EndsWith(Word, Length, "s") ? 1 : 0;
@@ -153,10 +156,10 @@ static int FeminineFrench(char* Word, const int Length) {
 }
 
 
-// The French stemmer needs the accents of some endings: without them, the
-// participle in -ee does not get the stem of the verb. This puts them back
-// where it is clear enough what the word was. Word has room for the longer one.
-// Returns the new length.
+/// The French stemmer needs the accents of some endings: without them, the
+/// participle in -ee does not get the stem of the verb. This puts them back
+/// where it is clear enough what the word was. Word has room for the longer one.
+/// Returns the new length.
 static int RestoreFrench(char* Word, int Length) {
   // Where the letter is that gets the accent, counted from the end.
   const char* Accent = "\xC3\xA9";	// e acute

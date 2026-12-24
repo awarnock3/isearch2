@@ -92,21 +92,36 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 
 #define BOOLEAN_AND		0x01
 
+/// The next word or quoted phrase of input, or of the last text if input is
+/// null. Changes the text. Null at the end.
 PCHR gettok(PCHR input);
+/// Adds what is in TERM_t of the form to the query, with FIELD_t, WEIGHT_t
+/// and PHRASE_t, and gives the three texts to show. Returns how many words
+/// or phrases it added.
 INT get_term(INT t, STRING &PrintTerm, STRING &PrintField, STRING &PrintWeight);
+/// The field of the form whose name is fmt with the number n in it, such as
+/// TERM_1, or null.
 PCHR get_field(const CHR *fmt, INT n);
 
+/// Searches the database and prints the results as a web page or as JSON.
 INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	INT Start, INT MaxHits, INT TYPE, INT ScoreScale,
 	const STRING& RequestId, GDT_BOOLEAN IncludeUrl,
 	GDT_BOOLEAN IncludeHeadline, GDT_BOOLEAN IncludeRecordKey,
 	GDT_BOOLEAN JsonOutput);
+/// Prints the HTTP header for a web page or for JSON.
 void  PutHTTPHeader(GDT_BOOLEAN JsonOutput);
+/// Prints the head of the page.
 void  PutHTMLHead(void);
+/// Prints the start of the page.
 void  PutHTMLBodyStart(void);
+/// Prints the end of the page.
 void  PutHTMLBodyEnd(void);
+/// Prints a string as JSON, with its quotes.
 void  PrintJsonEscaped(const STRING& Value);
+/// Prints an error as JSON.
 void  PrintJsonError(const CHR* Message);
+/// Whether the form asks for JSON, with OUTPUT or FORMAT.
 GDT_BOOLEAN WantsJsonOutput(void);
 
 #define MAXHIT_DEFAULT 50
@@ -120,6 +135,7 @@ PCHR cgiDir;
 // BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): the "next" and
 // "prev" links of the JSON output had no query in them, and pointed at
 // /v1/api. This is the request again, with another START.
+/// The URL of another page of the same results.
 static STRING PageLink(const INT Start, const INT MaxHits)
 {
   const CHR *script = getenv("SCRIPT_NAME");
@@ -143,6 +159,7 @@ static STRING PageLink(const INT Start, const INT MaxHits)
   return Link;
 }
 
+/// Searches with the fields of a form.
 INT main(int argc, char **argv)
 {
   CHR *db, *term, *field, *weight, *p, *path;
@@ -848,8 +865,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     pdb->Present(RsRecord, ESName, HtmlRecordSyntax, &Headline);
 
     // Get the name of the file
-    RsRecord.GetFullFileName(&Fullname);
+    RsRecord.GetPathName(&Fullname);
     RsRecord.GetFileName(&File);
+    OriginalFile(&Fullname, &File);
+    Fullname.Cat(File);
     name=Fullname.NewCString();
 
     // Find the url

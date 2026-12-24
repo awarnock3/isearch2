@@ -85,6 +85,7 @@ void FC::FlipBytes() {
 	GpSwab(&FieldEnd);
 }
 
+/// Writes the start and the end, with a space between them, and a line end.
 ostream& operator<<(ostream& Os, const FC& Fc) {
 	Os << Fc.FieldStart << ' ' << Fc.FieldEnd << endl;
 	return Os;

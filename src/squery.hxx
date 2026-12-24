@@ -95,13 +95,20 @@ public:
   // operator= to match: both copy Opstack/c_kwaqs_term but leave the
   // target's Thesaurus null rather than aliasing the source's.
   SQUERY(const SQUERY& OtherSquery);
+  /// Copies the query, but not its synonyms.
   SQUERY& operator=(const SQUERY& OtherSquery);
+  /// Sets the query as a stack of words and operators.
   void SetOpstack(const OPSTACK& NewOpstack);
+  /// The query as a stack of words and operators.
   void GetOpstack(POPSTACK OpstackBuffer) const;
   void SetRpnTerm(const STRING& NewTerm);
   void SetTerm(const STRING& NewTerm);	// old style
+  /// The words of the query with a space between them, without the
+  /// operators.
   void GetTerm(PSTRING StringBuffer) const;	// old style
+  /// Sets the text of the query as it was typed.
   void SetKWAQSTerm(STRING & kwaqs_string);
+  /// The text of the query as it was typed.
   void GetKWAQSTerm(STRING *kstr) const;
   void OpenThesaurus(const STRING& Path, const STRING& Name);
   void CloseThesaurus();

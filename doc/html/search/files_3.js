@@ -17,7 +17,9 @@ var searchData=
   ['doc_5fconf_2ehxx_14',['doc_conf.hxx',['../doc__conf_8hxx.html',1,'']]],
   ['doctype_2ecxx_15',['doctype.cxx',['../doctype_8cxx.html',1,'']]],
   ['doctype_2ehxx_16',['doctype.hxx',['../doctype_8hxx.html',1,'']]],
-  ['dtconf_2ecxx_17',['dtconf.cxx',['../dtconf_8cxx.html',1,'']]],
-  ['dtreg_2ecxx_18',['dtreg.cxx',['../dtreg_8cxx.html',1,'']]],
-  ['dtreg_2ehxx_19',['dtreg.hxx',['../dtreg_8hxx.html',1,'']]]
+  ['docx_2ecxx_17',['docx.cxx',['../docx_8cxx.html',1,'']]],
+  ['docx_2ehxx_18',['docx.hxx',['../docx_8hxx.html',1,'']]],
+  ['dtconf_2ecxx_19',['dtconf.cxx',['../dtconf_8cxx.html',1,'']]],
+  ['dtreg_2ecxx_20',['dtreg.cxx',['../dtreg_8cxx.html',1,'']]],
+  ['dtreg_2ehxx_21',['dtreg.hxx',['../dtreg_8hxx.html',1,'']]]
 ];

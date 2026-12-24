@@ -57,6 +57,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // entries (via operator>>) become the caller's responsibility to delete.
 class OPSTACK {
 public:
+	/// An empty stack.
 	OPSTACK();
 	// BUGFIX #2: added -- previously absent, so copy-constructing an
 	// OPSTACK (e.g. `OPSTACK b = a;`) used the compiler-generated shallow
@@ -65,17 +66,31 @@ public:
 	// copy would double-free the shared chain of nodes the same way
 	// DFT/RSET/IRSET's missing copy constructors did. Deep-copies
 	// entries the same way operator= does, below.
+	/// A copy with copies of all objects, in the same order.
 	OPSTACK(const OPSTACK& OtherOpstack);
+	/// Deletes what is in the stack and copies all objects of
+	/// OtherOpstack.
 	OPSTACK& operator=(const OPSTACK& OtherOpstack);
+	/// Puts a copy of Op on the stack.
 	OPSTACK& operator<<(OPOBJ& Op);
+	/// Puts Op itself on the stack, which owns it from then on.
 	OPSTACK& operator<<(OPOBJ* Op);
+	/// Takes the top object off the stack and gives it to the caller,
+	/// who has to delete it. It is 0 if the stack is empty.
 	POPOBJ operator>>(POPOBJ& OpPtr);
+ 	/// The same for a set of results. It does not check that the object
+ 	/// is one.
  	PIRSET operator>>(PIRSET& OpPtr);
+	/// Turns the order of the stack around.
 	void Reverse();
+	/// Deletes all objects that are still in the stack.
 	~OPSTACK();
 private:
+	/// Puts a copy of Op on the stack.
 	void Push(OPOBJ& Op);
+	/// Puts Op itself on the stack, which owns it from then on.
 	void Push(OPOBJ *Op);
+	/// Takes the top object off the stack. Returns 0 if it is empty.
 	POPOBJ Pop();
 	POPOBJ Head;
 };

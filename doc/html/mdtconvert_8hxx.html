@@ -127,6 +127,7 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a9983da48726c3cb07514f74c86234255" id="r_a9983da48726c3cb07514f74c86234255"><td class="memItemLeft"><a class="el" href="#aa9f62b964f587ce08524f7394111c7ec">MdtKind</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9983da48726c3cb07514f74c86234255">MdtDetectKind</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileStem)</td></tr>
+<tr class="memdesc:a9983da48726c3cb07514f74c86234255"><td class="mdescLeft">&#160;</td><td class="mdescRight">What document table does the database with this file stem have?  <br /></td></tr>
 <tr class="memitem:a267eb1648773150e22b2c8ca18d3e216" id="r_a267eb1648773150e22b2c8ca18d3e216"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a267eb1648773150e22b2c8ca18d3e216">MdtConvert</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileStem, <a class="el" href="#aa9f62b964f587ce08524f7394111c7ec">MdtKind</a> Target, <a class="el" href="classSTRING.html">STRING</a> *Message)</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
@@ -173,6 +174,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Convert to Target. The new table is built beside the old one and checked record by record; only then are the old files renamed to <span class="tt">"&lt;name&gt;.pre</span>-convert" and the new ones moved into place. Nothing is deleted. Returns true on success (or if already of that kind); on failure the database is left unchanged and *Message says why. On success *Message is a one-line summary. </p>
 
 </div>
 </div>
@@ -190,6 +192,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>What document table does the database with this file stem have? </p>
 
 </div>
 </div>

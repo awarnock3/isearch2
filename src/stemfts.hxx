@@ -24,9 +24,9 @@ Description:	The FTS5 tokenizer that adds stems, for Iindex -stem
 // What stems begin with in the index, and queries for them.
 static const char StemMark = '=';
 
-// Every connection to a database with stems needs this before it uses the table,
-// also only to search. Returns an SQLite error code. The Rust port in rust/ calls
-// it too.
+/// Every connection to a database with stems needs this before it uses the table,
+/// also only to search. Returns an SQLite error code. The Rust port in rust/ calls
+/// it too.
 extern "C" int AddStemTokenizer(fts5_api* Api);
 
 #endif

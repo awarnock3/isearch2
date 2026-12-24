@@ -21,6 +21,7 @@ var classIDB =
     [ "EndRsetPresent", "classIDB.html#ab830f61f62bd2e5a39f8f0fad4d7b902", null ],
     [ "ffclose", "classIDB.html#aabe0f61fd332444e550f167dfda50134", null ],
     [ "ffopen", "classIDB.html#ae3f62ede7f5b88afb372b3c3995bc178", null ],
+    [ "FindEscapes", "classIDB.html#a0e1043daae5d9af89ddc37995ca15856", null ],
     [ "FlushFiles", "classIDB.html#aff3fe6ddded968dd2eadc1c7cdd8a2b9", null ],
     [ "GetAllDocTypes", "classIDB.html#aba5484463519a2329ff1d2c4c3ad664b", null ],
     [ "GetDbFileStem", "classIDB.html#ad8fd6498808200675f95a67a8b37c4b7", null ],

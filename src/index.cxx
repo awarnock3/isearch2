@@ -111,6 +111,8 @@ static PCHR MemoryData;
 static INT MemoryDataLength;
 
 
+/// Puts a space in place of everything that is not a letter or a digit, in
+/// a buffer of the length that the index compares.
 void 
 BufferClean(CHR *Buffer)
 {
@@ -186,6 +188,8 @@ struct SORTWORD {
 // Sorts Words, which agree in their first Depth characters and come in
 // ascending order of position, by the rest of the StringCompLength
 // characters that count.
+/// Sorts words whose first Depth bytes are the same by the bytes that
+/// follow, eight at a time.
 static void
 SortWords(SORTWORD* Words, const INT Count, const UCHR* Text,
 	  const INT Depth)
@@ -690,6 +694,10 @@ INDEX::AddRecordList(PFILE RecordListFp)
   std::vector<TEXTBREAK> Breaks;
   TEXTBREAK LastEnd;
   FOFF NextInFile = -1;
+  GPTYPE LastStart = 0;		// of a record in its file
+  // Where the text in MemoryData goes on at another global position than the
+  // one after the text before it.
+  std::vector<TEXTPLACE> Places;
 
   Break = GDT_FALSE;
   do {
@@ -701,6 +709,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
     Breaks.clear();
+    Places.clear();
     NextInFile = -1;
     OldGlobalStart = Parent->GetMainMdt()->GetNextGlobal();
 
@@ -738,7 +747,11 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	      record.GetRecordStart() + 1;
 	  }
 	  
-	  if (!DataFileName.Equals(OldDataFileName)) {
+	  // BUGFIX #19 (docs/BUG_CATALOG.md#srcindexcxx): if a file came twice in
+	  // a row, nothing in the files after it could be found. Go on as if it
+	  // were another file.
+	  if (!DataFileName.Equals(OldDataFileName) ||
+	      record.GetRecordStart() <= LastStart) {
 	    // New document file, so update global pointers
 	    if (MemoryDataLength > 0 && NextInFile >= 0) {
 	      Breaks.push_back(LastEnd);
@@ -806,7 +819,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
-	  KeepText(MemoryData + MemoryDataLength, (INT)DataFileSize);
+	  KeepText(record, MemoryData + MemoryDataLength, (INT)DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -881,6 +894,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif				/* DEBUG */
 	  Parent->GetMainMdt()->AddEntry(mdtrec);
 	  OldDataFileName = DataFileName;
+	  LastStart = record.GetRecordStart();
 	  CurrentRecord++;
 	  
 	  //#ifdef VERBOSE
@@ -920,6 +934,15 @@ INDEX::AddRecordList(PFILE RecordListFp)
 				     IndexMemorySize - MemoryIndexLength);
 	  }
 
+	  {
+	    TEXTPLACE Place;
+	    Place.Start = MemoryDataLength;
+	    Place.Shift = mdtrec.GetGlobalFileStart() +
+	      mdtrec.GetLocalRecordStart() - MemoryDataLength;
+	    if (Places.empty() || Places.back().Shift != Place.Shift)
+	      Places.push_back(Place);
+	  }
+
 	  WordCount += GpListSize;
 	  GpListSize = AddText(record, mdtrec.GetGlobalFileStart() +
 			       mdtrec.GetLocalRecordStart(),
@@ -957,6 +980,20 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	Breaks.push_back(LastEnd);
       SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData, Breaks);
     //  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
+      // Records can have text between them that is not indexed, such as the
+      // commas in a list in JSON.
+      if (Places.size() == 1) {
+	OldGlobalStart = Places[0].Shift;
+      } else if (Places.size() > 1) {
+	for (INT i = 0; i < MemoryIndexLength; i++) {
+	  std::vector<TEXTPLACE>::const_iterator Place =
+	    std::upper_bound(Places.begin(), Places.end(), MemoryIndex[i],
+			     [](const GPTYPE Gp, const TEXTPLACE& Next) {
+			       return Gp < Next.Start; });
+	  MemoryIndex[i] += (Place - 1)->Shift;
+	}
+	OldGlobalStart = 0;
+      }
       FlushIndexFiles(MemoryData, MemoryDataLength, MemoryIndex,
 		 MemoryIndexLength, OldGlobalStart);
 
@@ -1221,7 +1258,9 @@ struct STOPHASH {
   std::vector<INT4> Next;	// the next one with the same hash, or -1
   INT4 MaxLength;
 
-  // "| 0x20" makes upper and lower case letters hash alike.
+  /// The place of a word in the table. "
+  ///
+  /// 0x20" makes capital and small letters hash alike.
   static INT Hash(const CHR* Word, const INT Len) {
     const UINT4 a = (UCHR)Word[0] | 0x20;
     const UINT4 b = (UCHR)Word[Len/2] | 0x20;
@@ -1229,7 +1268,7 @@ struct STOPHASH {
     return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
   }
 
-  // Languages is as INDEX::SetLanguage() wants it.
+  /// Languages is as INDEX::SetLanguage() wants it.
   explicit STOPHASH(const std::string& Languages) : MaxLength(0) {
     std::istringstream Codes(Languages);
     std::string Code, Word;
@@ -1257,6 +1296,7 @@ struct STOPHASH {
 };
 
 
+/// The table with the common words of English, which is made once.
 static const STOPHASH& EnglishStopWords() {
   static const STOPHASH Stop("en");
   return Stop;
@@ -2181,6 +2221,8 @@ INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 // is nothing else in it. BUGFIX #17 (docs/BUG_CATALOG.md#srcindexcxx): the
 // comma in "patent, trademark" was looked for as a space with another one, or
 // other punctuation, after it, so that "patent," was found nowhere.
+/// Takes off what is not a letter or a digit at both ends of a word, except
+/// for a * at the end. If there is nothing else, the word stays as it is.
 static void
 TrimPunctuation(STRING *Term) {
   const CHARTABLE& Chars = CharTable();

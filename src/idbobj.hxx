@@ -62,6 +62,15 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "record.hxx"
 #include "hash.hxx"
 
+/// A piece of a document that stands for other text, such as "\u00e9" in JSON
+/// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
+/// Text is never longer than the piece.
+struct TEXTESCAPE {
+  INT         Start, Length;
+  std::string Text;
+};
+
+
 // Abstract interface for a database object: the contract INDEX, IRSET,
 // NUMERICFLDMGR, MERGEUNIT, and FILEMAP all program against instead of
 // depending on the concrete IDB directly. Most methods default to
@@ -79,39 +88,61 @@ class IDBOBJ {
   friend class FILEMAP;
 
 public:
+  /// Nothing to set up.
   IDBOBJ() { };
+  /// Nothing to free.
   virtual ~IDBOBJ() { };
+  /// How many bytes of memory indexing may use for text.
   virtual UINT4       GetIndexingMemory() const { return 0; };
+  /// Adds a field to the field table of the database.
   virtual void        DfdtAddEntry(const DFD& NewDfd) = 0;
+  /// Copies field number Index, from 1, to DfdRecord.
   virtual void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const { };
+  /// The number of fields in the database.
   virtual INT         DfdtGetTotalEntries() const { return 0; };
+  /// The name of the file that holds the places of a field.
   virtual void        DfdtGetFileName(const STRING& FieldName, 
 				      STRING *StringBuffer) const { };
+  /// Copies the text of a field of one result to StringBuffer; FieldType
+  /// says how to read it. Returns whether the field is there.
   virtual GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 				   const STRING& FieldName, 
 				   const STRING& FieldType, 
 				   STRING* StringBuffer) const 
     { return GDT_FALSE; };
+  /// The same for a text field. If the field occurs more than once, the
+  /// texts are joined.
   virtual GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 				   const STRING& FieldName,
 				   STRING *StringBuffer) const
     { return GDT_FALSE; };
+  /// The same, with each occurrence of the field as an entry of a list.
   virtual GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 				   const STRING& FieldName, 
 				   STRLIST* StrlistBuffer) const 
     { return GDT_FALSE; };
+  /// The same for a numeric field.
   virtual GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 				   const STRING& FieldName, 
 				   DOUBLE* Buffer) const 
     { return GDT_FALSE; };
+  /// The options for document types, given with Iindex -o.
   virtual void        GetDocTypeOptions(STRLIST *StringListBuffer) const { };
   //	virtual PDOCTYPE GetDocTypePtr(const STRING& DocType) const { };
   
+  /// Makes the name of a database file: the name of the database with
+  /// Suffix.
   virtual void        ComposeDbFn(STRING *StringBuffer, 
 				  const CHR *Suffix) const { };
+  /// Adds a record to the queue for indexing. Document types call it from
+  /// DOCTYPE::ParseRecords().
   virtual void        DocTypeAddRecord(const RECORD& NewRecord) { };
+  /// Opens a file, or reuses it if it is still open. See FC, the file
+  /// cache.
   virtual FILE       *ffopen(const STRING& FileName, const CHR *Type) 
     { return 0; };
+  /// Closes a file that ffopen() opened. It may stay open for the next
+  /// time.
   virtual INT         ffclose(FILE *FilePointer) { return 0; };
   // BUGFIX #2: these "must-override" stubs used to fclose(stdout) and
   // fclose(stderr) and then return normally, silently breaking every
@@ -123,18 +154,25 @@ public:
   // closed). Fixed to abort(), matching this tree's existing
   // must-not-happen convention (see panic() in src/common.cxx). See
   // docs/BUG_CATALOG.md#srcidbobjhxx.
+  /// Writes global positions (GPTYPE) to a file. Every class that indexes
+  /// has to replace this; calling this one ends the program.
   virtual SIZE_T      GpFwrite(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements,
 			       FILE* Stream) const {
     fprintf(stderr, "Bad call to IDBOBJ::GpFwrite()\n");
     abort();
   };
+  /// Reads global positions from a file, as GpFwrite() has written them.
+  /// Calling this one ends the program.
   virtual SIZE_T      GpFread(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements,
 			      FILE* Stream) const {
     fprintf(stderr, "Bad call to IDBOBJ::GpFread()\n");
     abort();
   };
   //	void GetDbFileStem(PSTRING StringBuffer) const { };
+  /// The path and name of the database, without a suffix.
   virtual void        GetDbFileStem(STRING *StringBuffer) const { };
+  /// Whether the word at WordStart, of at most WordMaximum bytes, is too
+  /// common to be searched for. Returns its length, or 0 if it is not.
   virtual INT         IsStopWord(CHR* WordStart, INT WordMaximum) const = 0;
 
   //STRLIST FieldTypes;
@@ -142,15 +180,30 @@ public:
   HASH FileNames;
   
 protected:
+  /// Called with the progress of indexing. StatusMessage is one of the
+  /// IndexingStatus constants. Does nothing here.
   virtual void        IndexingStatus(const INT StatusMessage,
 				     const STRING *FileName, 
 				     const INT WordCount) const { };
 private:
+  /// The document table of the database.
   virtual MDT        *GetMainMdt() { return 0; };
+  /// The field table of the database.
   virtual DFDT       *GetMainDfdt() { return 0; };
+  /// Prepares text for indexing as the document type of the record wants
+  /// it. See DOCTYPE::ReplaceWithSpace().
   virtual void        ReplaceWithSpace(RECORD *Record, PCHR data, 
 				       INT length){};
+  /// Finds the pieces of a record that stand for other text. See
+  /// DOCTYPE::FindEscapes().
+  virtual void        FindEscapes(const RECORD& Record, const CHR* Text,
+				  const INT Length,
+				  std::vector<TEXTESCAPE>* Escapes) { };
+  /// Finds the fields of a record with its document type. See
+  /// DOCTYPE::ParseFields().
   virtual void        ParseFields(RECORD *Record) { };
+  /// Finds the words of a text with the document type Doctype. See
+  /// DOCTYPE::ParseWords().
   virtual GPTYPE      ParseWords(const STRING& Doctype, CHR* DataBuffer, 
 				 INT DataLength, INT DataOffset, 
 				 GPTYPE* GpBuffer, INT GpLength) = 0;

@@ -171,6 +171,16 @@ void MdtFlat::FlipIndexBytes() {
   }
 }
 
+void MdtFlat::WriteEntry(MDTREC MdtRecord) {
+  STRING Path;
+  MdtRecord.GetPathName(&Path);
+  MdtRecord.SetPathName(StoredPath(FileStem, Path));
+  if (MdtWrongEndian) {
+    MdtRecord.FlipBytes();
+  }
+  fwrite((char*)&MdtRecord, 1, sizeof(MDTREC), MdtFp);
+}
+
 void MdtFlat::AddEntry(const MDTREC& MdtRecord) {
   if (ReadOnly == GDT_TRUE) {
     return;
@@ -189,14 +199,7 @@ void MdtFlat::AddEntry(const MDTREC& MdtRecord) {
   GpIndex[TotalEntries].Index = TotalEntries + 1;
   // Add to on-disk MDT
   Fseek64(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
-  if (MdtWrongEndian) {
-    MDTREC TempMdtrec;
-    TempMdtrec = MdtRecord;
-    TempMdtrec.FlipBytes();
-    fwrite((char*)&TempMdtrec, 1, sizeof(MDTREC), MdtFp);
-  } else {
-    fwrite((char*)&MdtRecord, 1, sizeof(MDTREC), MdtFp);
-  }
+  WriteEntry(MdtRecord);
   TotalEntries++;
   Changed = GDT_TRUE;
   KeyIndexSorted = GDT_FALSE;
@@ -212,6 +215,7 @@ void MdtFlat::AddEntry(const MDTREC& MdtRecord) {
 // but GpStart/GpEnd are byte offsets that can realistically span the
 // affected range in a large database. Fixed with explicit comparisons.
 // See docs/BUG_CATALOG.md.
+/// For qsort(): compares the numbers of two documents in the key index.
 static int MdtCompareKeysByIndex(const void* KeyRecPtr1, const void* KeyRecPtr2) {
   GPTYPE a = ((KEYREC*)KeyRecPtr1)->Index;
   GPTYPE b = ((KEYREC*)KeyRecPtr2)->Index;
@@ -220,6 +224,8 @@ static int MdtCompareKeysByIndex(const void* KeyRecPtr1, const void* KeyRecPtr2)
   return 0;
 }
 
+/// For qsort(): compares the numbers of two documents in the index of
+/// positions.
 static int MdtCompareGpByIndex(const void* GpRecPtr1, const void* GpRecPtr2) {
   GPTYPE a = ((GPREC*)GpRecPtr1)->Index;
   GPTYPE b = ((GPREC*)GpRecPtr2)->Index;
@@ -248,11 +254,8 @@ SIZE_T MdtFlat::RemoveDeleted() {
     GetEntry(x, &Mdtrec);
     if (Mdtrec.GetDeleted() == GDT_FALSE) {
       if (x != n) {
-	if (MdtWrongEndian) {
-	  Mdtrec.FlipBytes();
-	}
 	Fseek64(MdtFp, (n - 1) * sizeof(MDTREC), SEEK_SET);
-	fwrite((char*)&Mdtrec, 1, sizeof(MDTREC), MdtFp);
+	WriteEntry(Mdtrec);
 	KeyIndex[n-1] = KeyIndex[x-1];
 	KeyIndex[n-1].Index = n;
 	GpIndex[n-1] = GpIndex[x-1];
@@ -290,6 +293,9 @@ void MdtFlat::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
     if (MdtWrongEndian) {
       MdtrecPtr->FlipBytes();
     }
+    STRING Path;
+    MdtrecPtr->GetPathName(&Path);
+    MdtrecPtr->SetPathName(FullPath(FileStem, Path));
   }
 }
 
@@ -300,14 +306,7 @@ void MdtFlat::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
   if ( (Index > 0) && (Index <= TotalEntries) ) {
     // Save on-disk record
     Fseek64(MdtFp, (Index - 1) * sizeof(MDTREC), SEEK_SET);
-    if (MdtWrongEndian) {
-      MDTREC TempMdtrec;
-      TempMdtrec = MdtRecord;
-      TempMdtrec.FlipBytes();
-      fwrite((char*)&TempMdtrec, 1, sizeof(MDTREC), MdtFp);
-    } else {
-      fwrite((char*)&MdtRecord, 1, sizeof(MDTREC), MdtFp);
-    }
+    WriteEntry(MdtRecord);
     SIZE_T x;
     STRING Key;
     // Update Key Index
@@ -334,6 +333,7 @@ void MdtFlat::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
   }
 }
 
+/// For qsort() and bsearch(): compares two keys.
 static int MdtCompareKeys(const void* KeyRecPtr1, const void* KeyRecPtr2) {
   return strcmp((CHR*)(((KEYREC*)KeyRecPtr1)->Key),
 		(CHR*)(((KEYREC*)KeyRecPtr2)->Key));
@@ -402,6 +402,7 @@ SIZE_T MDT::GetMdtRecord(const STRING& Key, MDTREC* MdtrecPtr) {
 }
 
 // BUGFIX #2 (continued): same unsigned-subtraction shape as above.
+/// For qsort(): compares where two documents begin.
 static int MdtCompareGpStarts(const void* GpRecPtr1, const void* GpRecPtr2) {
   GPTYPE a = ((GPREC*)GpRecPtr1)->GpStart;
   GPTYPE b = ((GPREC*)GpRecPtr2)->GpStart;
@@ -410,6 +411,7 @@ static int MdtCompareGpStarts(const void* GpRecPtr1, const void* GpRecPtr2) {
   return 0;
 }
 
+/// For bsearch(): compares a position with a document. 0 if it is in it.
 static int MdtCompareGps(const void* GpPtr, const void* GpRecPtr) {
   if ( ( *((GPTYPE*)GpPtr) >= ((GPREC*)GpRecPtr)->GpStart ) &&
       ( *((GPTYPE*)GpPtr) <= ((GPREC*)GpRecPtr)->GpEnd ) ) {

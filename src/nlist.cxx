@@ -67,7 +67,7 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
  * left behind by a prior Find().
  *
  * NUMERICLIST is non-copyable (BUGFIX #1,
- * docs/BUG_CATALOG.md#srcnlisthxx) since it owns `table` and no call
+ * docs/BUG_CATALOG.md, src/nlist.hxx) since it owns `table` and no call
  * site ever copied one. `src/intlist.hxx`'s INTERVALLIST derives from
  * this class and repeats the same shape one level up.
  */

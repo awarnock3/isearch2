@@ -61,11 +61,17 @@ public:
 	// hides it from ordinary lookup. Each derived class needs its own
 	// using declaration -- it doesn't propagate from TERMOBJ's.
 	using TERMOBJ::operator=;
+	/// An empty term.
 	STERM();
+	/// A copy that the caller has to delete.
 	OPOBJ* Duplicate() const;
+	/// Copies the text and the attributes.
 	OPOBJ& operator=(const OPOBJ& OtherOp);
+	/// Sets the word or phrase.
 	void SetTerm(const STRING& NewTerm);
+	/// Copies the word or phrase.
 	void GetTerm(PSTRING StringBuffer) const;
+	/// Nothing to free.
 	~STERM();
 private:
 	STRING Term;

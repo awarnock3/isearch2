@@ -66,6 +66,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // number and attributes.
 class DFDT {
 public:
+  /// An empty table.
   DFDT();
   // BUGFIX #1: DFDT owned a heap-allocated Table array but declared no
   // copy constructor, so the compiler-generated one did a shallow
@@ -73,26 +74,45 @@ public:
   // Deep-copies Table (sized to the source's MaxEntries), TotalEntries,
   // MaxEntries, and Changed, mirroring operator='s own logic. See
   // docs/BUG_CATALOG.md.
+  /// A copy with entries of its own.
   DFDT(const DFDT& OtherDfdt);
+  /// Replaces the table by a copy of another one.
   DFDT& operator=(const DFDT& OtherDfdt);
+  /// Sets up an empty table. A table that is already there is not freed.
   void  Initialize();
   void  LoadTable(const STRING& FileName);
+  /// Writes the table to a file. An empty table has no file. Ends the
+  /// program if the file cannot be opened.
   void  SaveTable(const STRING& FileName);
+  /// Adds a field, with a file number of its own. If there is one of that
+  /// name, only its attributes change.
   void  AddEntry(const DFD& DfdRecord);
+  /// The same without looking whether there is one of that name.
   void  FastAddEntry(const DFD& DfdRecord);
+  /// Copies field number Index, from 1. If there is none, nothing is
+  /// copied.
   void  GetEntry(const INT Index, PDFD DfdRecord) const;
-  // Leaves *DfdRecord untouched if FieldName isn't found -- same
-  // convention as GetEntry() above (see BUGFIX #3 in source: this used
-  // to try to signal "not found" by nulling the DfdRecord parameter
-  // itself, which is a by-value pointer and has no effect the caller
-  // can observe).
+  /// Leaves *DfdRecord untouched if FieldName isn't found -- same
+  /// convention as GetEntry() above (see BUGFIX #3 in source: this used
+  /// to try to signal "not found" by nulling the DfdRecord parameter
+  /// itself, which is a by-value pointer and has no effect the caller
+  /// can observe).
   void  GetDfdRecord(const STRING& FieldName, PDFD DfdRecord) const;
+  /// The lowest file number that no field has, from 1 to 999. 0 if all are
+  /// taken.
   INT   GetNewFileNumber() const;
+  /// Makes room for 500 more fields.
   void  Expand();
+  /// Gives back the room that is not used.
   void  CleanUp();
+  /// Makes room for exactly this many fields. If there are more, the last
+  /// ones are lost.
   void  Resize(const INT Entries);
+  /// The number of fields.
   INT   GetTotalEntries() const;
+  /// Whether the table has changed since it was read.
   INT   GetChanged() const;
+  /// Frees the entries.
   ~DFDT();
 
 private:

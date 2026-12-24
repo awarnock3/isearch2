@@ -118,21 +118,37 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classIRESULT.h
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1035be46a43eb6289a96f3f19953deca" id="r_a1035be46a43eb6289a96f3f19953deca"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1035be46a43eb6289a96f3f19953deca">IRESULT</a> ()</td></tr>
+<tr class="memdesc:a1035be46a43eb6289a96f3f19953deca"><td class="mdescLeft">&#160;</td><td class="mdescRight">An entry for no document yet.  <br /></td></tr>
 <tr class="memitem:a6fe18576e172a4727c000be2d56bf456" id="r_a6fe18576e172a4727c000be2d56bf456"><td class="memItemLeft"><a class="el" href="classIRESULT.html">IRESULT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a6fe18576e172a4727c000be2d56bf456">operator=</a> (const <a class="el" href="classIRESULT.html">IRESULT</a> &amp;OtherIresult)</td></tr>
+<tr class="memdesc:a6fe18576e172a4727c000be2d56bf456"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies every field, including Mdt; safe under self-assignment.  <br /></td></tr>
 <tr class="memitem:a4d6899c1a578a07055975ce929202058" id="r_a4d6899c1a578a07055975ce929202058"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4d6899c1a578a07055975ce929202058">SetMdtIndex</a> (const INT NewMdtIndex)</td></tr>
+<tr class="memdesc:a4d6899c1a578a07055975ce929202058"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the document, by its number in the table of documents.  <br /></td></tr>
 <tr class="memitem:a5d71c6fc90bf4090ccfd42cedd3984e5" id="r_a5d71c6fc90bf4090ccfd42cedd3984e5"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a5d71c6fc90bf4090ccfd42cedd3984e5">GetMdtIndex</a> () const</td></tr>
+<tr class="memdesc:a5d71c6fc90bf4090ccfd42cedd3984e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the document in the table of documents, from 1.  <br /></td></tr>
 <tr class="memitem:a3727d47769d6266ad5e6ee3b54aa4888" id="r_a3727d47769d6266ad5e6ee3b54aa4888"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3727d47769d6266ad5e6ee3b54aa4888">SetHitCount</a> (const INT NewHitCount)</td></tr>
+<tr class="memdesc:a3727d47769d6266ad5e6ee3b54aa4888"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets how often the word was found in the document.  <br /></td></tr>
 <tr class="memitem:a4ff5fa91c6e28268d0847d0d36c10255" id="r_a4ff5fa91c6e28268d0847d0d36c10255"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4ff5fa91c6e28268d0847d0d36c10255">IncHitCount</a> ()</td></tr>
+<tr class="memdesc:a4ff5fa91c6e28268d0847d0d36c10255"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds one to how often the word was found.  <br /></td></tr>
 <tr class="memitem:a177b73b6edea38b721da41256ea4e01c" id="r_a177b73b6edea38b721da41256ea4e01c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a177b73b6edea38b721da41256ea4e01c">IncHitCount</a> (const INT AddCount)</td></tr>
+<tr class="memdesc:a177b73b6edea38b721da41256ea4e01c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds AddCount to how often the word was found.  <br /></td></tr>
 <tr class="memitem:a7f4208003c6b1fc2bfdc9148697246fc" id="r_a7f4208003c6b1fc2bfdc9148697246fc"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a7f4208003c6b1fc2bfdc9148697246fc">GetHitCount</a> () const</td></tr>
+<tr class="memdesc:a7f4208003c6b1fc2bfdc9148697246fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">How often the word was found in the document.  <br /></td></tr>
 <tr class="memitem:ac262cb3c628df4c04633bad754eb23ad" id="r_ac262cb3c628df4c04633bad754eb23ad"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac262cb3c628df4c04633bad754eb23ad">SetScore</a> (const DOUBLE NewScore)</td></tr>
+<tr class="memdesc:ac262cb3c628df4c04633bad754eb23ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the score.  <br /></td></tr>
 <tr class="memitem:aa25499328d713d8ff81ce1e8e674d558" id="r_aa25499328d713d8ff81ce1e8e674d558"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa25499328d713d8ff81ce1e8e674d558">IncScore</a> (const DOUBLE AddScore)</td></tr>
+<tr class="memdesc:aa25499328d713d8ff81ce1e8e674d558"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds to the score.  <br /></td></tr>
 <tr class="memitem:a48b096090812ce97ddaed2d8d2a27fb5" id="r_a48b096090812ce97ddaed2d8d2a27fb5"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a48b096090812ce97ddaed2d8d2a27fb5">GetScore</a> () const</td></tr>
+<tr class="memdesc:a48b096090812ce97ddaed2d8d2a27fb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The score.  <br /></td></tr>
 <tr class="memitem:ab058cb193d4201e43686541eb74d4f2a" id="r_ab058cb193d4201e43686541eb74d4f2a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab058cb193d4201e43686541eb74d4f2a">SetMdt</a> (<a class="el" href="classMDT.html">MDT</a> &amp;NewMdt)</td></tr>
+<tr class="memdesc:ab058cb193d4201e43686541eb74d4f2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves a reference to NewMdt (not a copy or an owned pointer).  <br /></td></tr>
 <tr class="memitem:ae89c6af14667e47a10ac2f0f2551d5b2" id="r_ae89c6af14667e47a10ac2f0f2551d5b2"><td class="memItemLeft"><a class="el" href="classMDT.html">MDT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ae89c6af14667e47a10ac2f0f2551d5b2">GetMdt</a> () const</td></tr>
+<tr class="memdesc:ae89c6af14667e47a10ac2f0f2551d5b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of documents that the number belongs to.  <br /></td></tr>
 <tr class="memitem:a78ec530e4c34c61d394e23bc487f8500" id="r_a78ec530e4c34c61d394e23bc487f8500"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a78ec530e4c34c61d394e23bc487f8500">SetDbNum</a> (const INT NewDbNum)</td></tr>
+<tr class="memdesc:a78ec530e4c34c61d394e23bc487f8500"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets which database of a virtual one the document is from.  <br /></td></tr>
 <tr class="memitem:ae4104d73918f1fb79bc44c9bbd2039fc" id="r_ae4104d73918f1fb79bc44c9bbd2039fc"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae4104d73918f1fb79bc44c9bbd2039fc">GetDbNum</a> () const</td></tr>
+<tr class="memdesc:ae4104d73918f1fb79bc44c9bbd2039fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which database of a virtual one the document is from.  <br /></td></tr>
 <tr class="memitem:ab591f282b34ab160bd12dbaaa6e9be9b" id="r_ab591f282b34ab160bd12dbaaa6e9be9b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab591f282b34ab160bd12dbaaa6e9be9b">~IRESULT</a> ()</td></tr>
+<tr class="memdesc:ab591f282b34ab160bd12dbaaa6e9be9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does nothing. The table of documents is not freed.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a1035be46a43eb6289a96f3f19953deca" name="a1035be46a43eb6289a96f3f19953deca"></a>
@@ -158,6 +174,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>An entry for no document yet. </p>
+
 </div>
 </div>
 <a id="ab591f282b34ab160bd12dbaaa6e9be9b" name="ab591f282b34ab160bd12dbaaa6e9be9b"></a>
@@ -182,6 +200,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Does nothing. The table of documents is not freed. </p>
 
 </div>
 </div>
@@ -209,6 +229,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Which database of a virtual one the document is from. </p>
+
 </div>
 </div>
 <a id="a7f4208003c6b1fc2bfdc9148697246fc" name="a7f4208003c6b1fc2bfdc9148697246fc"></a>
@@ -233,6 +255,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>How often the word was found in the document. </p>
 
 </div>
 </div>
@@ -259,6 +283,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The table of documents that the number belongs to. </p>
+
 </div>
 </div>
 <a id="a5d71c6fc90bf4090ccfd42cedd3984e5" name="a5d71c6fc90bf4090ccfd42cedd3984e5"></a>
@@ -283,6 +309,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>The number of the document in the table of documents, from 1. </p>
 
 </div>
 </div>
@@ -309,6 +337,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The score. </p>
+
 </div>
 </div>
 <a id="a4ff5fa91c6e28268d0847d0d36c10255" name="a4ff5fa91c6e28268d0847d0d36c10255"></a>
@@ -333,6 +363,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Adds one to how often the word was found. </p>
 
 </div>
 </div>
@@ -359,6 +391,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Adds AddCount to how often the word was found. </p>
+
 </div>
 </div>
 <a id="aa25499328d713d8ff81ce1e8e674d558" name="aa25499328d713d8ff81ce1e8e674d558"></a>
@@ -383,6 +417,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Adds to the score. </p>
 
 </div>
 </div>
@@ -409,6 +445,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Copies every field, including Mdt; safe under self-assignment. </p>
+
 </div>
 </div>
 <a id="a78ec530e4c34c61d394e23bc487f8500" name="a78ec530e4c34c61d394e23bc487f8500"></a>
@@ -433,6 +471,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Sets which database of a virtual one the document is from. </p>
 
 </div>
 </div>
@@ -459,6 +499,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Sets how often the word was found in the document. </p>
+
 </div>
 </div>
 <a id="ab058cb193d4201e43686541eb74d4f2a" name="ab058cb193d4201e43686541eb74d4f2a"></a>
@@ -483,6 +525,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Saves a reference to NewMdt (not a copy or an owned pointer). </p>
 
 </div>
 </div>
@@ -509,6 +553,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Sets the document, by its number in the table of documents. </p>
+
 </div>
 </div>
 <a id="ac262cb3c628df4c04633bad754eb23ad" name="ac262cb3c628df4c04633bad754eb23ad"></a>
@@ -533,6 +579,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Sets the score. </p>
 
 </div>
 </div>

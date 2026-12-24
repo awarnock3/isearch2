@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['searchstate_0',['SearchState',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854',1,'nlist.hxx']]],
-  ['searchtype_1',['SearchType',['../api__request_8hxx.html#a15cc00b2ac3048d3b89959ced9ba0520',1,'api_request.hxx']]]
+  ['numblock_0',['NumBlock',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11f',1,'nlist.hxx']]]
 ];

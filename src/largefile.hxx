@@ -28,7 +28,9 @@ static_assert(sizeof(long) == 8, "Cygwin build must be 64-bit");
 inline int  Fseek64(FILE* fp, FOFF off, int whence) { return fseek(fp, (long)off, whence); }
 inline FOFF Ftell64(FILE* fp)                       { return (FOFF)ftell(fp); }
 #else
+/// fseek() for files of more than 2 GiB.
 inline int  Fseek64(FILE* fp, FOFF off, int whence) { return fseeko(fp, (off_t)off, whence); }
+/// ftell() for files of more than 2 GiB.
 inline FOFF Ftell64(FILE* fp)                       { return (FOFF)ftello(fp); }
 #endif
 
@@ -42,6 +44,7 @@ inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
 }
 #else
 #include <unistd.h>
+/// Reads up to Len bytes at Off and returns how many it got.
 inline int ReadAt(FILE* fp, char* Buffer, int Len, FOFF Off) {
   int Got = 0;
   while (Got < Len) {

@@ -6,9 +6,15 @@
 
 #include "api_config.hxx"
 
+/// Answers /health: that the API works, and its version.
 void HandleHealth();
+/// Answers /capabilities: the kinds of search, the operators, the formats
+/// and the defaults.
 void HandleCapabilities(const ApiConfig& cfg);
+/// Answers /databases: the databases in ISEARCH_DB_PATH that the settings
+/// allow, with the operators of each.
 void HandleDatabases(const ApiConfig& cfg);
+/// Answers /fetch: shows one record.
 void HandleFetch(const ApiConfig& cfg, const CHR* method, const CHR* body);
 
 #endif

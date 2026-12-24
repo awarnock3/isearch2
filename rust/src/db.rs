@@ -125,6 +125,38 @@ fn path_from_bytes(name: Vec<u8>) -> PathBuf {
     PathBuf::from(String::from_utf8_lossy(&name).into_owned())
 }
 
+/// What a path in the document table begins with if the text of the document
+/// was unpacked to the folder `<stem>.unpacked` (books in EPUB, Word files).
+const UNPACKED: &[u8] = b"*.unpacked/";
+
+/// The real path of such text, as FullPath() in common.cxx. Others stay as
+/// they are.
+fn full_path(stem: &[u8], stored: &[u8]) -> Vec<u8> {
+    match stored.strip_prefix(UNPACKED) {
+        Some(rest) => [stem, &UNPACKED[1..], rest].concat(),
+        None => stored.to_vec(),
+    }
+}
+
+/// The path and name of the document itself, as OriginalFile() in common.cxx.
+fn original_file(stored: Vec<u8>, name: Vec<u8>) -> (Vec<u8>, Vec<u8>) {
+    let (Some(mut rest), Some(file)) = (stored.strip_prefix(UNPACKED), name.strip_suffix(b".txt")) else {
+        return (stored, name);
+    };
+    let mut path = Vec::new();
+    while let Some(&c) = rest.first() {
+        let letter = match rest.get(..3) {
+            Some(b"%2E") => Some(b'.'),
+            Some(b"%25") => Some(b'%'),
+            Some(b"%3A") => Some(b':'),
+            _ => None,
+        };
+        path.push(letter.unwrap_or(c));
+        rest = &rest[if letter.is_some() { 3 } else { 1 }..];
+    }
+    (path, file.to_vec())
+}
+
 /// Maps a file that is mostly binary searched. Without MADV_RANDOM each page
 /// fault reads a whole readahead window (8 MB on some disks), which made
 /// cold-cache searches read hundreds of times more than they use.
@@ -222,7 +254,7 @@ impl Database {
             let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get_ref(1)?.as_bytes()?.to_vec())))?;
             for r in rows {
                 let (id, p) = r?;
-                dir_paths.insert(id, p);
+                dir_paths.insert(id, full_path(stem.as_os_str().as_encoded_bytes(), &p));
             }
         }
 
@@ -414,10 +446,11 @@ impl Database {
         self.sqlite
             .query_row(q, [mdt_index as i64], |r| {
                 let bytes = |i| -> rusqlite::Result<Vec<u8>> { Ok(r.get_ref(i)?.as_bytes()?.to_vec()) };
+                let (path, filename) = original_file(bytes(1)?, bytes(2)?);
                 Ok(DocInfo {
                     key: bytes(0)?,
-                    path: bytes(1)?,
-                    filename: bytes(2)?,
+                    path,
+                    filename,
                     lrs: r.get::<_, i64>(3)? as u64,
                     lre: r.get::<_, i64>(4)? as u64,
                 })
@@ -446,6 +479,18 @@ impl Database {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unpacked() {
+        assert_eq!(full_path(b"/db/B", b"*.unpacked//a/"), b"/db/B.unpacked//a/");
+        assert_eq!(full_path(b"/db/B", b"/a/"), b"/a/");
+        let of = |p: &str, n: &str| {
+            let (p, n) = original_file(p.into(), n.into());
+            String::from_utf8([p, n].concat()).unwrap()
+        };
+        assert_eq!(of("*.unpacked/%2E%2E/100%25/C%3A/", "m.epub.txt"), "../100%/C:/m.epub");
+        assert_eq!(of("/a%25/", "m.txt"), "/a%25/m.txt");
+    }
 
     #[test]
     fn registry() {

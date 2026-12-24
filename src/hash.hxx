@@ -72,6 +72,7 @@ class HASH{
 public:
 //@ManMemo: Create a hash object of table size {\em Size} entries.
 
+  /// A table with room for Size numbers.
   HASH(INT Size);
 /*@Doc This constructor simply creates a hash object with a hash table
 of user-defined size.  It is important to pick a good number for hash
@@ -80,33 +81,34 @@ prime numbers are frequently effective, but powers of two are very poor
 choices.
 */
 
-//@ManMemo: Create a hash object with default hash table size
+  /// A table with room for 997 numbers.
   HASH();
 /*@Doc: This constructor creates a hash object with a table size of 997
 entries.
 */
 		
-//@ManMemo: Insert an item into the hash table
+/// Insert an item into the hash table
   INT Insert(Item_type item) const;
 /*@Doc: The item is a Item_type object with the {\bf Key} and {\bf
 Block} variables set.
 */
 
-//@ManMemo: Find an item based on {\bf Key} in the hash table
+  /// Finds an item by its number. The caller deletes it.
   Item_type *Find(Key_type r) const;
 /*@Doc: This method returns either the item matching {\bf Key} or
 NULL on failure.*/
 
-//@ManMemo: Check on an item based on {\bf Key} in the hash table
+  /// Whether there is an item with this number.
   INT Check(Key_type r) const;
 /*@Doc: This method returns 1 if there is an item matching {\bf Key} or
 0 if not.
 */
 
+  /// The value that AddEntry() has kept for a name, or an empty string.
   void GetValue(const STRING& a, STRING *b) const;
   void AddEntry(const STRING& a) const;
 
-//@ManMemo: Basic Hash object destructor.
+  /// Frees the table and what was put into it.
   ~HASH();
 
 /*@Doc: This basic destructor destroys the hash object, and also {\bf
@@ -117,7 +119,9 @@ private:
   mutable std::unordered_map<std::string,std::string> Names;
   Item_type *H; // 997 is a nice prime number
   INT TableSize;
+  /// Where in the table a number belongs.
   INT HashFunction(Key_type item) const;
+  /// Sets up the table.
   void Setup(INT size);
 	
 

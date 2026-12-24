@@ -119,14 +119,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFTSINDEX.
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac480ab19c31d26e6b657af03efefa55f" id="r_ac480ab19c31d26e6b657af03efefa55f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac480ab19c31d26e6b657af03efefa55f">FTSINDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const GDT_BOOLEAN KeepDiacritics, const <a class="el" href="classSTRING.html">STRING</a> &amp;StemLanguages)</td></tr>
 <tr class="memitem:a2ea20e655e2701e562577e26015bcb03" id="r_a2ea20e655e2701e562577e26015bcb03"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2ea20e655e2701e562577e26015bcb03">~FTSINDEX</a> () override</td></tr>
+<tr class="memdesc:a2ea20e655e2701e562577e26015bcb03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the file.  <br /></td></tr>
 <tr class="memitem:ac659a242c48077e7634ebe4d389fbcff" id="r_ac659a242c48077e7634ebe4d389fbcff"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac659a242c48077e7634ebe4d389fbcff">TermSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation) override</td></tr>
 <tr class="memitem:ad0f47269dd6d66bff1d52203c2a323c3" id="r_ad0f47269dd6d66bff1d52203c2a323c3"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad0f47269dd6d66bff1d52203c2a323c3">PrepareQuery</a> (<a class="el" href="classOPSTACK.html">OPSTACK</a> *Stack, <a class="el" href="classSTRING.html">STRING</a> *Error) const override</td></tr>
 <tr class="memitem:a6271e447463f71f0e5d543a6b79c8414" id="r_a6271e447463f71f0e5d543a6b79c8414"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6271e447463f71f0e5d543a6b79c8414">ScoreTerm</a> (<a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a> Set, const INT TermWeight) const override</td></tr>
+<tr class="memdesc:a6271e447463f71f0e5d543a6b79c8414"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplies the BM25 scores by the weight of the term.  <br /></td></tr>
 <tr class="memitem:ae722ff1b0bf849f9f3a0a6f7655db94d" id="r_ae722ff1b0bf849f9f3a0a6f7655db94d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae722ff1b0bf849f9f3a0a6f7655db94d">MarkForms</a> (<a class="el" href="classSTRING.html">STRING</a> *Term, const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;Attributes) const override</td></tr>
-<tr class="memitem:a3cc6dda24b04ac9e735f83a4d59f742f" id="r_a3cc6dda24b04ac9e735f83a4d59f742f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3cc6dda24b04ac9e735f83a4d59f742f">KeepText</a> (const CHR *Text, const INT Length) override</td></tr>
+<tr class="memitem:a353bfcd0d0cc58abea20c851f8fa9c4f" id="r_a353bfcd0d0cc58abea20c851f8fa9c4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a353bfcd0d0cc58abea20c851f8fa9c4f">KeepText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length) override</td></tr>
 <tr class="memitem:a657c2fe4ad9b174bdfdc3116428181eb" id="r_a657c2fe4ad9b174bdfdc3116428181eb"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const CHR *Text, const INT Length, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Words, const INT WordCount, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset) override</td></tr>
 <tr class="memitem:afd354937e0d4aae55203147c6aef4d48" id="r_afd354937e0d4aae55203147c6aef4d48"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afd354937e0d4aae55203147c6aef4d48">KeepsPositions</a> () const override</td></tr>
+<tr class="memdesc:afd354937e0d4aae55203147c6aef4d48"><td class="mdescLeft">&#160;</td><td class="mdescRight">True: the records are found by their global positions.  <br /></td></tr>
 <tr class="memitem:ac1c9164f6d0153e899aefa080fc9c2b7" id="r_ac1c9164f6d0153e899aefa080fc9c2b7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac1c9164f6d0153e899aefa080fc9c2b7">RemoveRecords</a> (const std::vector&lt; <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> &gt; &amp;Starts) override</td></tr>
+<tr class="memdesc:ac1c9164f6d0153e899aefa080fc9c2b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the records that begin at these positions.  <br /></td></tr>
 <tr class="memitem:a72051a56de049a6a20c46e00bc33c346" id="r_a72051a56de049a6a20c46e00bc33c346"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a72051a56de049a6a20c46e00bc33c346">DumpIndex</a> (INT DebugSkip) override</td></tr>
 <tr class="inherit_header pub_methods_classINDEX"><td colspan="2">Public Member Functions inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
 <tr class="memitem:a3b658af180de83ce50b0e7267bdbd252 pub_methods_classINDEX" id="r_a3b658af180de83ce50b0e7267bdbd252"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3b658af180de83ce50b0e7267bdbd252">INDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName)</td></tr>
@@ -136,29 +140,42 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3c551b856193273b4561b3218dd8e468 pub_methods_classINDEX" id="r_a3c551b856193273b4561b3218dd8e468"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3c551b856193273b4561b3218dd8e468">ValidateInField</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> HitGp, FILE *fp, <a class="el" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a> Entries, INT Disk, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Cache, INT CacheSize, <a class="el" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a> &amp;CacheBase)</td></tr>
 <tr class="memitem:a847f7ad88d9af8ed1150d4306231f56a pub_methods_classINDEX" id="r_a847f7ad88d9af8ed1150d4306231f56a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a847f7ad88d9af8ed1150d4306231f56a">ReadGpPair</a> (FILE *Fp, const <a class="el" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a> X, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpS, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpE) const</td></tr>
 <tr class="memitem:a207e8f5fa94b61de5aa2fd867eaa9f2c pub_methods_classINDEX" id="r_a207e8f5fa94b61de5aa2fd867eaa9f2c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a207e8f5fa94b61de5aa2fd867eaa9f2c">DiskValidateInField</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> HitGp, FILE *Fp, <a class="el" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a> Total)</td></tr>
+<tr class="memdesc:a207e8f5fa94b61de5aa2fd867eaa9f2c pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as <a class="el" href="classINDEX.html#a3c551b856193273b4561b3218dd8e468">ValidateInField()</a>, without a cache.  <br /></td></tr>
 <tr class="memitem:a1a1e9cdee3b7fe2b1fc5a928f444561e pub_methods_classINDEX" id="r_a1a1e9cdee3b7fe2b1fc5a928f444561e"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a1a1e9cdee3b7fe2b1fc5a928f444561e">RsetOr</a> (const <a class="el" href="classOPOBJ.html">OPOBJ</a> &amp;Set1, const <a class="el" href="classOPOBJ.html">OPOBJ</a> &amp;Set2) const</td></tr>
+<tr class="memdesc:a1a1e9cdee3b7fe2b1fc5a928f444561e pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does nothing, and returns no result.  <br /></td></tr>
 <tr class="memitem:a4c9ac0e2205f0691141cee25b29b9aee pub_methods_classINDEX" id="r_a4c9ac0e2205f0691141cee25b29b9aee"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a4c9ac0e2205f0691141cee25b29b9aee">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a465df9b526577c67a191bad63f6f2a6b pub_methods_classINDEX" id="r_a465df9b526577c67a191bad63f6f2a6b"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a465df9b526577c67a191bad63f6f2a6b">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
+<tr class="memdesc:a465df9b526577c67a191bad63f6f2a6b pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with "and" in place of every operator except for near.  <br /></td></tr>
 <tr class="memitem:a5f21f6f5d078e1f789265a0c07d5d3c0 pub_methods_classINDEX" id="r_a5f21f6f5d078e1f789265a0c07d5d3c0"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a5f21f6f5d078e1f789265a0c07d5d3c0">SoundexSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+<tr class="memdesc:a5f21f6f5d078e1f789265a0c07d5d3c0 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds words that sound like SearchTerm. See <a class="el" href="soundex_8hxx.html">soundex.hxx</a>.  <br /></td></tr>
 <tr class="memitem:aba16725c6789300240f391a225fd3798 pub_methods_classINDEX" id="r_aba16725c6789300240f391a225fd3798"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#aba16725c6789300240f391a225fd3798">DoDateSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation, INT4 Structure)</td></tr>
+<tr class="memdesc:aba16725c6789300240f391a225fd3798 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches a date field, with Strict as false.  <br /></td></tr>
 <tr class="memitem:ac140e2eb19b59f8f7c9cbb69856ab150 pub_methods_classINDEX" id="r_ac140e2eb19b59f8f7c9cbb69856ab150"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ac140e2eb19b59f8f7c9cbb69856ab150">DoDateSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation, INT4 Structure, GDT_BOOLEAN Strict)</td></tr>
 <tr class="memitem:afedc4e55db59604b6b97e9fbfa437331 pub_methods_classINDEX" id="r_afedc4e55db59604b6b97e9fbfa437331"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#afedc4e55db59604b6b97e9fbfa437331">DateRangeSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation, GDT_BOOLEAN Strict)</td></tr>
 <tr class="memitem:ad3e670e55bb96278dc4f07693f02b5d6 pub_methods_classINDEX" id="r_ad3e670e55bb96278dc4f07693f02b5d6"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ad3e670e55bb96278dc4f07693f02b5d6">SingleDateSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation, GDT_BOOLEAN Strict)</td></tr>
+<tr class="memdesc:ad3e670e55bb96278dc4f07693f02b5d6 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for one date.  <br /></td></tr>
 <tr class="memitem:aef2324413c32cffe0e90cecd47cee29b pub_methods_classINDEX" id="r_aef2324413c32cffe0e90cecd47cee29b"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#aef2324413c32cffe0e90cecd47cee29b">SingleDateSearchBefore</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;QueryDate, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
 <tr class="memdesc:aef2324413c32cffe0e90cecd47cee29b pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds records whose indexed date (of any precision) is before <code class="param">QueryDate</code>, by trying all three precisions (YYYY/YYYYMM/YYYYMMDD) and ORing the hits together.  <br /></td></tr>
 <tr class="memitem:ac847f25f043ba29c0f4bb25597b5f1aa pub_methods_classINDEX" id="r_ac847f25f043ba29c0f4bb25597b5f1aa"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ac847f25f043ba29c0f4bb25597b5f1aa">YSearchBefore</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;DateY, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
 <tr class="memitem:a02daefb0728e22e09e93631c5123fc35 pub_methods_classINDEX" id="r_a02daefb0728e22e09e93631c5123fc35"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a02daefb0728e22e09e93631c5123fc35">YMSearchBefore</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;DateYM, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
+<tr class="memdesc:a02daefb0728e22e09e93631c5123fc35 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a year and month.  <br /></td></tr>
 <tr class="memitem:a3a51cd52911c8b5dc46bfd7ce7f41f4d pub_methods_classINDEX" id="r_a3a51cd52911c8b5dc46bfd7ce7f41f4d"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3a51cd52911c8b5dc46bfd7ce7f41f4d">YMDSearchBefore</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;QueryDate, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
+<tr class="memdesc:a3a51cd52911c8b5dc46bfd7ce7f41f4d pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a year, month and day.  <br /></td></tr>
 <tr class="memitem:a246b8efcc858120ee06323a3b8302d98 pub_methods_classINDEX" id="r_a246b8efcc858120ee06323a3b8302d98"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a246b8efcc858120ee06323a3b8302d98">SingleDateSearchAfter</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;QueryDate, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
 <tr class="memdesc:a246b8efcc858120ee06323a3b8302d98 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds records whose indexed date (of any precision) is after <code class="param">QueryDate</code>, by trying all three precisions (YYYY/YYYYMM/YYYYMMDD) and ORing the hits together.  <br /></td></tr>
 <tr class="memitem:a182ed8c30fbc212a6e87bfcd677533e3 pub_methods_classINDEX" id="r_a182ed8c30fbc212a6e87bfcd677533e3"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a182ed8c30fbc212a6e87bfcd677533e3">YMDSearchAfter</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;DateYMD, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
 <tr class="memitem:a013085b53587f23b1e9b75381158cacf pub_methods_classINDEX" id="r_a013085b53587f23b1e9b75381158cacf"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a013085b53587f23b1e9b75381158cacf">YMSearchAfter</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;DateYM, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
+<tr class="memdesc:a013085b53587f23b1e9b75381158cacf pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a year and month.  <br /></td></tr>
 <tr class="memitem:a573acbe631d111571abbe3cd91fabfd6 pub_methods_classINDEX" id="r_a573acbe631d111571abbe3cd91fabfd6"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a573acbe631d111571abbe3cd91fabfd6">YSearchAfter</a> (const <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> &amp;DateY, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
+<tr class="memdesc:a573acbe631d111571abbe3cd91fabfd6 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for only a year.  <br /></td></tr>
 <tr class="memitem:a9d171f7cab58a379a820563ad261fb7b pub_methods_classINDEX" id="r_a9d171f7cab58a379a820563ad261fb7b"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a9d171f7cab58a379a820563ad261fb7b">DateRangeSearchContains</a> (const <a class="el" href="classDATERANGE.html">DATERANGE</a> &amp;QueryDate, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock, GDT_BOOLEAN EndpointFlag)</td></tr>
 <tr class="memitem:a01ec0d48b6ea7ddf359eebc5a1f2cd5e pub_methods_classINDEX" id="r_a01ec0d48b6ea7ddf359eebc5a1f2cd5e"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a01ec0d48b6ea7ddf359eebc5a1f2cd5e">DateSearch</a> (const DOUBLE fKey, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation, <a class="el" href="intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669">IntBlock</a> FindBlock)</td></tr>
 <tr class="memitem:ab339789ea3436f85ee6796c4b373245f pub_methods_classINDEX" id="r_ab339789ea3436f85ee6796c4b373245f"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ab339789ea3436f85ee6796c4b373245f">TermSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+<tr class="memdesc:ab339789ea3436f85ee6796c4b373245f pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a word in a field, or everywhere if FieldName is empty.  <br /></td></tr>
 <tr class="memitem:aff05d8d9b2585a3d658ccf21cc63d1c6 pub_methods_classINDEX" id="r_aff05d8d9b2585a3d658ccf21cc63d1c6"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6">MultiTermSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation)</td></tr>
+<tr class="memdesc:aff05d8d9b2585a3d658ccf21cc63d1c6 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for an index that is still in more than one part.  <br /></td></tr>
 <tr class="memitem:a30c9416601191872ebca00d06ce9bad1 pub_methods_classINDEX" id="r_a30c9416601191872ebca00d06ce9bad1"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a30c9416601191872ebca00d06ce9bad1">TermSearch</a> (DOUBLE QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+<tr class="memdesc:a30c9416601191872ebca00d06ce9bad1 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a number in a field.  <br /></td></tr>
 <tr class="memitem:a8122f16c88f352b3daabeb176b2ffab3 pub_methods_classINDEX" id="r_a8122f16c88f352b3daabeb176b2ffab3"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a8122f16c88f352b3daabeb176b2ffab3">TermSearch</a> (DOUBLE QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation)</td></tr>
 <tr class="memitem:a9a111ce8f34728197e175f2150019973 pub_methods_classINDEX" id="r_a9a111ce8f34728197e175f2150019973"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a9a111ce8f34728197e175f2150019973">Match</a> (const CHR *QueryTerm, const INT TermLength, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, const INT4 Offset=0)</td></tr>
 <tr class="memitem:a055d35897c342d04816ed0e2708706c8 pub_methods_classINDEX" id="r_a055d35897c342d04816ed0e2708706c8"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a055d35897c342d04816ed0e2708706c8">NumericSearch</a> (const DOUBLE fKey, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation)</td></tr>
@@ -167,13 +184,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7b404db77ff82f467a2f4d41fc4bc0c9 pub_methods_classINDEX" id="r_a7b404db77ff82f467a2f4d41fc4bc0c9"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a7b404db77ff82f467a2f4d41fc4bc0c9">BoundingRectangle</a> (DOUBLE NorthBC, DOUBLE SouthBC, DOUBLE WestBC, DOUBLE EastBC)</td></tr>
 <tr class="memdesc:a7b404db77ff82f467a2f4d41fc4bc0c9 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds records whose geographic bounding box overlaps the query rectangle [WestBC,EastBC] x [SouthBC,NorthBC].  <br /></td></tr>
 <tr class="memitem:a492d739693bd5d948a9170c4c493094d pub_methods_classINDEX" id="r_a492d739693bd5d948a9170c4c493094d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a492d739693bd5d948a9170c4c493094d">SetMergeStatus</a> (GDT_BOOLEAN a)</td></tr>
+<tr class="memdesc:a492d739693bd5d948a9170c4c493094d pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="classINDEX.html#abdb40d7c39f4fa0434df98b29d1018a3">AddRecordList()</a> merges the parts of the index at the end.  <br /></td></tr>
 <tr class="memitem:a70a13fe08f0cf0c6ddc87f12423e784b pub_methods_classINDEX" id="r_a70a13fe08f0cf0c6ddc87f12423e784b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a70a13fe08f0cf0c6ddc87f12423e784b">WriteCentroid</a> (FILE *fp)</td></tr>
 <tr class="memitem:afa38edfb54d60db6b32f7bb265dabaff pub_methods_classINDEX" id="r_afa38edfb54d60db6b32f7bb265dabaff"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#afa38edfb54d60db6b32f7bb265dabaff">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1 pub_methods_classINDEX" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04 pub_methods_classINDEX" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:a3e735b0c6281c31926131feda7543b16 pub_methods_classINDEX" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
+<tr class="memdesc:a3e735b0c6281c31926131feda7543b16 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
 <tr class="memitem:a1f7d89c5fc9b3ef6ceb3065465106049 pub_methods_classINDEX" id="r_a1f7d89c5fc9b3ef6ceb3065465106049"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a1f7d89c5fc9b3ef6ceb3065465106049">GetDocTypePtr</a> ()</td></tr>
+<tr class="memdesc:a1f7d89c5fc9b3ef6ceb3065465106049 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
 <tr class="memitem:aced6fafa8d8ef9ecbe520a2dce101dc4 pub_methods_classINDEX" id="r_aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#aced6fafa8d8ef9ecbe520a2dce101dc4">~INDEX</a> ()</td></tr>
+<tr class="memdesc:aced6fafa8d8ef9ecbe520a2dce101dc4 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the last file that was read.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -212,6 +233,7 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>KeepDiacritics says whether accented letters are letters of their own. StemLanguages has the languages in which words are found in their other forms, such as "de,fr", or nothing. Both have to be what the index was made with. </p>
 
 </div>
 </div>
@@ -237,6 +259,8 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Closes the file. </p>
 
 </div>
 </div>
@@ -292,6 +316,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Adds a record to the index, with spaces in place of what the document type does not want to be indexed. Returns 0, as nothing has to stay in the list in memory. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#abdc91023aa470652b9a1d132b2cb6359">INDEX</a>.</p>
 
@@ -319,6 +344,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Prints each word with the number of records and how often it occurs. DebugSkip is how many words to leave out at the start. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#ad91de6d6e9536e86c7ad548b572d9116">INDEX</a>.</p>
 
@@ -347,12 +373,14 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>True: the records are found by their global positions. </p>
+
 <p>Reimplemented from <a class="el" href="classINDEX.html#a9a3326c16859b1c7535cf6ba7cc3e2f8">INDEX</a>.</p>
 
 </div>
 </div>
-<a id="a3cc6dda24b04ac9e735f83a4d59f742f" name="a3cc6dda24b04ac9e735f83a4d59f742f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3cc6dda24b04ac9e735f83a4d59f742f">&#9670;&#160;</a></span>KeepText()</h2>
+<a id="a353bfcd0d0cc58abea20c851f8fa9c4f" name="a353bfcd0d0cc58abea20c851f8fa9c4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a353bfcd0d0cc58abea20c851f8fa9c4f">&#9670;&#160;</a></span>KeepText()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -363,6 +391,11 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void FTSINDEX::KeepText </td>
           <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRECORD.html">RECORD</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Record</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
         </tr>
         <tr>
@@ -377,8 +410,9 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Keeps the text of the record, for <a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText()</a>. FTS5 gets it as it is in the file. </p>
 
-<p>Reimplemented from <a class="el" href="classINDEX.html#a4d0c2eb10bca95cb1bb031674eece803">INDEX</a>.</p>
+<p>Reimplemented from <a class="el" href="classINDEX.html#a5ca31c956f482e71fc2c7e34f7740e19">INDEX</a>.</p>
 
 </div>
 </div>
@@ -408,6 +442,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Marks a word whose other forms will do too, if the index was made for that. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#ad7712fecfb7db6d972d0402df48426ba">INDEX</a>.</p>
 
@@ -439,6 +474,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Turns each "near" of the query into one term that FTS5 can search for. False, with a message, if a side of it is not a word or a phrase. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#a42b7c0fd670e06edae30394c8e3c8200">INDEX</a>.</p>
 
@@ -466,6 +502,8 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Removes the records that begin at these positions. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#ab9d97c735c6c6378be2941190a326c6a">INDEX</a>.</p>
 
@@ -497,6 +535,8 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Multiplies the BM25 scores by the weight of the term. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#af26a76093ccdc7244c77409ccbb904a5">INDEX</a>.</p>
 
@@ -533,6 +573,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Finds a word or a phrase, and gives each document its BM25 score. An unknown field is reported. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#a598be349d6c2a470f0eb7f99734e66ae">INDEX</a>.</p>
 

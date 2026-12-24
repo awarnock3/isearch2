@@ -1,5 +1,6 @@
 var hierarchy =
 [
+    [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", null ],
     [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", null ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
@@ -14,6 +15,7 @@ var hierarchy =
     [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
+    [ "BITREADER", "classBITREADER.html", null ],
     [ "CGIAPP", "classCGIAPP.html", null ],
     [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
@@ -28,6 +30,16 @@ var hierarchy =
         [ "IAFADOC", "classIAFADOC.html", null ]
       ] ],
       [ "EMACSINFO", "classEMACSINFO.html", null ],
+      [ "FIELDDOC", "classFIELDDOC.html", [
+        [ "CSV", "classCSV.html", null ],
+        [ "JSON", "classJSON.html", [
+          [ "JSONL", "classJSONL.html", null ]
+        ] ],
+        [ "ZIPDOC", "classZIPDOC.html", [
+          [ "DOCX", "classDOCX.html", null ],
+          [ "EPUB", "classEPUB.html", null ]
+        ] ]
+      ] ],
       [ "FILENAME", "classFILENAME.html", null ],
       [ "FIRSTLINE", "classFIRSTLINE.html", null ],
       [ "FTP", "classFTP.html", null ],
@@ -60,6 +72,7 @@ var hierarchy =
     [ "EntryType", "structEntryType.html", null ],
     [ "FC", "classFC.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
+    [ "FILEREADER", "classFILEREADER.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
     [ "GB", "classGB.html", null ],
@@ -68,6 +81,7 @@ var hierarchy =
     ] ],
     [ "GPREC", "classGPREC.html", null ],
     [ "HASH", "classHASH.html", null ],
+    [ "HUFFMAN", "classHUFFMAN.html", null ],
     [ "IDBOBJ", "classIDBOBJ.html", [
       [ "IDB", "classIDB.html", [
         [ "IDBC", "classIDBC.html", null ],
@@ -81,6 +95,7 @@ var hierarchy =
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],
     [ "JsonReader", "classJsonReader.html", null ],
+    [ "JSONTEXT", "classJSONTEXT.html", null ],
     [ "KEYREC", "classKEYREC.html", null ],
     [ "MARC", "classMARC.html", null ],
     [ "marc_direntry_over", "structmarc__direntry__over.html", null ],
@@ -118,6 +133,8 @@ var hierarchy =
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
+    [ "ZIPDOC::PART", "structZIPDOC_1_1PART.html", null ],
+    [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],
     [ "RECORD", "classRECORD.html", null ],
@@ -139,15 +156,21 @@ var hierarchy =
     [ "tagPATO_OUTPUT", "structtagPATO__OUTPUT.html", null ],
     [ "tagPATO_PATENT", "structtagPATO__PATENT.html", null ],
     [ "TEXTBREAK", "structTEXTBREAK.html", null ],
+    [ "TEXTESCAPE", "structTEXTESCAPE.html", null ],
+    [ "TEXTPLACE", "structTEXTPLACE.html", null ],
+    [ "TEXTWRITER", "classTEXTWRITER.html", null ],
     [ "TH_ENTRY", "classTH__ENTRY.html", null ],
     [ "TH_ENTRY_LIST", "classTH__ENTRY__LIST.html", null ],
     [ "TH_PARENT", "classTH__PARENT.html", null ],
     [ "TH_PARENT_LIST", "classTH__PARENT__LIST.html", null ],
     [ "THESAURUS", "classTHESAURUS.html", null ],
     [ "TOKENGEN", "classTOKENGEN.html", null ],
+    [ "FIELDDOC::VALUE", "structFIELDDOC_1_1VALUE.html", null ],
     [ "VIDB", "classVIDB.html", null ],
     [ "VLIST", "classVLIST.html", [
       [ "FCT", "classFCT.html", null ],
       [ "STRLIST", "classSTRLIST.html", null ]
-    ] ]
+    ] ],
+    [ "XMLTEXT", "classXMLTEXT.html", null ],
+    [ "ZIPFILE", "classZIPFILE.html", null ]
 ];

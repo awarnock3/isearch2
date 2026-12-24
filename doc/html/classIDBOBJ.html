@@ -118,17 +118,27 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classIDBOBJ.ht
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7a6b1c30ae2686021fb69c0bdb2ed4d6" id="r_a7a6b1c30ae2686021fb69c0bdb2ed4d6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7a6b1c30ae2686021fb69c0bdb2ed4d6">IDBOBJ</a> ()</td></tr>
+<tr class="memdesc:a7a6b1c30ae2686021fb69c0bdb2ed4d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to set up.  <br /></td></tr>
 <tr class="memitem:a174f34aa4c54887ff51c4e4f5c8b5274" id="r_a174f34aa4c54887ff51c4e4f5c8b5274"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a174f34aa4c54887ff51c4e4f5c8b5274">~IDBOBJ</a> ()</td></tr>
+<tr class="memdesc:a174f34aa4c54887ff51c4e4f5c8b5274"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to free.  <br /></td></tr>
 <tr class="memitem:a1bd5f701de00741299f90cf607c61931" id="r_a1bd5f701de00741299f90cf607c61931"><td class="memItemLeft">virtual UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a1bd5f701de00741299f90cf607c61931">GetIndexingMemory</a> () const</td></tr>
+<tr class="memdesc:a1bd5f701de00741299f90cf607c61931"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many bytes of memory indexing may use for text.  <br /></td></tr>
 <tr class="memitem:a13b2f2f6c6d948f3cb0e0d298ea8dcc6" id="r_a13b2f2f6c6d948f3cb0e0d298ea8dcc6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a13b2f2f6c6d948f3cb0e0d298ea8dcc6">DfdtAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;NewDfd)=0</td></tr>
+<tr class="memdesc:a13b2f2f6c6d948f3cb0e0d298ea8dcc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a field to the field table of the database.  <br /></td></tr>
 <tr class="memitem:a2fca97dcb5e503635c9203457ad1a8a0" id="r_a2fca97dcb5e503635c9203457ad1a8a0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a2fca97dcb5e503635c9203457ad1a8a0">DfdtGetEntry</a> (const INT Index, <a class="el" href="classDFD.html">DFD</a> *DfdRecord) const</td></tr>
+<tr class="memdesc:a2fca97dcb5e503635c9203457ad1a8a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies field number Index, from 1, to DfdRecord.  <br /></td></tr>
 <tr class="memitem:aab0a7c518d005c8c66abc8acb431007e" id="r_aab0a7c518d005c8c66abc8acb431007e"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#aab0a7c518d005c8c66abc8acb431007e">DfdtGetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:aab0a7c518d005c8c66abc8acb431007e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields in the database.  <br /></td></tr>
 <tr class="memitem:a9dde68126e8f9a31537fe5a692b2063f" id="r_a9dde68126e8f9a31537fe5a692b2063f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a9dde68126e8f9a31537fe5a692b2063f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
+<tr class="memdesc:a9dde68126e8f9a31537fe5a692b2063f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file that holds the places of a field.  <br /></td></tr>
 <tr class="memitem:ab640073667c4b3b7e00bf3b09c60605e" id="r_ab640073667c4b3b7e00bf3b09c60605e"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ab640073667c4b3b7e00bf3b09c60605e">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:aa4c7e7ad9287a9d6cf214441bd906721" id="r_aa4c7e7ad9287a9d6cf214441bd906721"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aa4c7e7ad9287a9d6cf214441bd906721">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a429b5ee6eecfd13a1e08bfbd0f3ba71f" id="r_a429b5ee6eecfd13a1e08bfbd0f3ba71f"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a429b5ee6eecfd13a1e08bfbd0f3ba71f">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const</td></tr>
+<tr class="memdesc:a429b5ee6eecfd13a1e08bfbd0f3ba71f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with each occurrence of the field as an entry of a list.  <br /></td></tr>
 <tr class="memitem:a4feed4a16a320c254cc5e0b8bf0df5b9" id="r_a4feed4a16a320c254cc5e0b8bf0df5b9"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a4feed4a16a320c254cc5e0b8bf0df5b9">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, DOUBLE *Buffer) const</td></tr>
+<tr class="memdesc:a4feed4a16a320c254cc5e0b8bf0df5b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a numeric field.  <br /></td></tr>
 <tr class="memitem:a8fa16248adc5e903d6d8504ac7575e3b" id="r_a8fa16248adc5e903d6d8504ac7575e3b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a8fa16248adc5e903d6d8504ac7575e3b">GetDocTypeOptions</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
+<tr class="memdesc:a8fa16248adc5e903d6d8504ac7575e3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The options for document types, given with Iindex -o.  <br /></td></tr>
 <tr class="memitem:a9904ab458f9be27afbce5748e10b6ac6" id="r_a9904ab458f9be27afbce5748e10b6ac6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a9904ab458f9be27afbce5748e10b6ac6">ComposeDbFn</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer, const CHR *Suffix) const</td></tr>
 <tr class="memitem:af3ea32b3b2ee0929118df92a529b0bf0" id="r_af3ea32b3b2ee0929118df92a529b0bf0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#af3ea32b3b2ee0929118df92a529b0bf0">DocTypeAddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;NewRecord)</td></tr>
 <tr class="memitem:ab51ea16cb119b2e17a416dc835b87dd5" id="r_ab51ea16cb119b2e17a416dc835b87dd5"><td class="memItemLeft">virtual FILE *&#160;</td><td class="memItemRight"><a class="el" href="#ab51ea16cb119b2e17a416dc835b87dd5">ffopen</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const CHR *Type)</td></tr>
@@ -136,6 +146,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:acbd1d33e94471384c2ab26b0122ac9a7" id="r_acbd1d33e94471384c2ab26b0122ac9a7"><td class="memItemLeft">virtual SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#acbd1d33e94471384c2ab26b0122ac9a7">GpFwrite</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const</td></tr>
 <tr class="memitem:a571da42924e56adb89f94c8679b316a0" id="r_a571da42924e56adb89f94c8679b316a0"><td class="memItemLeft">virtual SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a571da42924e56adb89f94c8679b316a0">GpFread</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const</td></tr>
 <tr class="memitem:ab401b4aed1b6c03afba75e774e09c65c" id="r_ab401b4aed1b6c03afba75e774e09c65c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ab401b4aed1b6c03afba75e774e09c65c">GetDbFileStem</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
+<tr class="memdesc:ab401b4aed1b6c03afba75e774e09c65c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The path and name of the database, without a suffix.  <br /></td></tr>
 <tr class="memitem:ae84dd3e369cfe172d1a4796e8c201a7d" id="r_ae84dd3e369cfe172d1a4796e8c201a7d"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#ae84dd3e369cfe172d1a4796e8c201a7d">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const =0</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -180,6 +191,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Nothing to set up. </p>
+
 </div>
 </div>
 <a id="a174f34aa4c54887ff51c4e4f5c8b5274" name="a174f34aa4c54887ff51c4e4f5c8b5274"></a>
@@ -204,6 +217,8 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Nothing to free. </p>
 
 </div>
 </div>
@@ -234,6 +249,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Makes the name of a database file: the name of the database with Suffix. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#aceb2f79899d13426679a63ab43f73610">IDB</a>.</p>
 
@@ -261,6 +277,8 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Adds a field to the field table of the database. </p>
 
 <p>Implemented in <a class="el" href="classIDB.html#a6c6f4389e4ff87d3a7948cd9a36dbdb3">IDB</a>.</p>
 
@@ -293,6 +311,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Copies field number Index, from 1, to DfdRecord. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#a02da661e2ac6c10a6e33d818215d35ea">IDB</a>.</p>
 
 </div>
@@ -324,6 +344,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The name of the file that holds the places of a field. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#a14de534bb02fb6b119ef6f0f68dfef5f">IDB</a>.</p>
 
 </div>
@@ -351,6 +373,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The number of fields in the database. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#a0181ad80e6206efb3446e8ccf55c0a3d">IDB</a>.</p>
 
 </div>
@@ -377,6 +401,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Adds a record to the queue for indexing. Document types call it from <a class="el" href="classDOCTYPE.html#a088c0353acc6b984b9ca4f3497cef52d">DOCTYPE::ParseRecords()</a>. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a32060140ccdd88e9fd19e69a6c1ca3cc">IDB</a>.</p>
 
@@ -404,6 +429,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Closes a file that <a class="el" href="#ab51ea16cb119b2e17a416dc835b87dd5">ffopen()</a> opened. It may stay open for the next time. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#aabe0f61fd332444e550f167dfda50134">IDB</a>.</p>
 
@@ -435,6 +461,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Opens a file, or reuses it if it is still open. See <a class="el" href="classFC.html">FC</a>, the file cache. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#ae3f62ede7f5b88afb372b3c3995bc178">IDB</a>.</p>
 
@@ -463,6 +490,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The path and name of the database, without a suffix. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#ad8fd6498808200675f95a67a8b37c4b7">IDB</a>.</p>
 
 </div>
@@ -489,6 +518,8 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>The options for document types, given with Iindex -o. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a97ce09a24603e73f226501502ed2dc82">IDB</a>.</p>
 
@@ -530,6 +561,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Copies the text of a field of one result to StringBuffer; FieldType says how to read it. Returns whether the field is there. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#ac3a361346c4f0fb97d7d3ea3a8015131">IDB</a>.</p>
 
@@ -567,6 +599,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same for a numeric field. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#adf05f574beccd6e454c30e4fd9fc01d5">IDB</a>.</p>
 
 </div>
@@ -602,6 +636,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The same for a text field. If the field occurs more than once, the texts are joined. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a0366e05dcb944598c903f49b2eb9de17">IDB</a>.</p>
 
@@ -639,6 +674,8 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same, with each occurrence of the field as an entry of a list. </p>
+
 <p>Reimplemented in <a class="el" href="classIDB.html#a7ace0a525415f845f79a26eafdfda279">IDB</a>.</p>
 
 </div>
@@ -665,6 +702,8 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>How many bytes of memory indexing may use for text. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a35d4fcb66d8470c86ca474833c427aa5">IDB</a>.</p>
 
@@ -706,6 +745,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Reads global positions from a file, as <a class="el" href="#acbd1d33e94471384c2ab26b0122ac9a7">GpFwrite()</a> has written them. Calling this one ends the program. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a5f765953bfb77c1d249d7947ae7d90b3">IDB</a>.</p>
 
@@ -747,6 +787,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Writes global positions (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) to a file. Every class that indexes has to replace this; calling this one ends the program. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a447d566531c806e84c35e758a3b6a93b">IDB</a>.</p>
 
@@ -783,6 +824,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Called with the progress of indexing. StatusMessage is one of the IndexingStatus constants. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a5d02901ddb31e33604cb7cd607ba8394">IDB</a>, <a class="el" href="classIDBC.html#acb417d86579e266e4e98a2094cd5f995">IDBC</a>, and <a class="el" href="classIDBC.html#adee242458e24f6127fffcf328cab44b9">IDBC</a>.</p>
 
@@ -814,6 +856,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Whether the word at WordStart, of at most WordMaximum bytes, is too common to be searched for. Returns its length, or 0 if it is not. </p>
 
 <p>Implemented in <a class="el" href="classIDB.html#a7b520e752d230610138fef26e4b26a28">IDB</a>.</p>
 

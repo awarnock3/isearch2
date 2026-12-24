@@ -72,47 +72,68 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // through MyMdt.
 class RESULT {
 public:
+  /// A result for no document yet.
   RESULT();
-  // Deep-copies every field, including MyMdt; safe under
-  // self-assignment.
+  /// Deep-copies every field, including MyMdt; safe under
+  /// self-assignment.
   RESULT& operator=(const RESULT& OtherResult);
+  /// Sets the key of the document.
   void SetKey(const STRING& NewKey);
-  // Key prefixed with "DbNum:" when DbNum > 0 (virtual-database
-  // results), or just Key otherwise.
+  /// Key prefixed with "DbNum:" when DbNum > 0 (virtual-database
+  /// results), or just Key otherwise.
   void GetVKey(STRING* StringBuffer) const;
+  /// The key of the document.
   void GetKey(STRING* StringBuffer) const;
+  /// Sets the document type.
   void SetDocumentType(const STRING& NewDocumentType);
+  /// The document type.
   void GetDocumentType(STRING* StringBuffer) const;
+  /// Sets the folder that the file is in.
   void SetPathName(const STRING& NewPathName);
+  /// The folder that the file is in.
   void GetPathName(STRING* StringBuffer) const;
+  /// Sets the name of the file.
   void SetFileName(const STRING& NewFileName);
+  /// The name of the file, without its folder.
   void GetFileName(STRING* StringBuffer) const;
-  // PathName immediately followed by FileName, concatenated.
+  /// PathName immediately followed by FileName, concatenated.
   void GetFullFileName(STRING* StringBuffer) const;
+  /// Sets where the document begins in its file, in bytes from 0.
   void SetRecordStart(const GPTYPE NewRecordStart);
+  /// Where the document begins in its file, in bytes from 0.
   GPTYPE GetRecordStart() const;
+  /// Sets where the document ends in its file: the place of its last byte.
   void SetRecordEnd(const GPTYPE NewRecordEnd);
+  /// The place of the last byte of the document in its file.
   GPTYPE GetRecordEnd() const;
+  /// Sets the score.
   void SetScore(const DOUBLE NewScore);
+  /// The score, as the search has worked it out. RSET::GetScaledScore()
+  /// puts it on a scale.
   DOUBLE GetScore() const;
 #ifdef DO_HIGHLIGHTING
   void SetHitTable(const FCT& NewHitTable);
   void GetHitTable(PFCT HitTableBuffer) const;
 #endif
-  // RecordEnd - RecordStart + 1.
+  /// The length of the document in bytes.
   LONG GetRecordSize() const;
-  // Reads [RecordStart,RecordEnd] out of GetFullFileName() from disk.
+  /// The text of the document, read from its file. Ends the program if the
+  /// file cannot be opened.
   void GetRecordData(STRING* StringBuffer) const;
-  // Only implemented when DO_HIGHLIGHTING is defined (it isn't
-  // anywhere in this build); a no-op otherwise.
+  /// Only implemented when DO_HIGHLIGHTING is defined (it isn't
+  /// anywhere in this build); a no-op otherwise.
   void GetHighlightedRecord(const STRING& BeforeTerm,
 			    const STRING& AfterTerm,
 			    STRING* Buffer) const;
+  /// Sets which database of a virtual one the document is from.
   void SetDbNum(const INT NewDbNum); // Added for virtual databases
+  /// Which database of a virtual one the document is from.
   INT  GetDbNum() const; // Added for virtual databases
-  // Saves a reference to NewMdt (not a copy or an owned pointer).
+  /// Saves a reference to NewMdt (not a copy or an owned pointer).
   void SetMdt(MDT& NewMdt);
+  /// The table of documents that the document is in.
   MDT* GetMdt() const;
+  /// Frees the places of the words found, if they were compiled in.
   ~RESULT();
 private:
   INT DbNum; // Added for virtual databases

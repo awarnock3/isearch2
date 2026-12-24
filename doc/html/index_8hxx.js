@@ -1,6 +1,7 @@
 var index_8hxx =
 [
     [ "TEXTBREAK", "structTEXTBREAK.html", "structTEXTBREAK" ],
+    [ "TEXTPLACE", "structTEXTPLACE.html", "structTEXTPLACE" ],
     [ "INDEX", "classINDEX.html", "classINDEX" ],
     [ "FIELDCACHERATIO", "index_8hxx.html#a81a6793911c7c1491f15d28785a61df1", null ],
     [ "FIELDCACHEWHOLE", "index_8hxx.html#a183c21e3d32e8dd10e41d033d631b9bb", null ],

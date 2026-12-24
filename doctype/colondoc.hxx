@@ -25,14 +25,20 @@ Copyright:	Basis Systeme netzwerk, Munich
 // cannot contain whitespace).
 class COLONDOC :  public DOCTYPE {
 public:
+	/// A document type for records of lines such as "Title: value".
 	COLONDOC(PIDBOBJ DbParent);
 	void AddFieldDefs();
 	void ParseRecords(const RECORD& FileRecord);
+	/// Makes a field of each tag and its value.
 	void ParseFields(PRECORD NewRecord);
+	/// Shows the record as DOCTYPE does.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~COLONDOC();
 // hooks into the guts of the field parser
+	/// The name of the field for a tag. Classes made from this one may
+	/// change it, or give null to leave the tag out.
 	virtual const CHR *UnifiedName (const CHR *tag) const; // for children to play with
 };
 typedef COLONDOC* PCOLONDOC;

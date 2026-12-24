@@ -54,12 +54,15 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include "intlist.hxx"
 
 // Prototypes
+/// For qsort(): compares the first values.
 static INT 
 SortStartCmp(const void* x, const void* y);
 
+/// For qsort(): compares the last values.
 static INT 
 SortEndCmp(const void* x, const void* y);
 
+/// For qsort(): compares the global positions.
 static INT 
 SortGPCmp(const void* x, const void* y);
 

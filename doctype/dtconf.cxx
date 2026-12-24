@@ -67,6 +67,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 static char DtName[MAXDT][MAXSTR];
 static char DtFn[MAXDT][MAXSTR];
 
+/// Reads dtconf.inf, the list of document types, and writes src/Makefile,
+/// dtreg.hxx and dtreg.cxx for them.
 int main() {
   printf("\nConfiguring Isearch for the following document types (see dtconf.inf):");
 
@@ -343,7 +345,7 @@ int main() {
       y = 0;
       if (!strncmp(s, "###DTOBJ###", 11)) {
 	y = 1;
-	fprintf(fp, "\tdoctype.o");
+	fprintf(fp, "\tdoctype.o fielddoc.o zipfile.o xmltext.o zipdoc.o");
 	for (x=0; x<TotalDt; x++) {
 	  fprintf(fp, " \\\n\t%s.o", DtFn[x]);
 	}
@@ -408,7 +410,7 @@ int main() {
       y = 0;
       if (!strncmp(s, "###DTOBJ###", 11)) {
 	y = 1;
-	fprintf(fp, "\tdoctype.obj");
+	fprintf(fp, "\tdoctype.obj fielddoc.obj zipfile.obj xmltext.obj zipdoc.obj");
 	for (x=0; x<TotalDt; x++) {
 	  fprintf(fp, " \\\n\t%s.obj", DtFn[x]);
 	}

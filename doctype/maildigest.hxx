@@ -26,8 +26,10 @@ Copyright:	Basis Systeme netzwerk, Munich
 // (ParseFields()) is inherited unchanged from MAILFOLDER.
 class MAILDIGEST :  public MAILFOLDER {
 public:
+	/// A document type for mail digests.
 	MAILDIGEST(PIDBOBJ DbParent);
 	void ParseRecords(const RECORD& FileRecord);
+	/// Nothing to free.
 	~MAILDIGEST();
 };
 

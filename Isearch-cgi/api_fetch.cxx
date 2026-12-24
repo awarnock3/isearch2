@@ -26,6 +26,8 @@ ApiFetchResult::ApiFetchResult() {}
 // Helpers
 // ---------------------------------------------------------------------------
 
+/// A parameter of the request, or an empty string. A database in the path
+/// of the URL goes before one in the parameters.
 static STRING GetParam(CGIAPP* cgi, const CHR* name)
 {
   if (name != nullptr && StrCaseCmp(name, "database") == 0) {
@@ -227,8 +229,10 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
   RESULT rs_record;
   pdb->KeyLookup(req.record_key, &rs_record);
 
-  STRING filename;
+  STRING path, filename;
+  rs_record.GetPathName(&path);
   rs_record.GetFileName(&filename);
+  OriginalFile(&path, &filename);
   if (filename.GetLength() == 0) {
     error_detail = "Record not found for the supplied record_key.";
     delete pdb;

@@ -15,6 +15,8 @@ replacement for the C++ programs.
 - Queries: terms ORed (the default), `-and`, `-infix` and `-rpn`, with `OR`,
   `AND`, `ANDNOT` and, for `fts5`, `NEAR`. A query that is not complete is
   refused with the same message.
+- Books in EPUB and Word files, whose text `Iindex` keeps in
+  `<database>.unpacked`. Results name the original file.
 - Terms: `field/term`, `term*` (right truncation), `term:N` (weight) and
   phrases.
 - Very common words are left out, in the languages of the database

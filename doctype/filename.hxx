@@ -27,10 +27,15 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // real contents.
 class FILENAME : public DOCTYPE {
 public:
+   /// A document type for files that have their searchable text beside
+   /// them, in a file with ".fn" added to the name.
    FILENAME(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
+   /// B is the text that was indexed. Everything else is the file it stands
+   /// for, whose name has no ".fn".
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~FILENAME();
 };
 

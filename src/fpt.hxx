@@ -63,7 +63,9 @@ typedef PFILE* PPFILE;
 // open-mode change -- see ffopen()'s cache-hit branches.
 class FPT {
 public:
+  /// A table for a few files less than the system lets a program open.
   FPT();
+  /// A table for TableSize files.
   FPT(const INT TableSize);
   // BUGFIX #1: FPT owns a heap-allocated FPREC* Table array, where each
   // entry caches a live FILE*, but declared no copy constructor and no
@@ -75,18 +77,31 @@ public:
   // correct meaning (duplicate the descriptor? reopen by name? leave
   // the copy closed?), the same reasoning as MDT's non-copyable choice
   // this batch. See docs/BUG_CATALOG.md.
+  /// Not possible: the table owns its open files.
   FPT(const FPT&) = delete;
+  /// Not possible: the table owns its open files.
   FPT& operator=(const FPT&) = delete;
   PFILE ffopen(const STRING& FileName, const CHR *Type);
+  /// Notes that the file is no longer needed. It stays open, in case
+  /// ffopen() is asked for it again. A file that is not in the table is
+  /// closed.
   INT   ffclose(FILE *FilePointer);
+  /// Closes the files that ffclose() was called for, and forgets the
+  /// others, which stay open.
   void  CloseAll();
+  /// Calls CloseAll() and frees the table.
   ~FPT();
 
 private:
+  /// Makes the table.
   void   Init(const INT TableSize);
+  /// The number, from 1, of the entry with this file name, or 0.
   INT    Lookup(const STRING& FileName);
+  /// The number, from 1, of the entry with this open file, or 0.
   INT    Lookup(const FILE *FilePointer);
+  /// Makes an entry the one that was used last.
   void   HighPriority(const INT Index);
+  /// Makes an entry the one that was not used for the longest time.
   void   LowPriority(const INT Index);
   FPREC *Table;
   INT    TotalEntries;

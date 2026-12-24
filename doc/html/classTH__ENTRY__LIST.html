@@ -119,19 +119,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classTH__ENTRY
 Public Member Functions</h2></td></tr>
 <tr class="memitem:adabc12137fa613067b8ee328870c20c5" id="r_adabc12137fa613067b8ee328870c20c5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adabc12137fa613067b8ee328870c20c5">TH_ENTRY_LIST</a> ()</td></tr>
 <tr class="memitem:a1e5be3113811f63ef68948d59dc33f9d" id="r_a1e5be3113811f63ef68948d59dc33f9d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1e5be3113811f63ef68948d59dc33f9d">TH_ENTRY_LIST</a> (const <a class="el" href="classTH__ENTRY__LIST.html">TH_ENTRY_LIST</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a1e5be3113811f63ef68948d59dc33f9d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the list owns its table.  <br /></td></tr>
 <tr class="memitem:a34743122e2df86e0d4b65b57b667560c" id="r_a34743122e2df86e0d4b65b57b667560c"><td class="memItemLeft"><a class="el" href="classTH__ENTRY__LIST.html">TH_ENTRY_LIST</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a34743122e2df86e0d4b65b57b667560c">operator=</a> (const <a class="el" href="classTH__ENTRY__LIST.html">TH_ENTRY_LIST</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a34743122e2df86e0d4b65b57b667560c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the list owns its table.  <br /></td></tr>
 <tr class="memitem:a3269d26757def15896e4b418cf93cdde" id="r_a3269d26757def15896e4b418cf93cdde"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3269d26757def15896e4b418cf93cdde">AddEntry</a> (const <a class="el" href="classTH__ENTRY.html">TH_ENTRY</a> &amp;NewEntry)</td></tr>
 <tr class="memdesc:a3269d26757def15896e4b418cf93cdde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends NewChild, growing <span class="tt">table</span> first if it's already full.  <br /></td></tr>
 <tr class="memitem:ae07340ce9e1de15c395938dfe7603b64" id="r_ae07340ce9e1de15c395938dfe7603b64"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae07340ce9e1de15c395938dfe7603b64">GetEntry</a> (const INT4 index, <a class="el" href="classTH__ENTRY.html">TH_ENTRY</a> *TheEntry)</td></tr>
 <tr class="memitem:ad66c657a950af332625f1bb0b773fa08" id="r_ad66c657a950af332625f1bb0b773fa08"><td class="memItemLeft"><a class="el" href="classTH__ENTRY.html">TH_ENTRY</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ad66c657a950af332625f1bb0b773fa08">GetEntry</a> (const INT4 index)</td></tr>
 <tr class="memdesc:ad66c657a950af332625f1bb0b773fa08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a pointer to the entry at index, or nullptr if out of range.  <br /></td></tr>
 <tr class="memitem:adeb3136198a3056a23450b020d45408a" id="r_adeb3136198a3056a23450b020d45408a"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#adeb3136198a3056a23450b020d45408a">GetCount</a> ()</td></tr>
+<tr class="memdesc:adeb3136198a3056a23450b020d45408a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of synonyms.  <br /></td></tr>
 <tr class="memitem:a9706412444fe91d791d20dd0724922b4" id="r_a9706412444fe91d791d20dd0724922b4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9706412444fe91d791d20dd0724922b4">Dump</a> (PFILE fp)</td></tr>
+<tr class="memdesc:a9706412444fe91d791d20dd0724922b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the synonyms, to look for mistakes.  <br /></td></tr>
 <tr class="memitem:a84583a7e645d5372f56c6cc07a94d5aa" id="r_a84583a7e645d5372f56c6cc07a94d5aa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a84583a7e645d5372f56c6cc07a94d5aa">WriteTable</a> (PFILE fp)</td></tr>
+<tr class="memdesc:a84583a7e645d5372f56c6cc07a94d5aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes where the synonyms and their terms are to the .scx file.  <br /></td></tr>
 <tr class="memitem:aa94e1f8deba347dfa3e054926ec5be44" id="r_aa94e1f8deba347dfa3e054926ec5be44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa94e1f8deba347dfa3e054926ec5be44">Sort</a> ()</td></tr>
+<tr class="memdesc:aa94e1f8deba347dfa3e054926ec5be44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sorts the synonyms by name, for <a class="el" href="#aeaa7593e0432f2c01ab33135c66137e0">Search()</a>.  <br /></td></tr>
 <tr class="memitem:a11eaeb56b57e95bd1160931efec1b622" id="r_a11eaeb56b57e95bd1160931efec1b622"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a11eaeb56b57e95bd1160931efec1b622">LoadTable</a> (PFILE fp)</td></tr>
 <tr class="memitem:aeaa7593e0432f2c01ab33135c66137e0" id="r_aeaa7593e0432f2c01ab33135c66137e0"><td class="memItemLeft">void *&#160;</td><td class="memItemRight"><a class="el" href="#aeaa7593e0432f2c01ab33135c66137e0">Search</a> (const void *term)</td></tr>
 <tr class="memitem:a56c945f3483370f243c338cadb87f447" id="r_a56c945f3483370f243c338cadb87f447"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a56c945f3483370f243c338cadb87f447">~TH_ENTRY_LIST</a> ()</td></tr>
+<tr class="memdesc:a56c945f3483370f243c338cadb87f447"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the synonyms.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Owns a heap-allocated, growable table of <a class="el" href="classTH__ENTRY.html">TH_ENTRY</a> entries. Grows automatically in <a class="el" href="#a3269d26757def15896e4b418cf93cdde" title="Appends NewChild, growing table first if it&#39;s already full.">AddEntry()</a> when full (see BUGFIX #1). Non-copyable, matching <a class="el" href="classTH__PARENT__LIST.html">TH_PARENT_LIST</a> above: no live call site ever copies one. </p>
@@ -177,6 +184,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the list owns its table. </p>
+
 </div>
 </div>
 <a id="a56c945f3483370f243c338cadb87f447" name="a56c945f3483370f243c338cadb87f447"></a>
@@ -193,6 +202,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the synonyms. </p>
 
 </div>
 </div>
@@ -231,6 +242,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Prints the synonyms, to look for mistakes. </p>
+
 </div>
 </div>
 <a id="adeb3136198a3056a23450b020d45408a" name="adeb3136198a3056a23450b020d45408a"></a>
@@ -247,6 +260,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number of synonyms. </p>
 
 </div>
 </div>
@@ -305,6 +320,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads where the synonyms and their terms are from the .scx file. The synonyms themselves stay empty, until THESAURUS::LoadChildren() reads them. </p>
 
 </div>
 </div>
@@ -331,6 +347,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the list owns its table. </p>
+
 </div>
 </div>
 <a id="aeaa7593e0432f2c01ab33135c66137e0" name="aeaa7593e0432f2c01ab33135c66137e0"></a>
@@ -347,6 +365,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Finds a synonym, a C string in capital letters. The result is a <a class="el" href="classTH__ENTRY.html">TH_ENTRY</a> that belongs to the list, or null. </p>
 
 </div>
 </div>
@@ -365,6 +384,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sorts the synonyms by name, for <a class="el" href="#aeaa7593e0432f2c01ab33135c66137e0">Search()</a>. </p>
+
 </div>
 </div>
 <a id="a84583a7e645d5372f56c6cc07a94d5aa" name="a84583a7e645d5372f56c6cc07a94d5aa"></a>
@@ -381,6 +402,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Writes where the synonyms and their terms are to the .scx file. </p>
 
 </div>
 </div>

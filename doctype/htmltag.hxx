@@ -23,13 +23,19 @@ class HTMLTAG
   : public DOCTYPE {
 
 public:
+  /// A document type for HTML that only reads the head of the page.
   HTMLTAG(PIDBOBJ DbParent);
+  /// Makes a field of the title, and of each META tag with a name and a
+  /// content.
   void ParseFields(PRECORD NewRecord);
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	       STRING* StringBufferPtr);
+  /// Nothing to free.
   ~HTMLTAG();
 
 private:
+    /// Whether a tag such as "<TITLE>" has this name, in upper or lower
+    /// case.
     int TagMatch(char* tag, const char* tagType) const;
 };
 

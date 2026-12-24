@@ -124,9 +124,13 @@ Public Types</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aae4e70f6ca194297447171c00dae32fd" id="r_aae4e70f6ca194297447171c00dae32fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aae4e70f6ca194297447171c00dae32fd">MERGEUNIT</a> ()</td></tr>
+<tr class="memdesc:aae4e70f6ca194297447171c00dae32fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">A unit without a file. <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a> gives it one.  <br /></td></tr>
 <tr class="memitem:ae041a028b1abdc7341b90c077c683828" id="r_ae041a028b1abdc7341b90c077c683828"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae041a028b1abdc7341b90c077c683828">MERGEUNIT</a> (const <a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;)=delete</td></tr>
+<tr class="memdesc:ae041a028b1abdc7341b90c077c683828"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the unit owns its buffers.  <br /></td></tr>
 <tr class="memitem:aef064034155f3c7a21781f1f3cf295ba" id="r_aef064034155f3c7a21781f1f3cf295ba"><td class="memItemLeft"><a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aef064034155f3c7a21781f1f3cf295ba">operator=</a> (const <a class="el" href="classMERGEUNIT.html">MERGEUNIT</a> &amp;)=delete</td></tr>
+<tr class="memdesc:aef064034155f3c7a21781f1f3cf295ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the unit owns its buffers.  <br /></td></tr>
 <tr class="memitem:a0bf24b1b816f8f78faccb17163d69c3d" id="r_a0bf24b1b816f8f78faccb17163d69c3d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0bf24b1b816f8f78faccb17163d69c3d">SetLoadLimit</a> (const SIZE_T NewLimit)</td></tr>
+<tr class="memdesc:a0bf24b1b816f8f78faccb17163d69c3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets how many words to have in memory at a time.  <br /></td></tr>
 <tr class="memitem:a617ed7ee43c1f67e017675f4b57abc7c" id="r_a617ed7ee43c1f67e017675f4b57abc7c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, <a class="el" href="classFILEMAP.html">FILEMAP</a> *NewMap)</td></tr>
 <tr class="memitem:a54f2592096c80c8364da91360641730b" id="r_a54f2592096c80c8364da91360641730b"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a54f2592096c80c8364da91360641730b">Empty</a> () const</td></tr>
 <tr class="memdesc:a54f2592096c80c8364da91360641730b"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if there are no more entries.  <br /></td></tr>
@@ -134,12 +138,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a18c3ee2fdc3a7ce800f3a6972730403c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The current entry, unless <a class="el" href="#a54f2592096c80c8364da91360641730b" title="True if there are no more entries.">Empty()</a>.  <br /></td></tr>
 <tr class="memitem:a8401c552cb08c2f1f351f9cc3fc36557" id="r_a8401c552cb08c2f1f351f9cc3fc36557"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#a8401c552cb08c2f1f351f9cc3fc36557">GetKey</a> () const</td></tr>
 <tr class="memitem:a5e3e91b7ed8e5778d448164f023a825d" id="r_a5e3e91b7ed8e5778d448164f023a825d"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5e3e91b7ed8e5778d448164f023a825d">Next</a> ()</td></tr>
+<tr class="memdesc:a5e3e91b7ed8e5778d448164f023a825d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Goes to the next word. False at the end of the part.  <br /></td></tr>
 <tr class="memitem:ad18705509578fa970157cdf3ed2d21a7" id="r_ad18705509578fa970157cdf3ed2d21a7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad18705509578fa970157cdf3ed2d21a7">CopyRest</a> (FILE *Out)</td></tr>
 <tr class="memdesc:ad18705509578fa970157cdf3ed2d21a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the current entry and all after it.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>One part of an index during a merge: hands out the part's word positions in order, each with the text it is sorted by. Positions and texts are read in blocks of <a class="el" href="#a0bf24b1b816f8f78faccb17163d69c3d">SetLoadLimit()</a> entries.</p>
-<p>Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md#srcmergeunithxx). </p>
+<div class="textblock"><p>One part of an index during a merge: hands out the part's word positions in order, each with the text it is sorted by. Positions and texts are read in blocks of <a class="el" href="#a0bf24b1b816f8f78faccb17163d69c3d" title="Sets how many words to have in memory at a time.">SetLoadLimit()</a> entries.</p>
+<p>Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md, <a class="el" href="mergeunit_8hxx.html">src/mergeunit.hxx</a>). </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="af4606f5161ef8899eb7ce5278098e091" name="af4606f5161ef8899eb7ce5278098e091"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af4606f5161ef8899eb7ce5278098e091">&#9670;&#160;</a></span>anonymous enum</h2>
@@ -176,6 +181,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A unit without a file. <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a> gives it one. </p>
+
 </div>
 </div>
 <a id="ae041a028b1abdc7341b90c077c683828" name="ae041a028b1abdc7341b90c077c683828"></a>
@@ -200,6 +207,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Not possible: the unit owns its buffers. </p>
 
 </div>
 </div>
@@ -299,6 +308,7 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The text of the word that the unit is at, as <a class="el" href="index_8cxx.html#af5fe9f9771eb40371055f3c5836077ec">SortWordIndex()</a> compares it. </p>
 
 </div>
 </div>
@@ -325,7 +335,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Starts at the beginning of FileName. This, <a class="el" href="#a5e3e91b7ed8e5778d448164f023a825d">Next()</a> and <a class="el" href="#ad18705509578fa970157cdf3ed2d21a7" title="Writes the current entry and all after it.">CopyRest()</a> return false if a file could not be read or written; the reason has been printed then. </p>
+<p>Starts at the beginning of FileName. This, <a class="el" href="#a5e3e91b7ed8e5778d448164f023a825d" title="Goes to the next word. False at the end of the part.">Next()</a> and <a class="el" href="#ad18705509578fa970157cdf3ed2d21a7" title="Writes the current entry and all after it.">CopyRest()</a> return false if a file could not be read or written; the reason has been printed then. </p>
 
 </div>
 </div>
@@ -343,6 +353,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Goes to the next word. False at the end of the part. </p>
 
 </div>
 </div>
@@ -369,6 +381,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the unit owns its buffers. </p>
+
 </div>
 </div>
 <a id="a0bf24b1b816f8f78faccb17163d69c3d" name="a0bf24b1b816f8f78faccb17163d69c3d"></a>
@@ -385,6 +399,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sets how many words to have in memory at a time. </p>
 
 </div>
 </div>

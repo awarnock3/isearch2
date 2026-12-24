@@ -79,6 +79,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 // BUGFIX #4 (docs/BUG_CATALOG.md#srcisearchcxx): the output was not valid for
 // documents that are not in UTF-8.
+/// Prints a string as JSON, with its quotes.
 static void PrintJsonEscaped(const STRING& Value) {
   fputs(JsonQuoted(Value).c_str(), stdout);
 }
@@ -597,6 +598,7 @@ int main(int argc, char** argv) {
       score = prset->GetScaledScore(JsonResult.GetScore(), 100);
       JsonResult.GetPathName(&JsonPath);
       JsonResult.GetFileName(&JsonFile);
+      OriginalFile(&JsonPath, &JsonFile);
       JsonResult.GetKey(&JsonKey);
 
       JsonTotalBrief = "";
@@ -679,6 +681,7 @@ int main(int argc, char** argv) {
       
       result.GetPathName(&PathName);
       result.GetFileName(&FileName);
+      OriginalFile(&PathName, &FileName);
       PathName.Print();
       FileName.Print();
       
@@ -713,6 +716,11 @@ int main(int argc, char** argv) {
 	  }
 	  pdb->Present(result, Element, RecordSyntax, &BriefString);
 	  Delim = " | ";
+	  // BUGFIX #5 (docs/BUG_CATALOG.md#srcisearchcxx): without -t there was
+	  // nothing between the elements.
+	  if (!TerseFlag && TotalBrief.GetLength() > 0) {
+	    TotalBrief += Delim;
+	  }
 	  TotalBrief += BriefString;
  
 	  if(TerseFlag) {   

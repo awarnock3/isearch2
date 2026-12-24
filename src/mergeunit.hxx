@@ -60,16 +60,20 @@ Author:		Jim Fullton, MCNC/CNIDR
 /// positions in order, each with the text it is sorted by. Positions and
 /// texts are read in blocks of SetLoadLimit() entries.
 ///
-/// Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md#srcmergeunithxx).
+/// Non-copyable (BUGFIX #1, docs/BUG_CATALOG.md, src/mergeunit.hxx).
 class MERGEUNIT{
 
  public:
+  /// A unit without a file. Initialize() gives it one.
   MERGEUNIT();
+  /// Not possible: the unit owns its buffers.
   MERGEUNIT(const MERGEUNIT&) = delete;
+  /// Not possible: the unit owns its buffers.
   MERGEUNIT& operator=(const MERGEUNIT&) = delete;
 
   /// Memory used per entry, to choose a load limit by.
   enum { EntrySize = sizeof(GPTYPE) + StringCompLength + 1 + sizeof(SIZE_T) };
+  /// Sets how many words to have in memory at a time.
   void        SetLoadLimit(const SIZE_T NewLimit);
 
   /// Starts at the beginning of FileName. This, Next() and CopyRest()
@@ -83,7 +87,10 @@ class MERGEUNIT{
   }
   /// The current entry, unless Empty().
   GPTYPE      GetGp() const { return Gps[Position]; }
+  /// The text of the word that the unit is at, as SortWordIndex() compares
+  /// it.
   const CHR  *GetKey() const { return Keys[Position].Text; }
+  /// Goes to the next word. False at the end of the part.
   GDT_BOOLEAN Next();
   /// Writes the current entry and all after it.
   GDT_BOOLEAN CopyRest(FILE *Out);
@@ -92,7 +99,10 @@ private:
   struct KEY {
     CHR Text[StringCompLength + 1];
   };
+  /// Reads the next positions from the part.
   GDT_BOOLEAN LoadGps();
+  /// Reads the next positions and the text of their words. False at the end
+  /// of the part.
   GDT_BOOLEAN Load();
   PIDBOBJ     Parent;
   FILEMAP    *Map;

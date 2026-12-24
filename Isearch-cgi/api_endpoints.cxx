@@ -17,6 +17,7 @@
 #include "dfdt.hxx"
 #include "vidb.hxx"
 
+/// Whether a text ends in suffix.
 static bool HasSuffix(const CHR *value, const CHR *suffix)
 {
   if (value == nullptr || suffix == nullptr) {
