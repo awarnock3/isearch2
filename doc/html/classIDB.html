@@ -155,8 +155,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memitem:aee4ff4ace4b034d5f8fcf36b6b5144a0" id="r_aee4ff4ace4b034d5f8fcf36b6b5144a0"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee4ff4ace4b034d5f8fcf36b6b5144a0">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE)</td></tr>
+<tr class="memitem:a86ccc36be2e897b899a3712715a4ff39" id="r_a86ccc36be2e897b899a3712715a4ff39"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a86ccc36be2e897b899a3712715a4ff39">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE, const GDT_BOOLEAN Stemming=GDT_FALSE)</td></tr>
 <tr class="memitem:a9c351091eb7d2431d89b0cb37c50474f" id="r_a9c351091eb7d2431d89b0cb37c50474f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9c351091eb7d2431d89b0cb37c50474f">GetDiacritics</a> () const</td></tr>
+<tr class="memitem:aee674bf01c2430e60df58c581115bc32" id="r_aee674bf01c2430e60df58c581115bc32"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee674bf01c2430e60df58c581115bc32">GetStemming</a> () const</td></tr>
 <tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
@@ -1483,6 +1484,24 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="aee674bf01c2430e60df58c581115bc32" name="aee674bf01c2430e60df58c581115bc32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee674bf01c2430e60df58c581115bc32">&#9670;&#160;</a></span>GetStemming()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::GetStemming </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>TRUE if a word also finds its other forms, such as "act" and "acts", by the rules of the database's languages. Only EngineFts5 can. The languages must be set before. </p>
+
+</div>
+</div>
 <a id="acbdde3e9ea0c69328dd86c9577411db2" name="acbdde3e9ea0c69328dd86c9577411db2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acbdde3e9ea0c69328dd86c9577411db2">&#9670;&#160;</a></span>GetTotalRecords()</h2>
 
@@ -2187,8 +2206,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="aee4ff4ace4b034d5f8fcf36b6b5144a0" name="aee4ff4ace4b034d5f8fcf36b6b5144a0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aee4ff4ace4b034d5f8fcf36b6b5144a0">&#9670;&#160;</a></span>SetEngine()</h2>
+<a id="a86ccc36be2e897b899a3712715a4ff39" name="a86ccc36be2e897b899a3712715a4ff39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86ccc36be2e897b899a3712715a4ff39">&#9670;&#160;</a></span>SetEngine()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2201,7 +2220,12 @@ Friends</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Diacritics</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>&#160;)</td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Diacritics</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Stemming</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

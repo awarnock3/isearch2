@@ -161,7 +161,9 @@ ParseTerm(STRING Text, STERM *Sterm) {
 
   // BUGFIX #5 (docs/BUG_CATALOG.md#srcsquerycxx): the closing quote was
   // left on here.
-  if (!StripQuotes(&Text)) {
+  if (StripQuotes(&Text)) {
+    Attributes.AttrSetExact();
+  } else {
     // Only the first / is for a field.
     // BUGFIX #7 (docs/BUG_CATALOG.md#srcsquerycxx): not in a quoted phrase:
     // "and/or" was a search for "or" in a field named "and".
@@ -172,7 +174,8 @@ ParseTerm(STRING Text, STERM *Sterm) {
       Attributes.AttrSetFieldName(Field);
       Text.EraseBefore(Slash + 1);
     }
-    StripQuotes(&Text);
+    if (StripQuotes(&Text))
+      Attributes.AttrSetExact();
   }
 
   if (Text.GetChr(Text.GetLength()) == '*') {

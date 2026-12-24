@@ -530,16 +530,40 @@ language. Put them in double quotes to search for the word: `lingot and "or"`.
 **Apostrophes.** `hôtel` finds "l'hôtel", and `arte` finds "dell'arte", with
 either kind of apostrophe.
 
-**Endings.** Isearch does not know grammar: `loi` does not find "lois". `loi*`
-finds both, and also "loin".
+**Endings.** Normally `loi` does not find "lois", and `loi*` finds both but also
+"loin". Add `-stem` when you index, and a word also finds its other forms:
+
+```bash
+Iindex -d LOIS -engine fts5 -stem -language fr lois/*.txt
+```
+
+| Language | Type | It also finds |
+|---|---|---|
+| French | `loi` | lois |
+| French | `petite` | petit, petits, petites |
+| German | `Gesetz` | Gesetze, Gesetzes, Gesetzen |
+| Italian | `legge` | leggi |
+| English | `act` | acts, acted, acting |
+
+Put a word in quotes to find it only as written: `"loi"`. `loi*` works as
+before. `-stem` can be used with several languages, as in `-language de,fr`,
+but there are no rules for Romansh. With `-language de`, `muenchen` also finds
+"München".
+
+The rules look only at the letters of a word, not at its meaning. They miss some
+forms, such as "went" for `go`, and sometimes join words that have little to do
+with each other: `musée` also finds "muse".
+
+With `-stem` the index of words is about a quarter larger, and indexing takes
+about half as long again. Searches take about the same time.
 
 Documents can be in UTF-8 or in the older ISO 8859-1 and Windows-1252. `Iindex`
 recognizes which, for each document. Accents are always different letters for the
 default engine, `isearch`, and it does not see that "É" and "é" are the same, so
 it is not a good choice for these languages.
 
-`-diacritics` and `-language` are chosen when the database is made. To change
-them, index the documents again. `Iutil -vi` shows them.
+`-diacritics`, `-stem` and `-language` are chosen when the database is made. To
+change them, index the documents again. `Iutil -vi` shows them.
 
 ## Looking after a database
 
@@ -658,6 +682,7 @@ The ones used most:
 | `-m N` | load N megabytes at a time |
 | `-engine fts5` | use the search engine that has `near` |
 | `-diacritics` | with `-engine fts5`: letters with and without accents are different |
+| `-stem` | with `-engine fts5`: a word also finds its other forms, such as "act" and "acts" |
 | `-language fr` | the language of the documents: `de`, `en`, `fr`, `it`, `rm`, or several, as in `de,fr` |
 | `-merge` | join the parts of the index |
 | `-syn FILE` | synonyms |

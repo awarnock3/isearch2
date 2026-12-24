@@ -112,6 +112,8 @@ public:
   /// The number of documents in all databases, with those marked as
   /// deleted.
   INT         GetTotalRecords() const;
+  /// TRUE if a word also finds its other forms in all of the databases.
+  GDT_BOOLEAN GetStemming() const;
   /// The document type of the databases, or VIRTUAL if they do not all have
   /// the same.
   void        GetGlobalDocType(STRING *StringBuffer) const;

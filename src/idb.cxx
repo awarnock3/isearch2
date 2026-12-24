@@ -163,6 +163,9 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
 }
 
 
+// The version of the rules in stem.cxx and of the Snowball stemmers.
+static const CHR* const StemRules = "1";
+
 // Makes MainIndex for the search engine that this database was made with.
 void
 IDB::OpenIndex() {
@@ -170,7 +173,10 @@ IDB::OpenIndex() {
   GetEngine(&Engine);
   if (Engine == EngineFts5) {
     ComposeDbFn(&Fn, DbExtFts);
-    MainIndex = new FTSINDEX(this, Fn, GetDiacritics());
+    STRING StemLanguages;
+    if (GetStemming())
+      GetLanguage(&StemLanguages);
+    MainIndex = new FTSINDEX(this, Fn, GetDiacritics(), StemLanguages);
   } else if (Engine == EngineIsearch) {
     ComposeDbFn(&Fn, DbExtIndex);
     MainIndex = new INDEX(this, Fn);
@@ -210,7 +216,8 @@ IDB::GetLanguage(STRING *StringBuffer) const {
 
 GDT_BOOLEAN
 IDB::SetLanguage(const STRING& Languages) {
-  if (MainMdt->GetTotalEntries() > 0 || !MainIndex->SetLanguage(Languages))
+  if (MainMdt->GetTotalEntries() > 0 || GetStemming() ||
+      !MainIndex->SetLanguage(Languages))
     return GDT_FALSE;
   STRLIST Position, Value;
   Position.AddEntry("DbInfo");
@@ -251,7 +258,29 @@ IDB::GetDiacritics() const {
 
 
 GDT_BOOLEAN
-IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics) {
+IDB::GetStemming() const {
+  STRLIST Position, Value;
+  STRING Entry;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Stemming");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  if (Entry == "")
+    return GDT_FALSE;
+  if (!(Entry == StemRules)) {
+    fprintf(stderr, "The database ");
+    DbFileName.Print(stderr);
+    fprintf(stderr, " was made with other rules for -stem than this version of Isearch has.\n"
+	    "Index the documents again.\n");
+    exit(1);
+  }
+  return GDT_TRUE;
+}
+
+
+GDT_BOOLEAN
+IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics,
+	       const GDT_BOOLEAN Stemming) {
   if (!Name.Equals(EngineIsearch) && !Name.Equals(EngineFts5))
     return GDT_FALSE;
   if (MainMdt->GetTotalEntries() > 0)
@@ -265,6 +294,11 @@ IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics) {
     Position.SetEntry(2, "Diacritics");
     Value.SetEntry(1, Diacritics ? "1" : "0");
     MainRegistry->SetData(Position, Value);
+    if (Stemming) {
+      Position.SetEntry(2, "Stemming");
+      Value.SetEntry(1, StemRules);
+      MainRegistry->SetData(Position, Value);
+    }
   }
   DbInfoChanged = GDT_TRUE;
   delete MainIndex;

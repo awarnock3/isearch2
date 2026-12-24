@@ -23,6 +23,9 @@ Version 2.00
   -diacritics makes them different.
 - Iindex -language chooses which common words searches ignore: those of
   German, English (the default), French, Italian or Romansh, or several.
+- Iindex -stem, with the FTS5 engine: a word also finds its other forms in
+  English, French, German and Italian, such as "acts" for "act".  Quotes
+  find a word as written.
 - NEAR has never worked in the old engine and returned an empty list.  It
   is an error there now.
 - The best result always has a score of 100; after ANDNOT it could be more.

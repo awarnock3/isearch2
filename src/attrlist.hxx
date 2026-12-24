@@ -123,6 +123,9 @@ public:
   void        AttrSetRightTruncation(const GDT_BOOLEAN RightTruncation);
   /// Whether any word that begins like this one is to be found.
   GDT_BOOLEAN AttrGetRightTruncation() const;
+  // For a word or phrase in quotes: no other forms of it (Iindex -stem).
+  void        AttrSetExact();
+  GDT_BOOLEAN AttrGetExact() const;
   
   /// Sets how the values in the field are to relate to the one in the
   /// query, such as ZRelLT. For numbers and dates.

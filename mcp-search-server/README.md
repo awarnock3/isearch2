@@ -78,7 +78,7 @@ All settings are environment variables.
 
 | Tool             | What it does                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `list_databases` | The databases, with the number of records, document type, fields and operators of each                        |
+| `list_databases` | The databases, with the number of records, document type, fields, operators and stemming                      |
 | `search_records` | Searches one database: words, phrases, `word*`, `FIELD/word`; any word, all words, or and/or/andnot/near      |
 | `fetch_record`   | The text of one record or one of its fields. Long texts come in parts                                         |
 

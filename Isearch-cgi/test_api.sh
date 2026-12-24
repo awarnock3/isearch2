@@ -94,6 +94,7 @@ for entry in dbs:
             # return the literal "VIRTUAL" no matter what the databases
             # real configured doctype was.
             assert entry["doctype"] != "VIRTUAL", entry
+            assert entry["stemming"] is False, entry
 assert "XMLtest" in names, names
 '
 

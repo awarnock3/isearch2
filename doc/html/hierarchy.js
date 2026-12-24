@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", null ],
+    [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", null ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
     [ "_table", "struct__table.html", null ],
@@ -143,6 +144,8 @@ var hierarchy =
     [ "SORTWORD", "structSORTWORD.html", null ],
     [ "SQUERY", "classSQUERY.html", null ],
     [ "SRCH_DATE", "classSRCH__DATE.html", null ],
+    [ "STEMCALL", "structSTEMCALL.html", null ],
+    [ "STEMTOKENIZER", "structSTEMTOKENIZER.html", null ],
     [ "STOPHASH", "structSTOPHASH.html", null ],
     [ "STOPWORD", "classSTOPWORD.html", null ],
     [ "STRING", "classSTRING.html", null ],

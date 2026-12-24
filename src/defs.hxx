@@ -154,6 +154,7 @@ const INT  IsearchMagicNumber  = (sizeof(GPTYPE) == 8) ? 8 : 7;
 const INT  IsearchFieldAttr    = 1;
 const INT  IsearchWeightAttr   = 7;
 const INT  IsearchTypeAttr     = 8;
+const INT  IsearchExactAttr    = 9;
 
 // Z39.50 Attribute Numbers
 const INT ZdistUseAttr          = 1;

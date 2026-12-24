@@ -47,11 +47,13 @@ var searchData=
   ['consume_44',['Consume',['../classJsonReader.html#a80ef8fd719792fed78ea52a4c5f45030',1,'JsonReader']]],
   ['contains_45',['Contains',['../classDATERANGE.html#a50ac5c3ce6a3bda2a8319bc55de681be',1,'DATERANGE']]],
   ['content_46',['content',['../structApiFetchResult.html#a65c02e65696bf01a0dd2a9e049ce73c1',1,'ApiFetchResult']]],
-  ['copy_47',['Copy',['../classBITREADER.html#a462921fb33a934a3a776850ff80e0911',1,'BITREADER::Copy()'],['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT::Copy()']]],
-  ['copyrest_48',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
-  ['cout_49',['COUT',['../uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;uspat.cxx'],['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;defs.hxx']]],
-  ['csv_50',['CSV',['../classCSV.html',1,'CSV'],['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV::CSV()']]],
-  ['csv_2ecxx_51',['csv.cxx',['../csv_8cxx.html',1,'']]],
-  ['csv_2ehxx_52',['csv.hxx',['../csv_8hxx.html',1,'']]],
-  ['cut_5foff_53',['CUT_OFF',['../iafadoc_8cxx.html#a5be4fd95f1a91d69a4b0bed184d40080',1,'iafadoc.cxx']]]
+  ['context_47',['Context',['../structSTEMCALL.html#a412922e4e99d62cbc377be1423afaf0c',1,'STEMCALL']]],
+  ['copy_48',['Copy',['../classBITREADER.html#a462921fb33a934a3a776850ff80e0911',1,'BITREADER::Copy()'],['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT::Copy()']]],
+  ['copyrest_49',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
+  ['cout_50',['COUT',['../uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;uspat.cxx'],['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;defs.hxx']]],
+  ['csv_51',['CSV',['../classCSV.html',1,'CSV'],['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV::CSV()']]],
+  ['csv_2ecxx_52',['csv.cxx',['../csv_8cxx.html',1,'']]],
+  ['csv_2ehxx_53',['csv.hxx',['../csv_8hxx.html',1,'']]],
+  ['cut_54',['Cut',['../struct_0fstruct_0e_8FrenchForms.html#a56c260fa5ad91e5ac12cddd9f509c564',1,'[struct].FrenchForms']]],
+  ['cut_5foff_55',['CUT_OFF',['../iafadoc_8cxx.html#a5be4fd95f1a91d69a4b0bed184d40080',1,'iafadoc.cxx']]]
 ];

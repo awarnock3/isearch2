@@ -29,6 +29,7 @@ and the front ends did not have to change, except for one new question,
 | Common words | They are in the table, so that phrases are exact, but a search ignores them, as in the other engine. `Iindex -language` chooses the list, for both engines; `Language` in `.dbi` records it |
 | Character sets | UTF-8. Text that is not valid UTF-8 is taken as Windows-1252, which has all the letters of ISO 8859-1 |
 | Accents | Folded: `cafe` finds `café`. FTS5 does not fold œ, æ and ß, so `FTSINDEX` writes them as two letters first. `Iindex -diacritics` turns both off; `Diacritics` in `.dbi` records it |
+| Other forms of a word | `Iindex -stem`; `Stemming` in `.dbi` records the version of the rules. A tokenizer around FTS5's `unicode61` adds the stem of each word at the same position, as `=fr:loi`, unless the word is its own stem. A search for a word asks for the stems; one in quotes or with `*` for the word itself. So stemming can only add results. The stems are those of Snowball, with corrections for French in `src/stem.cxx` |
 | Removing | `Iutil -c` deletes the rows and leaves the positions of the others as they are |
 | `Iutil -optimize` | FTS5's own `optimize` |
 

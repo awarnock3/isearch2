@@ -9,5 +9,7 @@ var searchData=
   ['cnidrsgmlrecordsyntaxoid_6',['CNIDRSgmlRecordSyntaxOID',['../defs_8cxx.html#ada0abb10576cd412fbe05373dfb8e8d0',1,'CNIDRSgmlRecordSyntaxOID:&#160;defs.cxx'],['../defs_8hxx.html#ada0abb10576cd412fbe05373dfb8e8d0',1,'CNIDRSgmlRecordSyntaxOID:&#160;defs.cxx']]],
   ['code_7',['Code',['../struct_0fstruct_0e_8LanguageWords.html#a2feace51dee9fc408715be04c826cfca',1,'[struct].LanguageWords']]],
   ['code_8',['code',['../structmarc__subfield.html#a8c7d482f0bb998095c95818b79323e78',1,'marc_subfield']]],
-  ['content_9',['content',['../structApiFetchResult.html#a65c02e65696bf01a0dd2a9e049ce73c1',1,'ApiFetchResult']]]
+  ['content_9',['content',['../structApiFetchResult.html#a65c02e65696bf01a0dd2a9e049ce73c1',1,'ApiFetchResult']]],
+  ['context_10',['Context',['../structSTEMCALL.html#a412922e4e99d62cbc377be1423afaf0c',1,'STEMCALL']]],
+  ['cut_11',['Cut',['../struct_0fstruct_0e_8FrenchForms.html#a56c260fa5ad91e5ac12cddd9f509c564',1,'[struct].FrenchForms']]]
 ];

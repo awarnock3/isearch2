@@ -50,6 +50,7 @@ var defs_8hxx =
     [ "IsearchDbStateInvalid", "defs_8hxx.html#a97710d84be9d4806223fc85f116e323d", null ],
     [ "IsearchDbStateReady", "defs_8hxx.html#a7e4430a9b39abb7c48a49245fe0f8581", null ],
     [ "IsearchDefaultDbName", "defs_8hxx.html#ac50a5ca48a8e0af2e76a92ae92670d23", null ],
+    [ "IsearchExactAttr", "defs_8hxx.html#a470f587fb7f6659b6e32cc8646fcd69e", null ],
     [ "IsearchFieldAttr", "defs_8hxx.html#ae4609ef7dca091a12e0c3d3d9d88893d", null ],
     [ "IsearchMagicNumber", "defs_8hxx.html#a1f1e6615051b17e747d321255209cfb9", null ],
     [ "IsearchTypeAttr", "defs_8hxx.html#ac24d18c2542e3601bd10109297626316", null ],

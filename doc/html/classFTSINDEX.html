@@ -117,13 +117,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFTSINDEX.
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3abdb05b74d5189c761d93e9d7759fcf" id="r_a3abdb05b74d5189c761d93e9d7759fcf"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3abdb05b74d5189c761d93e9d7759fcf">FTSINDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const GDT_BOOLEAN KeepDiacritics)</td></tr>
+<tr class="memitem:ac480ab19c31d26e6b657af03efefa55f" id="r_ac480ab19c31d26e6b657af03efefa55f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac480ab19c31d26e6b657af03efefa55f">FTSINDEX</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const GDT_BOOLEAN KeepDiacritics, const <a class="el" href="classSTRING.html">STRING</a> &amp;StemLanguages)</td></tr>
 <tr class="memitem:a2ea20e655e2701e562577e26015bcb03" id="r_a2ea20e655e2701e562577e26015bcb03"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2ea20e655e2701e562577e26015bcb03">~FTSINDEX</a> () override</td></tr>
 <tr class="memdesc:a2ea20e655e2701e562577e26015bcb03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the file.  <br /></td></tr>
 <tr class="memitem:ac659a242c48077e7634ebe4d389fbcff" id="r_ac659a242c48077e7634ebe4d389fbcff"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac659a242c48077e7634ebe4d389fbcff">TermSearch</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SearchTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation) override</td></tr>
 <tr class="memitem:ad0f47269dd6d66bff1d52203c2a323c3" id="r_ad0f47269dd6d66bff1d52203c2a323c3"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad0f47269dd6d66bff1d52203c2a323c3">PrepareQuery</a> (<a class="el" href="classOPSTACK.html">OPSTACK</a> *Stack, <a class="el" href="classSTRING.html">STRING</a> *Error) const override</td></tr>
 <tr class="memitem:a6271e447463f71f0e5d543a6b79c8414" id="r_a6271e447463f71f0e5d543a6b79c8414"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6271e447463f71f0e5d543a6b79c8414">ScoreTerm</a> (<a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a> Set, const INT TermWeight) const override</td></tr>
 <tr class="memdesc:a6271e447463f71f0e5d543a6b79c8414"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplies the BM25 scores by the weight of the term.  <br /></td></tr>
+<tr class="memitem:ae722ff1b0bf849f9f3a0a6f7655db94d" id="r_ae722ff1b0bf849f9f3a0a6f7655db94d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae722ff1b0bf849f9f3a0a6f7655db94d">MarkForms</a> (<a class="el" href="classSTRING.html">STRING</a> *Term, const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;Attributes) const override</td></tr>
 <tr class="memitem:a353bfcd0d0cc58abea20c851f8fa9c4f" id="r_a353bfcd0d0cc58abea20c851f8fa9c4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a353bfcd0d0cc58abea20c851f8fa9c4f">KeepText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length) override</td></tr>
 <tr class="memitem:a657c2fe4ad9b174bdfdc3116428181eb" id="r_a657c2fe4ad9b174bdfdc3116428181eb"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const CHR *Text, const INT Length, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Words, const INT WordCount, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset) override</td></tr>
 <tr class="memitem:afd354937e0d4aae55203147c6aef4d48" id="r_afd354937e0d4aae55203147c6aef4d48"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afd354937e0d4aae55203147c6aef4d48">KeepsPositions</a> () const override</td></tr>
@@ -204,8 +205,8 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:a17f90c8d6ab1a4efee1df04266ba9093 pro_attribs_classINDEX" id="r_a17f90c8d6ab1a4efee1df04266ba9093"><td class="memItemLeft"><a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a17f90c8d6ab1a4efee1df04266ba9093">Parent</a></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a3abdb05b74d5189c761d93e9d7759fcf" name="a3abdb05b74d5189c761d93e9d7759fcf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3abdb05b74d5189c761d93e9d7759fcf">&#9670;&#160;</a></span>FTSINDEX()</h2>
+<a id="ac480ab19c31d26e6b657af03efefa55f" name="ac480ab19c31d26e6b657af03efefa55f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac480ab19c31d26e6b657af03efefa55f">&#9670;&#160;</a></span>FTSINDEX()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -223,11 +224,16 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>KeepDiacritics</em></span>&#160;)</td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>KeepDiacritics</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>StemLanguages</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>KeepDiacritics says whether accented letters are letters of their own. It has to be what the index was made with. </p>
+<p>KeepDiacritics says whether accented letters are letters of their own. StemLanguages has the languages in which words are found in their other forms, such as "de,fr", or nothing. Both have to be what the index was made with. </p>
 
 </div>
 </div>
@@ -407,6 +413,38 @@ Additional Inherited Members</h2></td></tr>
 <p>Keeps the text of the record, for <a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText()</a>. FTS5 gets it as it is in the file. </p>
 
 <p>Reimplemented from <a class="el" href="classINDEX.html#a5ca31c956f482e71fc2c7e34f7740e19">INDEX</a>.</p>
+
+</div>
+</div>
+<a id="ae722ff1b0bf849f9f3a0a6f7655db94d" name="ae722ff1b0bf849f9f3a0a6f7655db94d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae722ff1b0bf849f9f3a0a6f7655db94d">&#9670;&#160;</a></span>MarkForms()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FTSINDEX::MarkForms </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Term</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Attributes</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Marks a word whose other forms will do too, if the index was made for that. </p>
+
+<p>Reimplemented from <a class="el" href="classINDEX.html#ad7712fecfb7db6d972d0402df48426ba">INDEX</a>.</p>
 
 </div>
 </div>

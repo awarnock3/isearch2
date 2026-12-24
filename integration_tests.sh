@@ -683,6 +683,7 @@ fi
 section "Iindex -engine fts5"
 
 "$IINDEX" -d "$DB_DIR/FTStest" -engine fts5 -t HTML "$ROOT_DIR"/testdocs/html/*.html >/dev/null 2>&1	# for the API
+"$IINDEX" -d "$DB_DIR/STEMtest" -engine fts5 -stem -t HTML "$ROOT_DIR"/testdocs/html/*.html >/dev/null 2>&1
 FTS_DIR="$WORK_DIR/fts"
 mkdir -p "$FTS_DIR"
 D="$FTS_DIR/new"
@@ -838,6 +839,56 @@ lang exact but '1 '
 lang exact strasse '2 4 '
 lang exact but ''
 
+# Other forms of a word (-stem)
+printf '<DOC><T>La loi</T><B>Les lois, et les employes de la commune.</B></DOC>\n' > "$L/5.sgml"
+printf '<DOC><T>Une petite maison</T><B>Un petit chat au caf\303\251.</B></DOC>\n' > "$L/6.sgml"
+printf '<DOC><T>Le loyer</T><B>Une employ\303\251e communale. Les caf\303\251s. The acts.</B></DOC>\n' > "$L/7.sgml"
+printf 'Die Gesetze der St\303\244dte, eine Stadt, ein Gesetz. He acted.\n' > "$L/8.sgml"
+"$IINDEX" -d "$L/stem" -engine fts5 -stem -language fr -t SGMLTAG "$L"/[5-8].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/both" -engine fts5 -stem -language de,fr,en,rm -t SGMLTAG "$L"/[5-8].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/plain" -engine fts5 -language fr -t SGMLTAG "$L"/[5-8].sgml >/dev/null 2>&1
+lang plain lois '5 '
+lang plain employe ''
+lang stem lois '5 '
+lang stem loi '5 '
+lang stem t/lois '5 '
+lang stem b/loi '5 '
+lang stem loyers '7 '
+lang stem '"loi"' '5 '
+lang stem 't/"lois"' ''
+lang stem 'lo*' '5 7 '
+lang stem 'emplo*' '5 7 '
+lang stem employe '5 7 '
+lang stem '"employe"' ''
+lang stem cafe '6 7 '
+lang stem '"cafes"' '7 '
+lang stem petites '6 '
+lang stem 'petites near/2 chats' '6 '
+lang stem '"petites" near/2 chats' ''
+lang stem 'b/petite near/2 b/chats' '6 '
+lang stem 'lois and employee' '5 '
+lang stem 'employe andnot loi' '7 '
+lang stem les ''
+lang stem act '7 '
+lang stem gesetz '8 '
+lang stem gesetzen ''
+lang both gesetzen '8 '
+lang both stadte '8 '
+lang both "$(printf 'st\303\244dten')" '8 '
+lang both act '7 8 '
+lang both lois '5 '
+out=$("$IUTIL" -d "$L/stem" -vi 2>&1)
+assert_contains "$out" "Other forms of a word: found too" "Iutil -vi shows -stem"
+out=$("$IUTIL" -d "$L/plain" -vi 2>&1)
+assert_contains "$out" "Other forms of a word: not found" "Iutil -vi shows that there is no -stem"
+refused "-stem with the other engine" -d "$L/old" -stem
+refused "-stem for Romansh only" -d "$L/old" -engine fts5 -stem -language rm
+refused "-a -stem when the database has none" -d "$L/plain" -a -stem
+"$IINDEX" -d "$L/stem" -a -t SGMLTAG "$L/5.sgml" >/dev/null 2>&1
+assert_contains "$(hits "$L/stem" loi)" "2" "Iindex -a keeps -stem"
+"$IUTIL" -d "$L/stem" -optimize >/dev/null 2>&1
+lang stem petites '6 '
+
 printf '%s\n' "$D" "$O" > "$FTS_DIR/both.vdb"
 assert_contains "$(hits "$FTS_DIR/both" patent)" "6" "Isearch: two databases with different engines together"
 
@@ -933,7 +984,7 @@ cat > "$CGI_BIN/isearch_api" <<EOF
 #!/bin/sh
 export ISEARCH_DB_PATH="$DB_DIR"
 export ISEARCH_API_MAX_HITS=200
-export ISEARCH_API_ALLOWLIST=HTMLtest,MDtest,SGMLtest,FTStest
+export ISEARCH_API_ALLOWLIST=HTMLtest,MDtest,SGMLtest,FTStest,STEMtest
 exec "$CGI_BIN/isrch_api" "$DB_DIR"
 EOF
 chmod +x "$CGI_BIN/isrch_api" "$CGI_BIN/isearch_api"
@@ -1025,6 +1076,26 @@ if printf '%s' "$out" | grep FTStest | grep -q '"near"' && ! printf '%s' "$out" 
 else
   fail "GET /api/v1/databases says which database has near ($out)"
 fi
+
+if printf '%s' "$out" | grep STEMtest | grep -q '"stemming":true' && printf '%s' "$out" | grep FTStest | grep -q '"stemming":false'; then
+  pass "GET /api/v1/databases says which database has stemming"
+else
+  fail "GET /api/v1/databases says which database has stemming ($out)"
+fi
+count() {
+  curl_api -sS "$API_BASE/api/v1/search?database=$1&q=$2" |
+    python3 -c 'import json,sys; print(json.load(sys.stdin)["matching_record_count"])'
+}
+forms="$(count FTStest guides) $(count STEMtest guides) $(count STEMtest guide) $(count STEMtest %22guides%22)"
+case "$forms" in
+  "0 0 "*) fail "GET /api/v1/search finds other forms of a word ($forms)" ;;
+  *) set -- $forms
+     if [ "$1" -eq "$4" ] && [ "$2" -gt "$1" ] && [ "$2" -eq "$3" ]; then
+       pass "GET /api/v1/search finds other forms of a word, unless it is in quotes"
+     else
+       fail "GET /api/v1/search finds other forms of a word, unless it is in quotes ($forms)"
+     fi ;;
+esac
 
 # Follow the "next" link as it is: it must lead back to this server's API.
 out=$(curl_api -sS "$API_BASE/api/v1/search?database=HTMLtest&q=isearch+tutorial&max_hits=1")
