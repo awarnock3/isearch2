@@ -328,6 +328,9 @@ md5sum.o:$(H) md5sum.cxx
 doctype.o:$(H) $(DOCTYPE_DIR)/doctype.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/doctype.cxx
 
+fielddoc.o:$(H) $(DOCTYPE_DIR)/fielddoc.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/fielddoc.cxx
+
 $(LIB):$(BIN_DIR)/$(LIB)
 	@true
 

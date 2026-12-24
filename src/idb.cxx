@@ -1233,6 +1233,16 @@ IDB::ReplaceWithSpace(RECORD *Record, PCHR data, INT length)
 }
 
 
+void
+IDB::FindEscapes(const RECORD& Record, const CHR* Text, const INT Length,
+		 std::vector<TEXTESCAPE>* Escapes)
+{
+  STRING DocType;
+  Record.GetDocumentType(&DocType);
+  GetDocTypePtr(DocType)->FindEscapes(Text, Length, Escapes);
+}
+
+
 INT 
 IDB::IsStopWord(CHR* WordStart, INT WordMaximum) const {
   return ( MainIndex->IsStopWord(WordStart, WordMaximum) );

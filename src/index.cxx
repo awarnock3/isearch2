@@ -694,6 +694,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
   std::vector<TEXTBREAK> Breaks;
   TEXTBREAK LastEnd;
   FOFF NextInFile = -1;
+  // Where the text in MemoryData goes on at another global position than the
+  // one after the text before it.
+  std::vector<TEXTPLACE> Places;
 
   Break = GDT_FALSE;
   do {
@@ -705,6 +708,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
     Breaks.clear();
+    Places.clear();
     NextInFile = -1;
     OldGlobalStart = Parent->GetMainMdt()->GetNextGlobal();
 
@@ -810,7 +814,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
-	  KeepText(MemoryData + MemoryDataLength, (INT)DataFileSize);
+	  KeepText(record, MemoryData + MemoryDataLength, (INT)DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -924,6 +928,15 @@ INDEX::AddRecordList(PFILE RecordListFp)
 				     IndexMemorySize - MemoryIndexLength);
 	  }
 
+	  {
+	    TEXTPLACE Place;
+	    Place.Start = MemoryDataLength;
+	    Place.Shift = mdtrec.GetGlobalFileStart() +
+	      mdtrec.GetLocalRecordStart() - MemoryDataLength;
+	    if (Places.empty() || Places.back().Shift != Place.Shift)
+	      Places.push_back(Place);
+	  }
+
 	  WordCount += GpListSize;
 	  GpListSize = AddText(record, mdtrec.GetGlobalFileStart() +
 			       mdtrec.GetLocalRecordStart(),
@@ -961,6 +974,20 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	Breaks.push_back(LastEnd);
       SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData, Breaks);
     //  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
+      // Records can have text between them that is not indexed, such as the
+      // commas in a list in JSON.
+      if (Places.size() == 1) {
+	OldGlobalStart = Places[0].Shift;
+      } else if (Places.size() > 1) {
+	for (INT i = 0; i < MemoryIndexLength; i++) {
+	  std::vector<TEXTPLACE>::const_iterator Place =
+	    std::upper_bound(Places.begin(), Places.end(), MemoryIndex[i],
+			     [](const GPTYPE Gp, const TEXTPLACE& Next) {
+			       return Gp < Next.Start; });
+	  MemoryIndex[i] += (Place - 1)->Shift;
+	}
+	OldGlobalStart = 0;
+      }
       FlushIndexFiles(MemoryData, MemoryDataLength, MemoryIndex,
 		 MemoryIndexLength, OldGlobalStart);
 

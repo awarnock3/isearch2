@@ -299,7 +299,7 @@ TEST_ENGINE_CGI_OBJS_ASAN := $(patsubst Isearch-cgi/%.cxx,tests/obj-asan/cgi-%.o
 # 53, is the first file in that directory to reach TEST_ENGINE_SRCS --
 # every later doctype/*.cxx turn should add itself to
 # TEST_ENGINE_DOCTYPE_SRCS below rather than inventing a new list).
-TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/sgmlnorm.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
+TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/fielddoc.cxx doctype/csv.cxx doctype/json.cxx doctype/jsonl.cxx doctype/sgmlnorm.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
 TEST_ENGINE_DOCTYPE_OBJS      := $(patsubst doctype/%.cxx,tests/obj/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 TEST_ENGINE_DOCTYPE_OBJS_ASAN := $(patsubst doctype/%.cxx,tests/obj-asan/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 

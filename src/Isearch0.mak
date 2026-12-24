@@ -301,6 +301,9 @@ date.obj:$(H) date.cxx
 doctype.obj:$(H) $(DOCTYPE_DIR)\doctype.cxx
         $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\doctype.cxx
 
+fielddoc.obj:$(H) $(DOCTYPE_DIR)\fielddoc.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\fielddoc.cxx
+
 $(ISEARCH_LIB):$(OBJ)
 	$(RM) $(ISEARCH_LIB)
         $(AR) $(ARFLAGS) $(OBJ)

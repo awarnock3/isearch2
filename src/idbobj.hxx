@@ -62,6 +62,15 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "record.hxx"
 #include "hash.hxx"
 
+/// A piece of a document that stands for other text, such as "\u00e9" in JSON
+/// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
+/// Text is never longer than the piece.
+struct TEXTESCAPE {
+  INT         Start, Length;
+  std::string Text;
+};
+
+
 // Abstract interface for a database object: the contract INDEX, IRSET,
 // NUMERICFLDMGR, MERGEUNIT, and FILEMAP all program against instead of
 // depending on the concrete IDB directly. Most methods default to
@@ -185,6 +194,11 @@ private:
   /// it. See DOCTYPE::ReplaceWithSpace().
   virtual void        ReplaceWithSpace(RECORD *Record, PCHR data, 
 				       INT length){};
+  /// Finds the pieces of a record that stand for other text. See
+  /// DOCTYPE::FindEscapes().
+  virtual void        FindEscapes(const RECORD& Record, const CHR* Text,
+				  const INT Length,
+				  std::vector<TEXTESCAPE>* Escapes) { };
   /// Finds the fields of a record with its document type. See
   /// DOCTYPE::ParseFields().
   virtual void        ParseFields(RECORD *Record) { };

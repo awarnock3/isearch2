@@ -90,6 +90,11 @@ public:
   /// result as a C string -- callers must size data with at least
   /// length+1 bytes of capacity.
   virtual void   ReplaceWithSpace(PCHR data, INT length);
+  /// Finds the pieces of a record that stand for other text, in their order,
+  /// so that the FTS5 engine can index that text. ReplaceWithSpace() has to
+  /// take them out for the other engine. Finds none here.
+  virtual void   FindEscapes(const CHR* Text, const INT Length,
+			     std::vector<TEXTESCAPE>* Escapes) {};
   /// Finds the fields of a record and adds them, with their places, to its
   /// field table. Does nothing here.
   virtual void   ParseFields(RECORD* NewRecordPtr) {};

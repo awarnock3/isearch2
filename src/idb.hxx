@@ -282,6 +282,9 @@ public:
   /// Lets the document type put spaces in place of what is not to be
   /// indexed.
   void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length);
+  void          FindEscapes(const RECORD& Record, const CHR* Text,
+			    const INT Length,
+			    std::vector<TEXTESCAPE>* Escapes);
     /// Lets the document type find the fields of the document.
     void        ParseFields(RECORD *Record);
     /// This method called during indexing to build GP list for document.
