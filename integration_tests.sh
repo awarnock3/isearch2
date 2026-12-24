@@ -587,6 +587,16 @@ done
 assert_contains "$(hits "$PARTS_DIR/many" lastwor0) $(hits "$PARTS_DIR/many" lastwor7)" "1 1" \
   "Iindex: more words than there is room for"
 
+# The same file twice in a row.
+echo 'twice whale' > "$PARTS_DIR/twice.txt"
+echo 'after dolphin' > "$PARTS_DIR/after.txt"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/twice" -engine $engine "$PARTS_DIR/twice.txt" "$PARTS_DIR/twice.txt" \
+    "$PARTS_DIR/after.txt" >/dev/null 2>&1
+  assert_contains "$(hits "$PARTS_DIR/twice" whale) $(hits "$PARTS_DIR/twice" dolphin)" "2 1" \
+    "Iindex: a file named twice in a row ($engine)"
+done
+
 # Tables and JSON.
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/lakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1
