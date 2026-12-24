@@ -248,7 +248,7 @@ FIELDDOC::Untitled(const std::vector<VALUE>& Values) const {
 
 
 std::string
-FIELDDOC::Title(const std::vector<VALUE>& Values) const {
+FIELDDOC::FindTitle(const std::vector<VALUE>& Values) const {
   std::string Result;
   static const char* const Names[] = { "TITLE", "NAME", "SUBJECT", "HEADLINE" };
   for (const std::string Name : Names)
@@ -260,19 +260,23 @@ FIELDDOC::Title(const std::vector<VALUE>& Values) const {
     if (Result.empty() && !Value.IsGroup && Value.Name.size() > 6 &&
 	Value.Name.compare(Value.Name.size() - 6, 6, ".TITLE") == 0)
       Result = Value.Text;
-  if (Result.empty()) Result = Untitled(Values);
+  return Result.empty() ? Untitled(Values) : Result;
+}
 
-  for (char& c : Result)
+
+std::string
+FIELDDOC::Shortened(std::string Text, const size_t Length) {
+  for (char& c : Text)
     if (c == '\n' || c == '\r' || c == '\t') c = ' ';
-  if (Result.size() > MaxTitle) {
-    size_t Cut = MaxTitle;
-    while (Cut > 0 && ((UCHR)Result[Cut] & 0xC0) == 0x80) Cut--;
-    const size_t Space = Result.rfind(' ', Cut);
-    if (Space != std::string::npos && Space > MaxTitle / 2) Cut = Space;
-    Result.resize(Cut);
-    Result += "...";
+  if (Text.size() > Length) {
+    size_t Cut = Length;
+    while (Cut > 0 && ((UCHR)Text[Cut] & 0xC0) == 0x80) Cut--;
+    const size_t Space = Text.rfind(' ', Cut);
+    if (Space != std::string::npos && Space > Length / 2) Cut = Space;
+    Text.resize(Cut);
+    Text += "...";
   }
-  return Result;
+  return Text;
 }
 
 
@@ -313,7 +317,7 @@ FIELDDOC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     ResultRecord.GetFullFileName(&FileName);
     FindValues(FileName, Text, &Values, &Error);
     if (ElementSet.Equals("B")) {
-      Result = Shown(Title(Values), Html);
+      Result = Shown(Shortened(FindTitle(Values), MaxTitle), Html);
     } else if (ElementSet.Equals("S")) {
       for (const VALUE& Value : Values) {
 	if (Value.IsGroup || Value.Text.empty()) continue;

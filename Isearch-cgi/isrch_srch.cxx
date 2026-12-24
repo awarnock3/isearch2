@@ -865,8 +865,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     pdb->Present(RsRecord, ESName, HtmlRecordSyntax, &Headline);
 
     // Get the name of the file
-    RsRecord.GetFullFileName(&Fullname);
+    RsRecord.GetPathName(&Fullname);
     RsRecord.GetFileName(&File);
+    OriginalFile(&Fullname, &File);
+    Fullname.Cat(File);
     name=Fullname.NewCString();
 
     // Find the url

@@ -598,6 +598,7 @@ int main(int argc, char** argv) {
       score = prset->GetScaledScore(JsonResult.GetScore(), 100);
       JsonResult.GetPathName(&JsonPath);
       JsonResult.GetFileName(&JsonFile);
+      OriginalFile(&JsonPath, &JsonFile);
       JsonResult.GetKey(&JsonKey);
 
       JsonTotalBrief = "";
@@ -680,6 +681,7 @@ int main(int argc, char** argv) {
       
       result.GetPathName(&PathName);
       result.GetFileName(&FileName);
+      OriginalFile(&PathName, &FileName);
       PathName.Print();
       FileName.Print();
       

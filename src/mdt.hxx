@@ -192,6 +192,9 @@ public:
 	/// Saves the table and closes it.
 	~MdtFlat() override;
 private:
+	/// Writes a document at the place where the file is, with its path as
+	/// it is stored.
+	void WriteEntry(MDTREC MdtRecord);
 	STRING FileStem;
 	FILE* MdtFp;
 	KEYREC* KeyIndex;

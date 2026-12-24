@@ -10,6 +10,7 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include <algorithm>
 
 #include "../vendor/sqlite/sqlite3.h"
+#include "common.hxx"
 #include "mdtsqlite.hxx"
 
 // Every column the MDTREC carries, plus gstart/gend (global start + local
@@ -63,6 +64,7 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
     AllLoaded(false), LastRow(0), Lookups(0), LastFile(0), StmtRowByGp(0), StmtAllRows(0) {
   STRING Fn;
   Fn = DbFileStem;
+  DbStem = DbFileStem;
   Fn += DbExtMdtSqlite;
   FilePath = (const char*)Fn;
   FILE* Probe = fopen(Fn, "rb");
@@ -248,7 +250,8 @@ void MdtSqlite::Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First) {
   CHR Key[DocumentKeySize], Type[DocumentTypeSize], Path[DocPathNameSize], File[DocFileNameSize];
   Rec.GetKey(&S);          S.GetCString(Key, DocumentKeySize);
   Rec.GetDocumentType(&S); S.GetCString(Type, DocumentTypeSize);
-  Rec.GetPathName(&S);     S.GetCString(Path, DocPathNameSize);
+  Rec.GetPathName(&S);
+  StoredPath(DbStem, S).GetCString(Path, DocPathNameSize);
   Rec.GetFileName(&S);     S.GetCString(File, DocFileNameSize);
   const sqlite3_int64 Gfs = (sqlite3_int64)Rec.GetGlobalFileStart();
   const sqlite3_int64 Gfe = (sqlite3_int64)Rec.GetGlobalFileEnd();
@@ -297,7 +300,8 @@ void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   MDTREC Rec;
   Rec.SetKey(STRING((const CHR*)sqlite3_column_text(StmtGet, 0)));
   Rec.SetDocumentType(STRING((const CHR*)sqlite3_column_text(StmtGet, 1)));
-  Rec.SetPathName(STRING((const CHR*)sqlite3_column_text(StmtGet, 2)));
+  Rec.SetPathName(FullPath(DbStem,
+			   STRING((const CHR*)sqlite3_column_text(StmtGet, 2))));
   Rec.SetFileName(STRING((const CHR*)sqlite3_column_text(StmtGet, 3)));
   Rec.SetGlobalFileStart((GPTYPE)sqlite3_column_int64(StmtGet, 4));
   Rec.SetGlobalFileEnd((GPTYPE)sqlite3_column_int64(StmtGet, 5));

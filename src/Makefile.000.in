@@ -331,6 +331,15 @@ doctype.o:$(H) $(DOCTYPE_DIR)/doctype.cxx
 fielddoc.o:$(H) $(DOCTYPE_DIR)/fielddoc.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/fielddoc.cxx
 
+zipfile.o:$(H) $(DOCTYPE_DIR)/zipfile.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/zipfile.cxx
+
+xmltext.o:$(H) $(DOCTYPE_DIR)/xmltext.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/xmltext.cxx
+
+zipdoc.o:$(H) $(DOCTYPE_DIR)/zipdoc.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/zipdoc.cxx
+
 $(LIB):$(BIN_DIR)/$(LIB)
 	@true
 

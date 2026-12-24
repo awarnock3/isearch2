@@ -574,6 +574,8 @@ main(int argc, char** argv) {
     for (x=1; x<=y; x++) {
       pdb->GetDocumentInfo(x, &Record);
       Record.GetPathName(&OldPath);
+      // The place of unpacked text depends on that of the database.
+      if (StoredPath(DBName, OldPath) != OldPath) continue;
       p = OldPath.NewCString();
       PathList.GetValue(p, &NewPath);
       delete [] p;
@@ -710,7 +712,11 @@ main(int argc, char** argv) {
       printf("] ");
       printf("(" GPFMT " - " GPFMT ") ", GPARG(Record.GetRecordStart()),
 	     GPARG(Record.GetRecordEnd()));
-      Record.GetFullFileName(&S);
+      STRING Path;
+      Record.GetPathName(&Path);
+      Record.GetFileName(&S);
+      OriginalFile(&Path, &S);
+      Path.Print();
       S.Print();
       if (pdb->GetDocumentDeleted(x)) {
 	printf(" *");
@@ -735,7 +741,11 @@ main(int argc, char** argv) {
       Record.GetKey(&S);
       S.Print();
       printf("\t");
-      Record.GetFullFileName(&S);
+      STRING Path;
+      Record.GetPathName(&Path);
+      Record.GetFileName(&S);
+      OriginalFile(&Path, &S);
+      Path.Print();
       S.Print();
       printf("\n");
     }

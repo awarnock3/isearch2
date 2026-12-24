@@ -81,6 +81,7 @@ private:
 	GDT_BOOLEAN ReadOnly;  // until the first change
 	bool CreatedHere;      // the file did not exist when we opened it
 	std::string FilePath;
+	STRING DbStem;
 	bool InTransaction;
 	long long LastPathId;
 	STRING LastPath;

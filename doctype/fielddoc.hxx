@@ -79,6 +79,11 @@ protected:
   /// What to show as the title of a record without one: its first text with
   /// more than one word, or else its first text.
   virtual std::string Untitled(const std::vector<VALUE>& Values) const;
+  /// The title of a record: the value of a field such as TITLE or NAME, or
+  /// else what Untitled() gives.
+  virtual std::string FindTitle(const std::vector<VALUE>& Values) const;
+  /// Text on one line, and no longer than Length bytes and "...".
+  static std::string Shortened(std::string Text, const size_t Length);
 
   /// Text as the name of a field: in capitals, with "_" for each character that
   /// cannot be in the name of a field in a query.
@@ -93,10 +98,6 @@ protected:
   static GDT_BOOLEAN IsUtf16(const STRING& FileName);
 
 private:
-  /// The title of a record: the value of a field such as TITLE or NAME, or
-  /// else what Untitled() gives, on one line and not too long.
-  std::string Title(const std::vector<VALUE>& Values) const;
-
   std::set<std::string> Known;	// names that are in the field table
   GDT_BOOLEAN TooMany;		// names; said so already
   STRING      ErrorFile;	// the last one with an error

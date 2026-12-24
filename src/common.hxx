@@ -115,6 +115,22 @@ void        RemoveFileName(STRING* PathName);
 /// no-op if PathName has no '.'.
 void        RemoveFileExtension(STRING* PathName);
 
+// Some documents, such as books in EPUB, are ZIP files. Their text is unpacked
+// to the folder <database>.unpacked, with the path of the document below that.
+/// The folder for the text of the documents in the folder PathName, for the
+/// database whose files begin with DbStem.
+STRING      UnpackedPath(const STRING& DbStem, const STRING& PathName);
+/// If this file has the text of a document, changes PathName and FileName to
+/// those of the document. Returns whether it did.
+GDT_BOOLEAN OriginalFile(STRING* PathName, STRING* FileName);
+/// Such a path as it is in the document table: without the place of the
+/// database, so that the database can be moved. Others stay as they are.
+STRING      StoredPath(const STRING& DbStem, const STRING& PathName);
+/// The opposite of StoredPath().
+STRING      FullPath(const STRING& DbStem, const STRING& Stored);
+/// Deletes the unpacked text of a database.
+void        RemoveUnpacked(const STRING& DbStem);
+
 #ifdef _WIN32
 typedef long off_t;
 #define true 1

@@ -1434,6 +1434,7 @@ IDB::KillAll() {
   StrUnlink(s);
   ComposeDbFn(&s, DbExtDbInfo);
   StrUnlink(s);
+  RemoveUnpacked(FileStem);
   ComposeDbFn(&s, ".mno"); // temporary
   StrUnlink(s);
   ComposeDbFn(&s, DbExtDbState);
