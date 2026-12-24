@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['name_0',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE']]],
+  ['name_0',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
   ['name_1',['name',['../structParseEntry.html#a21fd1defd367c4ce3a63012909899ae6',1,'ParseEntry']]],
   ['newfield_2',['newfield',['../structDISP__FORMAT.html#aa52159bb448bc2b8ec3df5d5582dae85',1,'DISP_FORMAT']]],
   ['next_3',['Next',['../structtagPATO__FIELD.html#a2734017edfc3cc9219c89ca87c504a38',1,'tagPATO_FIELD::Next'],['../structtagPATO__GROUP.html#a19fcedad3cffba8dc61597ca03f18111',1,'tagPATO_GROUP::Next'],['../struct__gcell.html#a2550116553b8b61f7a1f271fbf8eca6b',1,'_gcell::Next'],['../structSTOPHASH.html#ac2b2e9925e1ab068ae6624ef62fd02fe',1,'STOPHASH::Next']]],

@@ -83,5 +83,6 @@ var searchData=
   ['_7eusmarc_80',['~USMARC',['../classUSMARC.html#a166a5dc0b13ba5e030d4bf4dbb13a820',1,'USMARC']]],
   ['_7euspat_81',['~USPAT',['../classUSPAT.html#a65c16705dd8984e540364cf53b1e1384',1,'USPAT']]],
   ['_7evidb_82',['~VIDB',['../classVIDB.html#a293779115ab33ac1a7d011d390ce7352',1,'VIDB']]],
-  ['_7evlist_83',['~VLIST',['../classVLIST.html#a39c00306a11951e57ef27ee6f42d2ef8',1,'VLIST']]]
+  ['_7evlist_83',['~VLIST',['../classVLIST.html#a39c00306a11951e57ef27ee6f42d2ef8',1,'VLIST']]],
+  ['_7ezipfile_84',['~ZIPFILE',['../classZIPFILE.html#ad6f68086a5a81fc23662729decc9a91d',1,'ZIPFILE']]]
 ];

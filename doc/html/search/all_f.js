@@ -1,7 +1,7 @@
 var searchData=
 [
   ['name_0',['NAME',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4afc667513f7a628dad00a762171c33d8a',1,'JSONTEXT']]],
-  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE']]],
+  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
   ['name_2',['name',['../structParseEntry.html#a21fd1defd367c4ce3a63012909899ae6',1,'ParseEntry']]],
   ['namekey_3',['NameKey',['../classMAILFOLDER.html#a35452005696941a890604c33b2a2654e',1,'MAILFOLDER']]],
   ['near_4',['Near',['../classOPOBJ.html#ac70de460aca917af1dc7f8c231b6f62e',1,'OPOBJ']]],
@@ -11,7 +11,7 @@ var searchData=
   ['newscreenmem_8',['NEWSCREENMEM',['../memcntl_8hxx.html#aea9a6860b3c11d60e97ec56f5b25ecf2',1,'memcntl.hxx']]],
   ['newucstring_9',['NewUCString',['../classSTRING.html#a7a7012bfdb5a80b14046ce41665fd1dc',1,'STRING']]],
   ['newwindowmem_10',['NEWWINDOWMEM',['../memcntl_8hxx.html#a786b82a26a151a395b2d47245244cb8a',1,'memcntl.hxx']]],
-  ['next_11',['Next',['../structtagPATO__FIELD.html#a2734017edfc3cc9219c89ca87c504a38',1,'tagPATO_FIELD::Next'],['../structtagPATO__GROUP.html#a19fcedad3cffba8dc61597ca03f18111',1,'tagPATO_GROUP::Next'],['../struct__gcell.html#a2550116553b8b61f7a1f271fbf8eca6b',1,'_gcell::Next'],['../structSTOPHASH.html#ac2b2e9925e1ab068ae6624ef62fd02fe',1,'STOPHASH::Next'],['../classJSONTEXT.html#a0d4548304a3acfdae556196a1e31162e',1,'JSONTEXT::Next()'],['../classGLIST.html#a382765c6d6311da363a5e1c647acb95e',1,'GLIST::Next()'],['../classMERGEUNIT.html#a5e3e91b7ed8e5778d448164f023a825d',1,'MERGEUNIT::Next()']]],
+  ['next_11',['Next',['../structtagPATO__FIELD.html#a2734017edfc3cc9219c89ca87c504a38',1,'tagPATO_FIELD::Next'],['../structtagPATO__GROUP.html#a19fcedad3cffba8dc61597ca03f18111',1,'tagPATO_GROUP::Next'],['../struct__gcell.html#a2550116553b8b61f7a1f271fbf8eca6b',1,'_gcell::Next'],['../structSTOPHASH.html#ac2b2e9925e1ab068ae6624ef62fd02fe',1,'STOPHASH::Next'],['../classJSONTEXT.html#a0d4548304a3acfdae556196a1e31162e',1,'JSONTEXT::Next()'],['../classXMLTEXT.html#a15562215cd2745085adf395fc8007c11',1,'XMLTEXT::Next()'],['../classHUFFMAN.html#a5fb7cdd8d094bced3cbb6fcc6893a051',1,'HUFFMAN::Next()'],['../classGLIST.html#a382765c6d6311da363a5e1c647acb95e',1,'GLIST::Next()'],['../classMERGEUNIT.html#a5e3e91b7ed8e5778d448164f023a825d',1,'MERGEUNIT::Next()']]],
   ['next_12',['next',['../structApiLinks.html#a8230b9157d57ab6f5fb303e6aa62c4a9',1,'ApiLinks::next'],['../structmarc__subfield.html#a92274ff16ee49a3cbdb5cafac501cc4d',1,'marc_subfield::next'],['../structmarc__field.html#a8a69cc0e61bc95c824a49af468343af6',1,'marc_field::next']]],
   ['nextmem_13',['nextmem',['../structMemBlock.html#a4b68906d1b948e54a6d540072ca6a858',1,'MemBlock']]],
   ['nfield_2ecxx_14',['nfield.cxx',['../nfield_8cxx.html',1,'']]],

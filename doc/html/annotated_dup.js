@@ -1,5 +1,6 @@
 var annotated_dup =
 [
+    [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", "struct_0fstruct_0e_8Entities" ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", "struct_0fstruct_0e_8LanguageWords" ],
     [ "_gcell", "struct__gcell.html", "struct__gcell" ],
     [ "_table", "struct__table.html", "struct__table" ],
@@ -14,6 +15,7 @@ var annotated_dup =
     [ "ATTR", "classATTR.html", "classATTR" ],
     [ "ATTRLIST", "classATTRLIST.html", "classATTRLIST" ],
     [ "BIBTEX", "classBIBTEX.html", "classBIBTEX" ],
+    [ "BITREADER", "classBITREADER.html", "classBITREADER" ],
     [ "CGIAPP", "classCGIAPP.html", "classCGIAPP" ],
     [ "CHARTABLE", "structCHARTABLE.html", "structCHARTABLE" ],
     [ "COLONDOC", "classCOLONDOC.html", "classCOLONDOC" ],
@@ -25,9 +27,11 @@ var annotated_dup =
     [ "DFT", "classDFT.html", "classDFT" ],
     [ "DISP_FORMAT", "structDISP__FORMAT.html", "structDISP__FORMAT" ],
     [ "DOCTYPE", "classDOCTYPE.html", "classDOCTYPE" ],
+    [ "DOCX", "classDOCX.html", "classDOCX" ],
     [ "DTREG", "classDTREG.html", "classDTREG" ],
     [ "EMACSINFO", "classEMACSINFO.html", "classEMACSINFO" ],
     [ "EntryType", "structEntryType.html", "structEntryType" ],
+    [ "EPUB", "classEPUB.html", "classEPUB" ],
     [ "FC", "classFC.html", "classFC" ],
     [ "FCT", "classFCT.html", "classFCT" ],
     [ "FIELDDOC", "classFIELDDOC.html", "classFIELDDOC" ],
@@ -47,6 +51,7 @@ var annotated_dup =
     [ "HASH", "classHASH.html", "classHASH" ],
     [ "HTML", "classHTML.html", "classHTML" ],
     [ "HTMLTAG", "classHTMLTAG.html", "classHTMLTAG" ],
+    [ "HUFFMAN", "classHUFFMAN.html", "classHUFFMAN" ],
     [ "IAFADOC", "classIAFADOC.html", "classIAFADOC" ],
     [ "IDB", "classIDB.html", "classIDB" ],
     [ "IDBC", "classIDBC.html", "classIDBC" ],
@@ -126,6 +131,7 @@ var annotated_dup =
     [ "TEXTBREAK", "structTEXTBREAK.html", "structTEXTBREAK" ],
     [ "TEXTESCAPE", "structTEXTESCAPE.html", "structTEXTESCAPE" ],
     [ "TEXTPLACE", "structTEXTPLACE.html", "structTEXTPLACE" ],
+    [ "TEXTWRITER", "classTEXTWRITER.html", "classTEXTWRITER" ],
     [ "TH_ENTRY", "classTH__ENTRY.html", "classTH__ENTRY" ],
     [ "TH_ENTRY_LIST", "classTH__ENTRY__LIST.html", "classTH__ENTRY__LIST" ],
     [ "TH_PARENT", "classTH__PARENT.html", "classTH__PARENT" ],
@@ -135,5 +141,8 @@ var annotated_dup =
     [ "USMARC", "classUSMARC.html", "classUSMARC" ],
     [ "USPAT", "classUSPAT.html", "classUSPAT" ],
     [ "VIDB", "classVIDB.html", "classVIDB" ],
-    [ "VLIST", "classVLIST.html", "classVLIST" ]
+    [ "VLIST", "classVLIST.html", "classVLIST" ],
+    [ "XMLTEXT", "classXMLTEXT.html", "classXMLTEXT" ],
+    [ "ZIPDOC", "classZIPDOC.html", "classZIPDOC" ],
+    [ "ZIPFILE", "classZIPFILE.html", "classZIPFILE" ]
 ];

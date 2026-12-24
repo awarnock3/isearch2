@@ -9,9 +9,13 @@ var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
     [ "doc_conf.hxx", "doc__conf_8hxx.html", "doc__conf_8hxx" ],
     [ "doctype.cxx", "doctype_8cxx.html", null ],
     [ "doctype.hxx", "doctype_8hxx.html", "doctype_8hxx" ],
+    [ "docx.cxx", "docx_8cxx.html", null ],
+    [ "docx.hxx", "docx_8hxx.html", "docx_8hxx" ],
     [ "dtconf.cxx", "dtconf_8cxx.html", "dtconf_8cxx" ],
     [ "emacsinfo.cxx", "emacsinfo_8cxx.html", null ],
     [ "emacsinfo.hxx", "emacsinfo_8hxx.html", "emacsinfo_8hxx" ],
+    [ "epub.cxx", "epub_8cxx.html", null ],
+    [ "epub.hxx", "epub_8hxx.html", "epub_8hxx" ],
     [ "fielddoc.cxx", "fielddoc_8cxx.html", null ],
     [ "fielddoc.hxx", "fielddoc_8hxx.html", "fielddoc_8hxx" ],
     [ "filename.cxx", "filename_8cxx.html", null ],
@@ -66,5 +70,11 @@ var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
     [ "usmarc.cxx", "usmarc_8cxx.html", "usmarc_8cxx" ],
     [ "usmarc.hxx", "usmarc_8hxx.html", "usmarc_8hxx" ],
     [ "uspat.cxx", "uspat_8cxx.html", "uspat_8cxx" ],
-    [ "uspat.hxx", "uspat_8hxx.html", "uspat_8hxx" ]
+    [ "uspat.hxx", "uspat_8hxx.html", "uspat_8hxx" ],
+    [ "xmltext.cxx", "xmltext_8cxx.html", "xmltext_8cxx" ],
+    [ "xmltext.hxx", "xmltext_8hxx.html", "xmltext_8hxx" ],
+    [ "zipdoc.cxx", "zipdoc_8cxx.html", null ],
+    [ "zipdoc.hxx", "zipdoc_8hxx.html", "zipdoc_8hxx" ],
+    [ "zipfile.cxx", "zipfile_8cxx.html", "zipfile_8cxx" ],
+    [ "zipfile.hxx", "zipfile_8hxx.html", "zipfile_8hxx" ]
 ];

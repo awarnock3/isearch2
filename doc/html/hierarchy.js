@@ -1,5 +1,6 @@
 var hierarchy =
 [
+    [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", null ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
     [ "_table", "struct__table.html", null ],
@@ -13,6 +14,7 @@ var hierarchy =
     [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
+    [ "BITREADER", "classBITREADER.html", null ],
     [ "CGIAPP", "classCGIAPP.html", null ],
     [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
@@ -31,6 +33,10 @@ var hierarchy =
         [ "CSV", "classCSV.html", null ],
         [ "JSON", "classJSON.html", [
           [ "JSONL", "classJSONL.html", null ]
+        ] ],
+        [ "ZIPDOC", "classZIPDOC.html", [
+          [ "DOCX", "classDOCX.html", null ],
+          [ "EPUB", "classEPUB.html", null ]
         ] ]
       ] ],
       [ "FILENAME", "classFILENAME.html", null ],
@@ -74,6 +80,7 @@ var hierarchy =
     ] ],
     [ "GPREC", "classGPREC.html", null ],
     [ "HASH", "classHASH.html", null ],
+    [ "HUFFMAN", "classHUFFMAN.html", null ],
     [ "IDBOBJ", "classIDBOBJ.html", [
       [ "IDB", "classIDB.html", [
         [ "IDBC", "classIDBC.html", null ],
@@ -125,6 +132,7 @@ var hierarchy =
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
+    [ "ZIPDOC::PART", "structZIPDOC_1_1PART.html", null ],
     [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],
@@ -147,6 +155,7 @@ var hierarchy =
     [ "TEXTBREAK", "structTEXTBREAK.html", null ],
     [ "TEXTESCAPE", "structTEXTESCAPE.html", null ],
     [ "TEXTPLACE", "structTEXTPLACE.html", null ],
+    [ "TEXTWRITER", "classTEXTWRITER.html", null ],
     [ "TH_ENTRY", "classTH__ENTRY.html", null ],
     [ "TH_ENTRY_LIST", "classTH__ENTRY__LIST.html", null ],
     [ "TH_PARENT", "classTH__PARENT.html", null ],
@@ -158,5 +167,7 @@ var hierarchy =
     [ "VLIST", "classVLIST.html", [
       [ "FCT", "classFCT.html", null ],
       [ "STRLIST", "classSTRLIST.html", null ]
-    ] ]
+    ] ],
+    [ "XMLTEXT", "classXMLTEXT.html", null ],
+    [ "ZIPFILE", "classZIPFILE.html", null ]
 ];

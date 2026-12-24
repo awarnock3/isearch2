@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_0',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT']]]
+  ['kind_0',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT::KIND'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1',1,'XMLTEXT::KIND']]]
 ];

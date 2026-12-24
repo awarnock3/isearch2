@@ -177,6 +177,7 @@ Public Member Functions</h2></td></tr>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac75dac38eef1b9c905c12bd02756bd1e" id="r_ac75dac38eef1b9c905c12bd02756bd1e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac75dac38eef1b9c905c12bd02756bd1e">FindValues</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const std::string &amp;Text, std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; *Values, std::string *Error)=0</td></tr>
 <tr class="memitem:a93e829d47b75d7c31cdecc334f78fa14" id="r_a93e829d47b75d7c31cdecc334f78fa14"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a93e829d47b75d7c31cdecc334f78fa14">Untitled</a> (const std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; &amp;Values) const</td></tr>
+<tr class="memitem:a60e1c469860d791a94f794278964a65a" id="r_a60e1c469860d791a94f794278964a65a"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a60e1c469860d791a94f794278964a65a">FindTitle</a> (const std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; &amp;Values) const</td></tr>
 <tr class="memitem:ac4ad5c962e2b79d732be00cc347dd76b" id="r_ac4ad5c962e2b79d732be00cc347dd76b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac4ad5c962e2b79d732be00cc347dd76b">AddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> End)</td></tr>
 <tr class="memitem:a4778e7fca44b4d87f1d6ee2f3229c1c4" id="r_a4778e7fca44b4d87f1d6ee2f3229c1c4"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4778e7fca44b4d87f1d6ee2f3229c1c4">GetOption</a> (const CHR *Name) const</td></tr>
 <tr class="memdesc:a4778e7fca44b4d87f1d6ee2f3229c1c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of an option such as "delimiter=tab", or an empty string.  <br /></td></tr>
@@ -185,6 +186,8 @@ Protected Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-static-methods" class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
 Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:a933dbbcd79d1bd853d772cc9e228d2f1" id="r_a933dbbcd79d1bd853d772cc9e228d2f1"><td class="memItemLeft">static std::string&#160;</td><td class="memItemRight"><a class="el" href="#a933dbbcd79d1bd853d772cc9e228d2f1">Shortened</a> (std::string Text, const size_t Length)</td></tr>
+<tr class="memdesc:a933dbbcd79d1bd853d772cc9e228d2f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Text on one line, and no longer than Length bytes and "...".  <br /></td></tr>
 <tr class="memitem:a52c4005c4632a028a2756349fb761d77" id="r_a52c4005c4632a028a2756349fb761d77"><td class="memItemLeft">static std::string&#160;</td><td class="memItemRight"><a class="el" href="#a52c4005c4632a028a2756349fb761d77">FieldName</a> (const std::string &amp;Text)</td></tr>
 <tr class="memitem:a14b8b5b584cc4e84e043b6b8104a921c" id="r_a14b8b5b584cc4e84e043b6b8104a921c"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a14b8b5b584cc4e84e043b6b8104a921c">IsUtf16</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memdesc:a14b8b5b584cc4e84e043b6b8104a921c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the file is in UTF-16. If so, it says that it cannot be read.  <br /></td></tr>
@@ -276,6 +279,34 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a60e1c469860d791a94f794278964a65a" name="a60e1c469860d791a94f794278964a65a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60e1c469860d791a94f794278964a65a">&#9670;&#160;</a></span>FindTitle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FIELDDOC::FindTitle </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Values</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>The title of a record: the value of a field such as TITLE or NAME, or else what <a class="el" href="#a93e829d47b75d7c31cdecc334f78fa14">Untitled()</a> gives. </p>
+
+<p>Reimplemented in <a class="el" href="classZIPDOC.html#a0a7f9a9b1a13f6c8fb54d82f8a63b162">ZIPDOC</a>.</p>
+
+</div>
+</div>
 <a id="ac75dac38eef1b9c905c12bd02756bd1e" name="ac75dac38eef1b9c905c12bd02756bd1e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac75dac38eef1b9c905c12bd02756bd1e">&#9670;&#160;</a></span>FindValues()</h2>
 
@@ -314,7 +345,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Finds the values of a record, whose text is Text, and what is wrong with it, if anything. </p>
 
-<p>Implemented in <a class="el" href="classCSV.html#ab93293f68910c54d056de31987ccfaac">CSV</a>, and <a class="el" href="classJSON.html#aab6b8c461063c3d1a419c5d9b93181eb">JSON</a>.</p>
+<p>Implemented in <a class="el" href="classCSV.html#ab93293f68910c54d056de31987ccfaac">CSV</a>, <a class="el" href="classJSON.html#aab6b8c461063c3d1a419c5d9b93181eb">JSON</a>, and <a class="el" href="classZIPDOC.html#adcca88cad2cada34de73d9abdf30ac2e">ZIPDOC</a>.</p>
 
 </div>
 </div>
@@ -447,6 +478,37 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>F is the record as it is in the file, B its title, S its values with their names, and any other element set the values with that name. </p>
+
+</div>
+</div>
+<a id="a933dbbcd79d1bd853d772cc9e228d2f1" name="a933dbbcd79d1bd853d772cc9e228d2f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a933dbbcd79d1bd853d772cc9e228d2f1">&#9670;&#160;</a></span>Shortened()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FIELDDOC::Shortened </td>
+          <td>(</td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Text on one line, and no longer than Length bytes and "...". </p>
 
 </div>
 </div>
