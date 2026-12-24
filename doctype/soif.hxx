@@ -28,11 +28,15 @@ Author:      Peter Valkenburg
 // closing `"}\n"`.
 class SOIF : public DOCTYPE {
 public:
+   /// A document type for the SOIF records of Harvest.
    SOIF(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
+   /// Makes a field of each attribute.
    void ParseFields(PRECORD NewRecord);
+   /// F is the whole record and B its title.
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~SOIF();
 };
 

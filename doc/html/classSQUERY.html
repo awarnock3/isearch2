@@ -121,13 +121,18 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1a8690b9986581d654e3dec1a777295b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs an empty query with no synonym thesaurus open.  <br /></td></tr>
 <tr class="memitem:a78f861303c0ca6cc0d38c2d00ca54373" id="r_a78f861303c0ca6cc0d38c2d00ca54373"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a78f861303c0ca6cc0d38c2d00ca54373">SQUERY</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;OtherSquery)</td></tr>
 <tr class="memitem:a485a7901f90199cf6c07a636dea726ed" id="r_a485a7901f90199cf6c07a636dea726ed"><td class="memItemLeft"><a class="el" href="classSQUERY.html">SQUERY</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a485a7901f90199cf6c07a636dea726ed">operator=</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;OtherSquery)</td></tr>
+<tr class="memdesc:a485a7901f90199cf6c07a636dea726ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the query, but not its synonyms.  <br /></td></tr>
 <tr class="memitem:a2f44b12727c2755549347b70ba9759f7" id="r_a2f44b12727c2755549347b70ba9759f7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2f44b12727c2755549347b70ba9759f7">SetOpstack</a> (const <a class="el" href="classOPSTACK.html">OPSTACK</a> &amp;NewOpstack)</td></tr>
+<tr class="memdesc:a2f44b12727c2755549347b70ba9759f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the query as a stack of words and operators.  <br /></td></tr>
 <tr class="memitem:abce9b21b0b264bda57812265af456f02" id="r_abce9b21b0b264bda57812265af456f02"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abce9b21b0b264bda57812265af456f02">GetOpstack</a> (<a class="el" href="opstack_8hxx.html#a41709e074a1366bfc5a02276c2d37c51">POPSTACK</a> OpstackBuffer) const</td></tr>
+<tr class="memdesc:abce9b21b0b264bda57812265af456f02"><td class="mdescLeft">&#160;</td><td class="mdescRight">The query as a stack of words and operators.  <br /></td></tr>
 <tr class="memitem:a12b438f3906f982182a431ff06f24c9a" id="r_a12b438f3906f982182a431ff06f24c9a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12b438f3906f982182a431ff06f24c9a">SetRpnTerm</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewTerm)</td></tr>
 <tr class="memitem:a3cef06c1ed46c093d4210ae560bd866b" id="r_a3cef06c1ed46c093d4210ae560bd866b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3cef06c1ed46c093d4210ae560bd866b">SetTerm</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewTerm)</td></tr>
 <tr class="memitem:a5098f016cdd5db99c20e5d6bf4c7f2a3" id="r_a5098f016cdd5db99c20e5d6bf4c7f2a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5098f016cdd5db99c20e5d6bf4c7f2a3">GetTerm</a> (<a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
 <tr class="memitem:a5f4f5c11cb501ebaeb819b63e083663f" id="r_a5f4f5c11cb501ebaeb819b63e083663f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5f4f5c11cb501ebaeb819b63e083663f">SetKWAQSTerm</a> (<a class="el" href="classSTRING.html">STRING</a> &amp;kwaqs_string)</td></tr>
+<tr class="memdesc:a5f4f5c11cb501ebaeb819b63e083663f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the text of the query as it was typed.  <br /></td></tr>
 <tr class="memitem:a25b20f4eb16035c30d01b3833ac48b18" id="r_a25b20f4eb16035c30d01b3833ac48b18"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a25b20f4eb16035c30d01b3833ac48b18">GetKWAQSTerm</a> (<a class="el" href="classSTRING.html">STRING</a> *kstr) const</td></tr>
+<tr class="memdesc:a25b20f4eb16035c30d01b3833ac48b18"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text of the query as it was typed.  <br /></td></tr>
 <tr class="memitem:a829ca33a05d730182e7f424f1ecbd0b2" id="r_a829ca33a05d730182e7f424f1ecbd0b2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a829ca33a05d730182e7f424f1ecbd0b2">OpenThesaurus</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Path, const <a class="el" href="classSTRING.html">STRING</a> &amp;Name)</td></tr>
 <tr class="memitem:a28f74ed379dd12064858f287b648f70f" id="r_a28f74ed379dd12064858f287b648f70f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a28f74ed379dd12064858f287b648f70f">CloseThesaurus</a> ()</td></tr>
 <tr class="memitem:a7b0b34372e51c8d17c50495bd028d4db" id="r_a7b0b34372e51c8d17c50495bd028d4db"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b0b34372e51c8d17c50495bd028d4db">ExpandQuery</a> ()</td></tr>
@@ -243,6 +248,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The text of the query as it was typed. </p>
+
 </div>
 </div>
 <a id="abce9b21b0b264bda57812265af456f02" name="abce9b21b0b264bda57812265af456f02"></a>
@@ -260,6 +267,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The query as a stack of words and operators. </p>
+
 </div>
 </div>
 <a id="a5098f016cdd5db99c20e5d6bf4c7f2a3" name="a5098f016cdd5db99c20e5d6bf4c7f2a3"></a>
@@ -276,6 +285,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The words of the query with a space between them, without the operators. </p>
 
 </div>
 </div>
@@ -316,6 +326,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Copies the query, but not its synonyms. </p>
+
 </div>
 </div>
 <a id="a5f4f5c11cb501ebaeb819b63e083663f" name="a5f4f5c11cb501ebaeb819b63e083663f"></a>
@@ -333,6 +345,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets the text of the query as it was typed. </p>
+
 </div>
 </div>
 <a id="a2f44b12727c2755549347b70ba9759f7" name="a2f44b12727c2755549347b70ba9759f7"></a>
@@ -349,6 +363,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sets the query as a stack of words and operators. </p>
 
 </div>
 </div>

@@ -48,6 +48,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // digit ('0'); everything else not in the map (e.g. embedded
 // punctuation or digits) passes through unchanged, matching the
 // original behavior for non-letter input.
+/// The digit for a letter, in upper case. 0 stands for a letter that is
+/// left out.
 static CHR
 SoundexDigit(CHR ch) {
 	switch (ch) {

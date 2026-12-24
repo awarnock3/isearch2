@@ -301,6 +301,18 @@ date.obj:$(H) date.cxx
 doctype.obj:$(H) $(DOCTYPE_DIR)\doctype.cxx
         $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\doctype.cxx
 
+fielddoc.obj:$(H) $(DOCTYPE_DIR)\fielddoc.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\fielddoc.cxx
+
+zipfile.obj:$(H) $(DOCTYPE_DIR)\zipfile.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\zipfile.cxx
+
+xmltext.obj:$(H) $(DOCTYPE_DIR)\xmltext.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\xmltext.cxx
+
+zipdoc.obj:$(H) $(DOCTYPE_DIR)\zipdoc.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\zipdoc.cxx
+
 $(ISEARCH_LIB):$(OBJ)
 	$(RM) $(ISEARCH_LIB)
         $(AR) $(ARFLAGS) $(OBJ)

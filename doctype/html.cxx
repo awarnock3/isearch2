@@ -187,6 +187,8 @@ void HTML::ParseRecords (const RECORD& FileRecord)
 }
 
 // Kludge to identity Attribute tags
+/// The length of the name if this is a tag whose attributes become fields,
+/// such as meta, and otherwise 0.
 static int IsHTMLAttributeTag (const char *tag)
 {
   // HTML Attributes where we are also interested in values
@@ -319,6 +321,8 @@ static int IsHTMLFieldTag (const char *tag)
 
 // Some tags in HTML will don't want to clutter
 // our index with.....
+/// The length of the name if this is a tag that does not become a field,
+/// such as br or font, and otherwise 0.
 static int IgnoreHTMLTag (const char *tag)
 {
   static struct {
@@ -365,6 +369,7 @@ static int IgnoreHTMLTag (const char *tag)
 #endif
 
 // Search for the next occurance of an element of tags in tag_list
+/// The next of these tags after the start of the list, or null.
 static const char *find_next_tag (char *const *tag_list, const char *const *tags)
 {
   if (*tag_list == nullptr)

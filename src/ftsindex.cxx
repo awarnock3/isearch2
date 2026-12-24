@@ -27,11 +27,13 @@ static const char NearSeparator = '\001';
 // Before a word whose other forms will do too.
 static const char FormsMark = '\003';
 
+/// Prints what went wrong, and ends the program.
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "FTS5 index: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
   exit(1);
 }
 
+/// The same text as a std::string.
 static std::string Text(const STRING& Value) {
   CHR* Copy = Value.NewCString();
   std::string Result((const char*)Copy, (size_t)Value.GetLength());
@@ -39,6 +41,7 @@ static std::string Text(const STRING& Value) {
   return Result;
 }
 
+/// Whether the text is valid UTF-8.
 static GDT_BOOLEAN IsUtf8(const std::string& Value) {
   for (size_t x = 0; x < Value.size(); ) {
     const INT Bytes = Utf8Length(Value.data() + x, Value.size() - x);
@@ -48,10 +51,10 @@ static GDT_BOOLEAN IsUtf8(const std::string& Value) {
   return GDT_TRUE;
 }
 
-// FTS5 wants UTF-8. Text that is not is taken for Windows-1252, or ISO 8859-1,
-// in which many older documents are written. If Shift is given, it gets the
-// position of a character once for each byte that it takes more than before, so
-// that places can still be found.
+/// FTS5 wants UTF-8. Text that is not is taken for Windows-1252, or ISO 8859-1,
+/// in which many older documents are written. If Shift is given, it gets the
+/// position of a character once for each byte that it takes more than before, so
+/// that places can still be found.
 static void MakeUtf8(std::string* Value, std::vector<int>* Shift = nullptr) {
   if (IsUtf8(*Value))
     return;
@@ -66,9 +69,38 @@ static void MakeUtf8(std::string* Value, std::vector<int>* Shift = nullptr) {
   Value->swap(Result);
 }
 
-// Writes the letters that stand for two as those two, so that "soeur" and
-// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
-// UTF-8, and no character moves: the two letters take as many bytes as the one.
+/// Where a position is after MakeUtf8().
+static INT8 Shifted(const std::vector<int>& Shift, const INT8 Position) {
+  return Position +
+    (std::lower_bound(Shift.begin(), Shift.end(), Position) - Shift.begin());
+}
+
+/// Puts the text that Escapes stand for in their place. Shift is from
+/// MakeUtf8(). Removed gets the position of each byte that is left out, in the
+/// text as it was before this.
+static void PutEscapes(std::string* Value, const std::vector<TEXTESCAPE>& Escapes,
+		       const std::vector<int>& Shift, std::vector<int>* Removed) {
+  if (Escapes.empty())
+    return;
+  std::string Result;
+  Result.reserve(Value->size());
+  size_t Next = 0;
+  for (const TEXTESCAPE& Escape : Escapes) {
+    const size_t Start = (size_t)Shifted(Shift, Escape.Start);
+    const size_t End = (size_t)Shifted(Shift, (INT8)Escape.Start + Escape.Length);
+    Result.append(*Value, Next, Start - Next);
+    Result += Escape.Text;
+    for (size_t x = Start + Escape.Text.size(); x < End; x++)
+      Removed->push_back((int)x);
+    Next = End;
+  }
+  Result.append(*Value, Next, std::string::npos);
+  Value->swap(Result);
+}
+
+/// Writes the letters that stand for two as those two, so that "soeur" and
+/// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
+/// UTF-8, and no character moves: the two letters take as many bytes as the one.
 static void SplitLetters(std::string* Value) {
   static const struct { const char *Letter, *Two; } Letters[] = {
     { "\xC5\x93", "oe" }, { "\xC5\x92", "OE" },
@@ -85,7 +117,7 @@ static void SplitLetters(std::string* Value) {
   }
 }
 
-// FTS5's own functions, such as its tokenizers.
+/// FTS5's own functions, such as its tokenizers.
 static fts5_api* GetApi(sqlite3* Db) {
   fts5_api* Api = nullptr;
   sqlite3_stmt* Stmt = nullptr;
@@ -100,7 +132,7 @@ static fts5_api* GetApi(sqlite3* Db) {
 }
 
 
-// Value as a string in an FTS5 query. A * at the end stays outside of it.
+/// Value as a string in an FTS5 query. A * at the end stays outside of it.
 static std::string Quoted(std::string Value) {
   const bool Truncated = (!Value.empty() && Value.back() == '*');
   if (Truncated)
@@ -245,8 +277,10 @@ FTSINDEX::OpenRead() {
 // and capitals into small letters. FTS5 does that itself, and better for
 // languages other than English, so keep the text as it was.
 void
-FTSINDEX::KeepText(const CHR* NewText, const INT Length) {
+FTSINDEX::KeepText(const RECORD& Record, const CHR* NewText, const INT Length) {
   Raw.assign((const char*)NewText, (size_t)Length);
+  Escapes.clear();
+  Parent->FindEscapes(Record, NewText, Length, &Escapes);
 }
 
 
@@ -293,7 +327,9 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
   }
 
   std::vector<int> Shift;
+  std::vector<int> Removed;
   MakeUtf8(&Raw, &Shift);
+  PutEscapes(&Raw, Escapes, Shift, &Removed);
   if (!Diacritics)
     SplitLetters(&Raw);
 
@@ -307,11 +343,12 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
   sqlite3_clear_bindings(StmtText);
 
   if (Record.DftRef().GetTotalEntries() > 0)
-    AddExtents(Record, Start, Shift);
+    AddExtents(Record, Start, Shift, Removed);
   return Kept;
 }
 
 
+/// Adds a number to a blob in as few bytes as it needs, seven bits in each.
 static void PutNumber(std::string* Blob, unsigned Value) {
   while (Value >= 0x80) {
     *Blob += (char)(Value | 0x80);
@@ -321,6 +358,7 @@ static void PutNumber(std::string* Blob, unsigned Value) {
 }
 
 
+/// Reads a number that PutNumber() has written, and moves p behind it.
 static unsigned GetNumber(const unsigned char** p, const unsigned char* End) {
   unsigned Value = 0;
   for (int Bits = 0; *p < End && Bits < 32; Bits += 7) {
@@ -332,6 +370,7 @@ static unsigned GetNumber(const unsigned char** p, const unsigned char* End) {
 }
 
 
+/// The tokenizer calls this for each word. It notes where the word starts.
 static int CollectWord(void* Starts, int, const char*, int, int Start, int) {
   ((std::vector<int>*)Starts)->push_back(Start);
   return SQLITE_OK;
@@ -341,7 +380,8 @@ static int CollectWord(void* Starts, int, const char*, int, int Start, int) {
 // Stores where the text fields of the record in Raw are.
 void
 FTSINDEX::AddExtents(const RECORD& Record, const GPTYPE Start,
-		     const std::vector<int>& Shift) {
+		     const std::vector<int>& Shift,
+		     const std::vector<int>& Removed) {
   // Where each word begins, in bytes. The same tokenizer as in the table.
   std::vector<int> Starts;
   fts5_api* Api = GetApi(Db);
@@ -359,8 +399,9 @@ FTSINDEX::AddExtents(const RECORD& Record, const GPTYPE Start,
 
   // The number of the first word at or after a position in the document.
   auto WordAt = [&](const INT8 Position) {
-    const INT8 Moved = Position +
-      (std::lower_bound(Shift.begin(), Shift.end(), Position) - Shift.begin());
+    INT8 Moved = Shifted(Shift, Position);
+    Moved -= std::lower_bound(Removed.begin(), Removed.end(), Moved) -
+      Removed.begin();
     return (int)(std::lower_bound(Starts.begin(), Starts.end(), Moved) -
 		 Starts.begin());
   };

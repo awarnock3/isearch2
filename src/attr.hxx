@@ -58,20 +58,31 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // (INT) parses it back out via STRING::GetInt().
 class ATTR {
 public:
+  /// An empty attribute.
   ATTR();
+  /// Copies another attribute.
   ATTR& operator=(const ATTR& OtherAttr);
+  /// Sets the attribute set, by its number, such as 1.2.840.10003.3.1.
   void  SetSetId(const STRING& NewSetId);
+  /// The attribute set.
   void  GetSetId(PSTRING StringBuffer) const;
+  /// Sets the type of the attribute, which is its number in the set.
   void  SetAttrType(const INT NewAttrType);
+  /// The type of the attribute.
   INT   GetAttrType() const;
+  /// Sets the value.
   void  SetAttrValue(const STRING& NewAttrValue);
+  /// The value.
   void  GetAttrValue(PSTRING StringBuffer) const;
+  /// Sets a number as the value.
   void  SetAttrValue(const INT NewAttrValue);
-  // Parses the stored value as an integer (0 if it isn't one).
+  /// Parses the stored value as an integer (0 if it isn't one).
   INT   GetAttrValue() const;
-  // The same values without a copy.
+  /// The attribute set without a copy.
   const STRING& SetIdRef() const { return SetId; }
+  /// The value without a copy.
   const STRING& AttrValueRef() const { return AttrValue; }
+  /// Does nothing.
   ~ATTR();
 private:
   STRING SetId;

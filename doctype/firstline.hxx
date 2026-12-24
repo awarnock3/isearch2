@@ -28,8 +28,11 @@ Copyright:	Basis Systeme netzwerk, Munich
 // in the file is not otherwise field-parsed.
 class FIRSTLINE : public DOCTYPE {
 public:
+	/// A document type whose first line is the headline.
 	FIRSTLINE(PIDBOBJ DbParent);
+	/// Makes the field Headline of the first line of the file.
 	virtual void ParseFields(PRECORD NewRecord);
+	/// Nothing to free.
 	virtual ~FIRSTLINE();
 };
 

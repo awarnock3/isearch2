@@ -22,6 +22,7 @@ ApiLinks::ApiLinks()
 {
 }
 
+/// The words for an HTTP status, such as "Not Found" for 404.
 static const CHR *HttpStatusText(const INT status)
 {
   switch (status) {
@@ -38,6 +39,7 @@ static const CHR *HttpStatusText(const INT status)
   }
 }
 
+/// Makes an identifier for the request if it has none.
 static void EnsureRequestId()
 {
   if (g_request_id.GetLength() > 0) {

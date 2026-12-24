@@ -27,6 +27,7 @@ struct STEMCALL {
 };
 
 
+/// FTS5 calls this to make a tokenizer, with the arguments of the table.
 static int StemCreate(void* Api, const char** Arguments, int Count,
 		      Fts5Tokenizer** Out) {
   // The languages, and then the arguments for FTS5's tokenizer
@@ -56,6 +57,7 @@ static int StemCreate(void* Api, const char** Arguments, int Count,
 }
 
 
+/// FTS5 calls this to free a tokenizer.
 static void StemDelete(Fts5Tokenizer* Tokenizer) {
   STEMTOKENIZER* This = (STEMTOKENIZER*)Tokenizer;
   This->Functions.xDelete(This->Words);
@@ -63,6 +65,7 @@ static void StemDelete(Fts5Tokenizer* Tokenizer) {
 }
 
 
+/// The stem of Word in a language, or Word itself if it has none.
 static std::string StemOf(const STEMTOKENIZER* Tokenizer,
 			  const std::string& Language, const std::string& Word) {
   char Stem[StemSize];
@@ -72,6 +75,8 @@ static std::string StemOf(const STEMTOKENIZER* Tokenizer,
 }
 
 
+/// FTS5's own tokenizer calls this for each word. Gives FTS5 the word and its
+/// stems, or, in a query for other forms, only the stems.
 static int StemToken(void* Data, int Flags, const char* Word, int Length,
 		     int Start, int End) {
   const STEMCALL& Call = *(const STEMCALL*)Data;
@@ -96,6 +101,7 @@ static int StemToken(void* Data, int Flags, const char* Word, int Length,
 }
 
 
+/// FTS5 calls this to split a text or a query into words.
 static int StemTokenize(Fts5Tokenizer* Tokenizer, void* Context, int Flags,
 			const char* Value, int Length,
 			int (*Token)(void*, int, const char*, int, int, int)) {

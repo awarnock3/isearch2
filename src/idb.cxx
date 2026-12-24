@@ -665,6 +665,9 @@ IDB::DfdtGetFileName(const STRING& FieldName, STRING *StringBuffer) const
 }
 
 
+/// For bsearch(): compares a place with one in the file GlobalFcFp, whose
+/// number is given as a pointer. 0 if the place in the file contains it, or
+/// if the file cannot be read.
 static int 
 IdbCompareFcsOnDisk(const void* FcPtr1, const void* FcPtr2) {
   Fseek64(GlobalFcFp, (((LONG)FcPtr2) - 1) * sizeof(FC), SEEK_SET);
@@ -806,7 +809,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
     
     FcPtr = (FC*)bsearch((char*)&Fc, (char*)1, Size / sizeof(FC), 1, 
 			 IdbCompareFcsOnDisk);
-    ///#endif
+    //#endif
 	  
 	  if (FcPtr) {
 	    LONG Pos, InitPos;
@@ -1264,6 +1267,16 @@ IDB::ReplaceWithSpace(RECORD *Record, PCHR data, INT length)
 }
 
 
+void
+IDB::FindEscapes(const RECORD& Record, const CHR* Text, const INT Length,
+		 std::vector<TEXTESCAPE>* Escapes)
+{
+  STRING DocType;
+  Record.GetDocumentType(&DocType);
+  GetDocTypePtr(DocType)->FindEscapes(Text, Length, Escapes);
+}
+
+
 INT 
 IDB::IsStopWord(CHR* WordStart, INT WordMaximum) const {
   return ( MainIndex->IsStopWord(WordStart, WordMaximum) );
@@ -1455,6 +1468,7 @@ IDB::KillAll() {
   StrUnlink(s);
   ComposeDbFn(&s, DbExtDbInfo);
   StrUnlink(s);
+  RemoveUnpacked(FileStem);
   ComposeDbFn(&s, ".mno"); // temporary
   StrUnlink(s);
   ComposeDbFn(&s, DbExtDbState);

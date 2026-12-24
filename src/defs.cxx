@@ -95,3 +95,5 @@ const CHR* DbExtDict = ".dic";
 const CHR* DbExtSparse = ".spr";
 const CHR* DbExtCentroid = ".cen";
 const CHR* DbExtDbState = ".sta";
+const CHR* DbExtUnpacked = ".unpacked";
+const CHR* UnpackedExtension = ".txt";

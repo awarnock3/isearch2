@@ -25,6 +25,8 @@ struct sqlite3_stmt;
 // until something is changed, so a search needs no write permission.
 class MdtSqlite : public MDT {
 public:
+	/// Opens the .mdb file of a database for reading. If there is none,
+	/// it makes one.
 	explicit MdtSqlite(const STRING& DbFileStem);
 	void AddEntry(const MDTREC& MdtRecord) override;
 	void IndexSortByIndex() override;
@@ -42,17 +44,33 @@ public:
 	INT GetChanged() const override;
 	void FlipIndexBytes() override;
 	void FlushMDTIndexes() override;
+	/// Saves what has changed and closes the file. A file made here in
+	/// which there is nothing is removed again.
 	~MdtSqlite() override;
 private:
+	/// Runs SQL that has no result, and ends the program if it fails.
 	void Exec(const char* Sql);
+	/// Prepares SQL, and ends the program if it fails.
 	void Prepare(sqlite3_stmt** Stmt, const char* Sql);
+	/// Opens the file for reading only.
 	void OpenRead();
+	/// Opens the file for reading and writing, and makes its tables if
+	/// necessary. Ends the program if it cannot.
 	void OpenWrite();
+	/// Closes the file and frees what PrepareAll() has made.
 	void Close();
+	/// Prepares all SQL that is used again and again.
 	void PrepareAll();
+	/// Counts the documents in the file.
 	void CountEntries();
+	/// Starts a transaction before the first change, and opens the file
+	/// for writing if it is not.
 	void BeginIfNeeded();
+	/// The number of a folder in the table of paths. If it is not
+	/// there, it is added.
 	long long PathId(const CHR* Path);
+	/// Puts the values of a record into prepared SQL, from parameter
+	/// number First.
 	void Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First);
 
 	sqlite3* Db;
@@ -63,6 +81,7 @@ private:
 	GDT_BOOLEAN ReadOnly;  // until the first change
 	bool CreatedHere;      // the file did not exist when we opened it
 	std::string FilePath;
+	STRING DbStem;
 	bool InTransaction;
 	long long LastPathId;
 	STRING LastPath;
@@ -77,15 +96,23 @@ private:
 		GPTYPE GStart, GEnd, Gfs;
 		SIZE_T IdAndDeleted;                 // the id times 2, plus 1 if deleted
 		SIZE_T File;                         // see MDTSPAN; only in AllRows
+		/// The number of the document, from 1.
 		SIZE_T Id() const { return IdAndDeleted >> 1; }
+		/// Whether the document is marked as deleted.
 		bool Deleted() const { return (IdAndDeleted & 1) != 0; }
 	};
+	/// The document whose text a global position is in, from memory or
+	/// from the file.
 	const Row* FindRow(const GPTYPE Gp);
+	/// Reads the places of all documents into memory, for many lookups.
 	void LoadAllRows();
-	// Reading one row of the whole table takes about 1/25 of the time of a
-	// single lookup.
+	/// After how many lookups it is quicker to read the whole table.
+	/// Reading one row of it takes about 1/25 of the time of a single
+	/// lookup.
 	SIZE_T BulkAfter() const { return TotalEntries / 25 + 100; }
+	/// Reads the row that the SQL has come to.
 	static Row GetRow(sqlite3_stmt* Stmt);
+	/// Forgets what was read into memory, as the table has changed.
 	void DropCache();
 	std::map<GPTYPE, Row> SeenRows;            // by gstart
 	std::vector<Row> AllRows;                  // by (gstart, id)

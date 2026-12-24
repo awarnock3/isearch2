@@ -61,22 +61,34 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // file to close when the table is full.
 class FPREC {
 public:
+  /// An entry without a file.
   FPREC();
-  // Copies every field, including Priority and Closed; safe under
-  // self-assignment.
+  /// Copies every field, including Priority and Closed; safe under
+  /// self-assignment.
   FPREC& operator=(const FPREC& OtherFprec);
-  // Stores NewFileName expanded to an absolute path (see
-  // common.hxx's ExpandFileSpec).
+  /// Stores NewFileName expanded to an absolute path (see
+  /// common.hxx's ExpandFileSpec).
   void        SetFileName(const STRING& NewFileName);
+  /// The name of the file, with its full path.
   void        GetFileName(STRING *StringBuffer) const;
+  /// Sets the open file.
   void        SetFilePointer(FILE* NewFilePointer);
+  /// The open file.
   PFILE       GetFilePointer() const;
+  /// Sets how recently the file was used: 0 is the last one.
   void        SetPriority(const INT NewPriority);
+  /// How recently the file was used: 0 is the last one.
   INT         GetPriority() const;
+  /// Sets whether FPT::ffclose() was called for the file.
   void        SetClosed(const GDT_BOOLEAN NewClosed);
+  /// Whether FPT::ffclose() was called for the file. The file itself is
+  /// still open.
   GDT_BOOLEAN GetClosed() const;
+  /// Sets how the file was opened, such as "rb".
   void        SetOpenMode(const STRING& NewOpenMode);
+  /// How the file was opened, such as "rb".
   void        GetOpenMode(STRING *StringBuffer) const;
+  /// Does nothing. The file stays open.
   ~FPREC();
 
 private:

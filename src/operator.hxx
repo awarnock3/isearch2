@@ -64,24 +64,35 @@ public:
 	// still generates an implicit operator=(const OPERATOR&) that hides
 	// it from ordinary lookup.
 	using OPOBJ::operator=;
+	/// An operator of no type yet, with the usual distance for NEAR.
 	OPERATOR();
+	/// Always TypeOperator.
 	INT GetOpType() const { return TypeOperator; };
+	/// Always 0: an operator is no operand.
 	INT GetOperandType() const { return 0; };
+	/// A copy that the caller has to delete.
 	OPOBJ* Duplicate() const;
+	/// Copies the type, the distance and the mark of SetSynonym(). An OtherOp
+	/// that is no OPERATOR gives the usual distance and no mark.
 	virtual OPOBJ& operator=(const OPOBJ& OtherOp);
+	/// Sets which operator this is, such as OperatorAnd.
 	void SetOperatorType(const INT OperatorType);
+	/// Which operator this is, such as OperatorAnd.
 	INT GetOperatorType() const;
-	// How far apart the words may be, for OperatorNear.
+	/// How far apart the words may be, for OperatorNear.
 	void SetDistance(const INT NewDistance) { Distance = NewDistance; }
+	/// How far apart the words may be, for OperatorNear.
 	INT GetDistance() const { return Distance; }
-	// True for an OperatorOr that SQUERY::ExpandQuery() has put between a word
-	// and its synonyms. INDEX::AndSearch() does not make it an "and".
+	/// True for an OperatorOr that SQUERY::ExpandQuery() has put between a word
+	/// and its synonyms. INDEX::AndSearch() does not make it an "and".
 	void SetSynonym(const GDT_BOOLEAN NewSynonym) { Synonym = NewSynonym; }
+	/// Whether SetSynonym() marked this operator.
 	GDT_BOOLEAN IsSynonym() const { return Synonym; }
-	// True if Token is NEAR, or NEAR/ and a number, in any case. Distance is
-	// that number, or DefaultDistance.
+	/// True if Token is NEAR, or NEAR/ and a number, in any case. Distance is
+	/// that number, or DefaultDistance.
 	static GDT_BOOLEAN IsNear(const STRING& Token, INT* Distance = nullptr);
 	enum { DefaultDistance = 10 };
+	/// Nothing to free.
 	~OPERATOR();
 private:
 	INT OperatorType;

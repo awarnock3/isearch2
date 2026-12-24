@@ -54,7 +54,7 @@ Author:		Jon Magid, jem@cnidr.org
  * (hsort/buildHeap for a generic width-parameterized buffer,
  * GpHsort/buildGpHeap specialized for a GPTYPE array), plus a MERGE
  * class that is declared but never implemented or called anywhere in
- * this tree -- see docs/BUG_CATALOG.md#srcmergecxx for the bugs found
+ * this tree -- see docs/BUG_CATALOG.md, src/merge.cxx, for the bugs found
  * and fixed in this header and its .cxx.
  */
 
@@ -70,10 +70,10 @@ Author:		Jon Magid, jem@cnidr.org
 // changes no other file's visible contract.
 class MERGE {
 public:
-	// MERGE::AddChunk is declared but has never been defined anywhere
-	// in this tree, and nothing calls it -- vestigial. Left as a
-	// declaration only; implementing it would mean inventing behavior
-	// with no specification and no caller to validate it against.
+	/// MERGE::AddChunk is declared but has never been defined anywhere
+	/// in this tree, and nothing calls it -- vestigial. Left as a
+	/// declaration only; implementing it would mean inventing behavior
+	/// with no specification and no caller to validate it against.
 	void AddChunk(PCHR MemoryData, INT MemoryDataLength,
 		GPTYPE *MemoryIndex, INT MemoryIndexLength,
 		GPTYPE GlobalStart);
@@ -88,6 +88,7 @@ private:
 
 };
 
+/// Sorts like qsort(), but as a heap sort. Nothing calls it.
 void hsort(void *data, size_t nel, size_t width,
 	int (*compar) (const void *, const void *));
 
@@ -103,13 +104,19 @@ void hsort(void *data, size_t nel, size_t width,
 // implemented, not the other way around: `int *data` would mean
 // reinterpreting arbitrary-width elements as ints, which is wrong for
 // any width other than sizeof(int).
+/// Moves entry number position down to its place in the heap, for hsort().
 void buildHeap(void *data, size_t nel, size_t width,
 	int (*compar) (const void *, const void * ), int position, int reverse=0);
 
 
 
+/// Moves entry number position down to its place in the heap, for
+/// GpHsort(). reverse is not used.
 void buildGpHeap(GPTYPE *data, size_t heapsize, 
 	int (*compar)(const void *, const void *), int position, int reverse);
+/// The same as hsort() for positions. Nothing calls it. It keeps positions
+/// in an int while it moves them, so it is wrong for those of 2^31 and
+/// more.
 void GpHsort(GPTYPE *data, size_t nel, int (*compar) 
 	(const void *, const void *));
 

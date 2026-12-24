@@ -67,15 +67,25 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 class INTERVALFLD : public NUMERICFLD {
 
 public:
+  /// An empty entry.
   INTERVALFLD();
+  /// A copy of another entry.
   INTERVALFLD(const INTERVALFLD& OtherField);
+  /// Copies another entry.
   INTERVALFLD operator=(INTERVALFLD& OtherField);
+  /// The global position of the field.
   GPTYPE GetGlobalStart()        { return GlobalStart; }
+  /// Sets the global position of the field.
   void   SetGlobalStart(GPTYPE x)  { GlobalStart = x; }
+  /// The first value of the range.
   DOUBLE GetStartValue()         { return StartValue; }
+  /// Sets the first value of the range.
   void   SetStartValue(DOUBLE x) { StartValue = x; }
+  /// The last value of the range.
   DOUBLE GetEndValue()           { return EndValue; }
+  /// Sets the last value of the range.
   void   SetEndValue(DOUBLE x)   { EndValue = x; }
+  /// Does nothing.
   ~INTERVALFLD();
 
 private:

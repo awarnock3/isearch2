@@ -126,6 +126,8 @@ Author:		Edward C. Zimmermann, edz@bsn.com
 #include "memodoc.hxx"
 
 // Local prototypes
+/// Finds the tags of the head of a memo, up to the line of "----" that ends
+/// it. The caller frees the array, which ends with a null.
 static PCHR *parse_tags (PCHR b, GPTYPE len);
 
 MEMODOC::MEMODOC (PIDBOBJ DbParent): DOCTYPE (DbParent)

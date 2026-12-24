@@ -129,23 +129,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('stem_8hxx_sour
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">// Room for any stem.</span></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="stem_8hxx.html#a0667f8b8de1dadabb47582ec6ed39492a4397eb0dd6122562b8b0d1fb75e876d0">   17</a></span><span class="keyword">enum</span> { <a class="code hl_enumvalue" href="stem_8hxx.html#a0667f8b8de1dadabb47582ec6ed39492a4397eb0dd6122562b8b0d1fb75e876d0">StemSize</a> = 128 };</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment">// 1 if there is a stemmer for this language: de, en, fr or it.</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keywordtype">int</span> <a class="code hl_function" href="stem_8cxx.html#a0f1f6a213d89c3709ff4afc4ed72fc58">StemKnown</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* Language);</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">// Writes the stem of a word to Stem and returns its length. Word is UTF-8 in</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// small letters. If Plain is not 0, its accents have been taken off, as FTS5</span></div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">// does it; the stem has none then either. Words with a digit in them, very long</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">// ones, and those of a language without a stemmer are their own stem, and 0 is</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">// returned for a word that does not fit in Stem.</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keywordtype">int</span> <a class="code hl_function" href="stem_8cxx.html#aab012b0a6f5df7bdf088d807fc265516">StemWord</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* Language, <span class="keyword">const</span> <span class="keywordtype">char</span>* Word, <span class="keywordtype">int</span> Length, <span class="keywordtype">int</span> Plain,</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>         <span class="keywordtype">char</span>* Stem);</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>}</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="astem_8cxx_html_a0f1f6a213d89c3709ff4afc4ed72fc58"><div class="ttname"><a href="stem_8cxx.html#a0f1f6a213d89c3709ff4afc4ed72fc58">StemKnown</a></div><div class="ttdeci">int StemKnown(const char *Language)</div><div class="ttdef"><b>Definition</b> stem.cxx:30</div></div>
-<div class="ttc" id="astem_8cxx_html_aab012b0a6f5df7bdf088d807fc265516"><div class="ttname"><a href="stem_8cxx.html#aab012b0a6f5df7bdf088d807fc265516">StemWord</a></div><div class="ttdeci">int StemWord(const char *Language, const char *Word, int Length, int Plain, char *Stem)</div><div class="ttdef"><b>Definition</b> stem.cxx:193</div></div>
+<div class="ttc" id="astem_8cxx_html_a0f1f6a213d89c3709ff4afc4ed72fc58"><div class="ttname"><a href="stem_8cxx.html#a0f1f6a213d89c3709ff4afc4ed72fc58">StemKnown</a></div><div class="ttdeci">int StemKnown(const char *Language)</div><div class="ttdoc">1 if there is a stemmer for this language: de, en, fr or it.</div><div class="ttdef"><b>Definition</b> stem.cxx:31</div></div>
+<div class="ttc" id="astem_8cxx_html_aab012b0a6f5df7bdf088d807fc265516"><div class="ttname"><a href="stem_8cxx.html#aab012b0a6f5df7bdf088d807fc265516">StemWord</a></div><div class="ttdeci">int StemWord(const char *Language, const char *Word, int Length, int Plain, char *Stem)</div><div class="ttdef"><b>Definition</b> stem.cxx:196</div></div>
 <div class="ttc" id="astem_8hxx_html_a0667f8b8de1dadabb47582ec6ed39492a4397eb0dd6122562b8b0d1fb75e876d0"><div class="ttname"><a href="stem_8hxx.html#a0667f8b8de1dadabb47582ec6ed39492a4397eb0dd6122562b8b0d1fb75e876d0">StemSize</a></div><div class="ttdeci">@ StemSize</div><div class="ttdef"><b>Definition</b> stem.hxx:17</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

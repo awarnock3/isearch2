@@ -118,15 +118,23 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classRECLIST.h
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5d1903897b3cd910a548d8c3b46276a4" id="r_a5d1903897b3cd910a548d8c3b46276a4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5d1903897b3cd910a548d8c3b46276a4">RECLIST</a> ()</td></tr>
+<tr class="memdesc:a5d1903897b3cd910a548d8c3b46276a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty list.  <br /></td></tr>
 <tr class="memitem:affec1f571e4797cf31b564f857414fed" id="r_affec1f571e4797cf31b564f857414fed"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#affec1f571e4797cf31b564f857414fed">RECLIST</a> (const <a class="el" href="classRECLIST.html">RECLIST</a> &amp;OtherReclist)</td></tr>
+<tr class="memdesc:affec1f571e4797cf31b564f857414fed"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy with entries of its own.  <br /></td></tr>
 <tr class="memitem:aaa8c4a013610fbf66981e6f6300f9297" id="r_aaa8c4a013610fbf66981e6f6300f9297"><td class="memItemLeft"><a class="el" href="classRECLIST.html">RECLIST</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aaa8c4a013610fbf66981e6f6300f9297">operator=</a> (const <a class="el" href="classRECLIST.html">RECLIST</a> &amp;OtherReclist)</td></tr>
+<tr class="memdesc:aaa8c4a013610fbf66981e6f6300f9297"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the list by a copy of another one.  <br /></td></tr>
 <tr class="memitem:a1e578190d0958433fd85d6758dd8a93c" id="r_a1e578190d0958433fd85d6758dd8a93c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1e578190d0958433fd85d6758dd8a93c">AddEntry</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;RecordEntry)</td></tr>
+<tr class="memdesc:a1e578190d0958433fd85d6758dd8a93c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a record at the end.  <br /></td></tr>
 <tr class="memitem:af6d3e168728f9ded268e5313b16c7326" id="r_af6d3e168728f9ded268e5313b16c7326"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af6d3e168728f9ded268e5313b16c7326">GetEntry</a> (const INT Index, <a class="el" href="record_8hxx.html#a037be3872e41da809a0ca58ba281b8bf">PRECORD</a> RecordEntry) const</td></tr>
 <tr class="memitem:a4fafbc5bbf9e9380799699214b5d56dc" id="r_a4fafbc5bbf9e9380799699214b5d56dc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4fafbc5bbf9e9380799699214b5d56dc">Expand</a> ()</td></tr>
+<tr class="memdesc:a4fafbc5bbf9e9380799699214b5d56dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes room for 1000 more records.  <br /></td></tr>
 <tr class="memitem:a713fa293d8dd798ae5cacb27a02220f8" id="r_a713fa293d8dd798ae5cacb27a02220f8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a713fa293d8dd798ae5cacb27a02220f8">CleanUp</a> ()</td></tr>
+<tr class="memdesc:a713fa293d8dd798ae5cacb27a02220f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives back the room that is not used.  <br /></td></tr>
 <tr class="memitem:a0d6a7f0254cbaab2d2c77f319d5ea6c9" id="r_a0d6a7f0254cbaab2d2c77f319d5ea6c9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0d6a7f0254cbaab2d2c77f319d5ea6c9">Resize</a> (const INT Entries)</td></tr>
 <tr class="memitem:a956ece86f1fd2f276cfe850dfec0ba60" id="r_a956ece86f1fd2f276cfe850dfec0ba60"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a956ece86f1fd2f276cfe850dfec0ba60">GetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:a956ece86f1fd2f276cfe850dfec0ba60"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of records.  <br /></td></tr>
 <tr class="memitem:a8db246ca77b04256c6d24b91a0b50e1e" id="r_a8db246ca77b04256c6d24b91a0b50e1e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8db246ca77b04256c6d24b91a0b50e1e">~RECLIST</a> ()</td></tr>
+<tr class="memdesc:a8db246ca77b04256c6d24b91a0b50e1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the records.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5d1903897b3cd910a548d8c3b46276a4" name="a5d1903897b3cd910a548d8c3b46276a4"></a>
@@ -143,6 +151,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>An empty list. </p>
 
 </div>
 </div>
@@ -161,6 +171,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A copy with entries of its own. </p>
+
 </div>
 </div>
 <a id="a8db246ca77b04256c6d24b91a0b50e1e" name="a8db246ca77b04256c6d24b91a0b50e1e"></a>
@@ -177,6 +189,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the records. </p>
 
 </div>
 </div>
@@ -196,6 +210,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Adds a record at the end. </p>
+
 </div>
 </div>
 <a id="a713fa293d8dd798ae5cacb27a02220f8" name="a713fa293d8dd798ae5cacb27a02220f8"></a>
@@ -213,6 +229,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Gives back the room that is not used. </p>
+
 </div>
 </div>
 <a id="a4fafbc5bbf9e9380799699214b5d56dc" name="a4fafbc5bbf9e9380799699214b5d56dc"></a>
@@ -229,6 +247,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Makes room for 1000 more records. </p>
 
 </div>
 </div>
@@ -250,6 +270,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies record number Index, from 1. If there is none, nothing is copied. </p>
 
 </div>
 </div>
@@ -268,6 +289,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The number of records. </p>
+
 </div>
 </div>
 <a id="aaa8c4a013610fbf66981e6f6300f9297" name="aaa8c4a013610fbf66981e6f6300f9297"></a>
@@ -285,6 +308,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Replaces the list by a copy of another one. </p>
+
 </div>
 </div>
 <a id="a0d6a7f0254cbaab2d2c77f319d5ea6c9" name="a0d6a7f0254cbaab2d2c77f319d5ea6c9"></a>
@@ -301,6 +326,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Makes room for exactly this many records. If there are more, the last ones are lost. </p>
 
 </div>
 </div>

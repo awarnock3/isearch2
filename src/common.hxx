@@ -95,48 +95,72 @@ Notes:          Added RemoveFileExtension - aw3
 #ifdef HAS__FUNC__
 void        panic(const char *filename, const char *func, long line);
 #else
+/// Prints where the program went wrong, and the last error of the system,
+/// and ends it with abort().
 void        panic(const char *filename, long line);
 #endif
 
-// Appends DIR_SLASH ('/' on UNIX) unless PathName is empty or already
-// ends in one.
+/// Appends DIR_SLASH ('/' on UNIX) unless PathName is empty or already
+/// ends in one.
 void        AddTrailingSlash(STRING* PathName);
-// Keeps only the last path component: erases everything up to and
-// including the last DIR_SLASH. A no-op if there's no DIR_SLASH.
+/// Keeps only the last path component: erases everything up to and
+/// including the last DIR_SLASH. A no-op if there's no DIR_SLASH.
 void        RemovePath(STRING* FileName);
-// Keeps only the directory prefix (through the last DIR_SLASH,
-// inclusive): the complement of RemovePath(). No DIR_SLASH means no
-// directory, so the result is the empty string, not the input
-// unchanged -- see RemovePath() for the case that IS a no-op.
+/// Keeps only the directory prefix (through the last DIR_SLASH,
+/// inclusive): the complement of RemovePath(). No DIR_SLASH means no
+/// directory, so the result is the empty string, not the input
+/// unchanged -- see RemovePath() for the case that IS a no-op.
 void        RemoveFileName(STRING* PathName);
-// Erases everything after the last '.' (the dot itself is kept). A
-// no-op if PathName has no '.'.
+/// Erases everything after the last '.' (the dot itself is kept). A
+/// no-op if PathName has no '.'.
 void        RemoveFileExtension(STRING* PathName);
+
+// Some documents, such as books in EPUB, are ZIP files. Their text is unpacked
+// to the folder <database>.unpacked, with the path of the document below that.
+/// The folder for the text of the documents in the folder PathName, for the
+/// database whose files begin with DbStem.
+STRING      UnpackedPath(const STRING& DbStem, const STRING& PathName);
+/// If this file has the text of a document, changes PathName and FileName to
+/// those of the document. Returns whether it did.
+GDT_BOOLEAN OriginalFile(STRING* PathName, STRING* FileName);
+/// Such a path as it is in the document table: without the place of the
+/// database, so that the database can be moved. Others stay as they are.
+STRING      StoredPath(const STRING& DbStem, const STRING& PathName);
+/// The opposite of StoredPath().
+STRING      FullPath(const STRING& DbStem, const STRING& Stored);
+/// Deletes the unpacked text of a database.
+void        RemoveUnpacked(const STRING& DbStem);
 
 #ifdef _WIN32
 typedef long off_t;
 #define true 1
 #endif
 
+/// The size of a file in bytes, or -1 if there is no such file.
 off_t       GetFileSize(const STRING FileName);
+/// The same with a C string as the name.
 off_t       GetFileSize(const CHR* FileName);
+/// The same for an open file.
 off_t       GetFileSize(FILE* FilePointer);
-// GDT_TRUE iff FileName exists and stat() reports it as a regular file
-// (not a directory, device, etc).
+/// GDT_TRUE iff FileName exists and stat() reports it as a regular file
+/// (not a directory, device, etc).
 GDT_BOOLEAN IsFile(const STRING FileName);
+/// The same with a C string as the name.
 GDT_BOOLEAN IsFile(const CHR* FileName);
-// Rewrites a relative FileSpec into an absolute path against the
-// current working directory, resolving "./" and "../" components.
-// A no-op if FileSpec is already absolute.
+/// Rewrites a relative FileSpec into an absolute path against the
+/// current working directory, resolving "./" and "../" components.
+/// A no-op if FileSpec is already absolute.
 void        ExpandFileSpec(STRING* FileSpec);
-// Byte-swaps a GPTYPE (UINT4) in place for endianness conversion.
+/// Turns the bytes of a GPTYPE around in place, for databases that another
+/// kind of machine has made.
 void        GpSwab(PGPTYPE GpPtr);
+/// Whether this machine puts the highest byte of a number first.
 GDT_BOOLEAN IsBigEndian();
-// GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk.
+/// GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk.
 GDT_BOOLEAN DBExists(const STRING FileSpec);
-// Shadows the C library's ::rename(const char*, const char*); unlike
-// it, first removes an existing To on MSDOS/WIN32, where rename()
-// alone wouldn't replace it.
+/// Shadows the C library's ::rename(const char*, const char*); unlike
+/// it, first removes an existing To on MSDOS/WIN32, where rename()
+/// alone wouldn't replace it.
 INT         rename(const STRING From, const STRING To);
 // GDT_TRUE for any character that isn't whitespace, control, or
 // punctuation, plus '_' -- a Unicode-tolerant alternative to isalnum().
@@ -147,38 +171,43 @@ INT         rename(const STRING From, const STRING To);
 struct CHARTABLE {
   UCHR Alnum[256];
   UCHR Clean[256];
+  /// Fills both tables from the rules for letters and digits.
   CHARTABLE();
 };
 
+/// The one table that all callers share.
 inline const CHARTABLE& CharTable() {
   static const CHARTABLE Table;
   return Table;
 }
 
+/// Whether c is a letter, a digit or an underscore. For a byte, not for a
+/// whole UTF-8 character.
 inline GDT_BOOLEAN IsAlnum(int c) {
   return CharTable().Alnum[(UCHR)c] ? GDT_TRUE : GDT_FALSE;
 }
-// The number of bytes of the UTF-8 character at Text, which has Length bytes,
-// or 0 if there is none.
+/// The number of bytes of the UTF-8 character at Text, which has Length bytes,
+/// or 0 if there is none.
 INT         Utf8Length(const CHR* Text, const size_t Length);
+/// Adds a character to Text in UTF-8.
 void        AppendUtf8(const UINT4 Character, std::string* Text);
-// The character that a byte stands for in Windows-1252, which has all the
-// letters of ISO 8859-1 and a few more, such as the French oe.
+/// The character that a byte stands for in Windows-1252, which has all the
+/// letters of ISO 8859-1 and a few more, such as the French oe.
 UINT4       Windows1252(const UCHR Byte);
-// Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken
-// for Windows-1252, since JSON has to be UTF-8.
+/// Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken
+/// for Windows-1252, since JSON has to be UTF-8.
 std::string JsonQuoted(const STRING& Value);
-// Reads the digits after a \u in JSON, and adds the character to Text in UTF-8.
-// Returns how many characters it read: 4, or 10 for two halves of one
-// character. 0 if it is not valid.
+/// Reads the digits after a backslash and u in JSON, and adds the character to Text in UTF-8.
+/// Returns how many characters it read: 4, or 10 for two halves of one
+/// character. 0 if it is not valid.
 INT         ReadJsonEscape(const CHR* Digits, const size_t Length,
 			   std::string* Text);
-// Trims leading and trailing whitespace from s in place.
+/// Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
-// Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")
-// into a fractional-day DOUBLE (integer part is the date, fractional
-// part is the time of day). Returns 0.0 for an empty DateString and
-// -99999999.0 if the date portion isn't digits.
+/// Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")
+/// into a fractional-day DOUBLE (integer part is the date, fractional
+/// part is the time of day). Returns 0.0 for an empty DateString and
+/// -99999999.0 if the date portion isn't digits.
 DOUBLE      ParseIsoDate(const STRING DateString);
 
 #endif

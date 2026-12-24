@@ -27,9 +27,15 @@ Copyright:	Basis Systeme netzwerk, Munich
 // Description), appending an Author when one is present.
 class IAFADOC :  public COLONDOC {
 public:
+	/// A document type for the IAFA templates that describe FTP
+	/// archives.
 	IAFADOC(PIDBOBJ DbParent);
+	/// B is the title and the author. Without a title, it is the name
+	/// of the package, service, site, list or newsgroup, or else the
+	/// start of the description.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~IAFADOC();
 };
 typedef IAFADOC* PIAFADOC;

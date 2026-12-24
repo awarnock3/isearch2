@@ -488,6 +488,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Allocates size bytes and adds them to the list at base, so that <a class="el" href="#a4233ce7067f68df379c0ac1d03728571">FreeSafe()</a> can free them. With MEMF_CLEAR they are set to 0. Null if there is no memory. </p>
 
 </div>
 </div>
@@ -514,6 +515,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Frees mem, which is in the list at base. If flag is not 0, it frees everything in the list. </p>
 
 </div>
 </div>

@@ -80,7 +80,12 @@ struct MemBlock {
    INT4 memtype;
    };
 
+/// Allocates size bytes and adds them to the list at base, so that
+/// FreeSafe() can free them. With MEMF_CLEAR they are set to 0. Null if
+/// there is no memory.
 char *AllocSafe(struct MemBlock **base,INT4 size,INT4 flags,INT4 type);
+/// Frees mem, which is in the list at base. If flag is not 0, it frees
+/// everything in the list.
 int FreeSafe(struct MemBlock **base,char *mem,int flag);
 
 #ifdef __cplusplus

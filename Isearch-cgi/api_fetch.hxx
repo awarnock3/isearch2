@@ -15,6 +15,7 @@ struct ApiFetchRequest {
   STRING record_syntax;
   STRING request_id;
 
+  /// An empty request.
   ApiFetchRequest();
 };
 
@@ -24,12 +25,17 @@ struct ApiFetchResult {
   STRING filename;
   STRING content;
 
+  /// An empty result.
   ApiFetchResult();
 };
 
+/// Reads a request for a record, from the URL or a JSON body. False if it
+/// is not valid, and then error_detail says why.
 bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
                        ApiFetchRequest& out, STRING& error_detail);
 
+/// Gets the record. Returns the HTTP status, and error_detail says what is
+/// wrong if it is not 200.
 int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
                  ApiFetchResult& result, STRING& error_detail);
 

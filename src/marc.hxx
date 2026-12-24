@@ -37,13 +37,21 @@ class MARC {
 	INT		c_format,
 			c_maxlen;
 public:
+	/// Reads a MARC record from its text. If that fails, it prints a
+	/// message.
 	MARC(STRING & Data);
+	/// Frees the record.
 	~MARC();
 
+	/// Sets which fields Print() shows, such as MARC_FORMAT_SHORT.
 	void SetDisplayFormat(INT Format) { c_format = Format; }
+	/// Sets how long a line may be.
 	void SetDisplayWidth(INT Width) { c_maxlen = Width; }
+	/// Writes the record with a label for each field.
 	void Print(FILE *fp=stdout);
+	/// The same into a string.
 	void Print(STRING *StringBuffer);
+	/// The same as Print() into a string.
 	void GetPrettyBuffer(STRING *Buffer);
 };
 #ifdef __cplusplus

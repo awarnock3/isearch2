@@ -30,5 +30,6 @@ var searchData=
   ['isearchmagicnumber_27',['IsearchMagicNumber',['../defs_8hxx.html#a1f1e6615051b17e747d321255209cfb9',1,'defs.hxx']]],
   ['isearchtypeattr_28',['IsearchTypeAttr',['../defs_8hxx.html#ac24d18c2542e3601bd10109297626316',1,'defs.hxx']]],
   ['isearchversion_29',['IsearchVersion',['../defs_8cxx.html#afb5a5aaae63bb551160fed6924f4ca64',1,'IsearchVersion:&#160;defs.cxx'],['../defs_8hxx.html#afb5a5aaae63bb551160fed6924f4ca64',1,'IsearchVersion:&#160;defs.cxx']]],
-  ['isearchweightattr_30',['IsearchWeightAttr',['../defs_8hxx.html#abb48dce1b3dc32191fd12b57355e4f06',1,'defs.hxx']]]
+  ['isearchweightattr_30',['IsearchWeightAttr',['../defs_8hxx.html#abb48dce1b3dc32191fd12b57355e4f06',1,'defs.hxx']]],
+  ['isgroup_31',['IsGroup',['../structFIELDDOC_1_1VALUE.html#ab54bbc01c574c542865aae10d02f01cc',1,'FIELDDOC::VALUE']]]
 ];

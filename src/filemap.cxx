@@ -102,6 +102,7 @@ FILEMAP::FILEMAP(const PIDBOBJ DbParent)
     Items[i-1].LocalEnd=Mdtrec.GetLocalRecordEnd();
   }
 }
+/// For bsearch(): 0 if the position is in the record.
 static int TableCompareKeys(const void* GpPtr, const void* GpRecPtr) 
 {
   GPTYPE LocalValue,Start,End;

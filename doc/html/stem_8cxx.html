@@ -132,6 +132,7 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a0f1f6a213d89c3709ff4afc4ed72fc58" id="r_a0f1f6a213d89c3709ff4afc4ed72fc58"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a0f1f6a213d89c3709ff4afc4ed72fc58">StemKnown</a> (const char *Language)</td></tr>
+<tr class="memdesc:a0f1f6a213d89c3709ff4afc4ed72fc58"><td class="mdescLeft">&#160;</td><td class="mdescRight">1 if there is a stemmer for this language: de, en, fr or it.  <br /></td></tr>
 <tr class="memitem:aab012b0a6f5df7bdf088d807fc265516" id="r_aab012b0a6f5df7bdf088d807fc265516"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aab012b0a6f5df7bdf088d807fc265516">StemWord</a> (const char *Language, const char *Word, int Length, int Plain, char *Stem)</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
@@ -164,6 +165,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>1 if there is a stemmer for this language: de, en, fr or it. </p>
 
 </div>
 </div>
@@ -200,6 +203,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes the stem of a word to Stem and returns its length. Word is UTF-8 in small letters. If Plain is not 0, its accents have been taken off, as FTS5 does it; the stem has none then either. Words with a digit in them, very long ones, and those of a language without a stemmer are their own stem, and 0 is returned for a word that does not fit in Stem. </p>
 
 </div>
 </div>

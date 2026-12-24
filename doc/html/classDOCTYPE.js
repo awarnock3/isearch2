@@ -10,6 +10,7 @@ var classDOCTYPE =
     [ "BeforeRset", "classDOCTYPE.html#aa43d94244fe85e43827431e16c909c63", null ],
     [ "BeforeSearching", "classDOCTYPE.html#a6a3a66efbad243f97da45ccfce9f4144", null ],
     [ "FillMissingElement", "classDOCTYPE.html#acfffcbcdc37a45a28cfd31c5e7651ee3", null ],
+    [ "FindEscapes", "classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c", null ],
     [ "GetMetadata", "classDOCTYPE.html#afc548fc7cdada2fee333d30b97c35654", null ],
     [ "LoadFieldTable", "classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c", null ],
     [ "ParseComputed", "classDOCTYPE.html#ae64cd28b05a9da0bae6469114c5a74a1", null ],

@@ -71,9 +71,13 @@ struct EntryType
 class TAGLIST
   : public SGMLTAG {
 public:
+    /// A document type for SGML files that only makes fields of the tags in
+    /// a list.
     TAGLIST(PIDBOBJ DbParent);
+    /// Frees the places of the fields.
     ~TAGLIST();
 //	bool IsValidTag(char *tag);
+	/// Makes the fields of the tags that UsefulSearchField() accepts.
 	void ParseFields(PRECORD NewRecord);
 	GPTYPE ParseWords(CHR* DataBuffer, INT DataLength, 
 			    INT DataOffset, GPTYPE* GpBuffer, 

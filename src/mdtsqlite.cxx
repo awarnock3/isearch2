@@ -10,6 +10,7 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include <algorithm>
 
 #include "../vendor/sqlite/sqlite3.h"
+#include "common.hxx"
 #include "mdtsqlite.hxx"
 
 // Every column the MDTREC carries, plus gstart/gend (global start + local
@@ -24,6 +25,7 @@ static const char* SchemaSql =
   "CREATE INDEX IF NOT EXISTS docs_key ON docs(key);"
   "CREATE INDEX IF NOT EXISTS docs_gp ON docs(gstart);";
 
+/// Prints the message of SQLite and ends the program.
 static void Fail(const char* What, sqlite3* Db) {
   fprintf(stderr, "MdtSqlite: %s: %s\n", What, Db ? sqlite3_errmsg(Db) : "");
   exit(1);
@@ -42,8 +44,8 @@ void MdtSqlite::Prepare(sqlite3_stmt** Stmt, const char* Sql) {
   if (sqlite3_prepare_v2(Db, Sql, -1, Stmt, 0) != SQLITE_OK) Fail(Sql, Db);
 }
 
-// One step of a query: true if it gave a row, false if there are no more.
-// Any other answer is an error, and must not pass for "not found".
+/// One step of a query: true if it gave a row, false if there are no more.
+/// Any other answer is an error, and must not pass for "not found".
 static bool HaveRow(sqlite3_stmt* Stmt) {
   const int Rc = sqlite3_step(Stmt);
   if (Rc != SQLITE_ROW && Rc != SQLITE_DONE) {
@@ -62,6 +64,7 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
     AllLoaded(false), LastRow(0), Lookups(0), LastFile(0), StmtRowByGp(0), StmtAllRows(0) {
   STRING Fn;
   Fn = DbFileStem;
+  DbStem = DbFileStem;
   Fn += DbExtMdtSqlite;
   FilePath = (const char*)Fn;
   FILE* Probe = fopen(Fn, "rb");
@@ -74,8 +77,8 @@ MdtSqlite::MdtSqlite(const STRING& DbFileStem)
   }
 }
 
-// True if the table uses SQLite's write-ahead log, as those made before
-// BUGFIX #4 do, and the log is empty: everything is in the .mdb itself.
+/// True if the table uses SQLite's write-ahead log, as those made before
+/// BUGFIX #4 do, and the log is empty: everything is in the .mdb itself.
 static bool IsQuietWal(const std::string& Path) {
   unsigned char Head[20];
   FILE* Fp = fopen(Path.c_str(), "rb");
@@ -90,7 +93,7 @@ static bool IsQuietWal(const std::string& Path) {
   return Empty;
 }
 
-// Path as a file: URI, which is how SQLite takes the "immutable" option.
+/// Path as a file: URI, which is how SQLite takes the "immutable" option.
 static std::string ImmutableUri(const std::string& Path) {
   std::string Uri = "file:";
 #if defined(_MSDOS) || defined(_WIN32)
@@ -247,7 +250,8 @@ void MdtSqlite::Bind(const MDTREC& Rec, sqlite3_stmt* Stmt, int First) {
   CHR Key[DocumentKeySize], Type[DocumentTypeSize], Path[DocPathNameSize], File[DocFileNameSize];
   Rec.GetKey(&S);          S.GetCString(Key, DocumentKeySize);
   Rec.GetDocumentType(&S); S.GetCString(Type, DocumentTypeSize);
-  Rec.GetPathName(&S);     S.GetCString(Path, DocPathNameSize);
+  Rec.GetPathName(&S);
+  StoredPath(DbStem, S).GetCString(Path, DocPathNameSize);
   Rec.GetFileName(&S);     S.GetCString(File, DocFileNameSize);
   const sqlite3_int64 Gfs = (sqlite3_int64)Rec.GetGlobalFileStart();
   const sqlite3_int64 Gfe = (sqlite3_int64)Rec.GetGlobalFileEnd();
@@ -296,7 +300,8 @@ void MdtSqlite::GetEntry(const SIZE_T Index, MDTREC* MdtrecPtr) const {
   MDTREC Rec;
   Rec.SetKey(STRING((const CHR*)sqlite3_column_text(StmtGet, 0)));
   Rec.SetDocumentType(STRING((const CHR*)sqlite3_column_text(StmtGet, 1)));
-  Rec.SetPathName(STRING((const CHR*)sqlite3_column_text(StmtGet, 2)));
+  Rec.SetPathName(FullPath(DbStem,
+			   STRING((const CHR*)sqlite3_column_text(StmtGet, 2))));
   Rec.SetFileName(STRING((const CHR*)sqlite3_column_text(StmtGet, 3)));
   Rec.SetGlobalFileStart((GPTYPE)sqlite3_column_int64(StmtGet, 4));
   Rec.SetGlobalFileEnd((GPTYPE)sqlite3_column_int64(StmtGet, 5));

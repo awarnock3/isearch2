@@ -60,6 +60,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #define DIR_SLASH '/'
 #endif
 
+#include <filesystem>
+#include <string>
+
 #include "common.hxx"
 
 #ifdef HAS__FUNC__
@@ -138,6 +141,111 @@ RemoveFileExtension(STRING* PathName)
   if ((x = PathName->SearchReverse('.')) != 0) {
     PathName->EraseAfter(x);
   }
+}
+
+
+// What a path in the document table begins with if it is in the folder for
+// unpacked text.
+static const std::string StoredMark = "*.unpacked/";
+
+/// The name of the folder for unpacked text, with a "/" at its end.
+static std::string
+UnpackedFolder(const STRING& DbStem) {
+  std::string Stem = (const CHR*)DbStem;
+  // MdtConvert() makes the new table under this name.
+  const size_t End = Stem.size() < 4 ? 0 : Stem.size() - 4;
+  if (Stem.compare(End, 4, ".cnv") == 0) Stem.resize(End);
+  return Stem + DbExtUnpacked + "/";
+}
+
+
+STRING
+UnpackedPath(const STRING& DbStem, const STRING& PathName) {
+  // A path of its own may not lead out of the folder, and Windows allows no
+  // ":" in a name.
+  const std::string Path = (const CHR*)PathName;
+  std::string Result = UnpackedFolder(DbStem);
+  for (size_t x = 0; x < Path.size(); x++) {
+    const bool AtStart = (x == 0 || Path[x-1] == '/' || Path[x-1] == DIR_SLASH);
+    if (AtStart && Path.compare(x, 2, "..") == 0 &&
+	(x + 2 == Path.size() || Path[x+2] == '/' || Path[x+2] == DIR_SLASH)) {
+      Result += "%2E%2E";
+      x++;
+    } else if (Path[x] == '%') {
+      Result += "%25";
+    } else if (Path[x] == ':') {
+      Result += "%3A";
+    } else {
+      Result += Path[x];
+    }
+  }
+  return STRING(Result.c_str());
+}
+
+
+GDT_BOOLEAN
+OriginalFile(STRING* PathName, STRING* FileName) {
+  const std::string Path = (const CHR*)*PathName, File = (const CHR*)*FileName;
+  const std::string Folder = std::string(DbExtUnpacked) + "/";
+  const std::string End = UnpackedExtension;
+  const size_t Found = Path.find(Folder);
+  if (Found == std::string::npos || File.size() <= End.size() ||
+      File.compare(File.size() - End.size(), End.size(), End) != 0)
+    return GDT_FALSE;
+  std::string Result;
+  for (size_t x = Found + Folder.size(); x < Path.size(); x++) {
+    const std::string Code = Path.substr(x, 3);
+    const char Letter = (Code == "%2E") ? '.' : (Code == "%25") ? '%'
+      : (Code == "%3A") ? ':' : '\0';
+    Result += Letter ? Letter : Path[x];
+    if (Letter) x += 2;
+  }
+  *PathName = Result.c_str();
+  *FileName = File.substr(0, File.size() - End.size()).c_str();
+  return GDT_TRUE;
+}
+
+
+STRING
+StoredPath(const STRING& DbStem, const STRING& PathName) {
+  const std::string Path = (const CHR*)PathName;
+  const std::string Folder = UnpackedFolder(DbStem);
+  if (Path.compare(0, Folder.size(), Folder) != 0) return PathName;
+  return STRING((StoredMark + Path.substr(Folder.size())).c_str());
+}
+
+
+STRING
+FullPath(const STRING& DbStem, const STRING& Stored) {
+  const std::string Path = (const CHR*)Stored;
+  if (Path.compare(0, StoredMark.size(), StoredMark) != 0) return Stored;
+  return STRING((UnpackedFolder(DbStem) + Path.substr(StoredMark.size())).c_str());
+}
+
+
+/// Deletes the files with unpacked text in a folder and in those below it, and
+/// the folders that are empty then.
+static void
+RemoveUnpackedFolder(const std::filesystem::path& Folder) {
+  std::error_code Problem;
+  if (!std::filesystem::is_directory(std::filesystem::symlink_status(Folder, Problem)))
+    return;
+  std::filesystem::directory_iterator Entries(Folder, Problem);
+  for (const auto& Entry : Entries) {
+    if (std::filesystem::is_directory(Entry.symlink_status(Problem)))
+      RemoveUnpackedFolder(Entry.path());
+    else if (Entry.path().extension() == UnpackedExtension)
+      std::filesystem::remove(Entry.path(), Problem);
+  }
+  std::filesystem::remove(Folder, Problem);
+}
+
+
+void
+RemoveUnpacked(const STRING& DbStem) {
+  std::string Folder = UnpackedFolder(DbStem);
+  Folder.pop_back();
+  RemoveUnpackedFolder(Folder);
 }
 
 
@@ -396,6 +504,8 @@ rename(const STRING From, const STRING To) {
 }
 
 // From Ahti "Ade" Nevalainen <c72092@UWasa.Fi> to handle non-latin chars
+/// The rule behind IsAlnum(): neither white space, nor a control character,
+/// nor punctuation, except for an underscore.
 static GDT_BOOLEAN
 SlowIsAlnum(int c)
 {
@@ -525,7 +635,7 @@ JsonQuoted(const STRING& Value) {
 }
 
 
-// Four hexadecimal digits, or -1.
+/// The number that four hexadecimal digits stand for, or -1.
 static INT4
 FourDigits(const CHR* Digits, const size_t Length) {
   if (Length < 4)

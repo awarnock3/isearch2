@@ -7,5 +7,6 @@ var searchData=
   ['dft_4',['DFT',['../classDFT.html',1,'']]],
   ['disp_5fformat_5',['DISP_FORMAT',['../structDISP__FORMAT.html',1,'']]],
   ['doctype_6',['DOCTYPE',['../classDOCTYPE.html',1,'']]],
-  ['dtreg_7',['DTREG',['../classDTREG.html',1,'']]]
+  ['docx_7',['DOCX',['../classDOCX.html',1,'']]],
+  ['dtreg_8',['DTREG',['../classDTREG.html',1,'']]]
 ];

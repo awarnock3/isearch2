@@ -125,13 +125,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('string_8cxx.ht
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a4320f395e86f623fcc14b0177a39ecb6" id="r_a4320f395e86f623fcc14b0177a39ecb6"><td class="memItemLeft">ostream &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a4320f395e86f623fcc14b0177a39ecb6">operator&lt;&lt;</a> (ostream &amp;os, const <a class="el" href="classSTRING.html">STRING</a> &amp;str)</td></tr>
+<tr class="memdesc:a4320f395e86f623fcc14b0177a39ecb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the whole text to a stream, with any 0 bytes.  <br /></td></tr>
 <tr class="memitem:ac0d552bc8438d792df6524be66a0240f" id="r_ac0d552bc8438d792df6524be66a0240f"><td class="memItemLeft">istream &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac0d552bc8438d792df6524be66a0240f">operator&gt;&gt;</a> (istream &amp;is, <a class="el" href="classSTRING.html">STRING</a> &amp;str)</td></tr>
+<tr class="memdesc:ac0d552bc8438d792df6524be66a0240f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a line of at most 254 characters from a stream.  <br /></td></tr>
 <tr class="memitem:a0eb17bde6e417d3a0c9cbecbced24ece" id="r_a0eb17bde6e417d3a0c9cbecbced24ece"><td class="memItemLeft">char *&#160;</td><td class="memItemRight"><a class="el" href="#a0eb17bde6e417d3a0c9cbecbced24ece">transcode</a> (char *buffer, const char *const *transarray)</td></tr>
 <tr class="memitem:ac521867d85e63ca9c7211b6c3678ac82" id="r_ac521867d85e63ca9c7211b6c3678ac82"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ac521867d85e63ca9c7211b6c3678ac82">StrUnlink</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
+<tr class="memdesc:ac521867d85e63ca9c7211b6c3678ac82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes a file. Returns 0 if that went well.  <br /></td></tr>
 <tr class="memitem:a13d08470e33bc2744894e2370f640f24" id="r_a13d08470e33bc2744894e2370f640f24"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a13d08470e33bc2744894e2370f640f24">StrCaseCmp</a> (const CHR *s1, const CHR *s2)</td></tr>
 <tr class="memitem:a1771a50ce157025b13af6b6a439e5f1e" id="r_a1771a50ce157025b13af6b6a439e5f1e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a1771a50ce157025b13af6b6a439e5f1e">StrCaseCmp</a> (const UCHR *s1, const UCHR *s2)</td></tr>
+<tr class="memdesc:a1771a50ce157025b13af6b6a439e5f1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for unsigned characters.  <br /></td></tr>
 <tr class="memitem:a26578b41b899556160d94f9b10cbc4be" id="r_a26578b41b899556160d94f9b10cbc4be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a26578b41b899556160d94f9b10cbc4be">StrNCaseCmp</a> (const CHR *s1, const CHR *s2, const size_t n)</td></tr>
+<tr class="memdesc:a26578b41b899556160d94f9b10cbc4be"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for at most n characters.  <br /></td></tr>
 <tr class="memitem:a0b8a8ec4b7a533ce6e52f83ea9a74b2e" id="r_a0b8a8ec4b7a533ce6e52f83ea9a74b2e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a0b8a8ec4b7a533ce6e52f83ea9a74b2e">StrNCaseCmp</a> (const UCHR *s1, const UCHR *s2, const size_t n)</td></tr>
+<tr class="memdesc:a0b8a8ec4b7a533ce6e52f83ea9a74b2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for at most n unsigned characters.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -157,6 +163,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Writes the whole text to a stream, with any 0 bytes. </p>
+
 </div>
 </div>
 <a id="ac0d552bc8438d792df6524be66a0240f" name="ac0d552bc8438d792df6524be66a0240f"></a>
@@ -178,6 +186,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Reads a line of at most 254 characters from a stream. </p>
+
 </div>
 </div>
 <a id="a13d08470e33bc2744894e2370f640f24" name="a13d08470e33bc2744894e2370f640f24"></a>
@@ -198,6 +208,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Compares two C strings without regard to capital and small letters. Returns 0 if they are the same, and like strcmp() otherwise. </p>
 
 </div>
 </div>
@@ -219,6 +230,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The same for unsigned characters. </p>
 
 </div>
 </div>
@@ -246,6 +259,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for at most n characters. </p>
+
 </div>
 </div>
 <a id="a0b8a8ec4b7a533ce6e52f83ea9a74b2e" name="a0b8a8ec4b7a533ce6e52f83ea9a74b2e"></a>
@@ -272,6 +287,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for at most n unsigned characters. </p>
+
 </div>
 </div>
 <a id="ac521867d85e63ca9c7211b6c3678ac82" name="ac521867d85e63ca9c7211b6c3678ac82"></a>
@@ -288,6 +305,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Deletes a file. Returns 0 if that went well. </p>
 
 </div>
 </div>
@@ -309,6 +328,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Replaces each character by its string in transarray. If it has none, control characters become spaces and those from 128 on become "&amp;#NNN;". The caller frees the result with delete []. </p>
 
 </div>
 </div>

@@ -118,41 +118,66 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classATTRLIST.
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad58357af79794fcb004b232016268b7d" id="r_ad58357af79794fcb004b232016268b7d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad58357af79794fcb004b232016268b7d">ATTRLIST</a> ()</td></tr>
+<tr class="memdesc:ad58357af79794fcb004b232016268b7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty list.  <br /></td></tr>
 <tr class="memitem:a42a58c2c2c53ece3687f5a7fd4a97f9e" id="r_a42a58c2c2c53ece3687f5a7fd4a97f9e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a42a58c2c2c53ece3687f5a7fd4a97f9e">ATTRLIST</a> (const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;OtherAttrlist)</td></tr>
+<tr class="memdesc:a42a58c2c2c53ece3687f5a7fd4a97f9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy with entries of its own.  <br /></td></tr>
 <tr class="memitem:a027be579d93bb4419d7ed8396991f10a" id="r_a027be579d93bb4419d7ed8396991f10a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a027be579d93bb4419d7ed8396991f10a">Init</a> ()</td></tr>
+<tr class="memdesc:a027be579d93bb4419d7ed8396991f10a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets up an empty table. A table that is already there is not freed.  <br /></td></tr>
 <tr class="memitem:a5c6effc02fa6bc25014d3ec1b6eb5a7e" id="r_a5c6effc02fa6bc25014d3ec1b6eb5a7e"><td class="memItemLeft"><a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a5c6effc02fa6bc25014d3ec1b6eb5a7e">operator=</a> (const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;OtherAttrlist)</td></tr>
+<tr class="memdesc:a5c6effc02fa6bc25014d3ec1b6eb5a7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the list by a copy of another one.  <br /></td></tr>
 <tr class="memitem:aaa4ff37f1d4143ec93f67cced834809b" id="r_aaa4ff37f1d4143ec93f67cced834809b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaa4ff37f1d4143ec93f67cced834809b">AddEntry</a> (const <a class="el" href="classATTR.html">ATTR</a> &amp;AttrRecord)</td></tr>
+<tr class="memdesc:aaa4ff37f1d4143ec93f67cced834809b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds an attribute at the end.  <br /></td></tr>
 <tr class="memitem:a8b32a875092a4a0d4fc52a881827ae59" id="r_a8b32a875092a4a0d4fc52a881827ae59"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8b32a875092a4a0d4fc52a881827ae59">GetEntry</a> (const INT Index, <a class="el" href="attr_8hxx.html#a6dbb4fd73705270b2b3fd41843cd1fdc">PATTR</a> AttrRecord) const</td></tr>
 <tr class="memitem:a477e1b5f2ebb8b43b11727ecc723ae34" id="r_a477e1b5f2ebb8b43b11727ecc723ae34"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a477e1b5f2ebb8b43b11727ecc723ae34">SetEntry</a> (const INT Index, const <a class="el" href="classATTR.html">ATTR</a> &amp;AttrRecord)</td></tr>
 <tr class="memitem:a962e254570227e33be41e9014946ac44" id="r_a962e254570227e33be41e9014946ac44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a962e254570227e33be41e9014946ac44">DeleteEntry</a> (const INT Index)</td></tr>
 <tr class="memitem:a8e90ece399ec0c826e518b1052367cb4" id="r_a8e90ece399ec0c826e518b1052367cb4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8e90ece399ec0c826e518b1052367cb4">Expand</a> ()</td></tr>
+<tr class="memdesc:a8e90ece399ec0c826e518b1052367cb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes room for 10 more attributes.  <br /></td></tr>
 <tr class="memitem:ace41c1950d93c4f754fc7126f005f9be" id="r_ace41c1950d93c4f754fc7126f005f9be"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ace41c1950d93c4f754fc7126f005f9be">CleanUp</a> ()</td></tr>
+<tr class="memdesc:ace41c1950d93c4f754fc7126f005f9be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives back the room that is not used.  <br /></td></tr>
 <tr class="memitem:a44a76d18264e7d47d295fd316fc89886" id="r_a44a76d18264e7d47d295fd316fc89886"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a44a76d18264e7d47d295fd316fc89886">Resize</a> (const INT Entries)</td></tr>
 <tr class="memitem:ac447b3ede397d24cb72554c434723b95" id="r_ac447b3ede397d24cb72554c434723b95"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ac447b3ede397d24cb72554c434723b95">GetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:ac447b3ede397d24cb72554c434723b95"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of attributes.  <br /></td></tr>
 <tr class="memitem:a58ca22791f3769e3da86308aacca7378" id="r_a58ca22791f3769e3da86308aacca7378"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a58ca22791f3769e3da86308aacca7378">Lookup</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType) const</td></tr>
 <tr class="memitem:a9aea851f9ae69e748d2329bad4a96e73" id="r_a9aea851f9ae69e748d2329bad4a96e73"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a9aea851f9ae69e748d2329bad4a96e73">Lookup</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, const INT AttrValue) const</td></tr>
 <tr class="memitem:adbb9bbd12d118ac876f2f1d730072587" id="r_adbb9bbd12d118ac876f2f1d730072587"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbb9bbd12d118ac876f2f1d730072587">SetValue</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, const <a class="el" href="classSTRING.html">STRING</a> &amp;AttrValue)</td></tr>
+<tr class="memdesc:adbb9bbd12d118ac876f2f1d730072587"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the value of an attribute, and adds it if it is not in the list.  <br /></td></tr>
 <tr class="memitem:a71df0a99b4981eaecc21238b1c78c20d" id="r_a71df0a99b4981eaecc21238b1c78c20d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a71df0a99b4981eaecc21238b1c78c20d">SetValue</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, const INT AttrValue)</td></tr>
+<tr class="memdesc:a71df0a99b4981eaecc21238b1c78c20d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a number.  <br /></td></tr>
 <tr class="memitem:aa8cef79c809814b15ebbe3e5caa074e9" id="r_aa8cef79c809814b15ebbe3e5caa074e9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa8cef79c809814b15ebbe3e5caa074e9">ClearAttr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, const INT AttrValue)</td></tr>
+<tr class="memdesc:aa8cef79c809814b15ebbe3e5caa074e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the first attribute with this value.  <br /></td></tr>
 <tr class="memitem:ab3fc58b81ae05adf8f53a7486e380520" id="r_ab3fc58b81ae05adf8f53a7486e380520"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ab3fc58b81ae05adf8f53a7486e380520">GetValue</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, <a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
+<tr class="memdesc:ab3fc58b81ae05adf8f53a7486e380520"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of an attribute. False if it is not in the list.  <br /></td></tr>
 <tr class="memitem:a9b85a31b5b0f147c779ed5db964a6a69" id="r_a9b85a31b5b0f147c779ed5db964a6a69"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9b85a31b5b0f147c779ed5db964a6a69">GetValue</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SetId, const INT AttrType, INT *IntBuffer) const</td></tr>
+<tr class="memdesc:a9b85a31b5b0f147c779ed5db964a6a69"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as a number.  <br /></td></tr>
 <tr class="memitem:a35fe21b3c5ec79cd60702f6b27e78d50" id="r_a35fe21b3c5ec79cd60702f6b27e78d50"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a35fe21b3c5ec79cd60702f6b27e78d50">AttrSetFieldName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+<tr class="memdesc:a35fe21b3c5ec79cd60702f6b27e78d50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the name of the field, in capital letters.  <br /></td></tr>
 <tr class="memitem:aca968837f58bf924687c35a8fd72e7d7" id="r_aca968837f58bf924687c35a8fd72e7d7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aca968837f58bf924687c35a8fd72e7d7">AttrSetFieldType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType)</td></tr>
+<tr class="memdesc:aca968837f58bf924687c35a8fd72e7d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the type of the field, such as DATE, in capital letters.  <br /></td></tr>
 <tr class="memitem:a3504172267b854cd16ae8e843612c47f" id="r_a3504172267b854cd16ae8e843612c47f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a3504172267b854cd16ae8e843612c47f">AttrGetFieldName</a> (<a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
+<tr class="memdesc:a3504172267b854cd16ae8e843612c47f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the field. False if there is none.  <br /></td></tr>
 <tr class="memitem:a2372f8ad5e7b0359a924b93eea40b04a" id="r_a2372f8ad5e7b0359a924b93eea40b04a"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a2372f8ad5e7b0359a924b93eea40b04a">AttrGetFieldType</a> (<a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
+<tr class="memdesc:a2372f8ad5e7b0359a924b93eea40b04a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of the field. False if there is none.  <br /></td></tr>
 <tr class="memitem:a052fe36a3157827da84cf1e29f0b4079" id="r_a052fe36a3157827da84cf1e29f0b4079"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a052fe36a3157827da84cf1e29f0b4079">AttrSetRightTruncation</a> (const GDT_BOOLEAN RightTruncation)</td></tr>
 <tr class="memitem:a8ef5c905a0fd4c4ca486f63a4df981c7" id="r_a8ef5c905a0fd4c4ca486f63a4df981c7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a8ef5c905a0fd4c4ca486f63a4df981c7">AttrGetRightTruncation</a> () const</td></tr>
+<tr class="memdesc:a8ef5c905a0fd4c4ca486f63a4df981c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether any word that begins like this one is to be found.  <br /></td></tr>
 <tr class="memitem:a078a13bbcab4820c16733734193f77b5" id="r_a078a13bbcab4820c16733734193f77b5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a078a13bbcab4820c16733734193f77b5">AttrSetExact</a> ()</td></tr>
 <tr class="memitem:a316a3bfb84669a810a7cd59b10d3efa2" id="r_a316a3bfb84669a810a7cd59b10d3efa2"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a316a3bfb84669a810a7cd59b10d3efa2">AttrGetExact</a> () const</td></tr>
 <tr class="memitem:a9db0735cce11f570931fee624bfc6207" id="r_a9db0735cce11f570931fee624bfc6207"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9db0735cce11f570931fee624bfc6207">AttrSetRelation</a> (const INT Relation)</td></tr>
 <tr class="memitem:a3cb36dee60b245a6195b16c9ee73ccfc" id="r_a3cb36dee60b245a6195b16c9ee73ccfc"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a3cb36dee60b245a6195b16c9ee73ccfc">AttrGetRelation</a> (INT *IntBuffer) const</td></tr>
 <tr class="memitem:a657240f2b343f69437213734096e676d" id="r_a657240f2b343f69437213734096e676d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a657240f2b343f69437213734096e676d">AttrSetStructure</a> (const INT Structure)</td></tr>
+<tr class="memdesc:a657240f2b343f69437213734096e676d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets what the term is, such as ZStructDateRange.  <br /></td></tr>
 <tr class="memitem:aec0fc6402c00f1ac86698d771355dd84" id="r_aec0fc6402c00f1ac86698d771355dd84"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aec0fc6402c00f1ac86698d771355dd84">AttrGetStructure</a> (INT *IntBuffer) const</td></tr>
+<tr class="memdesc:aec0fc6402c00f1ac86698d771355dd84"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the term is, such as ZStructDateRange. False if nothing was set.  <br /></td></tr>
 <tr class="memitem:a18c3ac6922e0bbbeb3996c1bb2f4da43" id="r_a18c3ac6922e0bbbeb3996c1bb2f4da43"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a18c3ac6922e0bbbeb3996c1bb2f4da43">AttrSetTermWeight</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;TermWeight)</td></tr>
+<tr class="memdesc:a18c3ac6922e0bbbeb3996c1bb2f4da43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the weight of the term.  <br /></td></tr>
 <tr class="memitem:a488accee1d181ef31fe1249f92d0a046" id="r_a488accee1d181ef31fe1249f92d0a046"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a488accee1d181ef31fe1249f92d0a046">AttrGetTermWeight</a> (<a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> StringBuffer) const</td></tr>
+<tr class="memdesc:a488accee1d181ef31fe1249f92d0a046"><td class="mdescLeft">&#160;</td><td class="mdescRight">The weight of the term. False if nothing was set.  <br /></td></tr>
 <tr class="memitem:a449703dd51308151140bb1024480585f" id="r_a449703dd51308151140bb1024480585f"><td class="memItemLeft">const <a class="el" href="classSTRING.html">STRING</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a449703dd51308151140bb1024480585f">FieldNameRef</a> () const</td></tr>
+<tr class="memdesc:a449703dd51308151140bb1024480585f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The field name without a copy; an empty string if there is none.  <br /></td></tr>
 <tr class="memitem:a83da39d504b5807ec7a53b59e44155bf" id="r_a83da39d504b5807ec7a53b59e44155bf"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a83da39d504b5807ec7a53b59e44155bf">Same</a> (const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;Other) const</td></tr>
+<tr class="memdesc:a83da39d504b5807ec7a53b59e44155bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if both lists hold the same attributes in the same order.  <br /></td></tr>
 <tr class="memitem:a1fbd09c7394a2b046d981937be64eae5" id="r_a1fbd09c7394a2b046d981937be64eae5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1fbd09c7394a2b046d981937be64eae5">~ATTRLIST</a> ()</td></tr>
+<tr class="memdesc:a1fbd09c7394a2b046d981937be64eae5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the entries.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad58357af79794fcb004b232016268b7d" name="ad58357af79794fcb004b232016268b7d"></a>
@@ -169,6 +194,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>An empty list. </p>
 
 </div>
 </div>
@@ -187,6 +214,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A copy with entries of its own. </p>
+
 </div>
 </div>
 <a id="a1fbd09c7394a2b046d981937be64eae5" name="a1fbd09c7394a2b046d981937be64eae5"></a>
@@ -203,6 +232,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the entries. </p>
 
 </div>
 </div>
@@ -221,6 +252,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Adds an attribute at the end. </p>
 
 </div>
 </div>
@@ -256,6 +289,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The name of the field. False if there is none. </p>
+
 </div>
 </div>
 <a id="a2372f8ad5e7b0359a924b93eea40b04a" name="a2372f8ad5e7b0359a924b93eea40b04a"></a>
@@ -273,6 +308,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The type of the field. False if there is none. </p>
+
 </div>
 </div>
 <a id="a3cb36dee60b245a6195b16c9ee73ccfc" name="a3cb36dee60b245a6195b16c9ee73ccfc"></a>
@@ -289,6 +326,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>How the values in the field are to relate to the one in the query. False if nothing was set. </p>
 
 </div>
 </div>
@@ -307,6 +345,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Whether any word that begins like this one is to be found. </p>
+
 </div>
 </div>
 <a id="aec0fc6402c00f1ac86698d771355dd84" name="aec0fc6402c00f1ac86698d771355dd84"></a>
@@ -324,6 +364,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>What the term is, such as ZStructDateRange. False if nothing was set. </p>
+
 </div>
 </div>
 <a id="a488accee1d181ef31fe1249f92d0a046" name="a488accee1d181ef31fe1249f92d0a046"></a>
@@ -340,6 +382,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The weight of the term. False if nothing was set. </p>
 
 </div>
 </div>
@@ -375,6 +419,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets the name of the field, in capital letters. </p>
+
 </div>
 </div>
 <a id="aca968837f58bf924687c35a8fd72e7d7" name="aca968837f58bf924687c35a8fd72e7d7"></a>
@@ -392,6 +438,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets the type of the field, such as DATE, in capital letters. </p>
+
 </div>
 </div>
 <a id="a9db0735cce11f570931fee624bfc6207" name="a9db0735cce11f570931fee624bfc6207"></a>
@@ -408,6 +456,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Sets how the values in the field are to relate to the one in the query, such as ZRelLT. For numbers and dates. </p>
 
 </div>
 </div>
@@ -425,6 +474,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Says whether any word that begins like this one is to be found, as with a * at its end. </p>
 
 </div>
 </div>
@@ -443,6 +493,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets what the term is, such as ZStructDateRange. </p>
+
 </div>
 </div>
 <a id="a18c3ac6922e0bbbeb3996c1bb2f4da43" name="a18c3ac6922e0bbbeb3996c1bb2f4da43"></a>
@@ -460,6 +512,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sets the weight of the term. </p>
+
 </div>
 </div>
 <a id="ace41c1950d93c4f754fc7126f005f9be" name="ace41c1950d93c4f754fc7126f005f9be"></a>
@@ -476,6 +530,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Gives back the room that is not used. </p>
 
 </div>
 </div>
@@ -503,6 +559,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Removes the first attribute with this value. </p>
+
 </div>
 </div>
 <a id="a962e254570227e33be41e9014946ac44" name="a962e254570227e33be41e9014946ac44"></a>
@@ -519,6 +577,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Removes attribute number Index, from 1. If there is none, nothing happens. </p>
 
 </div>
 </div>
@@ -537,6 +596,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Makes room for 10 more attributes. </p>
+
 </div>
 </div>
 <a id="a449703dd51308151140bb1024480585f" name="a449703dd51308151140bb1024480585f"></a>
@@ -553,6 +614,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The field name without a copy; an empty string if there is none. </p>
 
 </div>
 </div>
@@ -574,6 +637,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies attribute number Index, from 1. If there is none, nothing is copied. </p>
 
 </div>
 </div>
@@ -591,6 +655,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number of attributes. </p>
 
 </div>
 </div>
@@ -618,6 +684,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same as a number. </p>
+
 </div>
 </div>
 <a id="ab3fc58b81ae05adf8f53a7486e380520" name="ab3fc58b81ae05adf8f53a7486e380520"></a>
@@ -644,6 +712,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The value of an attribute. False if it is not in the list. </p>
+
 </div>
 </div>
 <a id="a027be579d93bb4419d7ed8396991f10a" name="a027be579d93bb4419d7ed8396991f10a"></a>
@@ -660,6 +730,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sets up an empty table. A table that is already there is not freed. </p>
 
 </div>
 </div>
@@ -681,6 +753,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The number, from 1, of the first attribute of this type in this set, or 0. </p>
 
 </div>
 </div>
@@ -707,6 +780,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The number, from 1, of the first attribute with this value, or 0. An attribute from Isearch's own set matches any SetId. </p>
 
 </div>
 </div>
@@ -725,6 +799,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Replaces the list by a copy of another one. </p>
+
 </div>
 </div>
 <a id="a44a76d18264e7d47d295fd316fc89886" name="a44a76d18264e7d47d295fd316fc89886"></a>
@@ -741,6 +817,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Makes room for exactly this many attributes. If there are more, the last ones are lost. </p>
 
 </div>
 </div>
@@ -758,6 +835,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>True if both lists hold the same attributes in the same order. </p>
 
 </div>
 </div>
@@ -779,6 +858,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Replaces attribute number Index, from 1. If there is none, nothing happens. </p>
 
 </div>
 </div>
@@ -806,6 +886,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for a number. </p>
+
 </div>
 </div>
 <a id="adbb9bbd12d118ac876f2f1d730072587" name="adbb9bbd12d118ac876f2f1d730072587"></a>
@@ -831,6 +913,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sets the value of an attribute, and adds it if it is not in the list. </p>
 
 </div>
 </div>

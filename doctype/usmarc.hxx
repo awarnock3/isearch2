@@ -50,9 +50,14 @@ class USMARC
   : public DOCTYPE
 {
 public:
+  /// A document type for USMARC records.
   USMARC(PIDBOBJ DbParent);
   void   ParseRecords(const RECORD& FileRecord);   
+  /// Takes the leader, the directory, the indicators and the codes of the
+  /// subfields out of the text to be indexed.
   void   ReplaceWithSpace(PCHR data, INT length);
+  /// Makes a field of each field of the record, by its number, and those
+  /// with names in ParseData[].
   void   ParseFields(PRECORD NewRecord);
   GPTYPE ParseWords(CHR* DataBuffer, INT DataLength, INT DataOffset, 
 		    GPTYPE* GpBuffer, INT GpLength);
@@ -60,15 +65,26 @@ public:
 		 STRING* StringBuffer);
   void   Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		 const STRING& RecordSyntax, STRING* StringBuffer);
+  /// Nothing to free.
   ~USMARC();
 private:
+  /// Adds a field to pdft.
   void addSearchEntry(PDFT pdft, STRING fieldName, int fieldStart, int fieldEnd);
+  /// Reads the record into RecBuffer, which is null if that fails.
   void readFileContents(PRECORD NewRecord);
+  /// The length that the leader gives.
   int readRecordLength(void);
+  /// Where the text begins, as the leader says.
   int readBaseAddr(void);
+  /// Reads the record and its directory. Entries that lie outside the
+  /// record are left out.
   void readMarcStructure(PRECORD NewRecord);
+  /// Whether to index a field. Always 1.
   int usefulMarcField(const char *fieldStr);
+  /// Whether s1 matches the pattern s2, where "*" stands for any character.
   int compareReg(const char *s1, const char *s2);
+  /// The code of the next subfield from pos on, or 0 at the end of the
+  /// field. Its text begins at tagPos and has tagLength characters.
   char findNextTag(char *RecBuffer, int &pos, int &tagPos, int &tagLength);
 };
 

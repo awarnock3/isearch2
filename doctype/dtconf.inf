@@ -65,3 +65,12 @@ soif            # Harvest-style SOIF records
 taglist         # based on SGMLTAG but only indexes a pre-defined set of tags
 
 # Developed by Ananth Rao of SGT, Inc.
+
+# Data
+csv             # Tables with commas, semicolons or tabs
+json            # JSON, one record or a list of records
+jsonl           # JSON Lines, a record on each line -- requires json
+
+# Documents in ZIP files
+docx            # Word documents (.docx)
+epub            # Electronic books

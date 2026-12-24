@@ -12,6 +12,7 @@
 #include "tokengen.hxx"
 #include "vidb.hxx"
 
+/// The name of a kind of search.
 static const CHR *SearchTypeName(const SearchType type)
 {
   switch (type) {
@@ -22,6 +23,7 @@ static const CHR *SearchTypeName(const SearchType type)
   }
 }
 
+/// The operator as it stands in a query, with spaces around it.
 static const CHR *OperatorToken(const BoolOperator op)
 {
   switch (op) {
@@ -36,6 +38,8 @@ static const CHR *OperatorToken(const BoolOperator op)
 // True for one word that would be an operator or a parenthesis in a query.
 // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
 // term=not&term=whale is about two words, whatever they mean elsewhere.
+/// Whether a term would be an operator or a parenthesis in a query, so that
+/// it needs quotes.
 static bool IsSyntax(const STRING& term)
 {
   const std::string text = (const char *)term;
@@ -50,6 +54,8 @@ static bool IsSyntax(const STRING& term)
       text.find("||") != std::string::npos;
 }
 
+/// Makes one query of the terms of a request, with the operator between
+/// them.
 static void BuildQueryFromTerms(const ApiRequest& req, STRING *query)
 {
   if (query == nullptr || req.terms.empty()) {
@@ -87,6 +93,7 @@ static void BuildQueryFromTerms(const ApiRequest& req, STRING *query)
   }
 }
 
+/// Whether there is an operator in the query.
 static bool HasBooleanTokens(const STRING& query_text)
 {
   TOKENGEN token_gen(query_text);
@@ -103,6 +110,8 @@ static bool HasBooleanTokens(const STRING& query_text)
   return false;
 }
 
+/// Makes the query for the engine from the request. False if it is not
+/// valid, and then error_detail says why.
 static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
                         STRING *interpreted_query, STRING& error_detail)
 {
@@ -189,6 +198,7 @@ static bool BuildSquery(const ApiRequest& req, SQUERY *search_query,
   return true;
 }
 
+/// The URL of a document below DOCUMENT_ROOT, or an empty string.
 static void BuildResultUrl(const STRING& full_name, STRING *url_out)
 {
   if (url_out == nullptr) {
@@ -316,8 +326,10 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   for (INT i = present_start; i <= (present_start + fetch_count - 1); i++) {
     prset->GetEntry(i - first, &rs_record);
     pdb->Present(rs_record, req.element_set, req.record_syntax, &headline);
-    rs_record.GetFullFileName(&full_name);
+    rs_record.GetPathName(&full_name);
     rs_record.GetFileName(&file);
+    OriginalFile(&full_name, &file);
+    full_name.Cat(file);
     rs_record.GetKey(&record_key);
 
     ApiHit hit;

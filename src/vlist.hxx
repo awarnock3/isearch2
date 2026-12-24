@@ -53,6 +53,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // subclasses (e.g. FCT, STRLIST) add their own data per node.
 class VLIST {
 public:
+	/// A list with no nodes: a circle of only this head.
 	VLIST();
 	// BUGFIX #1: no copy constructor and no working operator= existed
 	// (the commented-out sketch below was pure-virtual and never
@@ -66,20 +67,32 @@ public:
 	// subclass that needs to duplicate a circle's *contents* already
 	// does so at its own level (see e.g. FCT::operator=, which walks
 	// the source circle and builds fresh nodes via AddNode()).
+	/// Makes a circle of its own. The nodes of OtherVlist are not
+	/// copied.
 	VLIST(const VLIST& OtherVlist);
+	/// Leaves the circle this node is in, and becomes one of its own.
 	VLIST& operator=(const VLIST& OtherVlist);
   //	virtual VLIST& operator=(const VLIST& OtherVlist) = 0;
+	/// Deletes all nodes but the head.
 	virtual void   Clear();
   //	virtual void   EraseAfter(const SIZE_T Index);
+	/// Deletes all nodes after number Index. 0 deletes none, as it is
+	/// the head.
 	virtual void   EraseAfter(const INT Index);
+	/// Turns the order of the nodes around.
 	virtual void   Reverse();
   //	virtual SIZE_T GetTotalEntries() const;
+	/// Counts the nodes. It walks the whole list.
 	virtual INT    GetTotalEntries() const;
+	/// Deletes the nodes after this one, one from within the other.
 	virtual ~VLIST();
 protected:
+	/// Adds a node at the end. The list owns it from then on.
 	virtual void   AddNode(VLIST* NewEntryPtr);
   //	virtual VLIST* GetNodePtr(const SIZE_T Index) const;
+	/// Node number Index, from 1, or nullptr if there is none.
 	virtual VLIST* GetNodePtr(const INT Index) const;
+	/// The next node. For the last one, that is the head.
 	virtual VLIST* GetNextNodePtr() const;
 private:
 	VLIST* Next;

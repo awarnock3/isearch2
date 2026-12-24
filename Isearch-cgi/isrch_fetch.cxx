@@ -69,6 +69,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 //#include "infix2rpn.hxx"
 #include "config.hxx"
 
+/// Shows one record as a web page.
 int main(int argc, char **argv)
 {
   STRING DBPathName, DBRootName, Record;
@@ -120,7 +121,10 @@ int main(int argc, char **argv)
   }
 
   pdb->KeyLookup(RecordKey, &RsRecord);
+  STRING Path;
+  RsRecord.GetPathName(&Path);
   RsRecord.GetFileName(&File);
+  OriginalFile(&Path, &File);
 
   cout << "<i>(File: " << File << ")</i><p>" << endl;
 
@@ -145,7 +149,7 @@ int main(int argc, char **argv)
     (namelen>=5 && strcmp(name+namelen-5,".html")==0) ||
     (namelen>=4 && strcmp(name+namelen-4,".htm")==0);
   if (!IsHtmlFile)
-    cout << "\n<pre>" << endl;
+    cout << "\n<pre style=\"white-space: pre-wrap\">" << endl;
 
   // Get the record in HTML explicitly
   //  pdb->Present(RsRecord, ESet, &Record);

@@ -91,9 +91,9 @@ typedef int64_t GPSIGNED;
 typedef INT4 GPSIGNED;
 #endif
 
-// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
-// of subtracting: the difference of two unsigned offsets narrowed to int
-// gets the wrong sign once they are more than 2^31 apart.
+/// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead
+/// of subtracting: the difference of two unsigned offsets narrowed to int
+/// gets the wrong sign once they are more than 2^31 apart.
 inline int GpOffsetCompare(const void* x, const void* y) {
   const GPTYPE a = *(const GPTYPE*)x;
   const GPTYPE b = *(const GPTYPE*)y;
@@ -143,6 +143,10 @@ extern const CHR* DbExtDict;
 extern const CHR* DbExtSparse;
 extern const CHR* DbExtCentroid;
 extern const CHR* DbExtDbState;
+// A folder, for the text of documents that the engines cannot read as they are.
+extern const CHR* DbExtUnpacked;
+// What the names of the files in that folder have after the document's own.
+extern const CHR* UnpackedExtension;
 
 // 7 = 32-bit GPTYPE (numeric indexes), 8 = 64-bit GPTYPE. An index written
 // with one width is refused by a build with the other: reindex it.

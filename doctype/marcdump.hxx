@@ -26,8 +26,10 @@ Copyright:	A/WWW Enterprises, Columbia, MD
 class MARCDUMP
   : public DOCTYPE {
 public:
+    /// A document type for the text that the Yaz program marcdump writes.
     MARCDUMP(PIDBOBJ DbParent);
     void AddFieldDefs();
+    /// Returns the tag as it is.
     CHR* UnifiedName (CHR *tag);
     void ParseRecords(const RECORD& FileRecord);
     void ParseFields(RECORD *NewRecord);
@@ -38,13 +40,17 @@ public:
 		 STRING *StringBuffer);
     void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		 const STRING& RecordSyntax, STRING* StringBufferPtr);
+    /// B is the title, F the whole record, and everything else a field, as
+    /// plain text.
     void PresentSutrs(const RESULT& ResultRecord, 
 		      const STRING& ElementSet,
 		      STRING *StringBufferPtr);
+    /// The same as a page of HTML, with a line for each field for F.
     void PresentHtml(const RESULT& ResultRecord, 
 		     const STRING& ElementSet, 
 		     STRING *StringBufferPtr);
 
+    /// Nothing to free.
     ~MARCDUMP();
 
 };

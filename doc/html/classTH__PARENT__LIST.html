@@ -119,19 +119,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classTH__PAREN
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a756bdb4276e113d2da8c6aae0311a062" id="r_a756bdb4276e113d2da8c6aae0311a062"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a756bdb4276e113d2da8c6aae0311a062">TH_PARENT_LIST</a> ()</td></tr>
 <tr class="memitem:a2257f267f4feef5444c2f23aff76f5be" id="r_a2257f267f4feef5444c2f23aff76f5be"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2257f267f4feef5444c2f23aff76f5be">TH_PARENT_LIST</a> (const <a class="el" href="classTH__PARENT__LIST.html">TH_PARENT_LIST</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a2257f267f4feef5444c2f23aff76f5be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the list owns its table.  <br /></td></tr>
 <tr class="memitem:a07ca50675d8e4ff94ee446926f44d039" id="r_a07ca50675d8e4ff94ee446926f44d039"><td class="memItemLeft"><a class="el" href="classTH__PARENT__LIST.html">TH_PARENT_LIST</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a07ca50675d8e4ff94ee446926f44d039">operator=</a> (const <a class="el" href="classTH__PARENT__LIST.html">TH_PARENT_LIST</a> &amp;)=delete</td></tr>
+<tr class="memdesc:a07ca50675d8e4ff94ee446926f44d039"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: the list owns its table.  <br /></td></tr>
 <tr class="memitem:af29dce4e5c615facf561cfde252470af" id="r_af29dce4e5c615facf561cfde252470af"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af29dce4e5c615facf561cfde252470af">AddEntry</a> (const <a class="el" href="classTH__PARENT.html">TH_PARENT</a> &amp;NewParent)</td></tr>
 <tr class="memdesc:af29dce4e5c615facf561cfde252470af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends NewParent, growing <span class="tt">table</span> first if it's already full.  <br /></td></tr>
 <tr class="memitem:a4e07737b129f7cefae1e0bfe2a89255a" id="r_a4e07737b129f7cefae1e0bfe2a89255a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4e07737b129f7cefae1e0bfe2a89255a">GetEntry</a> (const INT4 index, <a class="el" href="classTH__PARENT.html">TH_PARENT</a> *TheParent)</td></tr>
 <tr class="memitem:a1bbfda47a32bb58b41e34e2eb51da466" id="r_a1bbfda47a32bb58b41e34e2eb51da466"><td class="memItemLeft"><a class="el" href="classTH__PARENT.html">TH_PARENT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a1bbfda47a32bb58b41e34e2eb51da466">GetEntry</a> (const INT4 index)</td></tr>
 <tr class="memdesc:a1bbfda47a32bb58b41e34e2eb51da466"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a pointer to the entry at index, or nullptr if out of range.  <br /></td></tr>
 <tr class="memitem:a4c55b3299e546e987eb970aa36346198" id="r_a4c55b3299e546e987eb970aa36346198"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a4c55b3299e546e987eb970aa36346198">GetCount</a> ()</td></tr>
+<tr class="memdesc:a4c55b3299e546e987eb970aa36346198"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of terms.  <br /></td></tr>
 <tr class="memitem:a0b3dbcb19074733ec2a6613cdb92b2d8" id="r_a0b3dbcb19074733ec2a6613cdb92b2d8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0b3dbcb19074733ec2a6613cdb92b2d8">Dump</a> (PFILE fp)</td></tr>
+<tr class="memdesc:a0b3dbcb19074733ec2a6613cdb92b2d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the terms, to look for mistakes.  <br /></td></tr>
 <tr class="memitem:a5abd3891ef75d17c78f95a7db7dd3748" id="r_a5abd3891ef75d17c78f95a7db7dd3748"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5abd3891ef75d17c78f95a7db7dd3748">LoadTable</a> (PFILE fp)</td></tr>
 <tr class="memitem:ac59afd6f3ba8e861949a8d683f5dd58d" id="r_ac59afd6f3ba8e861949a8d683f5dd58d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac59afd6f3ba8e861949a8d683f5dd58d">WriteTable</a> (PFILE fp)</td></tr>
+<tr class="memdesc:ac59afd6f3ba8e861949a8d683f5dd58d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes where the terms are to the .spx file.  <br /></td></tr>
 <tr class="memitem:a013e307b482e55ba18533e122cc83c8b" id="r_a013e307b482e55ba18533e122cc83c8b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a013e307b482e55ba18533e122cc83c8b">Sort</a> ()</td></tr>
+<tr class="memdesc:a013e307b482e55ba18533e122cc83c8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sorts the terms by name, for <a class="el" href="#a15a1f9e029e5d289af38ed285052ad9c">Search()</a>.  <br /></td></tr>
 <tr class="memitem:a15a1f9e029e5d289af38ed285052ad9c" id="r_a15a1f9e029e5d289af38ed285052ad9c"><td class="memItemLeft">void *&#160;</td><td class="memItemRight"><a class="el" href="#a15a1f9e029e5d289af38ed285052ad9c">Search</a> (const void *term)</td></tr>
 <tr class="memitem:add04f913cc6613d749f1e970c46aad4f" id="r_add04f913cc6613d749f1e970c46aad4f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#add04f913cc6613d749f1e970c46aad4f">~TH_PARENT_LIST</a> ()</td></tr>
+<tr class="memdesc:add04f913cc6613d749f1e970c46aad4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the terms.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Owns a heap-allocated, growable table of <a class="el" href="classTH__PARENT.html">TH_PARENT</a> entries. Grows automatically in <a class="el" href="#af29dce4e5c615facf561cfde252470af" title="Appends NewParent, growing table first if it&#39;s already full.">AddEntry()</a> when full (see BUGFIX #1). Non-copyable: no live call site ever copies one, so the copy constructor and operator= are both deleted rather than given deep-copy semantics. </p>
@@ -177,6 +184,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the list owns its table. </p>
+
 </div>
 </div>
 <a id="add04f913cc6613d749f1e970c46aad4f" name="add04f913cc6613d749f1e970c46aad4f"></a>
@@ -193,6 +202,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the terms. </p>
 
 </div>
 </div>
@@ -231,6 +242,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Prints the terms, to look for mistakes. </p>
+
 </div>
 </div>
 <a id="a4c55b3299e546e987eb970aa36346198" name="a4c55b3299e546e987eb970aa36346198"></a>
@@ -247,6 +260,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number of terms. </p>
 
 </div>
 </div>
@@ -305,6 +320,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads where the terms are from the .spx file. The terms themselves stay empty, until THESAURUS::LoadParents() reads them. </p>
 
 </div>
 </div>
@@ -331,6 +347,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Not possible: the list owns its table. </p>
+
 </div>
 </div>
 <a id="a15a1f9e029e5d289af38ed285052ad9c" name="a15a1f9e029e5d289af38ed285052ad9c"></a>
@@ -347,6 +365,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Finds a term, a C string in capital letters. The result is a <a class="el" href="classTH__PARENT.html">TH_PARENT</a> that belongs to the list, or null. </p>
 
 </div>
 </div>
@@ -365,6 +384,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Sorts the terms by name, for <a class="el" href="#a15a1f9e029e5d289af38ed285052ad9c">Search()</a>. </p>
+
 </div>
 </div>
 <a id="ac59afd6f3ba8e861949a8d683f5dd58d" name="ac59afd6f3ba8e861949a8d683f5dd58d"></a>
@@ -381,6 +402,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Writes where the terms are to the .spx file. </p>
 
 </div>
 </div>

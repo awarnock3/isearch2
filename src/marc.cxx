@@ -216,10 +216,17 @@ DISP_FORMAT htmlformat[] = {
 };
 
 /* local prototypes */
+/// Puts a field together as a line of text, with the label unless repeat is
+/// set and the format does not repeat it. False if the field has none of the
+/// subfields of the format.
 GDT_BOOLEAN format_field(MARC_FIELD *mf,const DISP_FORMAT *format,
 	std::string *buff,INT repeat);
+/// Prints a line, broken at spaces into parts of at most maxlen characters.
+/// The parts after the first are indented by indent + 3. outfunc is not
+/// used.
 void  outputline(void *(outfunc)(),CHR *line, INT maxlen, INT indent,
 	FILE *fp);
+/// The same into a string.
 void  OutputString(CHR *line, INT maxlen, INT indent, STRING* Buffer);
 
 void 
@@ -418,8 +425,7 @@ MARC::Print(STRING* StringBuffer)
 /* format_field - given a marc field struct and a format item, build   */
 /*                a line in a buffer according to the format.          */
 /***********************************************************************/
-// BUGFIX #4: into a string of any length, not one of 10000 characters. False
-// if the field has none of the subfields.
+// BUGFIX #4: into a string of any length, not one of 10000 characters.
 GDT_BOOLEAN
 format_field(MARC_FIELD *mf, const DISP_FORMAT *format, std::string *buff,
 	INT repeat)

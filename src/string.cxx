@@ -588,12 +588,14 @@ STRING::Print(PFILE FilePointer) const {
 
 
 // can this be const STRING& ?
+/// Writes the whole text to a stream, with any 0 bytes.
 ostream& operator<<(ostream& os, const STRING& str) {
   os.write((const char *) str.Buffer, str.Length);
   return os;
 }
 
 
+/// Reads a line of at most 254 characters from a stream.
 istream& operator>>(istream& is, STRING& str) {
   CHR buf[256];
   //  is >> buf;
@@ -1223,6 +1225,9 @@ STRING::XmlCleanup() {
  *                   the buffer is 6 times the original string length
  *             By John HLB Tyler (Credit please?)
  */
+/// Replaces each character by its string in transarray. If it has none,
+/// control characters become spaces and those from 128 on become "&#NNN;".
+/// The caller frees the result with delete [].
 char *transcode (char *buffer, const char *const *transarray)
 {
   char *obuf=buffer;            // Beginning of old buffer

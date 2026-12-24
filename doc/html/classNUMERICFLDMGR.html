@@ -118,10 +118,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classNUMERICFL
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5b992aec6a211e8bf2479c00aa701465" id="r_a5b992aec6a211e8bf2479c00aa701465"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5b992aec6a211e8bf2479c00aa701465">NUMERICFLDMGR</a> ()</td></tr>
+<tr class="memdesc:a5b992aec6a211e8bf2479c00aa701465"><td class="mdescLeft">&#160;</td><td class="mdescRight">A manager without fields. Nothing uses this class any more.  <br /></td></tr>
 <tr class="memitem:a9384b5b574ac62c923e7a1ff461d07e1" id="r_a9384b5b574ac62c923e7a1ff461d07e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9384b5b574ac62c923e7a1ff461d07e1">~NUMERICFLDMGR</a> ()</td></tr>
+<tr class="memdesc:a9384b5b574ac62c923e7a1ff461d07e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the fields.  <br /></td></tr>
 <tr class="memitem:a55f2fc3e4a38d5ad2762104fb537c9dc" id="r_a55f2fc3e4a38d5ad2762104fb537c9dc"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a55f2fc3e4a38d5ad2762104fb537c9dc">LoadFields</a> (PCHR dbName)</td></tr>
 <tr class="memitem:aa2cd130a312dd891d08b93dbdfac467f" id="r_aa2cd130a312dd891d08b93dbdfac467f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa2cd130a312dd891d08b93dbdfac467f">GetResult</a> (INT use, <a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a> s, <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> p)</td></tr>
+<tr class="memdesc:aa2cd130a312dd891d08b93dbdfac467f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds the documents that a field has found to s.  <br /></td></tr>
 <tr class="memitem:a35dabc465970635f14059574c4125d74" id="r_a35dabc465970635f14059574c4125d74"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a35dabc465970635f14059574c4125d74">LocateFieldByAttribute</a> (INT Attribute)</td></tr>
+<tr class="memdesc:a35dabc465970635f14059574c4125d74"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the field with this use attribute, from 0, or -1.  <br /></td></tr>
 <tr class="memitem:afd30e720866cc5d8b93cffcaa7dcc230" id="r_afd30e720866cc5d8b93cffcaa7dcc230"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#afd30e720866cc5d8b93cffcaa7dcc230">Find</a> (INT Attribute, INT4 Relation, FLOAT Key)</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -140,6 +144,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A manager without fields. Nothing uses this class any more. </p>
+
 </div>
 </div>
 <a id="a9384b5b574ac62c923e7a1ff461d07e1" name="a9384b5b574ac62c923e7a1ff461d07e1"></a>
@@ -156,6 +162,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the fields. </p>
 
 </div>
 </div>
@@ -183,6 +191,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Does nothing but check that there is a field with this attribute. </p>
 
 </div>
 </div>
@@ -210,6 +219,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Adds the documents that a field has found to s. </p>
+
 </div>
 </div>
 <a id="a55f2fc3e4a38d5ad2762104fb537c9dc" name="a55f2fc3e4a38d5ad2762104fb537c9dc"></a>
@@ -226,6 +237,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the list of number fields from the .fdf file of a database, which Isearch does not write any more. Returns how many there are. </p>
 
 </div>
 </div>
@@ -243,6 +255,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number of the field with this use attribute, from 0, or -1. </p>
 
 </div>
 </div>

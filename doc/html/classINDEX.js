@@ -18,7 +18,7 @@ var classINDEX =
     [ "IsStopWord", "classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1", null ],
     [ "IsTooCommon", "classINDEX.html#a928ea99429aa165608811bc831d9af04", null ],
     [ "KeepsPositions", "classINDEX.html#a9a3326c16859b1c7535cf6ba7cc3e2f8", null ],
-    [ "KeepText", "classINDEX.html#a4d0c2eb10bca95cb1bb031674eece803", null ],
+    [ "KeepText", "classINDEX.html#a5ca31c956f482e71fc2c7e34f7740e19", null ],
     [ "MarkForms", "classINDEX.html#ad7712fecfb7db6d972d0402df48426ba", null ],
     [ "Match", "classINDEX.html#a9a111ce8f34728197e175f2150019973", null ],
     [ "MultiTermSearch", "classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6", null ],

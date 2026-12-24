@@ -332,6 +332,7 @@ CHR x2c(PCHR what) {
     return(digit);
 }
 
+/// Whether a character is a hexadecimal digit.
 static INT ishex(CHR c) {
     return isdigit(static_cast<unsigned char>(c)) ||
            (c >= 'a' && c <= 'f') ||

@@ -65,8 +65,11 @@ public:
 	// (virtual dispatch doesn't care about hiding); this only affects
 	// direct same-type assignment.
 	using OPERAND::operator=;
+	/// A term without attributes.
 	TERMOBJ();
+	/// Always TypeTerm.
 	INT GetOperandType() const { return TypeTerm; };
+	/// Nothing to free.
 	virtual ~TERMOBJ();
 };
 

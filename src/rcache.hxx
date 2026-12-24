@@ -25,18 +25,20 @@ Author:		Jim Fullton
 // repros independent of that dormant caller.
 class RCACHE {
 public:
+	/// An empty cache.
 	RCACHE(const PIDBOBJ Parent);
-	// Returns the cache slot matching this exact query, or -1 if none
-	// matches. Pass the result to Fetch() to retrieve the cached IRSET.
+	/// Returns the cache slot matching this exact query, or -1 if none
+	/// matches. Pass the result to Fetch() to retrieve the cached IRSET.
 	INT Check(STRING Term, INT Relation, STRING FieldName, STRING DBName);
-	// Caches a duplicate of *Set under this query, evicting the entry
-	// with the fewest total entries first if the cache is full. Returns
-	// the slot it was stored at.
+	/// Caches a duplicate of *Set under this query, evicting the entry
+	/// with the fewest total entries first if the cache is full. Returns
+	/// the slot it was stored at.
 	INT Add(STRING Term, INT Relation, STRING FieldName, STRING DBName, IRSET *Set);
-	// Returns a duplicate of the IRSET at Location (as returned by a
-	// prior Check()), or nullptr if Location is out of range.
+	/// Returns a duplicate of the IRSET at Location (as returned by a
+	/// prior Check()), or nullptr if Location is out of range.
 	IRSET *Fetch(INT Location);
 
+	/// Frees the results.
 	~RCACHE();
 private:
 

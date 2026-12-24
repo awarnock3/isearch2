@@ -48,8 +48,13 @@ extern int optind;
 // real definition, appearing later in this same file, supplies the
 // one-argument overload actually called). See
 // docs/BUG_CATALOG.md#srcmd5sumcxx.
+/// Prints a digest in hexadecimal. Nothing calls it.
 void print_digest(unsigned char *p);
+/// The digest of a file. Returns -1 if the file cannot be read. Only the
+/// tests and do_check() call it.
 int mdfile(FILE *fp, unsigned char *digest);
+/// Checks files against a list of digests, as "md5sum -c" does. Only the
+/// tests call it.
 int do_check(FILE *chkf);
 
 char *progname;
@@ -161,6 +166,7 @@ print_digest(unsigned char *p)
 		printf("%02x", *p++);
 }
 
+/// The value of a hexadecimal digit in lower case, or -1.
 int
 hex_digit(int c)
 {
@@ -171,6 +177,8 @@ hex_digit(int c)
 	return -1;
 }
 
+/// Reads a line of a list of digests: 0 if it is not one, 1 for a text
+/// file, 2 for a binary file, -1 at the end.
 int
 get_md5_line(FILE *fp, unsigned char *digest, char *file)
 {
