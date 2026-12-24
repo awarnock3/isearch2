@@ -1,0 +1,14 @@
+# Quoted phrases: alone, with a field, a weight, a wildcard, and followed
+# by a weighted term. Isearch before BUGFIX #5 and #6 in src/squery.cxx
+# gives other results for most of these.
+'"neural network"'
+'"neural"'
+'"neural network":5'
+'"neural netw*"'
+'"neural network" battery:3'
+'TTL/"neural network"'
+'TTL/"neural network":2 battery'
+-rpn '"neural network"' battery and
+-rpn '"neural network":4' battery:2 or
+-and '"neural network"' '"machine learning"'
+'"the neural network"'

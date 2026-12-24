@@ -1,0 +1,18 @@
+# Queries with -infix, for a USPAT index. Those with near need a database made
+# with Iindex -engine fts5; others refuse them, with the same message in both
+# programs.
+-infix 'battery and lithium'
+-infix 'battery (lithium or sodium) andnot vehicle'
+-infix '(neural or fuzzy) (control or controller)'
+-infix 'TTL/battery and ABST/(lithium)'
+-infix 'TTL/battery and not ABST/lithium'
+-infix 'the battery, and of'
+-infix 'a* andnot semi*'
+-infix 'neural near network'
+-infix 'ABST/battery near/3 lithium'
+-infix '"memory cell" near/5 transistor* near word'
+-infix '(solar near panel) or (wind near turbine)'
+-infix 'battery near (lithium or sodium)'
+-infix 'TTL/battery near ABST/lithium'
+-infix 'battery (lithium or'
+-infix 'battery !lithium'
