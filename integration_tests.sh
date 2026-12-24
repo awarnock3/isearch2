@@ -624,6 +624,35 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# Books and Word documents.
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/book" -engine $engine -t EPUB data/EPUB/lighthouse.epub >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/report" -engine $engine -t DOCX data/DOCX/harbour-report.docx >/dev/null 2>&1
+  out=""
+  for word in lighthouse storm chapter/storm author/example title chapter '"warm socks"'; do
+    out="$out $(hits "$PARTS_DIR/book" "$word")"
+  done
+  assert_contains "$out" " 1 2 1 3 0 0 1" "EPUB: each chapter is a document ($engine)"
+  out=""
+  for word in '"two cranes"' heading/money herring sardines green keywords; do
+    out="$out $(hits "$PARTS_DIR/report" "$word")"
+  done
+  assert_contains "$out" " 1 1 0 1 1 0" "DOCX: text, headings and notes ($engine)"
+  # The place of the database may change.
+  mkdir -p "$PARTS_DIR/moved"
+  rm -rf "$PARTS_DIR/moved"/*
+  mv "$PARTS_DIR"/book.* "$PARTS_DIR/moved"
+  out=$("$ISEARCH" -d "$PARTS_DIR/moved/book" -q -p B,TEXT mackerel 2>&1)
+  assert_contains "$out" "data/EPUB/lighthouse.epub" "EPUB: results have the name of the book ($engine)"
+  assert_contains "$out" "The Keepers of the Light: The Storm | # The Storm" "EPUB: a database that was moved ($engine)"
+done
+"$IINDEX" -d "$PARTS_DIR/book" -t EPUB -o records=book data/EPUB/lighthouse.epub >/dev/null 2>&1
+assert_contains "$(hits "$PARTS_DIR/book" author/example)." "1." "EPUB: the whole book as one document"
+"$IUTIL" -d "$PARTS_DIR/book" -erase >/dev/null 2>&1
+assert_contains "$(ls -d "$PARTS_DIR"/book.unpacked 2>&1)" "No such file" "Iutil -erase: removes unpacked text"
+out=$("$IINDEX" -d "$PARTS_DIR/wrong" -t DOCX data/EPUB/lighthouse.epub 2>&1)
+assert_contains "$out" "it is not a Word document" "DOCX: another ZIP file is not indexed"
+
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
 "$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1

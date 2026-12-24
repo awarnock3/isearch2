@@ -44,6 +44,8 @@ Version 2.00
   refuses fields that it does not know.
 - New document types CSV, JSON and JSONL, for tables and data.  Each row, part
   of a list or line is a document, and each value a field (TUTORIAL.md).
+- New document types EPUB, for books, and DOCX, for Word documents.  Each
+  chapter of a book is a document (TUTORIAL.md).
 - Isearch -p with several fields prints " | " between them.
 - Iindex: a file named twice in a row no longer hides the files after it.
 - Iget reports a key that does not exist and goes on with the next.

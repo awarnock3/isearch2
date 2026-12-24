@@ -286,6 +286,8 @@ Without `-t`, each file is one document of plain text, without fields.
 | `FTP` | the first line describes the rest of the file |
 | `CSV` | [tables](#tables-and-json) from spreadsheets and databases; every row is a document |
 | `JSON`, `JSONL` | [data in JSON](#tables-and-json), or with JSON on every line |
+| `EPUB` | [books](#books-and-word-documents); every chapter is a document |
+| `DOCX` | [Word documents](#books-and-word-documents) |
 
 The files `doctype/*.doc` say more about some of them.
 
@@ -351,6 +353,60 @@ Some things to know:
 - The files have to be in UTF-8 or an older 8-bit code. In Excel, choose "CSV
   UTF-8".
 - A database can have 999 different fields. `Iindex` says so if there are more.
+
+### Books and Word documents
+
+In a book, every chapter is a document:
+
+```bash
+Iindex -d LIBRARY -engine fts5 -t EPUB data/EPUB/lighthouse.epub
+Isearch -d LIBRARY mackerel
+Isearch -d LIBRARY -and author/example chapter/storm
+```
+
+The brief record is the title of the book and that of the chapter:
+
+```
+   1.   100   /home/you/isearch2/data/EPUB/lighthouse.epub
+The Keepers of the Light: The Storm
+```
+
+The chapters come from the table of contents of the book. With `-o records=book`
+the whole book is one document. Use that to find books in which two words are
+far apart.
+
+A Word document is always one document:
+
+```bash
+Iindex -d REPORTS -engine fts5 -t DOCX data/DOCX/harbour-report.docx
+Isearch -d REPORTS heading/money
+```
+
+| Field | What is in it |
+|---|---|
+| `TITLE`, `AUTHOR`, `SUBJECT`, `DATE`, `LANGUAGE`, `DESCRIPTION` | what the book or the document says about itself; not all of them have everything |
+| `CHAPTER`, `PUBLISHER`, `IDENTIFIER`, `CONTRIBUTOR` | only in books; the identifier is often the ISBN |
+| `KEYWORDS`, `CATEGORY` | only in Word documents |
+| `HEADING` | each heading |
+| `TEXT` | all of the text, without the fields above |
+
+The description, the identifier and the contributors of a book belong to its
+first chapter only.
+
+Some things to know:
+
+- `-p F` shows the text without its formatting. Headings begin with `#`.
+- The text is unpacked to a folder with the name of the database and
+  `.unpacked`, next to its other files. Move or copy that folder with them.
+  `Iutil -erase` deletes it. The folder has a copy of the text, so take care
+  who can read it.
+- In Word documents, foot and end notes are at the end of the text. Page
+  headers, comments and deleted text are left out.
+- A book that is locked (DRM), a document with a password and the old `.doc`
+  files of Word cannot be read. `Iindex` names each file that it leaves out,
+  and why.
+- To put both types in one database, index one of them, and then add the other
+  with `-a`.
 
 ## More about indexing
 
@@ -519,7 +575,9 @@ again.
 ### Moved files
 
 If the files are in another folder now, `Iutil -d MAIL -newpaths` shows each
-folder and lets you type the new one.
+folder and lets you type the new one. It leaves out [books and Word
+documents](#books-and-word-documents): the database has their text, so they can
+still be searched, but results show the old folder until you index them again.
 
 ### Several databases as one
 

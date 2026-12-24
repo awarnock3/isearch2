@@ -7,6 +7,7 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - Modernized to build with **ISO C++17** defaults in this repository.
 - Includes a built-in **Markdown doctype** (`doctype/markdown.cxx`), enabled in `doctype/dtconf.inf`.
 - Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`.
+- Reads books in EPUB and Word documents: the doctypes `EPUB` and `DOCX`.
 
 ## Repository layout
 
@@ -164,8 +165,9 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
+| `.unpacked` | a folder with the text of books in EPUB and Word documents, if there are any |
 
-The text itself stays in the original files.
+The text of all other documents stays in the original files.
 
 ## Historical credits
 
