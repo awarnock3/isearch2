@@ -714,6 +714,11 @@ int main(int argc, char** argv) {
 	  }
 	  pdb->Present(result, Element, RecordSyntax, &BriefString);
 	  Delim = " | ";
+	  // BUGFIX #5 (docs/BUG_CATALOG.md#srcisearchcxx): without -t there was
+	  // nothing between the elements.
+	  if (!TerseFlag && TotalBrief.GetLength() > 0) {
+	    TotalBrief += Delim;
+	  }
 	  TotalBrief += BriefString;
  
 	  if(TerseFlag) {   

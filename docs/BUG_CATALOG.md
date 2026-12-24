@@ -8366,6 +8366,13 @@ test tree; 837 test cases, 3080 assertions, unchanged).
 The usage text no longer lists `-RECT`, which never existed (see the note
 above).
 
+**Added 2026-12-24, while adding the document types for tables and JSON:**
+
+5. **Several elements ran together** -- `-p AREA,DEPTH` printed `536251` for
+   the values 536 and 251. With `-t` and `-json` there was " | " between them
+   all along; now it is there without them too. `BUGFIX #5` in source; test in
+   `integration_tests.sh`.
+
 ## src/nlist.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL

@@ -305,16 +305,16 @@ FIELDDOC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   ResultRecord.GetRecordData(&Record);
   const std::string Text = Bytes(Record);
   std::string Result;
-  if (ElementSet.CaseEquals("F")) {
+  if (ElementSet.Equals("F")) {
     Result = Shown(Text, Html);
   } else {
     std::vector<VALUE> Values;
     std::string Error;
     ResultRecord.GetFullFileName(&FileName);
     FindValues(FileName, Text, &Values, &Error);
-    if (ElementSet.CaseEquals("B")) {
+    if (ElementSet.Equals("B")) {
       Result = Shown(Title(Values), Html);
-    } else if (ElementSet.CaseEquals("S")) {
+    } else if (ElementSet.Equals("S")) {
       for (const VALUE& Value : Values) {
 	if (Value.IsGroup || Value.Text.empty()) continue;
 	if (Html) Result += "<b>" + Value.Name + "</b>: ";

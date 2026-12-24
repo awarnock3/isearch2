@@ -235,7 +235,7 @@ more than one line, only one of them counts.
 | `-p B` | the brief record: the title if there is one, otherwise the file name. This is the default. |
 | `-p F` | the full document |
 | `-p TITLE` | that field |
-| `-p TITLE,B` | several, separated by commas |
+| `-p TITLE,B` | several, separated by commas; a vertical bar is shown between them |
 
 Some document types have more, such as `S` for a summary.
 
@@ -284,8 +284,73 @@ Without `-t`, each file is one document of plain text, without fields.
 | `PARA` | every paragraph is a document |
 | `FILENAME` | finds files by their name, not by what is in them |
 | `FTP` | the first line describes the rest of the file |
+| `CSV` | [tables](#tables-and-json) from spreadsheets and databases; every row is a document |
+| `JSON`, `JSONL` | [data in JSON](#tables-and-json), or with JSON on every line |
 
 The files `doctype/*.doc` say more about some of them.
+
+### Tables and JSON
+
+In a table, every row is a document and every column a field. The first row
+has the names of the fields:
+
+```bash
+Iindex -d LAKES -engine fts5 -t CSV data/CSV/lakes.csv
+Isearch -d LAKES shared_with/germany
+```
+
+Use the names in any case, with `_` for a space or a sign in them. `-p S` shows
+the whole row with its names, and `-p AREA,DEPTH` only those columns:
+
+```
+$ Isearch -d LAKES -q -p S rhine
+...
+NAME: Bodensee
+OTHER_NAMES: Lac de Constance, Lake Constance
+AREA: 536
+DEPTH: 251
+SHARED_WITH: Germany, Austria
+NOTES: Called the "Swabian Sea";
+the Rhine flows through it
+```
+
+The columns may be separated by commas, semicolons, tabs or `|`; `Iindex` looks
+at the first row. If it is wrong, say so with `-o delimiter=semicolon`, or
+`comma`, `tab`, `pipe`, or any one character. If the first row is not a row of
+names, add `-o header=no`. The fields are then `COLUMN1`, `COLUMN2` and so on.
+
+With `JSON`, every part of a list is a document. If the list is inside something
+else, give its name with `-o records=`, such as `books` or `response.docs`:
+
+```bash
+Iindex -d BOOKS -engine fts5 -t JSON -o records=books data/JSON/books.json
+Isearch -d BOOKS author.name/durrenmatt
+Isearch -d BOOKS author/geneva
+```
+
+`author.name` is the name in the author, and `author` everything in it. A file
+without a list is one document. The names themselves are not indexed: a search
+for `author` does not find all the books.
+
+`JSONL` is for files with JSON on every line, such as logs. A line with a mistake
+in it does no harm to the others:
+
+```bash
+Iindex -d EVENTS -t JSONL data/JSON/events.jsonl
+Isearch -d EVENTS -and level/error host/beta
+```
+
+Some things to know:
+
+- Use [`-engine fts5`](#two-search-engines). Many programs write "é" in JSON as
+  `\u00e9`, and the other engine cannot read that.
+- The brief record is the field `TITLE`, `NAME`, `SUBJECT` or `HEADLINE`.
+  Without one, it is the row, or in JSON the first text of several words.
+- Numbers are words here: `year/1880` finds that year, but you cannot search for
+  the years after it. Single digits are not indexed.
+- The files have to be in UTF-8 or an older 8-bit code. In Excel, choose "CSV
+  UTF-8".
+- A database can have 999 different fields. `Iindex` says so if there are more.
 
 ## More about indexing
 

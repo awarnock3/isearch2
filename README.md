@@ -6,6 +6,7 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 
 - Modernized to build with **ISO C++17** defaults in this repository.
 - Includes a built-in **Markdown doctype** (`doctype/markdown.cxx`), enabled in `doctype/dtconf.inf`.
+- Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`.
 
 ## Repository layout
 

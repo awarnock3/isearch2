@@ -42,6 +42,9 @@ Version 2.00
   whose name begins the same way did too.
 - Search API: /fetch reads a POST body as real JSON, like /search, and
   refuses fields that it does not know.
+- New document types CSV, JSON and JSONL, for tables and data.  Each row, part
+  of a list or line is a document, and each value a field (TUTORIAL.md).
+- Isearch -p with several fields prints " | " between them.
 - Iget reports a key that does not exist and goes on with the next.
 - Iutil -erase and -replace also remove the synonym files.
 - Search API: every term= of a request counts, operator works in all types

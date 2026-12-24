@@ -587,6 +587,33 @@ done
 assert_contains "$(hits "$PARTS_DIR/many" lastwor0) $(hits "$PARTS_DIR/many" lastwor7)" "1 1" \
   "Iindex: more words than there is room for"
 
+# Tables and JSON.
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/lakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/books" -engine $engine -t JSON -o records=books data/JSON/books.json >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/events" -engine $engine -t JSONL data/JSON/events.jsonl >/dev/null 2>&1
+  out=""
+  for word in shared_with/germany name/germany '"the rhine flows"' depth/152 depth lac; do
+    out="$out $(hits "$PARTS_DIR/lakes" "$word")"
+  done
+  assert_contains "$out" " 1 0 1 1 0 4" "CSV: rows and columns ($engine)"
+  out=""
+  for word in author.name/spyri author/hirzel title/hirzel tags/novel author count; do
+    out="$out $(hits "$PARTS_DIR/books" "$word")"
+  done
+  assert_contains "$out" " 1 1 0 3 0 0" "JSON: a list inside a file, and nested names ($engine)"
+  out="$(hits "$PARTS_DIR/events" level/error) $(hits "$PARTS_DIR/events" '"backup of mail"')"
+  assert_contains "$out $(hits "$PARTS_DIR/events" host/beta) " "2 " "JSONL: lines ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/lakes" -q -p S rhine 2>&1)
+  assert_contains "$out" 'NOTES: Called the "Swabian Sea";' "CSV: -p S shows the values with their names ($engine)"
+done
+out=$("$ISEARCH" -d "$PARTS_DIR/lakes" -q -p AREA,DEPTH rhine 2>&1)
+assert_contains "$out" "536 | 251" "Isearch: -p with several fields"
+out="$(hits "$PARTS_DIR/books" heloise) $(hits "$PARTS_DIR/books" 'title/héloïse')"
+assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: letters written as codes (fts5)"
+out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
+assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
+
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
 "$IINDEX" -d "$PARTS_DIR/names" -t SGMLTAG "$PARTS_DIR/names.sgml" >/dev/null 2>&1
