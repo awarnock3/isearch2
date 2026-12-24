@@ -276,3 +276,87 @@ TEST_CASE("THESAURUS works for a database without a path", "[thesaurus]") {
 	CHECK(remove("isearch2_test_thesaurus_here.spx") == 0);
 	CHECK(remove("isearch2_test_thesaurus_here.scx") == 0);
 }
+
+TEST_CASE("THESAURUS reads more than 100 synonyms", "[thesaurus]") {
+	// BUGFIX #11: reading them wrote past the end of tables with room for
+	// 100, a heap-buffer-overflow under ASan.
+	std::string Lines;
+	for (int i = 0; i < 400; i++) {
+		const std::string Number = std::to_string(i);
+		Lines += "P" + Number + "=A" + Number + "+B" + Number + "\n";
+	}
+	TempFile Src(Lines.c_str());
+	STRING SourceFileName(Src.Path);
+	STRING DbPathName("/tmp");
+	STRING DbFileName("isearch2_test_thesaurus_many");
+	{
+		THESAURUS Written(SourceFileName, DbPathName, DbFileName);
+	}
+	{
+		THESAURUS Read(DbPathName, DbFileName);
+		for (int i = 0; i < 400; i++) {
+			const std::string Number = std::to_string(i);
+			STRING Parent;
+			Read.GetParent(STRING(("B" + Number).c_str()), &Parent);
+			CHECK(Parent == ("P" + Number).c_str());
+			STRLIST Children;
+			Read.GetChildren(STRING(("P" + Number).c_str()), &Children);
+			CHECK(Children.GetTotalEntries() == 3);
+		}
+	}
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.syn") == 0);
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.spx") == 0);
+	CHECK(remove("/tmp/isearch2_test_thesaurus_many.scx") == 0);
+}
+
+TEST_CASE("THESAURUS copes with blanks, comments and lines without synonyms", "[thesaurus]") {
+	// BUGFIX #12: the line of blanks crashed the reading constructor, and
+	// "SEEK " was stored for "seek".
+	TempFile Src("# a = b\n   \nno synonyms here\n= nothing\n"
+		     "  seek = search +  look for + # = c\nfind=get\n");
+	STRING SourceFileName(Src.Path);
+	STRING DbPathName("/tmp");
+	STRING DbFileName("isearch2_test_thesaurus_blanks");
+	{
+		THESAURUS Written(SourceFileName, DbPathName, DbFileName);
+	}
+	const int Before = CountOpenFds();
+	{
+		THESAURUS Read(DbPathName, DbFileName);
+		CHECK(CountOpenFds() == Before);	// BUGFIX #13
+		STRING All, Parent;
+		STRLIST Children;
+		Read.GetChildren(STRING("seek"), &Children);
+		Children.Join("|", &All);
+		CHECK(All == "SEEK|SEARCH|LOOK FOR");
+		Read.GetParent(STRING("look for"), &Parent);
+		CHECK(Parent == "SEEK");
+		Read.GetParent(STRING("a"), &Parent);
+		CHECK(Parent == "a");
+	}
+	STRING Text;
+	Text.ReadFile("/tmp/isearch2_test_thesaurus_blanks.syn");
+	CHECK(Text == "SEEK=SEARCH+LOOK FOR\nFIND=GET\n");
+	remove("/tmp/isearch2_test_thesaurus_blanks.syn");
+	remove("/tmp/isearch2_test_thesaurus_blanks.spx");
+	remove("/tmp/isearch2_test_thesaurus_blanks.scx");
+}
+
+TEST_CASE("THESAURUS::GetChildren reads long lines whole", "[thesaurus]") {
+	// BUGFIX #14: only the first 1,023 bytes were read.
+	std::string Line = "many=";
+	for (int i = 10000; i < 11000; i++)
+		Line += (i > 10000 ? "+" : "") + std::to_string(i);
+	TempFile Src((Line + "\nother=word\n").c_str());
+	STRING SourceFileName(Src.Path);
+	THESAURUS Th(SourceFileName, STRING("/tmp"), STRING("isearch2_test_thesaurus_long"));
+	STRLIST Children;
+	STRING Last;
+	Th.GetChildren(STRING("MANY"), &Children);
+	CHECK(Children.GetTotalEntries() == 1001);
+	Children.GetEntry(1001, &Last);
+	CHECK(Last == "10999");
+	remove("/tmp/isearch2_test_thesaurus_long.syn");
+	remove("/tmp/isearch2_test_thesaurus_long.spx");
+	remove("/tmp/isearch2_test_thesaurus_long.scx");
+}

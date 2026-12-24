@@ -49,6 +49,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <ctype.h>
 #include "squery.hxx"
 
+#include <memory>
+#include <vector>
+
 /// Constructs an empty query with no synonym thesaurus open.
 SQUERY::SQUERY() {
   Thesaurus = nullptr;
@@ -315,53 +318,122 @@ SQUERY::CloseThesaurus() {
 }
 
 
+namespace {
+
+// A part of a query, in RPN order.
+typedef std::vector<std::shared_ptr<OPOBJ>> RPNPART;
+
+// Something that an operator can stand behind. A word has one part for itself
+// and one for each synonym, so that a NEAR can go through them. Everything
+// else has one part.
+typedef std::vector<RPNPART> ALTERNATIVES;
+
+void Append(RPNPART *Part, const RPNPART& Other) {
+  Part->insert(Part->end(), Other.begin(), Other.end());
+}
+
+std::shared_ptr<OPOBJ> SynonymOr() {
+  std::shared_ptr<OPERATOR> Or = std::make_shared<OPERATOR>();
+  Or->SetOperatorType(OperatorOr);
+  Or->SetSynonym(GDT_TRUE);
+  return Or;
+}
+
+// All of them with an "or" between.
+RPNPART Join(const ALTERNATIVES& Alternatives) {
+  RPNPART Result;
+  for (size_t x = 0; x < Alternatives.size(); x++) {
+    Append(&Result, Alternatives[x]);
+    if (x > 0)
+      Result.push_back(SynonymOr());
+  }
+  return Result;
+}
+
+}  // namespace
+
+
+/// Adds the synonyms of each word and phrase to the query, as if they were
+/// written there with an "or" between and in parentheses. They get the field
+/// and the weight of the word. A word with a * is left as it is.
+// BUGFIX #9 (docs/BUG_CATALOG.md#srcsquerycxx): this used to make a list of
+// words out of the query. Operators, phrases, weights and * were lost, and
+// "-and" wanted all synonyms of a word at once.
 void
 SQUERY::ExpandQuery() {
   if (!Thesaurus)
     return;
 
-  STRING   StringBuffer;
-  OPSTACK  Stack;
-  OPOBJ   *OpPtr;
-  ATTRLIST Attrlist;
-  STRING   S, ParentTerm, FieldName, ChildTerm;
-  STRLIST  ChildTerms;
-  INT      Count = 0;
-  INT      nChildren;
+  OPSTACK Stack;
+  POPOBJ  Next;
+  std::vector<ALTERNATIVES> Done;
 
   GetOpstack(&Stack);
-  while (Stack >> OpPtr) {
-    if (OpPtr->GetOpType() == TypeOperand) {
-      if (Count > 0) {
-	StringBuffer.Cat(" ");
+  Stack.Reverse();
+  while (Stack >> Next) {
+    std::shared_ptr<OPOBJ> Op(Next);
+    if (Op->GetOpType() == TypeOperator) {
+      if (Done.size() < 2)
+	return;		// VIDB::CheckQuery() says what is wrong.
+      const ALTERNATIVES Right = Done.back();
+      Done.pop_back();
+      const ALTERNATIVES Left = Done.back();
+      ALTERNATIVES Result;
+      if (Op->GetOperatorType() == OperatorNear) {
+	// It needs a word or a phrase on each side.
+	for (const RPNPART& First : Left)
+	  for (const RPNPART& Second : Right) {
+	    RPNPART Part = First;
+	    Append(&Part, Second);
+	    Part.push_back(Op);
+	    Result.push_back(Part);
+	  }
+      } else {
+	RPNPART Part = Join(Left);
+	Append(&Part, Join(Right));
+	Part.push_back(Op);
+	Result.push_back(Part);
       }
-      Count++;
+      Done.back() = Result;
+      continue;
+    }
 
-      OpPtr->GetTerm(&S);
-
-      Thesaurus->GetParent(S,&ParentTerm);
-      Thesaurus->GetChildren(ParentTerm,&ChildTerms);
-      nChildren = ChildTerms.GetTotalEntries();
-      
-      OpPtr->GetAttributes(&Attrlist);
-      if (Attrlist.AttrGetFieldName(&S)) {
-	if (S.GetLength() > 0) {
-	  FieldName = S;
-	  FieldName += "/";
+    ALTERNATIVES Words(1, RPNPART(1, Op));
+    ATTRLIST Attributes;
+    if (Op->GetOperandType() == TypeTerm) {
+      Op->GetAttributes(&Attributes);
+      if (!Attributes.AttrGetRightTruncation()) {
+	STRING  Word, Parent, Synonym;
+	STRLIST Synonyms;
+	Op->GetTerm(&Word);
+	Thesaurus->GetParent(Word, &Parent);
+	Thesaurus->GetChildren(Parent, &Synonyms);
+	const INT Count = Synonyms.GetTotalEntries();
+	for (INT x = 1; x <= Count; x++) {
+	  Synonyms.GetEntry(x, &Synonym);
+	  Synonym.Trim();
+	  if (Synonym.GetLength() == 0 || Synonym.CaseEquals(Word))
+	    continue;
+	  std::shared_ptr<STERM> Term = std::make_shared<STERM>();
+	  ATTRLIST Own = Attributes;
+	  if (Synonym.GetChr(Synonym.GetLength()) == '*') {
+	    Own.AttrSetRightTruncation(GDT_TRUE);
+	    Synonym.EraseAfter(Synonym.GetLength() - 1);
+	  }
+	  Term->SetTerm(Synonym);
+	  Term->SetAttributes(Own);
+	  Words.push_back(RPNPART(1, Term));
 	}
       }
-      
-      for (INT i=1; i<= nChildren; i++) {
-	ChildTerms.GetEntry(i,&ChildTerm);
-	S = FieldName;
-	S += ChildTerm;
-	StringBuffer.Cat(S);
-	StringBuffer.Cat(" ");
-      }
     }
-    delete OpPtr;
+    Done.push_back(Words);
   }
-  SetTerm(StringBuffer);
+
+  OPSTACK Expanded;
+  for (const ALTERNATIVES& Alternatives : Done)
+    for (const std::shared_ptr<OPOBJ>& Op : Join(Alternatives))
+      Expanded << *Op;
+  SetOpstack(Expanded);
 }
 
 

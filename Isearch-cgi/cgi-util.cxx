@@ -416,3 +416,35 @@ STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex) {
   }
   return result;
 }
+
+/// What is left of file after the folder root, with its "/", or null if the
+/// file is not in there.
+static const CHR *PathBelow(const CHR *file, const CHR *root)
+{
+  size_t length = strlen(root);
+  while (length > 0 && root[length-1] == '/') length--;
+  if (strncmp(file, root, length) != 0) return nullptr;
+  file += length;
+  return (*file == '/' || *file == '\\') ? file : nullptr;
+}
+
+// BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): the programs looked
+// for DOCUMENT_ROOT anywhere in the name of the file, so /var/www2/a.html got
+// the link "2/a.html" if it was /var/www.
+const CHR *UrlOfFile(const CHR *file)
+{
+  const CHR *root = getenv("DOCUMENT_ROOT");
+  if (file == nullptr || root == nullptr || root[0] == '\0') return nullptr;
+  const CHR *url = PathBelow(file, root);
+#if !defined(_WIN32) && !defined(MSDOS)
+  if (url == nullptr) {
+    // The index may have the real name of a folder that is a link.
+    CHR *real_root = realpath(root, nullptr);
+    if (real_root != nullptr) {
+      url = PathBelow(file, real_root);
+      free(real_root);
+    }
+  }
+#endif
+  return url;
+}

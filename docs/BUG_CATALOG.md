@@ -1792,6 +1792,13 @@ closing it out with one more confirmed defect found on a full re-read.
    `tests/src/test_marclib.cxx` still passes unchanged, confirming
    nothing legitimate regressed.
 
+5. **`SetSubF()` read on in memory if a record had no terminators** -- it
+   looked for the end of a field or of the record, but not for the end of the
+   text. Confirmed with a USMARC file whose length is right but which lacks
+   the last two bytes: `heap-buffer-overflow` when the record is shown.
+   `BUGFIX #5` in source; test `MARC stops at the end of a record without
+   terminators` in `tests/src/test_marc.cxx`.
+
 Also checked and left alone: `ReadMARC()` computes `read(file, buffer+5,
 lrecl-5L)`, which underflows to a huge `size_t` if a record claims a
 length under 5 bytes -- looks like the same class of bug as `BUGFIX #4`
@@ -3493,6 +3500,14 @@ Items 7 and 8 are covered by checks in `integration_tests.sh`.
     out what is not a letter or a digit at both ends of a term. The FTS5
     engine did not have this fault. `BUGFIX #17` in source; covered by
     `integration_tests.sh`. **This changes search results**: more is found.
+16. **A record with too many words lost them all, and so did the ones after
+    it** -- there is room for one word in three bytes of text. If that was not
+    enough, the pass ended, but the record was in the document table by then,
+    so its words were never indexed. Only a document type that takes the same
+    text more than once gets that far. Confirmed with eight USMARC records
+    whose fields overlap and `-m 1`: words of the last five were found
+    nowhere. Fixed by making more room and asking again. `BUGFIX #18` in
+    source; covered by `integration_tests.sh`.
 
 Items 9 to 11 are covered by a check in `integration_tests.sh`, which counts
 phrases with `grep` and compares, and item 9 also by a unit test.
@@ -4473,6 +4488,20 @@ tests).
    `nullptr` outside the range. `BUGFIX #6` in source; test in
    `tests/Isearch-cgi/test_cgi-util.cxx`.
 
+**Added 2026-12-23, while describing the functions:**
+
+7. **Files outside `DOCUMENT_ROOT` got a link** -- the three programs that
+   list results (`isrch_api`, `isrch_html`, `isrch_srch`) looked for
+   `DOCUMENT_ROOT` anywhere in the full name of the file. With `/var/www`,
+   the file `/var/www2/a.txt` got the URL `2/a.txt` and
+   `/backup/var/www/a.txt` got `/a.txt`, which is another file or none. With
+   `/var/www/`, the URL had no `/` in front. With an empty value, it was the
+   full name of the file on the server. Reproduced with `isrch_api`. All
+   three now ask the new `UrlOfFile()`, which only gives a URL for a file in
+   that folder, and also knows the folder by its real name if it is a link.
+   For other files, the web pages link to `ifetch`, as they were meant to.
+   `BUGFIX #7` in source; test in `tests/Isearch-cgi/test_cgi-util.cxx`.
+
 ## src/marc.hxx
 
 `class MARC` parses one MARC bibliographic record (via
@@ -4531,6 +4560,17 @@ load-bearing for `BUGFIX #1` below.
    repro after the fix, plus a normal multi-word case, to confirm both
    the fix and no regression to ordinary wrapping. Covered by `MARC::
    Print wraps a long space-less field instead of crashing`.
+4. **A long field wrote beyond two global buffers of 10,000 characters** --
+   a field may have 9,999 bytes, but the separators that `format_field()` puts
+   between subfields come on top: 3,300 subject headings of one letter made a
+   line of 16,500 characters. A field whose end is missing, or longer than
+   MARC allows, overflowed the buffer for the field itself (`fieldcopy()`).
+   The text comes from the documents, so a record that somebody else made
+   could write where it liked behind the buffers. Both confirmed with `Isearch
+   -p F`: `global-buffer-overflow` under AddressSanitizer. Without it, the
+   output just looked right. Fixed with strings that grow, in both `Print()`
+   functions. The output is the same as before for 150 random records in four
+   formats. `BUGFIX #4` in source; test `MARC prints a field of any length`.
 
 **Not otherwise pursued:** `class MARC`'s declaration is wrapped in
 `extern "C" { ... }` in `marc.hxx`, which doesn't really make sense for
@@ -7410,6 +7450,13 @@ on each of the three malformed-record error paths (`BUGFIX #2`) and on
 a file that can't be opened (`BUGFIX #3`); and `Present()`'s `"F"`
 (whole record) and no-fields-yet-registered paths.
 
+4. **A length of 2^31 or more crashed `Iindex`** -- `title{4000000000}:` was
+   read into a signed number, became negative and passed the check against the
+   end of the record. The paragraph above says that this had no effect, which
+   was wrong. Confirmed with damaged files under AddressSanitizer: a crash in
+   `ParseFields()`. Fixed by refusing such a length. `BUGFIX #4` in source;
+   test in `tests/doctype/test_soif.cxx`.
+
 ## doctype/taglist.cxx
 
 `TAGLIST : public SGMLTAG` indexes only tag pairs whose name matches a
@@ -7692,6 +7739,40 @@ cleanup, since `RecBuffer`/`marcDir` being globals means one test's
 unclean state could otherwise leak into whichever other test Catch2's
 randomized run order happens to execute next.
 
+Items 10 to 13 were found later, by giving `Iindex` damaged files under
+AddressSanitizer, and by looking for the words of a sound record one by one:
+
+10. **The numbers in a record were believed** -- one that said that its text
+    begins at 99999 had thousands of directory entries behind its end, one
+    that said 0 had more than there is memory for, and the place and length of
+    each field were not checked either. Confirmed as `heap-buffer-overflow`,
+    a crash and `std::bad_array_new_length` while indexing. After a read
+    error, `RecBuffer` still pointed to memory that was freed, so the check
+    of item 3 did not work. Fixed: entries outside the record are left out,
+    and fields that go beyond its end are cut there. `BUGFIX #10` in source.
+11. **A last record that is cut off ended the whole run of `Iindex`**, with a
+    message such as `No such file or directory`. Now `Iindex` says that the
+    record is cut off and takes what there is of it. The place of a record in
+    its file was an `int` too, so it was wrong after 2 GB. `BUGFIX #11` in
+    source.
+12. **The first word of most subfields was not found** -- it was indexed with
+    the code of the subfield. With "Birds :$bhouse and garden", a search for
+    "house" found nothing, but "bhouse" did. Only the first subfield, and
+    those with no space or punctuation before them, were right. With the FTS5
+    engine it was the first word of all subfields, so that even the first
+    word of a title was missing. Fixed by taking the codes and the indicators
+    out of the text that is indexed. A phrase such as "the old man" is found
+    at the start of a title too (`INDEX::Match()`). `BUGFIX #12` in source.
+    **Index USMARC files again after this fix.**
+13. **`title/` only found words of `$a`** -- the search for the subfields that
+    make up a field stopped at the first one with another code, so the
+    subtitle in `$b` was never a part of the title. `BUGFIX #13` in source.
+
+Also added: `author` for records with a blank second indicator, as they have
+today, and `subject` for the fields 600, 610, 650 and 651. The table had only
+fields of the Icelandic library that it was made for. Tests for items 10 to 13
+in `tests/doctype/test_usmarc.cxx` and `integration_tests.sh`.
+
 ## doctype/uspat.cxx
 
 **Scope note, read first:** at 5039 lines, this is by far the largest
@@ -7821,6 +7902,16 @@ never defined anywhere in this tree — see `src/result.cxx`), so
 here regardless of what's on disk. Both fixes were verified by
 inspection only; this is stated explicitly in the test file's own
 header comment as well.
+
+6. **A patent whose last group is a list of names crashed the HTML display** --
+   `pato_html_Names()` looks at the group after the names to choose between
+   ";" and ".", and there was none. Found with damaged files: a patent that is
+   cut off after its inventors is enough. `BUGFIX #6` in source; test in
+   `tests/doctype/test_uspat.cxx`.
+7. **An application that became a defensive publication was shown as a
+   "reissue of:"** -- `pato_Code()` had no `break` after code 4. Seen when
+   reading the code. `BUGFIX #7` in source; test in
+   `tests/doctype/test_uspat.cxx`.
 
 ## src/Debug.h
 
@@ -8727,6 +8818,34 @@ tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
    was printed, and `Isearch -syn` found no synonyms. Fixed in both
    constructors with `SynonymStem()`. `BUGFIX #10` in source; tests in
    `tests/src/test_thesaurus.cxx` and `integration_tests.sh`.
+6. **`Isearch -syn` crashed when a database had more than 100 synonyms** --
+   both `LoadTable()` functions read as many entries as the file says into
+   the table from the constructor, which has room for 100. `BUGFIX #1` had
+   made `AddEntry()` grow the table, but these two do not use it. Confirmed
+   with a synonym file of 400 lines: a segmentation fault, and a
+   heap-buffer-overflow in `TH_PARENT_LIST::LoadTable()` under
+   AddressSanitizer. Fixed by making room for all entries first. `BUGFIX #11`
+   in source; tests in `tests/src/test_thesaurus.cxx` and
+   `integration_tests.sh`.
+7. **A line of blanks in a synonym file made every `Isearch -syn` crash, and
+   a blank before the `=` hid the synonyms** -- a line without a `=` was
+   stored too, and a line of blanks as just `=`. `GetIndirectString()` then
+   copied the null that `strtok()` returned for it. Confirmed: a null pointer
+   read under AddressSanitizer for any query. In `seek = find` the term was
+   "SEEK" with a blank after it, so a search for "seek" did not find "find".
+   Only the other way round worked, and `TUTORIAL.md` described that as if it
+   were meant. Fixed in the constructor: comments go first, terms and
+   synonyms are trimmed, and lines without a term or a `=` are skipped.
+   Databases indexed before the fix work too. `BUGFIX #12` in source.
+8. **Each search with `-syn` left two files open** -- `LoadParents()` and
+   `LoadChildren()` did not close the `.syn` file. Seen when reading the code,
+   and confirmed by counting `/proc/self/fd`. `BUGFIX #13` in source.
+9. **Synonyms were lost if a term had many** -- `GetChildren()` read at most
+   1,023 bytes of a line, so the rest was missing, and the last synonym read
+   could be half a word. Confirmed with 250 synonyms of five digits, where the
+   last one was "1016". `BUGFIX #14` in source.
+
+   Tests for items 7 to 9 in `tests/src/test_thesaurus.cxx`.
 
 ## src/tokengen.hxx
 
@@ -9010,6 +9129,27 @@ Also made `INDEX::TermSearch()` and `INDEX::MultiTermSearch()` safe for an
 empty term, such as `""`: they looked at the character before its start.
 Covered by tests in `tests/src/test_squery.cxx`, and item 7 also by a check
 in `integration_tests.sh`.
+
+9. **`Isearch -syn` threw away most of the query** -- `ExpandQuery()` took the
+   words out of the query, added their synonyms, and made a plain list of
+   words out of all that. So:
+   - operators were lost: with the synonyms `manual=tutorial+guidebook`,
+     `-infix 'birds andnot manual'` found the documents with "manual";
+   - `-and` wanted all synonyms of a word at once, and so found next to
+     nothing;
+   - a phrase, in the query or among the synonyms, became separate words;
+   - weights and the `*` of `tutor*` were lost. "tutor" alone was looked for;
+   - the field of a word was used for later words that had none.
+
+   All confirmed with a mail folder of two messages. The same code serves the
+   API and `zsearch`. Rewritten to work on the query itself: a word becomes
+   the word or any of its synonyms, all with its field and weight, and the
+   rest stays. Beside a NEAR, each pair of synonyms gets a NEAR of its own.
+   `INDEX::AndSearch()` leaves the "or" between synonyms alone
+   (`OPERATOR::IsSynonym()`). Checked with 1,080 random queries on both
+   engines: each gives the same documents and scores as the query with the
+   synonyms written out by hand. `BUGFIX #9` in source; tests in
+   `tests/src/test_squery.cxx` and `integration_tests.sh`.
 
 ---
 
@@ -9941,6 +10081,13 @@ accepts its database via `argv[1]`/`argv[2]` exactly as before.
 **Zero bugs found.** `make isearch-cgi`: clean; `make tests`/`make
 tests-asan` unaffected (this file was never linked into the test
 tree).
+
+**Added 2026-12-23, while describing the functions:**
+
+3. **A name with `.html` in it twice was not taken for HTML** -- the check
+   compared the end of the name with the first `.html` in it, so a record of
+   `a.html.html` was shown as plain text, between `<pre>` tags. It now
+   compares the last characters. `BUGFIX #3` in source.
 
 ## Isearch-cgi/isrch_html.cxx
 
@@ -11155,6 +11302,19 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
 4. **Letters outside ISO 8859-1 disappeared from a JSON request** -- see `#7`
    of [`api_request.cxx`](#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx).
    `BUGFIX #4` in source.
+
+**Added 2026-12-23, while describing the functions:**
+
+5. **`/fetch` did not read its JSON body as JSON** -- the text above says that
+   the simple search for `"fieldname"` does no harm. It does: it also finds a
+   *value* with that text. `{"request_id":"database","database":"MAIL",...}`
+   was refused with "Missing required parameter: database", and a `database`
+   inside another object hid the real one. A body without its closing brace,
+   or with `[` in place of `{`, was accepted, and a field with a typing error
+   was ignored without a word (a GET request refuses it). Fixed by using the
+   reader of `/search`, which is now in `Isearch-cgi/api_json.hxx`.
+   `#1` and `#4` are now the business of that reader. `BUGFIX #5` in source;
+   test in `tests/Isearch-cgi/test_api_fetch.cxx`.
 
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 

@@ -46,9 +46,10 @@ var searchData=
   ['isnumber_43',['IsNumber',['../classSTRING.html#ab98453464504ce178fd11674afe7efb1',1,'STRING']]],
   ['isprint_44',['IsPrint',['../classSTRING.html#a23329b76d6ec7e50bcaeb9c65a65462c',1,'STRING']]],
   ['isstopword_45',['IsStopWord',['../classIDB.html#a7b520e752d230610138fef26e4b26a28',1,'IDB::IsStopWord()'],['../classIDBOBJ.html#ae84dd3e369cfe172d1a4796e8c201a7d',1,'IDBOBJ::IsStopWord()'],['../classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1',1,'INDEX::IsStopWord()'],['../classSTOPWORD.html#a5c1e3e43af0ea88b0ff2b56e58831f8a',1,'STOPWORD::IsStopWord()']]],
-  ['issystemfile_46',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
-  ['istoocommon_47',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
-  ['isvaliddate_48',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
-  ['iswrongendian_49',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
-  ['isyeardate_50',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]]
+  ['issynonym_46',['IsSynonym',['../classOPERATOR.html#a178c1a69c3585cd4954c4a14add63006',1,'OPERATOR']]],
+  ['issystemfile_47',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
+  ['istoocommon_48',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
+  ['isvaliddate_49',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
+  ['iswrongendian_50',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
+  ['isyeardate_51',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]]
 ];

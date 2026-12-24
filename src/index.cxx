@@ -897,10 +897,27 @@ INDEX::AddRecordList(PFILE RecordListFp)
 				   MemoryDataLength + DataFileSize,
 				   MemoryIndex + MemoryIndexLength,
 				   IndexMemorySize - MemoryIndexLength);
-	  if (GpListSize == -1) {
-	    // ??
-	    Break = GDT_TRUE;
-	    break;
+	  // BUGFIX #18 (docs/BUG_CATALOG.md#srcindexcxx): this ended the pass, but
+	  // the record was in the document table already, so none of its words
+	  // could be found. Make room and look again.
+	  while (GpListSize == -1) {
+	    if (IndexMemorySize >= MAXINDEXMEMORY / 2) {
+	      fprintf(stderr,"The document record in ");
+	      DataFileName.Print(stderr);
+	      fprintf(stderr," has too many words to index.\n");
+	      EXIT_ERROR;
+	    }
+	    IndexMemorySize = 2*IndexMemorySize + 1024;
+	    GPTYPE *Larger = new GPTYPE[IndexMemorySize+1];
+	    memcpy(Larger, MemoryIndex, MemoryIndexLength*sizeof(GPTYPE));
+	    delete [] MemoryIndex;
+	    MemoryIndex = Larger;
+	    GpListSize = BuildGpList(Doctype,
+				     MemoryDataLength,
+				     MemoryData,
+				     MemoryDataLength + DataFileSize,
+				     MemoryIndex + MemoryIndexLength,
+				     IndexMemorySize - MemoryIndexLength);
 	  }
 
 	  WordCount += GpListSize;
@@ -1844,7 +1861,8 @@ INDEX::AndSearch(const SQUERY& SearchQuery) {
   }
   while (TempStack >> OpPtr) {
     if (OpPtr->GetOpType() == TypeOperator &&
-	OpPtr->GetOperatorType() != OperatorNear) {
+	OpPtr->GetOperatorType() != OperatorNear &&
+	!((POPERATOR)OpPtr)->IsSynonym()) {
       OpPtr->SetOperatorType(OperatorAnd);
     }
     NewStack << *OpPtr;
@@ -2119,8 +2137,10 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
   // indexed one of a phrase are found only here, and may be the end of another
   // word: "on service" was found in "information service".
   if (z == 0 && Offset < 0) {
-    CHR Before[2];
-    if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]))
+    CHR Before[2], Mark[2];
+    // The letter after a \x1f is the code of a subfield, in MARC records.
+    if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]) &&
+	!(GetIndirectBuffer(gp, Mark, Offset - 2, 1) && Mark[0] == '\x1f'))
       z = -1;
   }
 

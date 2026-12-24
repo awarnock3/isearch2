@@ -23,11 +23,13 @@ Modified by Bjorn L. Thordarson
 #define END_OF_RECORD 0x1d
 #define END_OF_FIELD 0x1e
 #define START_OF_SUBFIELD 0x1f
+#define MARC_LEADER_LENGTH 24
 
 CHR *RecBuffer;
 GPTYPE marcNumDirEntries;
 GPTYPE marcRecordLength;
 GPTYPE marcBaseAddr;
+static GPTYPE RecBufferLength;	// without the 0 at the end
 
 marc_dir_entry *marcDir;
 
@@ -88,11 +90,18 @@ const ParseEntry ParseData[] =
   { "700", "*0", "a", "author" },
   { "700", "*0", "b", "author" },
   { "700", "*0", "h", "author" },
+  // The second indicator is blank in today's records.
+  { "100", "* ", "a", "author" },
+  { "700", "* ", "a", "author" },
   
   // Efnisord
   { "655", "00", "*", "subject" },
   { "655", "09", "*", "subject" },
   { "659", "00", "*", "subject" },
+  { "600", "**", "*", "subject" },
+  { "610", "**", "*", "subject" },
+  { "650", "**", "*", "subject" },
+  { "651", "**", "*", "subject" },
 
   // Bokmenntaform
   { "655", "09", "*", "Bokmenntaform" },
@@ -149,8 +158,14 @@ USMARC::ParseRecords(const RECORD& FileRecord)
   FileRecord.GetDocumentType(&s);
   Record.SetDocumentType ( s );
 
-  int RS = 0;          // we also know the first record will begin @ 0.
+  FOFF RS = 0;         // we also know the first record will begin @ 0.
   
+  if(Fseek64(fp, 0, SEEK_END) == -1) {
+    cout << "USMARC::ParseRecords(): Seek failed - " << fn << "\n";
+    fclose(fp);
+    return;
+  }
+  const FOFF FileLength = Ftell64(fp);
   if(Fseek64(fp, 0, SEEK_SET) == -1) {
     cout << "USMARC::ParseRecords(): Seek failed - " << fn << "\n";
     fclose(fp);
@@ -164,7 +179,7 @@ USMARC::ParseRecords(const RECORD& FileRecord)
   while(fread(LenBuff, sizeof(char), 5, fp) == 5) {
     marcLength = atoi(LenBuff);
 
-    if (marcLength <= 0) {
+    if (marcLength < MARC_LEADER_LENGTH) {
       cout << "Something went awry trying to read MARC record Length in "
 	   << fn << " \n";
       // BUGFIX #4 (docs/BUG_CATALOG.md#doctypeusmarccxx): fp was never
@@ -181,6 +196,13 @@ USMARC::ParseRecords(const RECORD& FileRecord)
 	   << fn << " \n";
       fclose(fp);
       return;
+    }
+
+    // BUGFIX #11 (docs/BUG_CATALOG.md#doctypeusmarccxx): a last record that is
+    // cut off ended the whole run of Iindex. Take what there is of it.
+    if (RS + marcLength > FileLength) {
+      cout << "The last MARC record in " << fn << " is cut off." << endl;
+      marcLength = (int)(FileLength - RS);
     }
 
     Record.SetRecordStart(RS);
@@ -289,6 +311,7 @@ USMARC::readFileContents(PRECORD NewRecord)
     perror(file);
     delete [] file;
     delete [] RecBuffer;
+    RecBuffer = nullptr;
     fclose(fp);
     return;
   }
@@ -298,10 +321,12 @@ USMARC::readFileContents(PRECORD NewRecord)
     cout << RecLength << " bytes.  Actually read " << ActualLength;
     cout << " bytes - " << fn << "\n";
     delete [] RecBuffer;
+    RecBuffer = nullptr;
     return;
   }
 
   RecBuffer[RecLength]='\0';
+  RecBufferLength = RecLength;
 }
 
 
@@ -356,44 +381,47 @@ USMARC::readMarcStructure(PRECORD NewRecord)
     marcNumDirEntries = 0;
     return;
   }
+  marcNumDirEntries = 0;
+  if (RecBufferLength < MARC_LEADER_LENGTH) return;
   marcRecordLength = readRecordLength(); // set global "marcRecordLength"
   marcBaseAddr = readBaseAddr();         // set global "marcBaseAddr"
 
-  marcNumDirEntries = ( (marcBaseAddr-25) / 12);
-  unsigned int i;
-  marcDir = new marc_dir_entry[marcNumDirEntries];
+  // BUGFIX #10 (docs/BUG_CATALOG.md#doctypeusmarccxx): the numbers in the
+  // record were believed. One that says that its fields begin at 99999 has
+  // thousands of directory entries behind its end, and one that says 0 had
+  // more than there is memory for. Entries outside the record are left out,
+  // and fields that go beyond its end are cut there.
+  if (marcBaseAddr <= MARC_LEADER_LENGTH || marcBaseAddr > RecBufferLength) return;
+  const GPTYPE Entries = (marcBaseAddr - MARC_LEADER_LENGTH - 1) / 12;
+  marcDir = new marc_dir_entry[Entries];
 
-  int bytenum,j;
-  for (i = 0; i < marcNumDirEntries; i++) {
-    // read that dir entry.
-    // seek to 24 + (numdirentry*12), read the field (3 bytes), the length
-    // (4 bytes), and the starting address (5 bytes).  Remember to 
-    // null-terminate each component.  Remember the starting address is 
-    // relative to marcBaseAddr.
-    bytenum = 24+(i*12);
+  for (GPTYPE i = 0; i < Entries; i++) {
+    // An entry has the field (3 bytes), its length (4 bytes), and where it
+    // starts, relative to marcBaseAddr (5 bytes).
+    const CHR* Entry = RecBuffer + MARC_LEADER_LENGTH + i*12;
+    marc_dir_entry& Dir = marcDir[marcNumDirEntries];
+    memcpy(Dir.field, Entry, 3);
+    Dir.field[3] = '\0';
+    memcpy(Dir.length, Entry + 3, 4);
+    Dir.length[4] = '\0';
+    memcpy(Dir.offset, Entry + 7, 5);
+    Dir.offset[5] = '\0';
 
-    for (j=0; j<3; j++)
-      marcDir[i].field[j]=RecBuffer[bytenum+j];
-    marcDir[i].field[3]='\0';
-
-    for (j=0; j<4; j++)
-      marcDir[i].length[j]=RecBuffer[bytenum+3+j];
-    marcDir[i].length[4]='\0';
-
-    for (j=0; j<5; j++)
-      marcDir[i].offset[j]=RecBuffer[bytenum+7+j];
-    marcDir[i].offset[5]='\0';
+    const int Length = atoi(Dir.length), Offset = atoi(Dir.offset);
+    if (Length < 1 || Offset < 0 || marcBaseAddr + Offset >= RecBufferLength) continue;
+    const GPTYPE Start = marcBaseAddr + Offset;
+    if (Start + Length > RecBufferLength)
+      snprintf(Dir.length, sizeof(Dir.length), "%d", (int)(RecBufferLength - Start));
 
     // We now read the subfield... There is only a subfield if it has the following format digit, digit, 0x1f
-    int TagPos = marcBaseAddr + atoi(marcDir[i].offset);
-    marcDir[i].subfield[0] = '\0';
-    marcDir[i].subfield[1] = '\0';
-    marcDir[i].subfield[2] = '\0';
-
-    if (RecBuffer[TagPos + 2] == START_OF_SUBFIELD) {
-      marcDir[i].subfield[0] = RecBuffer[TagPos + 0];
-      marcDir[i].subfield[1] = RecBuffer[TagPos + 1];
+    Dir.subfield[0] = '\0';
+    Dir.subfield[1] = '\0';
+    Dir.subfield[2] = '\0';
+    if (Start + 2 < RecBufferLength && RecBuffer[Start + 2] == START_OF_SUBFIELD) {
+      Dir.subfield[0] = RecBuffer[Start];
+      Dir.subfield[1] = RecBuffer[Start + 1];
     }
+    marcNumDirEntries++;
   }
 }
 
@@ -471,6 +499,7 @@ USMARC::findNextTag(char *RecBuffer, int &pos, int &tagPos, int &tagLength)
   else {            // We have found a tag
     pos++;
     tag = RecBuffer[pos];
+    if (tag == '\0') return 0x00;	// BUGFIX #10: the end of the record
     pos++;
     tagPos = pos;
                     // Calculate length of field
@@ -574,7 +603,11 @@ USMARC::ParseFields(PRECORD NewRecord)
 	    // fieldPos itself (used by the wildcard-tag addSearchEntry()
 	    // call above) untouched.
 	    int scanPos = fieldPos;
-	    while((tag = findNextTag(RecBuffer, scanPos, tagPos, tagLength)) != '\0' && (tag == *ParseData[j].tag))
+	    // BUGFIX #13 (docs/BUG_CATALOG.md#doctypeusmarccxx): the loop stopped
+	    // at the first other subfield, so only $a ever became a field with a
+	    // name, and title/ did not find a word of the subtitle in $b.
+	    while((tag = findNextTag(RecBuffer, scanPos, tagPos, tagLength)) != '\0')
+	      if (tag == *ParseData[j].tag && tagLength > 0)
 	      // BUGFIX #7 (docs/BUG_CATALOG.md#doctypeusmarccxx): this used
 	      // to be `tagPos, tagPos + tagLength` -- an exclusive end,
 	      // inconsistent with the other two addSearchEntry() call
@@ -600,6 +633,28 @@ USMARC::ParseFields(PRECORD NewRecord)
 }          // end of function
 
 
+// BUGFIX #12 (docs/BUG_CATALOG.md#doctypeusmarccxx): takes out the leader, the
+// directory, the indicators and the codes of the subfields too, none of which
+// is part of the text. The code stood right
+// before the first word of a subfield and became a part of it, so "Birds :
+// $bhouse" was indexed as "birds" and "bhouse".
+void
+USMARC::ReplaceWithSpace(PCHR data, INT length)
+{
+  CHR* End = (CHR*)memchr(data, END_OF_FIELD, length);
+  if (End)
+    memset(data, ' ', End - data);
+  for (INT i = 0; i < length; i++) {
+    if (data[i] == START_OF_SUBFIELD && i + 1 < length)
+      data[i + 1] = ' ';
+    else if (data[i] == END_OF_FIELD && i + 3 < length &&
+	     data[i + 3] == START_OF_SUBFIELD)
+      data[i + 1] = data[i + 2] = ' ';
+  }
+  DOCTYPE::ReplaceWithSpace(data, length);
+}
+
+
 // Walks the same field ranges ParseFields() indexed (via marcDir, still
 // populated from that call) for indexable words, skipping stop words
 // and each field's leading two-character subfield indicator, filling
@@ -621,7 +676,7 @@ USMARC::ParseWords(CHR* DataBuffer, INT DataLength, INT DataOffset,
 
     Position = marcBaseAddr + fieldOffset; // beginning of marc field
 
-    if (RecBuffer[Position + 2] == START_OF_SUBFIELD)
+    if (fieldLength > 2 && RecBuffer[Position + 2] == START_OF_SUBFIELD)
       Position += 2;                // the +2 is to skip the two-character "indicator" at the front of some USMARC fields.
 
     endingPosition = fieldOffset + marcBaseAddr + fieldLength -2;  // we don't need the trailer field delimiter, either.
@@ -661,11 +716,7 @@ USMARC::ParseWords(CHR* DataBuffer, INT DataLength, INT DataOffset,
 	// caller, INDEX::BuildGpList() (src/index.cxx), already knows how
 	// to recover from it.
 	if (GpListSize >= GpLength) {
-	  cout << "GpListSize >= GpLength" << endl;
-	  delete [] RecBuffer;
-	  delete [] marcDir;
-	  RecBuffer = nullptr;
-	  marcDir = nullptr;
+	  // The record stays in memory: INDEX calls again with more room.
 	  return (GPTYPE)-1;
 	}
 	GpBuffer[GpListSize++] = DataOffset + Position;

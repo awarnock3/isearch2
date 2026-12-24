@@ -20,6 +20,7 @@
 #include "marclib.hxx"
 #include "marc.hxx"
 
+#include <algorithm>
 #include <cstring>
 #include <cstdio>
 #include <string>
@@ -125,4 +126,66 @@ TEST_CASE("MARC::Print wraps a long space-less field instead of crashing", "[mar
 	std::string s(cstr);
 	delete [] cstr;
 	REQUIRE(s.find("Hello") != std::string::npos);
+}
+
+namespace {
+
+// A record with one field, exactly as given.
+STRING OneField(const std::string& tag, const std::string& field, const std::string& end) {
+	char leader[25], entry[13];
+	const int base = 24 + 12 + 1;
+	snprintf(leader, sizeof(leader), "%05dnam  22%05d a 4500",
+		 (int)(base + field.size() + end.size()), base);
+	snprintf(entry, sizeof(entry), "%s%04d%05d", tag.c_str(),
+		 (int)std::min<size_t>(field.size() + 1, 9999), 0);
+	const std::string all = std::string(leader) + entry + FIELDTERM + field + end;
+	return STRING(all.data(), (STRINGINDEX)all.size());
+}
+
+std::string Printed(STRING data) {
+	MARC m(data);
+	STRING out;
+	m.Print(&out);
+	CHR* cstr = out.NewCString();
+	std::string s(cstr);
+	delete [] cstr;
+	return s;
+}
+
+size_t Count(const std::string& text, const std::string& word) {
+	size_t n = 0;
+	for (size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1)) n++;
+	return n;
+}
+
+}  // namespace
+
+TEST_CASE("MARC prints a field of any length", "[marc]") {
+	// BUGFIX #4: 10000 characters, for the field and for the line. The first
+	// field is within the limits of MARC, but its separators need more.
+	std::string field = " 0";
+	for (int i = 0; i < 3300; i++) field += std::string(1, SUBFDELIM) + "aQ";
+	REQUIRE(Count(Printed(OneField("650", field, std::string() + FIELDTERM + RECTERM)), "Q") == 3300);
+
+	field = " 0";
+	for (int i = 0; i < 3000; i++) field += std::string(1, SUBFDELIM) + "aword";
+	REQUIRE(Count(Printed(OneField("650", field, std::string() + FIELDTERM + RECTERM)), "word") == 3000);
+
+	STRING data = OneField("650", field, std::string() + FIELDTERM + RECTERM);
+	MARC m(data);
+	FILE* fp = tmpfile();
+	REQUIRE(fp != nullptr);
+	m.Print(fp);
+	rewind(fp);
+	std::string text;
+	int c;
+	while ((c = fgetc(fp)) != EOF) text += (char)c;
+	fclose(fp);
+	REQUIRE(Count(text, "word") == 3000);
+}
+
+TEST_CASE("MARC stops at the end of a record without terminators", "[marc]") {
+	const std::string field = std::string("10") + SUBFDELIM + "aTitle here";
+	REQUIRE(Printed(OneField("245", field, "")).find("Title here.") != std::string::npos);
+	REQUIRE(Printed(OneField("245", field + SUBFDELIM, "")).find("Title here.") != std::string::npos);
 }

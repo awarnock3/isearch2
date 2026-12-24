@@ -297,3 +297,84 @@ TEST_CASE("SQUERY's destructor frees an open Thesaurus without a matching CloseT
 	SUCCEED();
 	// Q goes out of scope here without CloseThesaurus() ever being called.
 }
+
+namespace {
+
+// A query in RPN order, with the field, * and weight of each term.
+std::string Written(const SQUERY& Query) {
+	OPSTACK Stack;
+	Query.GetOpstack(&Stack);
+	Stack.Reverse();
+	std::string Text;
+	POPOBJ Op;
+	while (Stack >> Op) {
+		if (!Text.empty())
+			Text += ' ';
+		if (Op->GetOpType() == TypeOperator) {
+			const OPERATOR* Operator = (const OPERATOR*)Op;
+			switch (Op->GetOperatorType()) {
+			case OperatorOr: Text += Operator->IsSynonym() ? "syn" : "or"; break;
+			case OperatorAnd: Text += "and"; break;
+			case OperatorAndNot: Text += "andnot"; break;
+			case OperatorNear: Text += "near/" + std::to_string(Operator->GetDistance()); break;
+			}
+		} else {
+			STRING Term, Value;
+			ATTRLIST Attributes;
+			Op->GetTerm(&Term);
+			Op->GetAttributes(&Attributes);
+			if (Attributes.AttrGetFieldName(&Value))
+				Text += std::string((const char*)Value) + "/";
+			Text += "[" + std::string((const char*)Term) + "]";
+			if (Attributes.AttrGetRightTruncation())
+				Text += "*";
+			if (Attributes.AttrGetTermWeight(&Value))
+				Text += ":" + std::string((const char*)Value);
+		}
+		delete Op;
+	}
+	return Text;
+}
+
+std::string Expanded(const char* Rpn) {
+	SQUERY Query;
+	Query.SetRpnTerm(STRING(Rpn));
+	Query.OpenThesaurus("/tmp", "isearch2_test_squery_syn");
+	Query.ExpandQuery();
+	return Written(Query);
+}
+
+}  // namespace
+
+TEST_CASE("SQUERY::ExpandQuery keeps operators, phrases, fields and weights", "[squery]") {
+	// BUGFIX #9: it made a plain list of words out of the query.
+	const char* Source = "/tmp/isearch2_test_squery_syn.txt";
+	FILE* fp = fopen(Source, "w");
+	REQUIRE(fp != nullptr);
+	fputs("car = automobile + motor car\ncat=feline\nmany=mani*\n", fp);
+	fclose(fp);
+	{
+		THESAURUS Th(STRING(Source), STRING("/tmp"), STRING("isearch2_test_squery_syn"));
+	}
+
+	CHECK(Expanded("dog") == "[dog]");
+	CHECK(Expanded("cat") == "[cat] [FELINE] syn");
+	CHECK(Expanded("Feline") == "[Feline] [CAT] syn");
+	CHECK(Expanded("dog car andnot") ==
+	      "[dog] [car] [AUTOMOBILE] syn [MOTOR CAR] syn andnot");
+	CHECK(Expanded("\"motor car\" dog and") ==
+	      "[motor car] [CAR] syn [AUTOMOBILE] syn [dog] and");
+	CHECK(Expanded("title/cat:3 dog or") == "TITLE/[cat]:3 TITLE/[FELINE]:3 syn [dog] or");
+	CHECK(Expanded("dog title/cat or") == "[dog] TITLE/[cat] TITLE/[FELINE] syn or");
+	CHECK(Expanded("cat*") == "[cat]*");
+	CHECK(Expanded("many") == "[many] [MANI]* syn");
+	CHECK(Expanded("cat dog near/3") == "[cat] [dog] near/3 [FELINE] [dog] near/3 syn");
+	// Not a complete query. VIDB::CheckQuery() refuses it.
+	CHECK(Expanded("cat or") == "[cat] or");
+	CHECK(Expanded("dog cat") == "[dog] [cat] [FELINE] syn");
+
+	remove(Source);
+	remove("/tmp/isearch2_test_squery_syn.syn");
+	remove("/tmp/isearch2_test_squery_syn.spx");
+	remove("/tmp/isearch2_test_squery_syn.scx");
+}
