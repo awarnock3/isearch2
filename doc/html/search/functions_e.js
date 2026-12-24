@@ -4,7 +4,7 @@ var searchData=
   ['near_1',['Near',['../classOPOBJ.html#ac70de460aca917af1dc7f8c231b6f62e',1,'OPOBJ']]],
   ['newcstring_2',['NewCString',['../classSTRING.html#aae8d96b4fd300d09df9ff1149ba79012',1,'STRING']]],
   ['newucstring_3',['NewUCString',['../classSTRING.html#a7a7012bfdb5a80b14046ce41665fd1dc',1,'STRING']]],
-  ['next_4',['Next',['../classGLIST.html#a382765c6d6311da363a5e1c647acb95e',1,'GLIST::Next()'],['../classMERGEUNIT.html#a5e3e91b7ed8e5778d448164f023a825d',1,'MERGEUNIT::Next()']]],
+  ['next_4',['Next',['../classJSONTEXT.html#a0d4548304a3acfdae556196a1e31162e',1,'JSONTEXT::Next()'],['../classGLIST.html#a382765c6d6311da363a5e1c647acb95e',1,'GLIST::Next()'],['../classMERGEUNIT.html#a5e3e91b7ed8e5778d448164f023a825d',1,'MERGEUNIT::Next()']]],
   ['normalize_5',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
   ['numericfld_6',['NUMERICFLD',['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD']]],
   ['numericfldmgr_7',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html#a5b992aec6a211e8bf2479c00aa701465',1,'NUMERICFLDMGR']]],

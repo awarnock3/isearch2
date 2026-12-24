@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mdtkind_0',['MdtKind',['../mdtconvert_8hxx.html#aa9f62b964f587ce08524f7394111c7ec',1,'mdtconvert.hxx']]]
+  ['kind_0',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT']]]
 ];

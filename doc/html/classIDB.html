@@ -198,6 +198,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a87f5e252636fc573cf2e353455fd069c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the database. If the file is not there, it is ready.  <br /></td></tr>
 <tr class="memitem:a6df3a0db6391283247516969cad303d7" id="r_a6df3a0db6391283247516969cad303d7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6df3a0db6391283247516969cad303d7">Index</a> ()</td></tr>
 <tr class="memitem:a2e52c0e6a757a7a46c9259d9dc870524" id="r_a2e52c0e6a757a7a46c9259d9dc870524"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2e52c0e6a757a7a46c9259d9dc870524">ReplaceWithSpace</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record, PCHR data, INT length)</td></tr>
+<tr class="memitem:a0e1043daae5d9af89ddc37995ca15856" id="r_a0e1043daae5d9af89ddc37995ca15856"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e1043daae5d9af89ddc37995ca15856">FindEscapes</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
 <tr class="memitem:a12628a0e614bb724e20b71335946c651" id="r_a12628a0e614bb724e20b71335946c651"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12628a0e614bb724e20b71335946c651">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record)</td></tr>
 <tr class="memdesc:a12628a0e614bb724e20b71335946c651"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lets the document type find the fields of the document.  <br /></td></tr>
 <tr class="memitem:a2d8bcc6104d09a0c5259169254554022" id="r_a2d8bcc6104d09a0c5259169254554022"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2d8bcc6104d09a0c5259169254554022">ParseWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Doctype, CHR *DataBuffer, INT DataLength, INT DataOffset, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpBuffer, INT GpLength)</td></tr>
@@ -789,6 +790,48 @@ Friends</h2></td></tr>
 <p>Opens a file. The same as fopen(). </p>
 
 <p>Reimplemented from <a class="el" href="classIDBOBJ.html#ab51ea16cb119b2e17a416dc835b87dd5">IDBOBJ</a>.</p>
+
+</div>
+</div>
+<a id="a0e1043daae5d9af89ddc37995ca15856" name="a0e1043daae5d9af89ddc37995ca15856"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e1043daae5d9af89ddc37995ca15856">&#9670;&#160;</a></span>FindEscapes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::FindEscapes </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRECORD.html">RECORD</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Record</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>Escapes</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Finds the pieces of a record that stand for other text. See <a class="el" href="classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c">DOCTYPE::FindEscapes()</a>. </p>
+
+<p>Reimplemented from <a class="el" href="classIDBOBJ.html">IDBOBJ</a>.</p>
 
 </div>
 </div>

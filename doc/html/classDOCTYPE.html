@@ -125,6 +125,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a088c0353acc6b984b9ca4f3497cef52d" id="r_a088c0353acc6b984b9ca4f3497cef52d"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a088c0353acc6b984b9ca4f3497cef52d">ParseRecords</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord)</td></tr>
 <tr class="memitem:aa22449c7332627a2d8acdf1ec05c20dd" id="r_aa22449c7332627a2d8acdf1ec05c20dd"><td class="memItemLeft">virtual <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa22449c7332627a2d8acdf1ec05c20dd">ParseWords</a> (CHR *DataBuffer, INT DataLength, INT DataOffset, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpBuffer, INT GpLength)</td></tr>
 <tr class="memitem:a799e3d60cf701ff90c9680b8a0983f2e" id="r_a799e3d60cf701ff90c9680b8a0983f2e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a799e3d60cf701ff90c9680b8a0983f2e">ReplaceWithSpace</a> (PCHR data, INT length)</td></tr>
+<tr class="memitem:ae42f7427cbef7bf1cc79a8e636ac934c" id="r_ae42f7427cbef7bf1cc79a8e636ac934c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ae42f7427cbef7bf1cc79a8e636ac934c">FindEscapes</a> (const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
 <tr class="memitem:ad7a1f85c44416f989bc022bb8f18886f" id="r_ad7a1f85c44416f989bc022bb8f18886f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad7a1f85c44416f989bc022bb8f18886f">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *NewRecordPtr)</td></tr>
 <tr class="memitem:a6755fe6d7fd2fab9a2536df25c59fcdf" id="r_a6755fe6d7fd2fab9a2536df25c59fcdf"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6755fe6d7fd2fab9a2536df25c59fcdf">ParseDate</a> (const CHR *Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
 <tr class="memitem:ac5217bb54c80bc325403591893561e4e" id="r_ac5217bb54c80bc325403591893561e4e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac5217bb54c80bc325403591893561e4e">ParseDate</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
@@ -442,6 +443,43 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Every doctype has a B (brief) and an S (summary) element set. If <a class="el" href="#a4d0da5afb7337389ed48a563b07d7567">Present()</a> produced nothing for one of them, this supplies it: B is a title-like field or else the file name; S is every parsed field, or the whole record when there are none. <a class="el" href="classIDB.html#ae203fead9b27f7bad54c2be6e398dfec">IDB::Present()</a> calls it. </p>
+
+</div>
+</div>
+<a id="ae42f7427cbef7bf1cc79a8e636ac934c" name="ae42f7427cbef7bf1cc79a8e636ac934c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae42f7427cbef7bf1cc79a8e636ac934c">&#9670;&#160;</a></span>FindEscapes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void DOCTYPE::FindEscapes </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>Escapes</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Finds the pieces of a record that stand for other text, in their order, so that the FTS5 engine can index that text. <a class="el" href="#a799e3d60cf701ff90c9680b8a0983f2e">ReplaceWithSpace()</a> has to take them out for the other engine. Finds none here. </p>
+
+<p>Reimplemented in <a class="el" href="classJSON.html#a256d3ebdcae62a47652f9bb407f3fc93">JSON</a>.</p>
 
 </div>
 </div>
@@ -862,7 +900,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Splits a file into records and gives each one to <a class="el" href="classIDBOBJ.html#af3ea32b3b2ee0929118df92a529b0bf0">IDBOBJ::DocTypeAddRecord()</a>. Here the whole file is one record. </p>
 
-<p>Reimplemented in <a class="el" href="classBIBTEX.html#aab3663cf30cd4290963f433d3d57ac39">BIBTEX</a>, <a class="el" href="classCOLONDOC.html#acddfe00a6e1755809cbce234b9920996">COLONDOC</a>, <a class="el" href="classEMACSINFO.html#aaaf1836a4db09d44c6c290bf1cf2cdbf">EMACSINFO</a>, <a class="el" href="classFILENAME.html#a50176920dd2c814384fdd28c45693476">FILENAME</a>, <a class="el" href="classHTML.html#a87962cf1424409be5c366493695600c6">HTML</a>, <a class="el" href="classLISTDIGEST.html#a7e6f28e3f8190be0ad2a53194ff55f4b">LISTDIGEST</a>, <a class="el" href="classMAILDIGEST.html#a908feb99e6f92c50ab049b99648c198d">MAILDIGEST</a>, <a class="el" href="classMAILFOLDER.html#a6bd024944808d5b3e3aa7ec2774f81d8">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#add958b78116098591e617839210cc000">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#a8c1aa0ae820c94dad572eaefe2731d72">MEDLINE</a>, <a class="el" href="classMEMODOC.html#a993759a52d176b07b0619147a71fd39a">MEMODOC</a>, <a class="el" href="classONELINE.html#a6d37b3986a63e7165e0696f071817ec9">ONELINE</a>, <a class="el" href="classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942">PARA</a>, <a class="el" href="classREFERBIB.html#a8e17763eec7ad46db6c339d7cd17322b">REFERBIB</a>, <a class="el" href="classSGMLNORM.html#adda53bb075ac653f26a0de522c5f9e7c">SGMLNORM</a>, <a class="el" href="classSOIF.html#a9e3b6888c2434c74ed78e146fb83a763">SOIF</a>, <a class="el" href="classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe">USMARC</a>, and <a class="el" href="classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6">USPAT</a>.</p>
+<p>Reimplemented in <a class="el" href="classBIBTEX.html#aab3663cf30cd4290963f433d3d57ac39">BIBTEX</a>, <a class="el" href="classCOLONDOC.html#acddfe00a6e1755809cbce234b9920996">COLONDOC</a>, <a class="el" href="classCSV.html#ae3a2b591326c53f265a37fb0222085af">CSV</a>, <a class="el" href="classEMACSINFO.html#aaaf1836a4db09d44c6c290bf1cf2cdbf">EMACSINFO</a>, <a class="el" href="classFILENAME.html#a50176920dd2c814384fdd28c45693476">FILENAME</a>, <a class="el" href="classHTML.html#a87962cf1424409be5c366493695600c6">HTML</a>, <a class="el" href="classJSON.html#a697a86d64769959fe95afb6b05981f2a">JSON</a>, <a class="el" href="classJSONL.html#a27aa9fa5b4955e1b42d5b4fea5fa7d25">JSONL</a>, <a class="el" href="classLISTDIGEST.html#a7e6f28e3f8190be0ad2a53194ff55f4b">LISTDIGEST</a>, <a class="el" href="classMAILDIGEST.html#a908feb99e6f92c50ab049b99648c198d">MAILDIGEST</a>, <a class="el" href="classMAILFOLDER.html#a6bd024944808d5b3e3aa7ec2774f81d8">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#add958b78116098591e617839210cc000">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#a8c1aa0ae820c94dad572eaefe2731d72">MEDLINE</a>, <a class="el" href="classMEMODOC.html#a993759a52d176b07b0619147a71fd39a">MEMODOC</a>, <a class="el" href="classONELINE.html#a6d37b3986a63e7165e0696f071817ec9">ONELINE</a>, <a class="el" href="classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942">PARA</a>, <a class="el" href="classREFERBIB.html#a8e17763eec7ad46db6c339d7cd17322b">REFERBIB</a>, <a class="el" href="classSGMLNORM.html#adda53bb075ac653f26a0de522c5f9e7c">SGMLNORM</a>, <a class="el" href="classSOIF.html#a9e3b6888c2434c74ed78e146fb83a763">SOIF</a>, <a class="el" href="classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe">USMARC</a>, and <a class="el" href="classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6">USPAT</a>.</p>
 
 </div>
 </div>
@@ -1095,7 +1133,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Lowercases DataBuffer in place, turning non-alphanumeric bytes into spaces. Writes a '\0' at data[length] to terminate the result as a C string &ndash; callers must size data with at least length+1 bytes of capacity. </p>
 
-<p>Reimplemented in <a class="el" href="classTAGLIST.html#a68e2f635cfafafea02daaf2dc03e2eea">TAGLIST</a>, and <a class="el" href="classUSMARC.html#a2f562e1b099e8a0ef8c710d908a8395d">USMARC</a>.</p>
+<p>Reimplemented in <a class="el" href="classJSON.html#a60c28fe6fa26885aa632214d9c45358c">JSON</a>, <a class="el" href="classTAGLIST.html#a68e2f635cfafafea02daaf2dc03e2eea">TAGLIST</a>, and <a class="el" href="classUSMARC.html#a2f562e1b099e8a0ef8c710d908a8395d">USMARC</a>.</p>
 
 </div>
 </div>

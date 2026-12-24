@@ -44,12 +44,14 @@ var searchData=
   ['isnear_41',['IsNear',['../classOPERATOR.html#aa9bf9a4a5349945861b26f63d3bae004',1,'OPERATOR']]],
   ['isnewsline_42',['IsNewsLine',['../classMAILFOLDER.html#a10b4d86e53dd68abce7db13094378f34',1,'MAILFOLDER']]],
   ['isnumber_43',['IsNumber',['../classSTRING.html#ab98453464504ce178fd11674afe7efb1',1,'STRING']]],
-  ['isprint_44',['IsPrint',['../classSTRING.html#a23329b76d6ec7e50bcaeb9c65a65462c',1,'STRING']]],
-  ['isstopword_45',['IsStopWord',['../classIDB.html#a7b520e752d230610138fef26e4b26a28',1,'IDB::IsStopWord()'],['../classIDBOBJ.html#ae84dd3e369cfe172d1a4796e8c201a7d',1,'IDBOBJ::IsStopWord()'],['../classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1',1,'INDEX::IsStopWord()'],['../classSTOPWORD.html#a5c1e3e43af0ea88b0ff2b56e58831f8a',1,'STOPWORD::IsStopWord()']]],
-  ['issynonym_46',['IsSynonym',['../classOPERATOR.html#a178c1a69c3585cd4954c4a14add63006',1,'OPERATOR']]],
-  ['issystemfile_47',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
-  ['istoocommon_48',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
-  ['isvaliddate_49',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
-  ['iswrongendian_50',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
-  ['isyeardate_51',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]]
+  ['isopen_44',['IsOpen',['../classFILEREADER.html#ac660d4f2fcf0a1b970a23c7477d4ab6d',1,'FILEREADER']]],
+  ['isprint_45',['IsPrint',['../classSTRING.html#a23329b76d6ec7e50bcaeb9c65a65462c',1,'STRING']]],
+  ['isstopword_46',['IsStopWord',['../classIDB.html#a7b520e752d230610138fef26e4b26a28',1,'IDB::IsStopWord()'],['../classIDBOBJ.html#ae84dd3e369cfe172d1a4796e8c201a7d',1,'IDBOBJ::IsStopWord()'],['../classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1',1,'INDEX::IsStopWord()'],['../classSTOPWORD.html#a5c1e3e43af0ea88b0ff2b56e58831f8a',1,'STOPWORD::IsStopWord()']]],
+  ['issynonym_47',['IsSynonym',['../classOPERATOR.html#a178c1a69c3585cd4954c4a14add63006',1,'OPERATOR']]],
+  ['issystemfile_48',['IsSystemFile',['../classIDB.html#aa642b71663b3748ac58ad3734aa3e22e',1,'IDB']]],
+  ['istoocommon_49',['IsTooCommon',['../classINDEX.html#a928ea99429aa165608811bc831d9af04',1,'INDEX']]],
+  ['isutf16_50',['IsUtf16',['../classFIELDDOC.html#a14b8b5b584cc4e84e043b6b8104a921c',1,'FIELDDOC']]],
+  ['isvaliddate_51',['IsValidDate',['../classSRCH__DATE.html#a9da5262046c5b248285f3cd77fb3c96e',1,'SRCH_DATE']]],
+  ['iswrongendian_52',['IsWrongEndian',['../classIDB.html#a8189918d925a701ec63131ea0a10cb38',1,'IDB']]],
+  ['isyeardate_53',['IsYearDate',['../classSRCH__DATE.html#ad42514bbc50221bf30e1964d4a742325',1,'SRCH_DATE']]]
 ];

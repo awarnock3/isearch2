@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['end_5fblock_0',['END_BLOCK',['../intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669a3019a113fdbe1f6734054dee2d5f692e',1,'intlist.hxx']]],
-  ['entrysize_1',['EntrySize',['../classMERGEUNIT.html#af4606f5161ef8899eb7ce5278098e091ab3f4eff070a1fc208092d97a7b179a3b',1,'MERGEUNIT']]]
+  ['day_5fprec_0',['DAY_PREC',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7a312c3f6f6a42b9a13b4c2c4b4f02fe37',1,'date.hxx']]],
+  ['defaultdistance_1',['DefaultDistance',['../classOPERATOR.html#afc6d430d4792d404b587f7c141e4b344a90f2b71e3791e5e308309b8f52d25429',1,'OPERATOR']]],
+  ['done_2',['DONE',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4ac0775b9f6e0553d8b9e78f6e4450e9e5',1,'JSONTEXT']]],
+  ['during_5fafter_3',['DURING_AFTER',['../date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6a20e58441749870e61ed71654f47b1015',1,'date.hxx']]],
+  ['during_5fequals_4',['DURING_EQUALS',['../date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6aef0f2113d990c5484d58aa078323f370',1,'date.hxx']]]
 ];

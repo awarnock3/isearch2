@@ -154,9 +154,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ae9aee7370c42350f37aea767230d5df5" id="r_ae9aee7370c42350f37aea767230d5df5"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae9aee7370c42350f37aea767230d5df5">get_term</a> (INT t, <a class="el" href="classSTRING.html">STRING</a> &amp;PrintTerm, <a class="el" href="classSTRING.html">STRING</a> &amp;PrintField, <a class="el" href="classSTRING.html">STRING</a> &amp;PrintWeight)</td></tr>
 <tr class="memitem:a8c9940ae314fac3328daf69541e99df7" id="r_a8c9940ae314fac3328daf69541e99df7"><td class="memItemLeft">PCHR&#160;</td><td class="memItemRight"><a class="el" href="#a8c9940ae314fac3328daf69541e99df7">get_field</a> (const CHR *fmt, INT n)</td></tr>
 <tr class="memitem:a946472dbb20981fb5bc866d2a8739cbe" id="r_a946472dbb20981fb5bc866d2a8739cbe"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a946472dbb20981fb5bc866d2a8739cbe">Search</a> (PCHR DBPath, PCHR DBName, <a class="el" href="classSTRING.html">STRING</a> &amp;query_str, <a class="el" href="classSTRING.html">STRING</a> &amp;ESName, INT Start, INT MaxHits, INT TYPE, INT ScoreScale, const <a class="el" href="classSTRING.html">STRING</a> &amp;RequestId, GDT_BOOLEAN IncludeUrl, GDT_BOOLEAN IncludeHeadline, GDT_BOOLEAN IncludeRecordKey, GDT_BOOLEAN JsonOutput)</td></tr>
-<tr class="memdesc:a946472dbb20981fb5bc866d2a8739cbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches the database and prints the results as a web page or as JSON.  <br /></td></tr>
+<tr class="memdesc:a946472dbb20981fb5bc866d2a8739cbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches the database and prints the results as a web page or as <a class="el" href="classJSON.html">JSON</a>.  <br /></td></tr>
 <tr class="memitem:ac853736ef06c5c00c148bbb1185d4c6d" id="r_ac853736ef06c5c00c148bbb1185d4c6d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac853736ef06c5c00c148bbb1185d4c6d">PutHTTPHeader</a> (GDT_BOOLEAN JsonOutput)</td></tr>
-<tr class="memdesc:ac853736ef06c5c00c148bbb1185d4c6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the HTTP header for a web page or for JSON.  <br /></td></tr>
+<tr class="memdesc:ac853736ef06c5c00c148bbb1185d4c6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the HTTP header for a web page or for <a class="el" href="classJSON.html">JSON</a>.  <br /></td></tr>
 <tr class="memitem:a91d8018444561259b27bdd6039bd1a4f" id="r_a91d8018444561259b27bdd6039bd1a4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a91d8018444561259b27bdd6039bd1a4f">PutHTMLHead</a> (void)</td></tr>
 <tr class="memdesc:a91d8018444561259b27bdd6039bd1a4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the head of the page.  <br /></td></tr>
 <tr class="memitem:ace26cdc3fca47c874191d68d049a6aa0" id="r_ace26cdc3fca47c874191d68d049a6aa0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ace26cdc3fca47c874191d68d049a6aa0">PutHTMLBodyStart</a> (void)</td></tr>
@@ -164,11 +164,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a6f10ad89fb77df6364ef4e5f70ed5349" id="r_a6f10ad89fb77df6364ef4e5f70ed5349"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6f10ad89fb77df6364ef4e5f70ed5349">PutHTMLBodyEnd</a> (void)</td></tr>
 <tr class="memdesc:a6f10ad89fb77df6364ef4e5f70ed5349"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the end of the page.  <br /></td></tr>
 <tr class="memitem:a9d4cbe12aa99adcd3ef52e8d9b2b3e7a" id="r_a9d4cbe12aa99adcd3ef52e8d9b2b3e7a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9d4cbe12aa99adcd3ef52e8d9b2b3e7a">PrintJsonEscaped</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Value)</td></tr>
-<tr class="memdesc:a9d4cbe12aa99adcd3ef52e8d9b2b3e7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a string as JSON, with its quotes.  <br /></td></tr>
+<tr class="memdesc:a9d4cbe12aa99adcd3ef52e8d9b2b3e7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a string as <a class="el" href="classJSON.html">JSON</a>, with its quotes.  <br /></td></tr>
 <tr class="memitem:a3f6d0e9bc173e2d280bc40991764ced3" id="r_a3f6d0e9bc173e2d280bc40991764ced3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3f6d0e9bc173e2d280bc40991764ced3">PrintJsonError</a> (const CHR *Message)</td></tr>
-<tr class="memdesc:a3f6d0e9bc173e2d280bc40991764ced3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints an error as JSON.  <br /></td></tr>
+<tr class="memdesc:a3f6d0e9bc173e2d280bc40991764ced3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints an error as <a class="el" href="classJSON.html">JSON</a>.  <br /></td></tr>
 <tr class="memitem:ac4ea76a9c3240bf4796620461d4dca76" id="r_ac4ea76a9c3240bf4796620461d4dca76"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ac4ea76a9c3240bf4796620461d4dca76">WantsJsonOutput</a> (void)</td></tr>
-<tr class="memdesc:ac4ea76a9c3240bf4796620461d4dca76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the form asks for JSON, with OUTPUT or FORMAT.  <br /></td></tr>
+<tr class="memdesc:ac4ea76a9c3240bf4796620461d4dca76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the form asks for <a class="el" href="classJSON.html">JSON</a>, with OUTPUT or FORMAT.  <br /></td></tr>
 <tr class="memitem:a244f0c5647959db4c5a9a0f31427d6ca" id="r_a244f0c5647959db4c5a9a0f31427d6ca"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a244f0c5647959db4c5a9a0f31427d6ca">main</a> (int argc, char **argv)</td></tr>
 <tr class="memdesc:a244f0c5647959db4c5a9a0f31427d6ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Searches with the fields of a form.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -440,7 +440,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Prints an error as JSON. </p>
+<p>Prints an error as <a class="el" href="classJSON.html">JSON</a>. </p>
 
 </div>
 </div>
@@ -459,7 +459,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Prints a string as JSON, with its quotes. </p>
+<p>Prints a string as <a class="el" href="classJSON.html">JSON</a>, with its quotes. </p>
 
 </div>
 </div>
@@ -535,7 +535,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Prints the HTTP header for a web page or for JSON. </p>
+<p>Prints the HTTP header for a web page or for <a class="el" href="classJSON.html">JSON</a>. </p>
 
 </div>
 </div>
@@ -613,7 +613,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Searches the database and prints the results as a web page or as JSON. </p>
+<p>Searches the database and prints the results as a web page or as <a class="el" href="classJSON.html">JSON</a>. </p>
 
 </div>
 </div>
@@ -632,7 +632,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Whether the form asks for JSON, with OUTPUT or FORMAT. </p>
+<p>Whether the form asks for <a class="el" href="classJSON.html">JSON</a>, with OUTPUT or FORMAT. </p>
 
 </div>
 </div>

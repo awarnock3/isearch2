@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['val_5fblock_0',['VAL_BLOCK',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11fafbfc1e248c0b730cb52fd72aa4d34e21',1,'nlist.hxx']]]
+  ['text_0',['TEXT',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4af3c68f8be20d001a8b0d55381d07529d',1,'JSONTEXT']]],
+  ['too_5fhigh_1',['TOO_HIGH',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a93fbe75bde9863458493e3929a245e0f',1,'nlist.hxx']]],
+  ['too_5flow_2',['TOO_LOW',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a6e4d3a46c8a1747f1b82dd4512f3648a',1,'nlist.hxx']]]
 ];
