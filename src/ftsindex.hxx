@@ -45,7 +45,8 @@ public:
   void        ScoreTerm(PIRSET Set, const INT TermWeight) const override;
   /// Keeps the text of the record, for AddText(). FTS5 gets it as it is in
   /// the file.
-  void        KeepText(const CHR* Text, const INT Length) override;
+  void        KeepText(const RECORD& Record, const CHR* Text,
+		       const INT Length) override;
   /// Adds a record to the index, with spaces in place of what the document
   /// type does not want to be indexed. Returns 0, as nothing has to stay in
   /// the list in memory.
@@ -86,9 +87,10 @@ private:
   /// fails. The caller frees it.
   sqlite3_stmt* Prepare(const char* Sql);
   /// Writes where the fields of a record are, counted in words. Shift is
-  /// from MakeUtf8().
+  /// from MakeUtf8(), and Removed from PutEscapes().
   void        AddExtents(const RECORD& Record, const GPTYPE Start,
-			 const std::vector<int>& Shift);
+			 const std::vector<int>& Shift,
+			 const std::vector<int>& Removed);
   /// The number of a field in the file, or 0 if it has none. With Create,
   /// the field gets one.
   INT8        FieldNumber(const STRING& FieldName, const GDT_BOOLEAN Create);
@@ -114,6 +116,7 @@ private:
   const char*   TokenizerArguments[4];
   sqlite3_stmt *StmtText, *StmtExtent;
   std::string   Raw;		// the text of the record that is being added
+  std::vector<TEXTESCAPE> Escapes;	// in Raw
   ROW           Row;
 };
 

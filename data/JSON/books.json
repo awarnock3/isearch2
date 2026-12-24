@@ -1,0 +1,23 @@
+{
+  "count": 3,
+  "books": [
+    {
+      "title": "La Nouvelle H\u00e9lo\u00efse",
+      "author": { "name": "Jean-Jacques Rousseau", "born": "Geneva" },
+      "year": 1761,
+      "tags": ["novel", "letters"]
+    },
+    {
+      "title": "Heidi",
+      "author": { "name": "Johanna Spyri", "born": "Hirzel" },
+      "year": 1880,
+      "tags": ["novel", "children", "mountains"]
+    },
+    {
+      "title": "Der Richter und sein Henker",
+      "author": { "name": "Friedrich D\u00fcrrenmatt", "born": "Stalden" },
+      "year": 1950,
+      "tags": ["novel", "crime"]
+    }
+  ]
+}

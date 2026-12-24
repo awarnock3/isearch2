@@ -259,7 +259,10 @@ DOCTYPE::PresentBriefDefault(const RESULT& ResultRecord,
       return;
     }
   }
+  STRING PathName;
+  ResultRecord.GetPathName(&PathName);
   ResultRecord.GetFileName(StringBufferPtr);
+  OriginalFile(&PathName, StringBufferPtr);
 }
 
 

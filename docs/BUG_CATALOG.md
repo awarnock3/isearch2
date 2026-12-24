@@ -3564,6 +3564,19 @@ would be inconsistent; and a stray `"found", "",` empty-string entry in
 now that `BUGFIX #7` re-enables the binary search over it) — that's a
 different file, out of scope for this turn.
 
+**Added 2026-12-24, while adding the document types for tables and JSON:**
+
+19. **A file named twice in a row made the files after it disappear** --
+    `Iindex -d DB a.txt a.txt b.txt` indexed `b.txt`, but no search found it.
+    The second copy got the same global positions as the first, while the index
+    of words counted on, so from there on it pointed to the wrong places. The
+    FTS5 engine only listed the file once instead of twice. A file that starts
+    again now counts as another file, as it always did with a different one in
+    between. The positions of the words are also taken from each record now, not
+    from the first one in memory, so that a document type can leave text out
+    between two records. `BUGFIX #19` in source; test in
+    `integration_tests.sh`.
+
 ## doctype/sgmlnorm.cxx
 
 `class SGMLNORM` (base for the tag-parsing `DOCTYPE`s, e.g. `SGMLTAG`/
@@ -8365,6 +8378,13 @@ test tree; 837 test cases, 3080 assertions, unchanged).
 
 The usage text no longer lists `-RECT`, which never existed (see the note
 above).
+
+**Added 2026-12-24, while adding the document types for tables and JSON:**
+
+5. **Several elements ran together** -- `-p AREA,DEPTH` printed `536251` for
+   the values 536 and 251. With `-t` and `-json` there was " | " between them
+   all along; now it is there without them too. `BUGFIX #5` in source; test in
+   `integration_tests.sh`.
 
 ## src/nlist.hxx
 

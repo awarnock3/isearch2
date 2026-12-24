@@ -105,6 +105,11 @@ struct TEXTBREAK {
   /// but letters and digits as spaces.
   void   SetAfter(const CHR* Text, const INT Length);
 };
+/// From Start on, the text in the indexer's memory has global positions that are
+/// larger by Shift, up to the next of these.
+struct TEXTPLACE {
+  GPTYPE Start, Shift;
+};
 /// The same for text from more than one record. Breaks says where the text
 /// after a position is not what follows it in its file.
 void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
@@ -291,7 +296,8 @@ public:
   /// AddRecordList() calls this with the text of each record as it is in
   /// the file, before AddText() gets it changed. Only the FTS5 engine needs
   /// it.
-  virtual void KeepText(const CHR* Text, const INT Length) { }
+  virtual void KeepText(const RECORD& Record, const CHR* Text,
+			const INT Length) { }
   /// AddRecordList() calls this with the text of a record as it is to be
   /// indexed. Start is the record's first global position, and Words has
   /// the positions, plus Offset, of the words to index. Returns how many of

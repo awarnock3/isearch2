@@ -133,6 +133,13 @@ Functions</h2></td></tr>
 <tr class="memitem:abe40d53ec1eabc830cd81e614d40961c" id="r_abe40d53ec1eabc830cd81e614d40961c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abe40d53ec1eabc830cd81e614d40961c">RemovePath</a> (<a class="el" href="classSTRING.html">STRING</a> *FileName)</td></tr>
 <tr class="memitem:a957e2019fedad15bacf2a653d12ec5ed" id="r_a957e2019fedad15bacf2a653d12ec5ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a957e2019fedad15bacf2a653d12ec5ed">RemoveFileName</a> (<a class="el" href="classSTRING.html">STRING</a> *PathName)</td></tr>
 <tr class="memitem:a7e3eb433867c3a34842087f94a114d05" id="r_a7e3eb433867c3a34842087f94a114d05"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7e3eb433867c3a34842087f94a114d05">RemoveFileExtension</a> (<a class="el" href="classSTRING.html">STRING</a> *PathName)</td></tr>
+<tr class="memitem:a22cf24f64b44b97bb09b08f7910dc1f8" id="r_a22cf24f64b44b97bb09b08f7910dc1f8"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a22cf24f64b44b97bb09b08f7910dc1f8">UnpackedPath</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;PathName)</td></tr>
+<tr class="memitem:a838944e7f0345a06d7f8f91851764512" id="r_a838944e7f0345a06d7f8f91851764512"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a838944e7f0345a06d7f8f91851764512">OriginalFile</a> (<a class="el" href="classSTRING.html">STRING</a> *PathName, <a class="el" href="classSTRING.html">STRING</a> *FileName)</td></tr>
+<tr class="memitem:aac337c38057494bc39cc40ef59c16e10" id="r_aac337c38057494bc39cc40ef59c16e10"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#aac337c38057494bc39cc40ef59c16e10">StoredPath</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;PathName)</td></tr>
+<tr class="memitem:a694c79447974b7e9f12dc984510a7d41" id="r_a694c79447974b7e9f12dc984510a7d41"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a694c79447974b7e9f12dc984510a7d41">FullPath</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;Stored)</td></tr>
+<tr class="memdesc:a694c79447974b7e9f12dc984510a7d41"><td class="mdescLeft">&#160;</td><td class="mdescRight">The opposite of <a class="el" href="#aac337c38057494bc39cc40ef59c16e10">StoredPath()</a>.  <br /></td></tr>
+<tr class="memitem:a5374f3b75c63ca5da02aec83be7fce67" id="r_a5374f3b75c63ca5da02aec83be7fce67"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5374f3b75c63ca5da02aec83be7fce67">RemoveUnpacked</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem)</td></tr>
+<tr class="memdesc:a5374f3b75c63ca5da02aec83be7fce67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the unpacked text of a database.  <br /></td></tr>
 <tr class="memitem:aa180ee080b4c0977aa811600df4628a8" id="r_aa180ee080b4c0977aa811600df4628a8"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#aa180ee080b4c0977aa811600df4628a8">GetFileSize</a> (const <a class="el" href="classSTRING.html">STRING</a> FileName)</td></tr>
 <tr class="memdesc:aa180ee080b4c0977aa811600df4628a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of a file in bytes, or -1 if there is no such file.  <br /></td></tr>
 <tr class="memitem:a7a963bedbac177cd6edff0b66d42030a" id="r_a7a963bedbac177cd6edff0b66d42030a"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#a7a963bedbac177cd6edff0b66d42030a">GetFileSize</a> (const CHR *FileName)</td></tr>
@@ -294,6 +301,29 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Rewrites a relative FileSpec into an absolute path against the current working directory, resolving "./" and "../" components. A no-op if FileSpec is already absolute. </p>
+
+</div>
+</div>
+<a id="a694c79447974b7e9f12dc984510a7d41" name="a694c79447974b7e9f12dc984510a7d41"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a694c79447974b7e9f12dc984510a7d41">&#9670;&#160;</a></span>FullPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> FullPath </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Stored</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The opposite of <a class="el" href="#aac337c38057494bc39cc40ef59c16e10">StoredPath()</a>. </p>
 
 </div>
 </div>
@@ -468,7 +498,29 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken for Windows-1252, since JSON has to be UTF-8. </p>
+<p>Value as a string in <a class="el" href="classJSON.html">JSON</a>, with its quotes. Bytes that are not UTF-8 are taken for Windows-1252, since <a class="el" href="classJSON.html">JSON</a> has to be UTF-8. </p>
+
+</div>
+</div>
+<a id="a838944e7f0345a06d7f8f91851764512" name="a838944e7f0345a06d7f8f91851764512"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a838944e7f0345a06d7f8f91851764512">&#9670;&#160;</a></span>OriginalFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN OriginalFile </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>PathName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>If this file has the text of a document, changes PathName and FileName to those of the document. Returns whether it did. </p>
 
 </div>
 </div>
@@ -535,7 +587,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Reads the digits after a backslash and u in JSON, and adds the character to Text in UTF-8. Returns how many characters it read: 4, or 10 for two halves of one character. 0 if it is not valid. </p>
+<p>Reads the digits after a backslash and u in <a class="el" href="classJSON.html">JSON</a>, and adds the character to Text in UTF-8. Returns how many characters it read: 4, or 10 for two halves of one character. 0 if it is not valid. </p>
 
 </div>
 </div>
@@ -593,6 +645,25 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5374f3b75c63ca5da02aec83be7fce67" name="a5374f3b75c63ca5da02aec83be7fce67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5374f3b75c63ca5da02aec83be7fce67">&#9670;&#160;</a></span>RemoveUnpacked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RemoveUnpacked </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Deletes the unpacked text of a database. </p>
+
+</div>
+</div>
 <a id="a3f4d7f6f183180b1aa0817ab34763fa3" name="a3f4d7f6f183180b1aa0817ab34763fa3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3f4d7f6f183180b1aa0817ab34763fa3">&#9670;&#160;</a></span>rename()</h2>
 
@@ -615,6 +686,28 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aac337c38057494bc39cc40ef59c16e10" name="aac337c38057494bc39cc40ef59c16e10"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac337c38057494bc39cc40ef59c16e10">&#9670;&#160;</a></span>StoredPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> StoredPath </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>PathName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Such a path as it is in the document table: without the place of the database, so that the database can be moved. Others stay as they are. </p>
+
+</div>
+</div>
 <a id="a59f0ac73984e660b439a7e1d9523e3d6" name="a59f0ac73984e660b439a7e1d9523e3d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a59f0ac73984e660b439a7e1d9523e3d6">&#9670;&#160;</a></span>trimWhitespace()</h2>
 
@@ -631,6 +724,28 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Trims leading and trailing whitespace from s in place. </p>
+
+</div>
+</div>
+<a id="a22cf24f64b44b97bb09b08f7910dc1f8" name="a22cf24f64b44b97bb09b08f7910dc1f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22cf24f64b44b97bb09b08f7910dc1f8">&#9670;&#160;</a></span>UnpackedPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> UnpackedPath </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>PathName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The folder for the text of the documents in the folder PathName, for the database whose files begin with DbStem. </p>
 
 </div>
 </div>

@@ -114,11 +114,17 @@ protected:
       case (IndexingStatusParsingFiles):
 	printf("   Parsing files ...\n");
 	break;
-      case (IndexingStatusParsingDocument):
+      case (IndexingStatusParsingDocument): {
+	STRING Path = *FileName, File = *FileName;
+	RemoveFileName(&Path);
+	RemovePath(&File);
+	OriginalFile(&Path, &File);
 	printf("   Parsing ");
-	FileName->Print();
+	Path.Print();
+	File.Print();
 	//	printf(" ...\n");
 	break;
+      }
       case (IndexingStatusIndexing):
 	printf("   Indexing %i words ...\n", Count);
 	break;
@@ -244,6 +250,9 @@ static std::vector<std::string> ExpandArgument(const CHR* Argument,
 /// just before the next one.
 void
 AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
+  // The unpacked text of this database, or of another one, is no document.
+  STRING OriginalPath = PathName, OriginalName = FileName;
+  if (OriginalFile(&OriginalPath, &OriginalName)) return;
   RECORD Record;
   Record.SetPathName(PathName);
   Record.SetFileName(FileName);

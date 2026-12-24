@@ -143,6 +143,10 @@ extern const CHR* DbExtDict;
 extern const CHR* DbExtSparse;
 extern const CHR* DbExtCentroid;
 extern const CHR* DbExtDbState;
+// A folder, for the text of documents that the engines cannot read as they are.
+extern const CHR* DbExtUnpacked;
+// What the names of the files in that folder have after the document's own.
+extern const CHR* UnpackedExtension;
 
 // 7 = 32-bit GPTYPE (numeric indexes), 8 = 64-bit GPTYPE. An index written
 // with one width is refused by a build with the other: reindex it.

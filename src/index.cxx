@@ -694,6 +694,10 @@ INDEX::AddRecordList(PFILE RecordListFp)
   std::vector<TEXTBREAK> Breaks;
   TEXTBREAK LastEnd;
   FOFF NextInFile = -1;
+  GPTYPE LastStart = 0;		// of a record in its file
+  // Where the text in MemoryData goes on at another global position than the
+  // one after the text before it.
+  std::vector<TEXTPLACE> Places;
 
   Break = GDT_FALSE;
   do {
@@ -705,6 +709,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
     //    MemoryData[0] = (CHR)NULL;
     MemoryData[0] = '\0';
     Breaks.clear();
+    Places.clear();
     NextInFile = -1;
     OldGlobalStart = Parent->GetMainMdt()->GetNextGlobal();
 
@@ -742,7 +747,11 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	      record.GetRecordStart() + 1;
 	  }
 	  
-	  if (!DataFileName.Equals(OldDataFileName)) {
+	  // BUGFIX #19 (docs/BUG_CATALOG.md#srcindexcxx): if a file came twice in
+	  // a row, nothing in the files after it could be found. Go on as if it
+	  // were another file.
+	  if (!DataFileName.Equals(OldDataFileName) ||
+	      record.GetRecordStart() <= LastStart) {
 	    // New document file, so update global pointers
 	    if (MemoryDataLength > 0 && NextInFile >= 0) {
 	      Breaks.push_back(LastEnd);
@@ -810,7 +819,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
-	  KeepText(MemoryData + MemoryDataLength, (INT)DataFileSize);
+	  KeepText(record, MemoryData + MemoryDataLength, (INT)DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -885,6 +894,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif				/* DEBUG */
 	  Parent->GetMainMdt()->AddEntry(mdtrec);
 	  OldDataFileName = DataFileName;
+	  LastStart = record.GetRecordStart();
 	  CurrentRecord++;
 	  
 	  //#ifdef VERBOSE
@@ -924,6 +934,15 @@ INDEX::AddRecordList(PFILE RecordListFp)
 				     IndexMemorySize - MemoryIndexLength);
 	  }
 
+	  {
+	    TEXTPLACE Place;
+	    Place.Start = MemoryDataLength;
+	    Place.Shift = mdtrec.GetGlobalFileStart() +
+	      mdtrec.GetLocalRecordStart() - MemoryDataLength;
+	    if (Places.empty() || Places.back().Shift != Place.Shift)
+	      Places.push_back(Place);
+	  }
+
 	  WordCount += GpListSize;
 	  GpListSize = AddText(record, mdtrec.GetGlobalFileStart() +
 			       mdtrec.GetLocalRecordStart(),
@@ -961,6 +980,20 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	Breaks.push_back(LastEnd);
       SortWordIndex(MemoryIndex, MemoryIndexLength, MemoryData, Breaks);
     //  Parent->IndexingStatus(IndexingStatusMerging, 0, 0);
+      // Records can have text between them that is not indexed, such as the
+      // commas in a list in JSON.
+      if (Places.size() == 1) {
+	OldGlobalStart = Places[0].Shift;
+      } else if (Places.size() > 1) {
+	for (INT i = 0; i < MemoryIndexLength; i++) {
+	  std::vector<TEXTPLACE>::const_iterator Place =
+	    std::upper_bound(Places.begin(), Places.end(), MemoryIndex[i],
+			     [](const GPTYPE Gp, const TEXTPLACE& Next) {
+			       return Gp < Next.Start; });
+	  MemoryIndex[i] += (Place - 1)->Shift;
+	}
+	OldGlobalStart = 0;
+      }
       FlushIndexFiles(MemoryData, MemoryDataLength, MemoryIndex,
 		 MemoryIndexLength, OldGlobalStart);
 

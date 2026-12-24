@@ -326,8 +326,10 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   for (INT i = present_start; i <= (present_start + fetch_count - 1); i++) {
     prset->GetEntry(i - first, &rs_record);
     pdb->Present(rs_record, req.element_set, req.record_syntax, &headline);
-    rs_record.GetFullFileName(&full_name);
+    rs_record.GetPathName(&full_name);
     rs_record.GetFileName(&file);
+    OriginalFile(&full_name, &file);
+    full_name.Cat(file);
     rs_record.GetKey(&record_key);
 
     ApiHit hit;

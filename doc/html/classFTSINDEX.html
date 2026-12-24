@@ -124,7 +124,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad0f47269dd6d66bff1d52203c2a323c3" id="r_ad0f47269dd6d66bff1d52203c2a323c3"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ad0f47269dd6d66bff1d52203c2a323c3">PrepareQuery</a> (<a class="el" href="classOPSTACK.html">OPSTACK</a> *Stack, <a class="el" href="classSTRING.html">STRING</a> *Error) const override</td></tr>
 <tr class="memitem:a6271e447463f71f0e5d543a6b79c8414" id="r_a6271e447463f71f0e5d543a6b79c8414"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6271e447463f71f0e5d543a6b79c8414">ScoreTerm</a> (<a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a> Set, const INT TermWeight) const override</td></tr>
 <tr class="memdesc:a6271e447463f71f0e5d543a6b79c8414"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplies the BM25 scores by the weight of the term.  <br /></td></tr>
-<tr class="memitem:a3cc6dda24b04ac9e735f83a4d59f742f" id="r_a3cc6dda24b04ac9e735f83a4d59f742f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3cc6dda24b04ac9e735f83a4d59f742f">KeepText</a> (const CHR *Text, const INT Length) override</td></tr>
+<tr class="memitem:a353bfcd0d0cc58abea20c851f8fa9c4f" id="r_a353bfcd0d0cc58abea20c851f8fa9c4f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a353bfcd0d0cc58abea20c851f8fa9c4f">KeepText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length) override</td></tr>
 <tr class="memitem:a657c2fe4ad9b174bdfdc3116428181eb" id="r_a657c2fe4ad9b174bdfdc3116428181eb"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const CHR *Text, const INT Length, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Words, const INT WordCount, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset) override</td></tr>
 <tr class="memitem:afd354937e0d4aae55203147c6aef4d48" id="r_afd354937e0d4aae55203147c6aef4d48"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afd354937e0d4aae55203147c6aef4d48">KeepsPositions</a> () const override</td></tr>
 <tr class="memdesc:afd354937e0d4aae55203147c6aef4d48"><td class="mdescLeft">&#160;</td><td class="mdescRight">True: the records are found by their global positions.  <br /></td></tr>
@@ -373,8 +373,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a3cc6dda24b04ac9e735f83a4d59f742f" name="a3cc6dda24b04ac9e735f83a4d59f742f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3cc6dda24b04ac9e735f83a4d59f742f">&#9670;&#160;</a></span>KeepText()</h2>
+<a id="a353bfcd0d0cc58abea20c851f8fa9c4f" name="a353bfcd0d0cc58abea20c851f8fa9c4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a353bfcd0d0cc58abea20c851f8fa9c4f">&#9670;&#160;</a></span>KeepText()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -385,6 +385,11 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void FTSINDEX::KeepText </td>
           <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRECORD.html">RECORD</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Record</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
         </tr>
         <tr>
@@ -401,7 +406,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Keeps the text of the record, for <a class="el" href="#a657c2fe4ad9b174bdfdc3116428181eb">AddText()</a>. FTS5 gets it as it is in the file. </p>
 
-<p>Reimplemented from <a class="el" href="classINDEX.html#a4d0c2eb10bca95cb1bb031674eece803">INDEX</a>.</p>
+<p>Reimplemented from <a class="el" href="classINDEX.html#a5ca31c956f482e71fc2c7e34f7740e19">INDEX</a>.</p>
 
 </div>
 </div>
