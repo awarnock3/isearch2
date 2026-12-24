@@ -25,11 +25,16 @@ Author:		Copilot
 // returns the raw record text unchanged.
 class MARKDOWN : public DOCTYPE {
 public:
+  /// A document type for Markdown files.
   MARKDOWN(PIDBOBJ DbParent);
+  /// The same as the next one, for plain text.
   virtual void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		       PSTRING StringBuffer);
+  /// B is the first heading, S all headings, and everything else the whole
+  /// text.
   virtual void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		       const STRING& RecordSyntax, PSTRING StringBuffer);
+  /// Nothing to free.
   virtual ~MARKDOWN();
 };
 

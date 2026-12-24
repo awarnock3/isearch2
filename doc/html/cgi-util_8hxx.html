@@ -135,11 +135,16 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a6100473f7e58a1b4179a2150f9c827c8" id="r_a6100473f7e58a1b4179a2150f9c827c8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a6100473f7e58a1b4179a2150f9c827c8">ReadRequestBody</a> ()</td></tr>
 <tr class="memitem:a7a0fe80209c51cfba11d02f569f9d49e" id="r_a7a0fe80209c51cfba11d02f569f9d49e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7a0fe80209c51cfba11d02f569f9d49e">plustospace</a> (PCHR p)</td></tr>
+<tr class="memdesc:a7a0fe80209c51cfba11d02f569f9d49e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns each "+" into a space, in place.  <br /></td></tr>
 <tr class="memitem:ad89b1e5b5c414a8cb1b68b65d10a7032" id="r_ad89b1e5b5c414a8cb1b68b65d10a7032"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad89b1e5b5c414a8cb1b68b65d10a7032">unescape_url</a> (PCHR p)</td></tr>
+<tr class="memdesc:ad89b1e5b5c414a8cb1b68b65d10a7032"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns each "%41" or the like into its character, in place.  <br /></td></tr>
 <tr class="memitem:a81b16e8907ff4112e03cbfb51a36c552" id="r_a81b16e8907ff4112e03cbfb51a36c552"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a81b16e8907ff4112e03cbfb51a36c552">escape_url</a> (PCHR url, PCHR out)</td></tr>
 <tr class="memitem:af8359651972edafdf04cd7fdcdf736bb" id="r_af8359651972edafdf04cd7fdcdf736bb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af8359651972edafdf04cd7fdcdf736bb">spacetoplus</a> (PCHR str)</td></tr>
+<tr class="memdesc:af8359651972edafdf04cd7fdcdf736bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns each space into a "+", in place.  <br /></td></tr>
 <tr class="memitem:a597fca585b4a780cc62ea5487f947f91" id="r_a597fca585b4a780cc62ea5487f947f91"><td class="memItemLeft">CHR&#160;</td><td class="memItemRight"><a class="el" href="#a597fca585b4a780cc62ea5487f947f91">x2c</a> (PCHR p)</td></tr>
+<tr class="memdesc:a597fca585b4a780cc62ea5487f947f91"><td class="mdescLeft">&#160;</td><td class="mdescRight">The character for two hexadecimal digits.  <br /></td></tr>
 <tr class="memitem:a4545c8446e7433a492cbf8b45d22c669" id="r_a4545c8446e7433a492cbf8b45d22c669"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Text)</td></tr>
+<tr class="memdesc:a4545c8446e7433a492cbf8b45d22c669"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encodes Text for use in a URL's query string.  <br /></td></tr>
 <tr class="memitem:abe3c4a3c1e77904327d728fd64949fab" id="r_abe3c4a3c1e77904327d728fd64949fab"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe3c4a3c1e77904327d728fd64949fab">ExtractPathParam</a> (const CHR *pathInfo, INT paramIndex)</td></tr>
 <tr class="memitem:aefb6178f2f0e9a0b4a45b1ad2c44ac88" id="r_aefb6178f2f0e9a0b4a45b1ad2c44ac88"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#aefb6178f2f0e9a0b4a45b1ad2c44ac88">UrlOfFile</a> (const CHR *file)</td></tr>
 </table>
@@ -205,6 +210,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes url to out with "+" for spaces and "%41" or the like for all but letters and digits. out needs room for three times the length. </p>
 
 </div>
 </div>
@@ -226,6 +232,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Part number paramIndex, from 0, of the path in a URL, or an empty string. </p>
 
 </div>
 </div>
@@ -244,6 +251,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Turns each "+" into a space, in place. </p>
+
 </div>
 </div>
 <a id="a6100473f7e58a1b4179a2150f9c827c8" name="a6100473f7e58a1b4179a2150f9c827c8"></a>
@@ -260,6 +269,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives a length, otherwise everything up to end of file. </p>
 
 </div>
 </div>
@@ -278,6 +288,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Turns each space into a "+", in place. </p>
+
 </div>
 </div>
 <a id="ad89b1e5b5c414a8cb1b68b65d10a7032" name="ad89b1e5b5c414a8cb1b68b65d10a7032"></a>
@@ -295,6 +307,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Turns each "%41" or the like into its character, in place. </p>
+
 </div>
 </div>
 <a id="a4545c8446e7433a492cbf8b45d22c669" name="a4545c8446e7433a492cbf8b45d22c669"></a>
@@ -311,6 +325,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Encodes Text for use in a URL's query string. </p>
 
 </div>
 </div>
@@ -346,6 +362,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The character for two hexadecimal digits. </p>
 
 </div>
 </div>

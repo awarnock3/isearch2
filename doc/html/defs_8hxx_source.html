@@ -204,10 +204,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('defs_8hxx_sour
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#else</span></div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno"><a class="line" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">   91</a></span><span class="keyword">typedef</span> INT4 <a class="code hl_typedef" href="defs_8hxx.html#a7c14ed5878cb024fd5e433e4da4c53a8">GPSIGNED</a>;</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span> </div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="comment">// qsort()/bsearch() comparator for GPTYPE values. Compares directly instead</span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><span class="comment">// of subtracting: the difference of two unsigned offsets narrowed to int</span></div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="comment">// gets the wrong sign once they are more than 2^31 apart.</span></div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span></div>
 <div class="foldopen" id="foldopen00097" data-start="{" data-end="}">
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="defs_8hxx.html#a920ccac2673ac12b55408b8de027c2d0">   97</a></span><span class="keyword">inline</span> <span class="keywordtype">int</span> <a class="code hl_function" href="defs_8hxx.html#a920ccac2673ac12b55408b8de027c2d0">GpOffsetCompare</a>(<span class="keyword">const</span> <span class="keywordtype">void</span>* x, <span class="keyword">const</span> <span class="keywordtype">void</span>* y) {</div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> a = *(<span class="keyword">const</span> <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>*)x;</div>

@@ -118,10 +118,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classFILEMAP.h
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a22a996afd25901af12afc5f78cb16c9b" id="r_a22a996afd25901af12afc5f78cb16c9b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a22a996afd25901af12afc5f78cb16c9b">FILEMAP</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> p)</td></tr>
+<tr class="memdesc:a22a996afd25901af12afc5f78cb16c9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the place of every record from the document table.  <br /></td></tr>
 <tr class="memitem:a6810badd0fe92e7b9b068a74ef5aaea1" id="r_a6810badd0fe92e7b9b068a74ef5aaea1"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6810badd0fe92e7b9b068a74ef5aaea1">GetNameByGlobal</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="el" href="string_8hxx.html#a5ec94aadb53d4c45441b96dacfc08379">PSTRING</a> s, INT *size, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *LS)</td></tr>
 <tr class="memitem:aedfa4998c00882d6352bb2c682cfd2ee" id="r_aedfa4998c00882d6352bb2c682cfd2ee"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#aedfa4998c00882d6352bb2c682cfd2ee">GetKeyByGlobal</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp)</td></tr>
+<tr class="memdesc:aedfa4998c00882d6352bb2c682cfd2ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Like GetNameByGlobal, but only returns the global start offset.  <br /></td></tr>
 <tr class="memitem:ac271d58eaad5ff322aa76b2d6b3b1627" id="r_ac271d58eaad5ff322aa76b2d6b3b1627"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ac271d58eaad5ff322aa76b2d6b3b1627">GetText</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, CHR *Buffer, INT Length)</td></tr>
 <tr class="memitem:a75273574f6e5c21ed794e3f3eb7b1105" id="r_a75273574f6e5c21ed794e3f3eb7b1105"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a75273574f6e5c21ed794e3f3eb7b1105">~FILEMAP</a> ()</td></tr>
+<tr class="memdesc:a75273574f6e5c21ed794e3f3eb7b1105"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the file that is still open.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a22a996afd25901af12afc5f78cb16c9b" name="a22a996afd25901af12afc5f78cb16c9b"></a>
@@ -138,6 +141,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Reads the place of every record from the document table. </p>
 
 </div>
 </div>
@@ -156,6 +161,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Closes the file that is still open. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -173,6 +180,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Like GetNameByGlobal, but only returns the global start offset. </p>
 
 </div>
 </div>
@@ -204,6 +213,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Returns the global start offset of the file containing gp, and writes that file's path into *s, its length into *size, and its local (within-file) start offset into *LS. Returns 0 (with a "Lookup failed" diagnostic to stdout) if gp isn't in any file. </p>
 
 </div>
 </div>
@@ -230,6 +240,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the text at gp, at most Length characters and not beyond the end of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record or the file cannot be opened (and prints why). The file stays open for the next call. </p>
 
 </div>
 </div>

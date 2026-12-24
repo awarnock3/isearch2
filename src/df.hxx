@@ -61,22 +61,28 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // that field.
 class DF {
 public:
+  /// A field without a name or places.
   DF();
-  // Deep-copies OtherDf's FieldName and Fct; safe under self-assignment.
+  /// Deep-copies OtherDf's FieldName and Fct; safe under self-assignment.
   DF& operator=(const DF& OtherDf);
-  // Stores NewFieldName uppercased.
+  /// Sets the name of the field, in capital letters.
   void SetFieldName(const STRING& NewFieldName);
+  /// The name of the field.
   void GetFieldName(STRING *StringBuffer) const;
+  /// Sets the places where the field occurs in the document.
   void SetFct(const FCT& NewFct);
+  /// A copy of the places where the field occurs in the document.
   void GetFct(FCT *FctBuffer) const;
-  // The same without a copy.
+  /// The name of the field without a copy.
   const STRING& FieldNameRef() const { return FieldName; }
+  /// The places of the field without a copy.
   const FCT& FctRef() const { return Fct; }
-  // Serializes as text: field name, a newline, then FCT::Write's own
-  // format.
+  /// Serializes as text: field name, a newline, then FCT::Write's own
+  /// format.
   void Write(FILE *fp) const;
-  // Reads the pair back from text previously written by Write().
+  /// Reads the pair back from text previously written by Write().
   void Read(FILE *fp);
+  /// Does nothing.
   ~DF();
 
 private:

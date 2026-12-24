@@ -80,6 +80,8 @@ INFIX2RPN::INFIX2RPN(const STRING &StrInput, STRING *StrOutput,
 
 
 // The standard name of an operator, or "" if Token is something else.
+/// The name of an operator, such as AND for "&&", or an empty string if
+/// Token is not one.
 static STRING
 OperatorName(const STRING &Token) {
   if ( (Token ^= "AND") || (Token == "&&") )
@@ -95,6 +97,8 @@ OperatorName(const STRING &Token) {
 
 
 // Moves the operators since the last "(" from Stack to Output.
+/// Moves the operators from the stack to the output, down to the last open
+/// parenthesis.
 static void
 PopOperators(STRSTACK *Stack, STRING *Output) {
   STRING Op;

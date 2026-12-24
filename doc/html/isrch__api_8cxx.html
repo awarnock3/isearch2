@@ -129,6 +129,7 @@ Macros</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a3c04138a5bfe5d72780bb7e82a18e627" id="r_a3c04138a5bfe5d72780bb7e82a18e627"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a3c04138a5bfe5d72780bb7e82a18e627">main</a> (int argc, char **argv)</td></tr>
+<tr class="memdesc:a3c04138a5bfe5d72780bb7e82a18e627"><td class="mdescLeft">&#160;</td><td class="mdescRight">Answers one request to the search API.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a7fdcf6b281e8dd63240668a77d2fef41" name="a7fdcf6b281e8dd63240668a77d2fef41"></a>
@@ -153,8 +154,8 @@ Functions</h2></td></tr>
 <div class="line">  if (has_param) link.Cat(<span class="stringliteral">&quot;&amp;&quot;</span>); <span class="keywordflow">else</span> { link.Cat(<span class="stringliteral">&quot;?&quot;</span>); has_param = <span class="keyword">true</span>; } \</div>
 <div class="line">  link.Cat((K)); link.Cat(<span class="stringliteral">&quot;=&quot;</span>); link.Cat(<a class="code hl_function" href="cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a>(<a class="code hl_function" href="classSTRING.html#a1c63ec33ab6f6afeb82827be3d4e6ab0">STRING</a>(V))); \</div>
 <div class="line">} <span class="keywordflow">while</span> (0)</div>
-<div class="ttc" id="acgi-util_8cxx_html_a4545c8446e7433a492cbf8b45d22c669"><div class="ttname"><a href="cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a></div><div class="ttdeci">STRING UrlEncode(const STRING &amp;Text)</div><div class="ttdef"><b>Definition</b> cgi-util.cxx:385</div></div>
-<div class="ttc" id="aclassSTRING_html_a1c63ec33ab6f6afeb82827be3d4e6ab0"><div class="ttname"><a href="classSTRING.html#a1c63ec33ab6f6afeb82827be3d4e6ab0">STRING::STRING</a></div><div class="ttdeci">STRING()</div><div class="ttdef"><b>Definition</b> string.cxx:306</div></div>
+<div class="ttc" id="acgi-util_8cxx_html_a4545c8446e7433a492cbf8b45d22c669"><div class="ttname"><a href="cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a></div><div class="ttdeci">STRING UrlEncode(const STRING &amp;Text)</div><div class="ttdoc">Encodes Text for use in a URL&#39;s query string.</div><div class="ttdef"><b>Definition</b> cgi-util.cxx:386</div></div>
+<div class="ttc" id="aclassSTRING_html_a1c63ec33ab6f6afeb82827be3d4e6ab0"><div class="ttname"><a href="classSTRING.html#a1c63ec33ab6f6afeb82827be3d4e6ab0">STRING::STRING</a></div><div class="ttdeci">STRING()</div><div class="ttdoc">An empty string.</div><div class="ttdef"><b>Definition</b> string.cxx:306</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -202,6 +203,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Answers one request to the search API. </p>
 
 </div>
 </div>

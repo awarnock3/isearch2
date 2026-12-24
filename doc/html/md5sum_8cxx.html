@@ -124,9 +124,11 @@ Macros</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a304f5441c77046da593db029d7c2c033" id="r_a304f5441c77046da593db029d7c2c033"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a304f5441c77046da593db029d7c2c033">print_digest</a> (unsigned char *p)</td></tr>
+<tr class="memdesc:a304f5441c77046da593db029d7c2c033"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a digest in hexadecimal. Nothing calls it.  <br /></td></tr>
 <tr class="memitem:af1fd71eb80ee6bc81d10d1fc44f7f91c" id="r_af1fd71eb80ee6bc81d10d1fc44f7f91c"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#af1fd71eb80ee6bc81d10d1fc44f7f91c">mdfile</a> (FILE *fp, unsigned char *digest)</td></tr>
 <tr class="memitem:a1ba34c15fc289c7bf1756dd3800a768e" id="r_a1ba34c15fc289c7bf1756dd3800a768e"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a1ba34c15fc289c7bf1756dd3800a768e">do_check</a> (FILE *chkf)</td></tr>
 <tr class="memitem:ab21b3d06ab94d87d0e8b785ca41de354" id="r_ab21b3d06ab94d87d0e8b785ca41de354"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ab21b3d06ab94d87d0e8b785ca41de354">hex_digit</a> (int c)</td></tr>
+<tr class="memdesc:ab21b3d06ab94d87d0e8b785ca41de354"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of a hexadecimal digit in lower case, or -1.  <br /></td></tr>
 <tr class="memitem:a86ae9d43656f8d45611c43be0a8d317d" id="r_a86ae9d43656f8d45611c43be0a8d317d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a86ae9d43656f8d45611c43be0a8d317d">get_md5_line</a> (FILE *fp, unsigned char *digest, char *file)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -181,6 +183,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Checks files against a list of digests, as "md5sum -c" does. Only the tests call it. </p>
 
 </div>
 </div>
@@ -207,6 +210,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads a line of a list of digests: 0 if it is not one, 1 for a text file, 2 for a binary file, -1 at the end. </p>
 
 </div>
 </div>
@@ -224,6 +228,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The value of a hexadecimal digit in lower case, or -1. </p>
 
 </div>
 </div>
@@ -245,6 +251,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The digest of a file. Returns -1 if the file cannot be read. Only the tests and <a class="el" href="#a1ba34c15fc289c7bf1756dd3800a768e">do_check()</a> call it. </p>
 
 </div>
 </div>
@@ -262,6 +269,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Prints a digest in hexadecimal. Nothing calls it. </p>
 
 </div>
 </div>

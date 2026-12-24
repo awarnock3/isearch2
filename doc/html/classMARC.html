@@ -119,11 +119,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classMARC.html
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a14bb9ac26e6ee5b8db714fb693bb8bc7" id="r_a14bb9ac26e6ee5b8db714fb693bb8bc7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a14bb9ac26e6ee5b8db714fb693bb8bc7">MARC</a> (<a class="el" href="classSTRING.html">STRING</a> &amp;Data)</td></tr>
 <tr class="memitem:a3bc5b03d56b334813de621556743e0a2" id="r_a3bc5b03d56b334813de621556743e0a2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3bc5b03d56b334813de621556743e0a2">~MARC</a> ()</td></tr>
+<tr class="memdesc:a3bc5b03d56b334813de621556743e0a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the record.  <br /></td></tr>
 <tr class="memitem:af0203f8be27be31c88ea6eb759113078" id="r_af0203f8be27be31c88ea6eb759113078"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af0203f8be27be31c88ea6eb759113078">SetDisplayFormat</a> (INT Format)</td></tr>
+<tr class="memdesc:af0203f8be27be31c88ea6eb759113078"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets which fields <a class="el" href="#a0f7bd5d8c4ff9ecb1b96370eadd0b794" title="Writes the record with a label for each field.">Print()</a> shows, such as MARC_FORMAT_SHORT.  <br /></td></tr>
 <tr class="memitem:a6d68a926125451ec49edfc8c78450507" id="r_a6d68a926125451ec49edfc8c78450507"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6d68a926125451ec49edfc8c78450507">SetDisplayWidth</a> (INT Width)</td></tr>
+<tr class="memdesc:a6d68a926125451ec49edfc8c78450507"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets how long a line may be.  <br /></td></tr>
 <tr class="memitem:a0f7bd5d8c4ff9ecb1b96370eadd0b794" id="r_a0f7bd5d8c4ff9ecb1b96370eadd0b794"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0f7bd5d8c4ff9ecb1b96370eadd0b794">Print</a> (FILE *fp=stdout)</td></tr>
+<tr class="memdesc:a0f7bd5d8c4ff9ecb1b96370eadd0b794"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the record with a label for each field.  <br /></td></tr>
 <tr class="memitem:a5038adccdac364c6b1a31dd09791e066" id="r_a5038adccdac364c6b1a31dd09791e066"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5038adccdac364c6b1a31dd09791e066">Print</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer)</td></tr>
+<tr class="memdesc:a5038adccdac364c6b1a31dd09791e066"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same into a string.  <br /></td></tr>
 <tr class="memitem:a1d2d2538058281fd5410d0ca43209802" id="r_a1d2d2538058281fd5410d0ca43209802"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1d2d2538058281fd5410d0ca43209802">GetPrettyBuffer</a> (<a class="el" href="classSTRING.html">STRING</a> *Buffer)</td></tr>
+<tr class="memdesc:a1d2d2538058281fd5410d0ca43209802"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as <a class="el" href="#a0f7bd5d8c4ff9ecb1b96370eadd0b794" title="Writes the record with a label for each field.">Print()</a> into a string.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a14bb9ac26e6ee5b8db714fb693bb8bc7" name="a14bb9ac26e6ee5b8db714fb693bb8bc7"></a>
@@ -140,6 +146,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads a <a class="el" href="classMARC.html">MARC</a> record from its text. If that fails, it prints a message. </p>
 
 </div>
 </div>
@@ -157,6 +164,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the record. </p>
 
 </div>
 </div>
@@ -176,6 +185,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same as <a class="el" href="#a0f7bd5d8c4ff9ecb1b96370eadd0b794" title="Writes the record with a label for each field.">Print()</a> into a string. </p>
+
 </div>
 </div>
 <a id="a0f7bd5d8c4ff9ecb1b96370eadd0b794" name="a0f7bd5d8c4ff9ecb1b96370eadd0b794"></a>
@@ -193,6 +204,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Writes the record with a label for each field. </p>
+
 </div>
 </div>
 <a id="a5038adccdac364c6b1a31dd09791e066" name="a5038adccdac364c6b1a31dd09791e066"></a>
@@ -209,6 +222,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The same into a string. </p>
 
 </div>
 </div>
@@ -235,6 +250,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Sets which fields <a class="el" href="#a0f7bd5d8c4ff9ecb1b96370eadd0b794" title="Writes the record with a label for each field.">Print()</a> shows, such as MARC_FORMAT_SHORT. </p>
+
 </div>
 </div>
 <a id="a6d68a926125451ec49edfc8c78450507" name="a6d68a926125451ec49edfc8c78450507"></a>
@@ -259,6 +276,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Sets how long a line may be. </p>
 
 </div>
 </div>

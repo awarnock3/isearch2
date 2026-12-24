@@ -77,34 +77,39 @@ class STRLIST
 {
 
 public:
+  /// An empty list.
   STRLIST();
-  // Deep-copies OtherStrlist's entries via new nodes (never copies
-  // Next/Prev pointers directly) -- safe even for self-assignment.
+  /// Deep-copies OtherStrlist's entries via new nodes (never copies
+  /// Next/Prev pointers directly) -- safe even for self-assignment.
   STRLIST& operator=(const STRLIST& OtherStrlist);
+  /// Adds a string at the end.
   void AddEntry(const STRING& StringEntry);
+  /// Adds a C string at the end.
   void AddEntry(const CHR* Entry);
-  // 1-based. Beyond the current entry count, appends empty filler
-  // entries up to Index. A no-op for Index 0.
+  /// 1-based. Beyond the current entry count, appends empty filler
+  /// entries up to Index. A no-op for Index 0.
   void SetEntry(const SIZE_T Index, const STRING& StringEntry);
-  // 1-based. Leaves *StringEntry unchanged for an out-of-range Index.
+  /// 1-based. Leaves *StringEntry unchanged for an out-of-range Index.
   void GetEntry(const SIZE_T Index, STRING* StringEntry) const;
-  // Splits TheString on every occurrence of Separator into entries,
-  // replacing this list's current contents. A trailing empty segment
-  // (Separator at the very end) is dropped, not added as an entry.
+  /// Splits TheString on every occurrence of Separator into entries,
+  /// replacing this list's current contents. A trailing empty segment
+  /// (Separator at the very end) is dropped, not added as an entry.
   void Split(const CHR* Separator, const STRING& TheString);
+  /// The same for one character as the separator.
   void Split(const CHR Separator, const STRING& TheString);
-  // Concatenates all entries, interleaving Separator between them.
+  /// Concatenates all entries, interleaving Separator between them.
   void Join(const CHR* Separator, STRING* StringBuffer);
-  // Case-insensitive linear search; returns the 1-based index of the
-  // first match, or 0 if none.
+  /// Case-insensitive linear search; returns the 1-based index of the
+  /// first match, or 0 if none.
   SIZE_T SearchCase(const STRING& SearchTerm);
-  // Treats each entry as a "Title = value" pair (whitespace around
-  // Title is trimmed before the case-insensitive compare) and returns
-  // the value for the first matching Title via *StringBuffer, or ""
-  // if none match.
+  /// Treats each entry as a "Title = value" pair (whitespace around
+  /// Title is trimmed before the case-insensitive compare) and returns
+  /// the value for the first matching Title via *StringBuffer, or ""
+  /// if none match.
   void GetValue(const CHR* Title, STRING* StringBuffer);
+  /// The same with a STRING as the title.
   void GetValue(const STRING& Title, STRING* StringBuffer);
-  // Writes each entry to fp, one per line.
+  /// Writes each entry to fp, one per line.
   void Dump(const PFILE fp) ;
 //	friend ostream & operator<<(ostream& os, const STRLIST& str);
 

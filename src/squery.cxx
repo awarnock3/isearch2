@@ -107,6 +107,7 @@ SQUERY::GetOpstack(POPSTACK OpstackBuffer) const {
 
 // Removes the quotes around a phrase. Returns GDT_FALSE, and changes
 // nothing, if there is not one at each end.
+/// Takes off the quotes around a term. False if it has none.
 static GDT_BOOLEAN
 StripQuotes(STRING *Term) {
   const STRINGINDEX Length = Term->GetLength();
@@ -123,6 +124,7 @@ StripQuotes(STRING *Term) {
 // BUGFIX #8 (docs/BUG_CATALOG.md#srcsquerycxx): anything after a colon was a
 // weight, so "re:invent" looked for "re"; and a phrase could not have a
 // negative one.
+/// Takes a weight such as ":2" off the end of a term. False if it has none.
 static GDT_BOOLEAN
 SplitWeight(STRING *Term, STRING *Weight) {
   const STRINGINDEX Length = Term->GetLength();
@@ -146,6 +148,8 @@ SplitWeight(STRING *Term, STRING *Weight) {
 
 // Reads one term of a query: [field/]word[*][:weight], where word may be a
 // phrase in quotes.
+/// Reads a word of a query, such as "title/cat*:2", with its field, its
+/// star and its weight.
 static void
 ParseTerm(STRING Text, STERM *Sterm) {
   ATTRLIST Attributes;

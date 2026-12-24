@@ -26,6 +26,8 @@ ApiFetchResult::ApiFetchResult() {}
 // Helpers
 // ---------------------------------------------------------------------------
 
+/// A parameter of the request, or an empty string. A database in the path
+/// of the URL goes before one in the parameters.
 static STRING GetParam(CGIAPP* cgi, const CHR* name)
 {
   if (name != nullptr && StrCaseCmp(name, "database") == 0) {

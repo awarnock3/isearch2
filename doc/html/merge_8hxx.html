@@ -120,12 +120,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('merge_8hxx.htm
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:MERGE" id="r_MERGE"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classMERGE.html">MERGE</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Heapsort utilities used for external/internal merge sorting (hsort/buildHeap for a generic width-parameterized buffer, GpHsort/buildGpHeap specialized for a <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> array), plus a <a class="el" href="classMERGE.html" title="Heapsort utilities used for external/internal merge sorting (hsort/buildHeap for a generic width-para...">MERGE</a> class that is declared but never implemented or called anywhere in this tree &ndash; see docs/BUG_CATALOG.md#srcmergecxx for the bugs found and fixed in this header and its .cxx.  <a href="classMERGE.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Heapsort utilities used for external/internal merge sorting (hsort/buildHeap for a generic width-parameterized buffer, GpHsort/buildGpHeap specialized for a <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> array), plus a <a class="el" href="classMERGE.html" title="Heapsort utilities used for external/internal merge sorting (hsort/buildHeap for a generic width-para...">MERGE</a> class that is declared but never implemented or called anywhere in this tree &ndash; see docs/BUG_CATALOG.md, <a class="el" href="merge_8cxx.html">src/merge.cxx</a>, for the bugs found and fixed in this header and its .cxx.  <a href="classMERGE.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a7baa0c8007425f8c82e735d908799f56" id="r_a7baa0c8007425f8c82e735d908799f56"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7baa0c8007425f8c82e735d908799f56">hsort</a> (void *data, size_t nel, size_t width, int(*compar)(const void *, const void *))</td></tr>
+<tr class="memdesc:a7baa0c8007425f8c82e735d908799f56"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sorts like qsort(), but as a heap sort. Nothing calls it.  <br /></td></tr>
 <tr class="memitem:ad1d4eab216f98264a57936345f015e30" id="r_ad1d4eab216f98264a57936345f015e30"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad1d4eab216f98264a57936345f015e30">buildHeap</a> (void *data, size_t nel, size_t width, int(*compar)(const void *, const void *), int position, int reverse=0)</td></tr>
+<tr class="memdesc:ad1d4eab216f98264a57936345f015e30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves entry number position down to its place in the heap, for <a class="el" href="#a7baa0c8007425f8c82e735d908799f56" title="Sorts like qsort(), but as a heap sort. Nothing calls it.">hsort()</a>.  <br /></td></tr>
 <tr class="memitem:a4eadec9922d3ed762fe34a8f847395b8" id="r_a4eadec9922d3ed762fe34a8f847395b8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4eadec9922d3ed762fe34a8f847395b8">buildGpHeap</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *data, size_t heapsize, int(*compar)(const void *, const void *), int position, int reverse)</td></tr>
 <tr class="memitem:a503c7ea916aea545d415dd287180508b" id="r_a503c7ea916aea545d415dd287180508b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a503c7ea916aea545d415dd287180508b">GpHsort</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *data, size_t nel, int(*compar)(const void *, const void *))</td></tr>
 </table>
@@ -163,6 +165,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Moves entry number position down to its place in the heap, for <a class="el" href="#a503c7ea916aea545d415dd287180508b">GpHsort()</a>. reverse is not used. </p>
 
 </div>
 </div>
@@ -205,6 +208,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Moves entry number position down to its place in the heap, for <a class="el" href="#a7baa0c8007425f8c82e735d908799f56" title="Sorts like qsort(), but as a heap sort. Nothing calls it.">hsort()</a>. </p>
+
 </div>
 </div>
 <a id="a503c7ea916aea545d415dd287180508b" name="a503c7ea916aea545d415dd287180508b"></a>
@@ -230,6 +235,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The same as <a class="el" href="#a7baa0c8007425f8c82e735d908799f56" title="Sorts like qsort(), but as a heap sort. Nothing calls it.">hsort()</a> for positions. Nothing calls it. It keeps positions in an int while it moves them, so it is wrong for those of 2^31 and more. </p>
 
 </div>
 </div>
@@ -261,6 +267,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sorts like qsort(), but as a heap sort. Nothing calls it. </p>
 
 </div>
 </div>

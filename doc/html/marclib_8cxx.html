@@ -127,6 +127,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('marclib_8cxx.h
 Functions</h2></td></tr>
 <tr class="memitem:a55d9941999e520c7614bb3ca5259aac5" id="r_a55d9941999e520c7614bb3ca5259aac5"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a55d9941999e520c7614bb3ca5259aac5">rescan</a> (int file, char *buffer, int badpos)</td></tr>
 <tr class="memitem:a7b5678af83cc322ac3bd991f9c82cb2d" id="r_a7b5678af83cc322ac3bd991f9c82cb2d"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a7b5678af83cc322ac3bd991f9c82cb2d">GetNum</a> (char *s, int n)</td></tr>
+<tr class="memdesc:a7b5678af83cc322ac3bd991f9c82cb2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number in the first n characters of s. n must be less than 10.  <br /></td></tr>
 <tr class="memitem:a7ee523ba77fd0f0d930acd362c050bd3" id="r_a7ee523ba77fd0f0d930acd362c050bd3"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a7ee523ba77fd0f0d930acd362c050bd3">SetSubF</a> (<a class="el" href="marcdefs_8hxx.html#a6736461400a10a75d1ca41111b66fbd9">MARC_FIELD</a> *f, char *dat)</td></tr>
 <tr class="memitem:acc5128367cd36e1179d049b2281c6cf6" id="r_acc5128367cd36e1179d049b2281c6cf6"><td class="memItemLeft"><a class="el" href="marcdefs_8hxx.html#a6736461400a10a75d1ca41111b66fbd9">MARC_FIELD</a> *&#160;</td><td class="memItemRight"><a class="el" href="#acc5128367cd36e1179d049b2281c6cf6">SetField</a> (<a class="el" href="marcdefs_8hxx.html#a2ef6f5c2b2e90164ba7e8936b8e024d2">MARC_REC</a> *rec, <a class="el" href="marcdefs_8hxx.html#a6e835142ad762032d50c58baa734e97d">MARC_DIRENTRY_OVER</a> *dir)</td></tr>
 <tr class="memitem:a4677f533bc02d33733c59dc7f4d4b12a" id="r_a4677f533bc02d33733c59dc7f4d4b12a"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a4677f533bc02d33733c59dc7f4d4b12a">ReadMARC</a> (int file, char *buffer, int buffsize)</td></tr>
@@ -135,6 +136,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6c4a906c55d0f8072786c62ff5a0a02d" id="r_a6c4a906c55d0f8072786c62ff5a0a02d"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a6c4a906c55d0f8072786c62ff5a0a02d">fieldcopy</a> (char *To, char *From)</td></tr>
 <tr class="memitem:ab105c6b246ad4532323530fef8caec4a" id="r_ab105c6b246ad4532323530fef8caec4a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab105c6b246ad4532323530fef8caec4a">codeconvert</a> (char *string)</td></tr>
 <tr class="memitem:a1035db920060c8ecb89e72a4a39584ba" id="r_a1035db920060c8ecb89e72a4a39584ba"><td class="memItemLeft">char&#160;</td><td class="memItemRight"><a class="el" href="#a1035db920060c8ecb89e72a4a39584ba">charconvert</a> (char c)</td></tr>
+<tr class="memdesc:a1035db920060c8ecb89e72a4a39584ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for one character. Nothing calls it.  <br /></td></tr>
 <tr class="memitem:ad8e113a6181e7b1b1d57890988059414" id="r_ad8e113a6181e7b1b1d57890988059414"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ad8e113a6181e7b1b1d57890988059414">subfcopy</a> (char *To, char *From, int flag)</td></tr>
 <tr class="memitem:afb365a9dcf4ff028077f76e7d895188e" id="r_afb365a9dcf4ff028077f76e7d895188e"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#afb365a9dcf4ff028077f76e7d895188e">tagcmp</a> (const char *pattag, const char *comptag)</td></tr>
 <tr class="memitem:a080358b76b170931815698b89496b39d" id="r_a080358b76b170931815698b89496b39d"><td class="memItemLeft"><a class="el" href="marcdefs_8hxx.html#a6736461400a10a75d1ca41111b66fbd9">MARC_FIELD</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a080358b76b170931815698b89496b39d">GetField</a> (<a class="el" href="marcdefs_8hxx.html#a2ef6f5c2b2e90164ba7e8936b8e024d2">MARC_REC</a> *rec, <a class="el" href="marcdefs_8hxx.html#a6736461400a10a75d1ca41111b66fbd9">MARC_FIELD</a> *startf, char *buffer, const char *tag)</td></tr>
@@ -162,6 +164,8 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for one character. Nothing calls it. </p>
+
 </div>
 </div>
 <a id="ab105c6b246ad4532323530fef8caec4a" name="ab105c6b246ad4532323530fef8caec4a"></a>
@@ -178,6 +182,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Puts characters that can be printed in place of the delimiters and control characters. </p>
 
 </div>
 </div>
@@ -199,6 +204,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies a field up to its end, and adds a 0 byte. Returns the length with the 0 byte. </p>
 
 </div>
 </div>
@@ -230,6 +236,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The first field with this tag, from startf on, or from the start of the record if startf is null. Its text goes to buffer, unless that is null. </p>
 
 </div>
 </div>
@@ -256,6 +263,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads a record from its text. With copy, the record gets a copy of the text, and otherwise it refers to buffer. Null if that fails. </p>
 
 </div>
 </div>
@@ -277,6 +285,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The number in the first n characters of s. n must be less than 10. </p>
 
 </div>
 </div>
@@ -303,6 +313,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The first subfield of a field with this code, or null. Its text goes to buffer, unless that is null. </p>
 
 </div>
 </div>
@@ -324,6 +335,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Turns a Library of Congress call number into a form that can be sorted. Nothing calls it. </p>
 
 </div>
 </div>
@@ -350,6 +362,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the next record from a file into buffer. Returns its length, or 0 at the end of the file. Nothing calls it. </p>
 
 </div>
 </div>
@@ -376,6 +389,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Looks for the start of the next record after a damaged one, for <a class="el" href="#a4677f533bc02d33733c59dc7f4d4b12a">ReadMARC()</a>. </p>
 
 </div>
 </div>
@@ -402,6 +416,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Goes to record number recnumber in a file, with the help of a second file that says where each begins. Nothing calls it. </p>
 
 </div>
 </div>
@@ -423,6 +438,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Adds a field to a record, from its entry in the directory of the record. Null if there is no memory. </p>
 
 </div>
 </div>
@@ -444,6 +460,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the subfields of a field from its data. Returns 1 if there are none. </p>
 
 </div>
 </div>
@@ -470,6 +487,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies a subfield up to its end, and adds a 0 byte. With flag, bytes from 128 on are left out. </p>
 
 </div>
 </div>
@@ -491,6 +509,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Compares a tag with a pattern such as 24x, where x stands for any character. 0 if they match. </p>
 
 </div>
 </div>

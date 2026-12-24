@@ -24,11 +24,15 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // limitations (no escaped-quote handling).
 class BIBTEX : public DOCTYPE {
 public:
+   /// A document type for BibTeX files.
    BIBTEX(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
+   /// Makes a field of each "name = value" of an entry.
    void ParseFields(PRECORD NewRecord);
+   /// F is the whole entry and B its title.
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~BIBTEX();
 };
 

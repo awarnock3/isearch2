@@ -25,11 +25,17 @@ Copyright:	Basis Systeme netzwerk, Munich
 // hooks) and Present() (a brief-headline composer for BRIEF_MAGIC).
 class FILMLINE :  public MEDLINE {
 public:
+	/// A document type for Filmline records.
 	FILMLINE(PIDBOBJ DbParent);
+	/// B is "Title (Director, Country/Year)". The author or the editor
+	/// takes the place of a missing director.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~FILMLINE();
 // hooks into the guts of the Medline field parser
+	/// The name of the field for a tag of two letters, or null if the
+	/// tag is not in the list.
 	const CHR *UnifiedName (const CHR *tag) const; 
 };
 typedef FILMLINE* PFILMLINE;

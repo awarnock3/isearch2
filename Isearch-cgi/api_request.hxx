@@ -29,6 +29,7 @@ struct ApiTerm {
   STRING weight;
   bool phrase;
 
+  /// An empty term.
   ApiTerm();
 };
 
@@ -65,9 +66,12 @@ struct ApiRequest {
   INT score_scale;
   STRING request_id;
 
+  /// A request with the defaults.
   ApiRequest();
 };
 
+/// Reads a search request from the URL or a JSON body. False if it is not
+/// valid, and then error_detail says why.
 bool ParseRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
                   ApiRequest& out, STRING& error_detail);
 

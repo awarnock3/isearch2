@@ -80,46 +80,80 @@ class SRCH_DATE
 {
   friend class DATERANGE;
 public:
+  /// No date: DATE_ERROR.
   SRCH_DATE();
+  /// A copy of another date.
   SRCH_DATE(const SRCH_DATE& OtherDate);
+  /// A date from a number such as 1998, 199806 or 19980615.
   SRCH_DATE(const DOUBLE FloatVal);
+  /// A date from text such as 19980615. Text after the number is ignored.
   SRCH_DATE(const STRING& String);
+  /// The same from a C string.
   SRCH_DATE(const CHR* CString);
+  /// The same from a LONG.
   SRCH_DATE(const LONG LongVal);
+  /// The same from an INT.
   SRCH_DATE(const INT IntVal);
 
+  /// Copies another date.
   SRCH_DATE&          operator=(const SRCH_DATE& OtherDate);
+  /// The date as a number, such as 19980615.
   DOUBLE         GetValue() const { return d_date; }
+  /// Whether the date is a year, a year and month, or a day. BAD_DATE if it
+  /// is none of them.
   Date_Precision GetPrecision() const { return d_prec; }
 
+  /// Whether it is only a year.
   GDT_BOOLEAN IsYearDate();
+  /// Whether it is a year and month.
   GDT_BOOLEAN IsMonthDate();
+  /// Whether it is a year, month and day.
   GDT_BOOLEAN IsDayDate();
+  /// Whether it is no date.
   GDT_BOOLEAN IsBogusDate();
+  /// Whether it is a date. The month and day are not checked.
   GDT_BOOLEAN IsValidDate();
 
+  /// Takes off the day. False, and no change, for a year.
   GDT_BOOLEAN TrimToMonth();
+  /// Takes off the month and the day.
   GDT_BOOLEAN TrimToYear();
 
+  /// Makes a year into its January. False, and no change, for a day.
   GDT_BOOLEAN PromoteToMonthStart();
+  /// Makes a year into its December. False, and no change, for a day.
   GDT_BOOLEAN PromoteToMonthEnd();
+  /// Makes a year or a month into its first day.
   GDT_BOOLEAN PromoteToDayStart();
+  /// Makes a year or a month into its last day, which is always the 31st.
   GDT_BOOLEAN PromoteToDayEnd();
 
   // Sets this to today's local date (YYYYMMDD, DAY_PREC), or an error
   // state (see BUGFIX #2 in source) if strftime() can't format it.
   void        GetTodaysDate();
   
+  /// Whether this date is before the other one. If one of them is less
+  /// exact, both are compared only that far.
   GDT_BOOLEAN IsBefore(const SRCH_DATE& OtherDate) const;
+  /// Whether both dates are the same, as far as the less exact one goes:
+  /// 1998 and 19980615 are.
   GDT_BOOLEAN Equals(const SRCH_DATE& OtherDate) const;
+  /// The same as Equals().
   GDT_BOOLEAN IsDuring(const SRCH_DATE& OtherDate) const;
+  /// Whether this date is after the other one. If one of them is less
+  /// exact, both are compared only that far.
   GDT_BOOLEAN IsAfter(const SRCH_DATE& OtherDate) const;
 
+  /// Does nothing.
   ~SRCH_DATE();
 
 private:
   // Methods
+  /// Works out from the size of the number whether it is a year, a month or
+  /// a day.
   void        SetPrecision();
+  /// How this date relates to the other one, for IsBefore() and the others.
+  /// MATCH_ERROR if one of them is no date.
   Date_Match  DateCompare(const SRCH_DATE& OtherDate) const;
 
 
@@ -134,28 +168,45 @@ typedef SRCH_DATE* PSRCH_DATE;
 class DATERANGE
 {
 public:
+  /// A range without dates.
   DATERANGE();
+  /// A range from one date to another.
   DATERANGE(const SRCH_DATE& NewStart, const SRCH_DATE& NewEnd);
+  /// A range of one date.
   DATERANGE(const SRCH_DATE& NewDate);
+  /// A range from text with two dates and a space, slash or comma between.
+  /// If there is only one, the range is no date at all.
   DATERANGE(const STRING& DateString);
+  /// The same from a C string.
   DATERANGE(const CHR* DateString);
 
+  /// The first date.
   SRCH_DATE  GetStart() { return d_start; }
+  /// The last date.
   SRCH_DATE  GetEnd() { return d_end; }
 
+  /// Sets the first date.
   void  SetStart(const SRCH_DATE& NewStart)   { d_start = NewStart; }
+  /// Sets the first date from a number.
   void  SetStart(const DOUBLE NewStart)  { d_start = NewStart; }
+  /// Sets the first date from a C string.
   void  SetStart(const CHR* NewStart)    { d_start = NewStart; }
+  /// Sets the first date from a STRING.
   void  SetStart(const STRING& NewStart) { d_start = NewStart; }
 
+  /// Sets the last date.
   void  SetEnd(const SRCH_DATE& NewEnd)       { d_end = NewEnd; }
+  /// Sets the last date from a number.
   void  SetEnd(const DOUBLE NewEnd)      { d_end = NewEnd; }
+  /// Sets the last date from a C string.
   void  SetEnd(const CHR* NewEnd)        { d_end = NewEnd; }
+  /// Sets the last date from a STRING.
   void  SetEnd(const STRING& NewEnd)     { d_end = NewEnd; }
 
-  // True iff TestDate falls within [d_start, d_end], inclusive.
+  /// True iff TestDate falls within [d_start, d_end], inclusive.
   GDT_BOOLEAN Contains(const SRCH_DATE& TestDate) const;
 
+  /// Does nothing.
   ~DATERANGE();
 
 private:

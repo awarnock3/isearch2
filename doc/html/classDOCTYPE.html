@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classDOCTYPE.h
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a666f6d1034739e2921f08245509b31d2" id="r_a666f6d1034739e2921f08245509b31d2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a666f6d1034739e2921f08245509b31d2">DOCTYPE</a> (<a class="el" href="classIDBOBJ.html">IDBOBJ</a> *DbParent)</td></tr>
+<tr class="memdesc:a666f6d1034739e2921f08245509b31d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keeps DbParent, the database that this document type works for.  <br /></td></tr>
 <tr class="memitem:a8234386931a772c6cb0686931bd1b555" id="r_a8234386931a772c6cb0686931bd1b555"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a8234386931a772c6cb0686931bd1b555">BeforeIndexing</a> ()</td></tr>
 <tr class="memitem:a1cbf68656f50826d57ecc56def5d508c" id="r_a1cbf68656f50826d57ecc56def5d508c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a1cbf68656f50826d57ecc56def5d508c">LoadFieldTable</a> ()</td></tr>
 <tr class="memitem:ade748e4a43f24cbfbd0611b17e2042e4" id="r_ade748e4a43f24cbfbd0611b17e2042e4"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ade748e4a43f24cbfbd0611b17e2042e4">AddFieldDefs</a> ()</td></tr>
@@ -127,25 +128,37 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad7a1f85c44416f989bc022bb8f18886f" id="r_ad7a1f85c44416f989bc022bb8f18886f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad7a1f85c44416f989bc022bb8f18886f">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *NewRecordPtr)</td></tr>
 <tr class="memitem:a6755fe6d7fd2fab9a2536df25c59fcdf" id="r_a6755fe6d7fd2fab9a2536df25c59fcdf"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6755fe6d7fd2fab9a2536df25c59fcdf">ParseDate</a> (const CHR *Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
 <tr class="memitem:ac5217bb54c80bc325403591893561e4e" id="r_ac5217bb54c80bc325403591893561e4e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac5217bb54c80bc325403591893561e4e">ParseDate</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
+<tr class="memdesc:ac5217bb54c80bc325403591893561e4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, from a <a class="el" href="classSTRING.html">STRING</a>.  <br /></td></tr>
 <tr class="memitem:a424cc2bc18d613ad74aa4fa76891cc0d" id="r_a424cc2bc18d613ad74aa4fa76891cc0d"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a424cc2bc18d613ad74aa4fa76891cc0d">ParseDateRange</a> (const CHR *Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
+<tr class="memdesc:a424cc2bc18d613ad74aa4fa76891cc0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a field with a range of dates. Does nothing here.  <br /></td></tr>
 <tr class="memitem:a13b9f5c6dc47124d79382283faea345c" id="r_a13b9f5c6dc47124d79382283faea345c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a13b9f5c6dc47124d79382283faea345c">ParseDateRange</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
+<tr class="memdesc:a13b9f5c6dc47124d79382283faea345c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, from a <a class="el" href="classSTRING.html">STRING</a>.  <br /></td></tr>
 <tr class="memitem:a9bf87f35afd4a504fa3ac42714e73d94" id="r_a9bf87f35afd4a504fa3ac42714e73d94"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a9bf87f35afd4a504fa3ac42714e73d94">ParseRange</a> (const CHR *Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
+<tr class="memdesc:a9bf87f35afd4a504fa3ac42714e73d94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a field with a range of numbers. Does nothing here.  <br /></td></tr>
 <tr class="memitem:a0b4753e7f5c1aace67d2002e4a09bea3" id="r_a0b4753e7f5c1aace67d2002e4a09bea3"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a0b4753e7f5c1aace67d2002e4a09bea3">ParseRange</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
+<tr class="memdesc:a0b4753e7f5c1aace67d2002e4a09bea3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, from a <a class="el" href="classSTRING.html">STRING</a>.  <br /></td></tr>
 <tr class="memitem:aa0f4079e0f7736c7a9dd99fff226eafb" id="r_aa0f4079e0f7736c7a9dd99fff226eafb"><td class="memItemLeft">virtual DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#aa0f4079e0f7736c7a9dd99fff226eafb">ParseNumeric</a> (const CHR *Buffer)</td></tr>
+<tr class="memdesc:aa0f4079e0f7736c7a9dd99fff226eafb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a numeric field. Returns 0 if it is not a number.  <br /></td></tr>
 <tr class="memitem:aec2e5ddb33750cde726156b28d2d5351" id="r_aec2e5ddb33750cde726156b28d2d5351"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#aec2e5ddb33750cde726156b28d2d5351">ParseGPoly</a> (const CHR *Buffer, DOUBLE Vertices[])</td></tr>
 <tr class="memitem:ae64cd28b05a9da0bae6469114c5a74a1" id="r_ae64cd28b05a9da0bae6469114c5a74a1"><td class="memItemLeft">virtual DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#ae64cd28b05a9da0bae6469114c5a74a1">ParseComputed</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const CHR *Buffer)</td></tr>
 <tr class="memitem:afc548fc7cdada2fee333d30b97c35654" id="r_afc548fc7cdada2fee333d30b97c35654"><td class="memItemLeft">virtual <a class="el" href="classREGISTRY.html">REGISTRY</a> *&#160;</td><td class="memItemRight"><a class="el" href="#afc548fc7cdada2fee333d30b97c35654">GetMetadata</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;record, const <a class="el" href="classSTRING.html">STRING</a> &amp;mdType, const <a class="el" href="classREGISTRY.html">REGISTRY</a> *defaults)</td></tr>
 <tr class="memitem:a793eddfe182057640d24828a632bcb1b" id="r_a793eddfe182057640d24828a632bcb1b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a793eddfe182057640d24828a632bcb1b">AfterIndexing</a> ()</td></tr>
+<tr class="memdesc:a793eddfe182057640d24828a632bcb1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called once after all documents are indexed. Does nothing here.  <br /></td></tr>
 <tr class="memitem:a6a3a66efbad243f97da45ccfce9f4144" id="r_a6a3a66efbad243f97da45ccfce9f4144"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6a3a66efbad243f97da45ccfce9f4144">BeforeSearching</a> (<a class="el" href="classSQUERY.html">SQUERY</a> *SearchQueryPtr)</td></tr>
+<tr class="memdesc:a6a3a66efbad243f97da45ccfce9f4144"><td class="mdescLeft">&#160;</td><td class="mdescRight">May change a query before the search. Does nothing here.  <br /></td></tr>
 <tr class="memitem:abbec14135b899d439a05c35b6703a5ed" id="r_abbec14135b899d439a05c35b6703a5ed"><td class="memItemLeft">virtual <a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#abbec14135b899d439a05c35b6703a5ed">AfterSearching</a> (<a class="el" href="classIRSET.html">IRSET</a> *ResultSetPtr)</td></tr>
 <tr class="memitem:aa43d94244fe85e43827431e16c909c63" id="r_aa43d94244fe85e43827431e16c909c63"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#aa43d94244fe85e43827431e16c909c63">BeforeRset</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax)</td></tr>
+<tr class="memdesc:aa43d94244fe85e43827431e16c909c63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called before a set of results is shown. Does nothing here.  <br /></td></tr>
 <tr class="memitem:a7eaae6a7a2cc1b3774c3d55da1b011ac" id="r_a7eaae6a7a2cc1b3774c3d55da1b011ac"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a7eaae6a7a2cc1b3774c3d55da1b011ac">AfterRset</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax)</td></tr>
+<tr class="memdesc:a7eaae6a7a2cc1b3774c3d55da1b011ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called after a set of results was shown. Does nothing here.  <br /></td></tr>
 <tr class="memitem:a4d0da5afb7337389ed48a563b07d7567" id="r_a4d0da5afb7337389ed48a563b07d7567"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4d0da5afb7337389ed48a563b07d7567">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a3c55620e00b602dfc9184f7ea3246805" id="r_a3c55620e00b602dfc9184f7ea3246805"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a3c55620e00b602dfc9184f7ea3246805">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a5220ea1b6aceeb59553ab90cb63065d1" id="r_a5220ea1b6aceeb59553ab90cb63065d1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5220ea1b6aceeb59553ab90cb63065d1">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax, GDT_BOOLEAN HighlightTerms, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:acfffcbcdc37a45a28cfd31c5e7651ee3" id="r_acfffcbcdc37a45a28cfd31c5e7651ee3"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#acfffcbcdc37a45a28cfd31c5e7651ee3">FillMissingElement</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a9fd69a6632cdce9ed80cc175e5d3b238" id="r_a9fd69a6632cdce9ed80cc175e5d3b238"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9fd69a6632cdce9ed80cc175e5d3b238">UsefulSearchField</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Field)</td></tr>
+<tr class="memdesc:a9fd69a6632cdce9ed80cc175e5d3b238"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether it makes sense to offer Field for searching. Always true here.  <br /></td></tr>
 <tr class="memitem:a3ff7047808b90a2b8a9f71300d776b31" id="r_a3ff7047808b90a2b8a9f71300d776b31"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a3ff7047808b90a2b8a9f71300d776b31">~DOCTYPE</a> ()</td></tr>
+<tr class="memdesc:a3ff7047808b90a2b8a9f71300d776b31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to free: the database is not the document type's own.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -170,6 +183,8 @@ Protected Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Keeps DbParent, the database that this document type works for. </p>
 
 </div>
 </div>
@@ -196,6 +211,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Nothing to free: the database is not the document type's own. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -221,6 +238,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Called for each file or record to index, so that the document type can add its fields to the database. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classCOLONDOC.html#a828cca172f96817eaca0cd2ffa66a2c0">COLONDOC</a>, <a class="el" href="classMAILFOLDER.html#a1978a3f3ca3258b056f7c7cccd255530">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#a2ffad54144475ad5c8aa16a6ea27d6bf">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#ac1f19626cccbd70b292ec3b94f06c614">MEDLINE</a>, <a class="el" href="classMEMODOC.html#aa19e4c9dbef143f2d72bbbc55d191513">MEMODOC</a>, <a class="el" href="classREFERBIB.html#a3447f19bf2ac99f2fba955bf934b6271">REFERBIB</a>, and <a class="el" href="classUSPAT.html#ab66c729b1818a88fdfc2c55c72614e26">USPAT</a>.</p>
 
@@ -249,6 +267,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Called once after all documents are indexed. Does nothing here. </p>
+
 </div>
 </div>
 <a id="a7eaae6a7a2cc1b3774c3d55da1b011ac" name="a7eaae6a7a2cc1b3774c3d55da1b011ac"></a>
@@ -273,6 +293,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Called after a set of results was shown. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classSIMPLE.html#a3232f749eeb7cfc3ca782e8946a26855">SIMPLE</a>.</p>
 
@@ -300,6 +322,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>May change or replace the results of a search. Here they stay as they are. </p>
 
 </div>
 </div>
@@ -325,6 +348,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Called once before the files of a database are read. Does nothing here. </p>
 
 </div>
 </div>
@@ -350,6 +374,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Called before a set of results is shown. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classSIMPLE.html#a2ded839e3aee1aa5b7b4aa3f8f115dd1">SIMPLE</a>.</p>
 
@@ -377,6 +403,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>May change a query before the search. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classMARCDUMP.html#ac7988bf41a63709310d39bbf30777ed5">MARCDUMP</a>.</p>
 
@@ -413,6 +441,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Every doctype has a B (brief) and an S (summary) element set. If <a class="el" href="#a4d0da5afb7337389ed48a563b07d7567">Present()</a> produced nothing for one of them, this supplies it: B is a title-like field or else the file name; S is every parsed field, or the whole record when there are none. <a class="el" href="classIDB.html#ae203fead9b27f7bad54c2be6e398dfec">IDB::Present()</a> calls it. </p>
 
 </div>
 </div>
@@ -447,6 +476,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Metadata of a record in the scheme mdType: a copy of defaults, to which this adds the title and the place of the record. The caller deletes it. </p>
 
 </div>
 </div>
@@ -472,6 +502,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Called before indexing on the document type of the whole database, so that it can read the types of its fields. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classSGMLNORM.html#a93330344b390036959870d1777d8e0a9">SGMLNORM</a>.</p>
 
@@ -503,6 +534,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The value of a computed field, from the text of FieldName. Returns 0 here. </p>
 
 </div>
 </div>
@@ -537,6 +569,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Reads a date field as an interval, for searches by date. Does nothing here. </p>
 
 </div>
 </div>
@@ -572,6 +605,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same, from a <a class="el" href="classSTRING.html">STRING</a>. </p>
+
 </div>
 </div>
 <a id="a424cc2bc18d613ad74aa4fa76891cc0d" name="a424cc2bc18d613ad74aa4fa76891cc0d"></a>
@@ -605,6 +640,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reads a field with a range of dates. Does nothing here. </p>
 
 </div>
 </div>
@@ -640,6 +677,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same, from a <a class="el" href="classSTRING.html">STRING</a>. </p>
+
 </div>
 </div>
 <a id="ad7a1f85c44416f989bc022bb8f18886f" name="ad7a1f85c44416f989bc022bb8f18886f"></a>
@@ -664,6 +703,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Finds the fields of a record and adds them, with their places, to its field table. Does nothing here. </p>
 
 <p>Reimplemented in <a class="el" href="classMARCDUMP.html#ad3a0e7f0ae14e5cb33e68b607eb205bf">MARCDUMP</a>, and <a class="el" href="classUSPAT.html#a2a4ac0f93afa6ce2161f5f641deec132">USPAT</a>.</p>
 
@@ -695,6 +735,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Reads the corners of a polygon on the map into Vertices. Returns how many pairs there are, which is 0 here. </p>
 
 </div>
 </div>
@@ -720,6 +761,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reads a numeric field. Returns 0 if it is not a number. </p>
 
 </div>
 </div>
@@ -755,6 +798,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reads a field with a range of numbers. Does nothing here. </p>
+
 </div>
 </div>
 <a id="a0b4753e7f5c1aace67d2002e4a09bea3" name="a0b4753e7f5c1aace67d2002e4a09bea3"></a>
@@ -789,6 +834,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same, from a <a class="el" href="classSTRING.html">STRING</a>. </p>
+
 </div>
 </div>
 <a id="a088c0353acc6b984b9ca4f3497cef52d" name="a088c0353acc6b984b9ca4f3497cef52d"></a>
@@ -813,6 +860,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Splits a file into records and gives each one to <a class="el" href="classIDBOBJ.html#af3ea32b3b2ee0929118df92a529b0bf0">IDBOBJ::DocTypeAddRecord()</a>. Here the whole file is one record. </p>
 
 <p>Reimplemented in <a class="el" href="classBIBTEX.html#aab3663cf30cd4290963f433d3d57ac39">BIBTEX</a>, <a class="el" href="classCOLONDOC.html#acddfe00a6e1755809cbce234b9920996">COLONDOC</a>, <a class="el" href="classEMACSINFO.html#aaaf1836a4db09d44c6c290bf1cf2cdbf">EMACSINFO</a>, <a class="el" href="classFILENAME.html#a50176920dd2c814384fdd28c45693476">FILENAME</a>, <a class="el" href="classHTML.html#a87962cf1424409be5c366493695600c6">HTML</a>, <a class="el" href="classLISTDIGEST.html#a7e6f28e3f8190be0ad2a53194ff55f4b">LISTDIGEST</a>, <a class="el" href="classMAILDIGEST.html#a908feb99e6f92c50ab049b99648c198d">MAILDIGEST</a>, <a class="el" href="classMAILFOLDER.html#a6bd024944808d5b3e3aa7ec2774f81d8">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#add958b78116098591e617839210cc000">MARCDUMP</a>, <a class="el" href="classMEDLINE.html#a8c1aa0ae820c94dad572eaefe2731d72">MEDLINE</a>, <a class="el" href="classMEMODOC.html#a993759a52d176b07b0619147a71fd39a">MEMODOC</a>, <a class="el" href="classONELINE.html#a6d37b3986a63e7165e0696f071817ec9">ONELINE</a>, <a class="el" href="classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942">PARA</a>, <a class="el" href="classREFERBIB.html#a8e17763eec7ad46db6c339d7cd17322b">REFERBIB</a>, <a class="el" href="classSGMLNORM.html#adda53bb075ac653f26a0de522c5f9e7c">SGMLNORM</a>, <a class="el" href="classSOIF.html#a9e3b6888c2434c74ed78e146fb83a763">SOIF</a>, <a class="el" href="classUSMARC.html#a4b8d5cad03c0b3cf161f676d42049cbe">USMARC</a>, and <a class="el" href="classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6">USPAT</a>.</p>
 
@@ -859,6 +907,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>This method called during indexing to build GP list for document. Returns the number of GPs written to GpBuffer, or (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>)-1 if GpBuffer (GpLength entries) filled up before the document did &ndash; callers (see INDEX::BuildGpList, <a class="el" href="index_8cxx.html">src/index.cxx</a>) check for that sentinel and flush/stop rather than treating it as a valid count. </p>
 
 <p>Reimplemented in <a class="el" href="classTAGLIST.html#a9735e1889fe79c970319ff0b117344db">TAGLIST</a>, and <a class="el" href="classUSMARC.html#a6d7d9dce20ac4996cd2f7ae65ab8c322">USMARC</a>.</p>
 
@@ -905,6 +954,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The same. If HighlightTerms is true, the words of the query are marked in the full record, for <a class="el" href="classHTML.html">HTML</a> and plain text. </p>
 
 </div>
 </div>
@@ -944,6 +994,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The same for a record syntax, such as <a class="el" href="classHTML.html">HTML</a>. It makes no difference here. </p>
 
 <p>Reimplemented in <a class="el" href="classMAILFOLDER.html#a701cd0603f12c232d2dee7aa110b021c">MAILFOLDER</a>, <a class="el" href="classMARCDUMP.html#a3580bfa48d4a75863aa2d2e52dbb42a7">MARCDUMP</a>, <a class="el" href="classUSMARC.html#a1fa767b5508b43cdcca0dbd57485eddd">USMARC</a>, and <a class="el" href="classUSPAT.html#a2073443fa5e2134ba7a3854c1227ed41">USPAT</a>.</p>
 
@@ -980,6 +1031,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Writes one element set of a record to StringBufferPtr: F is the whole record, B a short form (see <a class="el" href="#a574656511b34bcd55d047b7170bcb3ea">PresentBriefDefault()</a>), and any other name the field of that name. </p>
 
 <p>Reimplemented in <a class="el" href="classHTMLTAG.html#a24a8ff469a8cb5a82d915e8c22cf0fa9">HTMLTAG</a>, <a class="el" href="classMARCDUMP.html#ae4b13e380cb39e13ec832cfa628ad175">MARCDUMP</a>, <a class="el" href="classSGMLNORM.html#ae7aec957e0a0f8ba597fb14ba48d67e1">SGMLNORM</a>, and <a class="el" href="classUSMARC.html#a309ed7135d37ad0e6a11c610beaf5255">USMARC</a>.</p>
 
@@ -1011,6 +1063,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>The short form of a record: its TITLE, SUBJECT or HEADLINE, whichever is found first, or else the name of its file. </p>
 
 </div>
 </div>
@@ -1040,6 +1093,7 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Lowercases DataBuffer in place, turning non-alphanumeric bytes into spaces. Writes a '\0' at data[length] to terminate the result as a C string &ndash; callers must size data with at least length+1 bytes of capacity. </p>
 
 <p>Reimplemented in <a class="el" href="classTAGLIST.html#a68e2f635cfafafea02daaf2dc03e2eea">TAGLIST</a>, and <a class="el" href="classUSMARC.html#a2f562e1b099e8a0ef8c710d908a8395d">USMARC</a>.</p>
 
@@ -1067,6 +1121,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Whether it makes sense to offer Field for searching. Always true here. </p>
 
 <p>Reimplemented in <a class="el" href="classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2">TAGLIST</a>.</p>
 

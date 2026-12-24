@@ -119,10 +119,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classSTOPWORD.
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1011944995993b382856e40700b683b0" id="r_a1011944995993b382856e40700b683b0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1011944995993b382856e40700b683b0">STOPWORD</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:a879a479b794b922d0a126b9ca251ffc2" id="r_a879a479b794b922d0a126b9ca251ffc2"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a879a479b794b922d0a126b9ca251ffc2">AddWords</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;WordList)</td></tr>
+<tr class="memdesc:a879a479b794b922d0a126b9ca251ffc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds words to the list. Returns how many were not in it yet.  <br /></td></tr>
 <tr class="memitem:a69f7a8dccd176f4687301d4ec6211ba3" id="r_a69f7a8dccd176f4687301d4ec6211ba3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a69f7a8dccd176f4687301d4ec6211ba3">ImportFromTextFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
+<tr class="memdesc:a69f7a8dccd176f4687301d4ec6211ba3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds the words in a text file, one on each line.  <br /></td></tr>
 <tr class="memitem:a5c1e3e43af0ea88b0ff2b56e58831f8a" id="r_a5c1e3e43af0ea88b0ff2b56e58831f8a"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5c1e3e43af0ea88b0ff2b56e58831f8a">IsStopWord</a> (const CHR *WordPtr)</td></tr>
+<tr class="memdesc:a5c1e3e43af0ea88b0ff2b56e58831f8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a word is in the list.  <br /></td></tr>
 <tr class="memitem:ac33b48314bfe54da7e4306376b214d63" id="r_ac33b48314bfe54da7e4306376b214d63"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac33b48314bfe54da7e4306376b214d63">EnsureSortedList</a> ()</td></tr>
+<tr class="memdesc:ac33b48314bfe54da7e4306376b214d63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sorts the list if necessary. The other functions call it.  <br /></td></tr>
 <tr class="memitem:a3963633838c73eea057a279aa8729b16" id="r_a3963633838c73eea057a279aa8729b16"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3963633838c73eea057a279aa8729b16">~STOPWORD</a> ()</td></tr>
+<tr class="memdesc:a3963633838c73eea057a279aa8729b16"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the list to its file if it has changed.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a1011944995993b382856e40700b683b0" name="a1011944995993b382856e40700b683b0"></a>
@@ -139,6 +144,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the list from a file, if there is one. The destructor writes changes to the same file. </p>
 
 </div>
 </div>
@@ -156,6 +162,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Writes the list to its file if it has changed. </p>
 
 </div>
 </div>
@@ -175,6 +183,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Adds words to the list. Returns how many were not in it yet. </p>
+
 </div>
 </div>
 <a id="ac33b48314bfe54da7e4306376b214d63" name="ac33b48314bfe54da7e4306376b214d63"></a>
@@ -191,6 +201,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sorts the list if necessary. The other functions call it. </p>
 
 </div>
 </div>
@@ -209,6 +221,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Adds the words in a text file, one on each line. </p>
+
 </div>
 </div>
 <a id="a5c1e3e43af0ea88b0ff2b56e58831f8a" name="a5c1e3e43af0ea88b0ff2b56e58831f8a"></a>
@@ -225,6 +239,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Whether a word is in the list. </p>
 
 </div>
 </div>

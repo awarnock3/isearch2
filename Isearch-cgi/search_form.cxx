@@ -73,6 +73,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 #define BOOLEAN 2
 #define ADVANCED 3
 
+/// Makes a web page with a form to search a database.
 int main(int argc, char **argv)
 {
   PCHR db, dbpath, www;

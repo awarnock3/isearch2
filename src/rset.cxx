@@ -237,6 +237,7 @@ RSET::GetEntry(const INT Index, PRESULT ResultRecord) const {
 // ordering (undefined behavior per the C standard), so SortByKey() below
 // didn't reliably sort at all. Fixed to use STRING::Cmp(), which returns
 // a proper strcmp()-style negative/zero/positive result.
+/// For sorting by the key of the document.
 static int
 RsetCompareKeys(const void* ResultPtr1, const void* ResultPtr2) {
   static STRING Key1;
@@ -261,6 +262,7 @@ RSET::SortByKey() {
 // cast, which could round a small-but-real score difference to 0,
 // treating genuinely unequal scores as equal. Fixed to sort descending
 // using a sign check instead, matching IrsetScoreCompare's approach.
+/// For sorting by score, the highest first.
 static int
 RsetCompareScores(const void* ResultPtr1, const void* ResultPtr2) {
   DOUBLE Difference = ((RESULT*)ResultPtr2)->GetScore() - ((RESULT*)ResultPtr1)->GetScore();

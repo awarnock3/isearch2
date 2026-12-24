@@ -42,6 +42,7 @@ STOPWORD::STOPWORD(
 	SwFileName = FileName;
 }
 
+/// For sorting the words, upper and lower case alike.
 static int StopwordCompareWords(
 		//@ManMemo: First word to compare.
 		const void* Word1,

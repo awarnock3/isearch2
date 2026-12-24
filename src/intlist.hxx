@@ -92,17 +92,26 @@ private:
   //		       GDT_BOOLEAN ByStart, INT4 *Index);
   //  SearchState  DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, 
   //			GDT_BOOLEAN ByStart, INT4 *Index);
+  /// Does nothing, and finds nothing. All searches read from the file.
   SearchState  MemFind(DOUBLE Key, INT4 Relation, 
 		       IntBlock FindBlock, INT4 *Index);
+  /// Searches the file for Key among the first or the last values of the
+  /// ranges. Find() describes the rest.
   SearchState  DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, 
 			IntBlock FindBlock, INT4 *Index);
+  /// Does nothing, and finds nothing.
   SearchState  MemFind(GPTYPE Key, INT4 Relation, 
 		       IntBlock FindBlock, INT4 *Index);
+  /// The same for a global position, in the block that is sorted by it.
   SearchState  DiskFind(STRING Fn, GPTYPE Key, INT4 Relation, 
 			IntBlock FindBlock, INT4 *Index);
+  /// Whether Mid is the place that a search is looking for, between its
+  /// neighbours LowerBound and UpperBound. If not, TOO_LOW or TOO_HIGH say
+  /// on which side to go on.
   SearchState  IntervalMatcher(DOUBLE Key, DOUBLE LowerBound, 
 			       DOUBLE Mid, DOUBLE UpperBound,
 			       INT4 Relation, IntType Type);
+  /// The same for global positions.
   SearchState  IntervalMatcher(GPTYPE Key, GPTYPE LowerBound, 
 			       GPTYPE Mid, GPTYPE UpperBound,
 			       INT4 Relation, IntType Type);
@@ -118,49 +127,83 @@ public:
   // level up too), confirmed to cause a heap-use-after-free (ASan) on
   // copy. No live call site ever copies an INTERVALLIST, so it's made
   // explicitly non-copyable rather than given deep-copy semantics.
+  /// Not possible: the list owns its table.
   INTERVALLIST(const INTERVALLIST&) = delete;
+  /// Not possible: the list owns its table.
   INTERVALLIST& operator=(const INTERVALLIST&) = delete;
+  /// Sorts by the first value of each range.
   void   SortByStart();              // sort numeric field items
+  /// Sorts by the last value of each range.
   void   SortByEnd();                // sort numeric field items
+  /// Sorts by global position.
   void   SortByGP();                 // sort numeric field items
+  /// The highest first value. The list must not be empty.
   DOUBLE GetStartMaxValue();
+  /// The lowest first value. The list must not be empty.
   DOUBLE GetStartMinValue();
+  /// The highest last value. The list must not be empty.
   DOUBLE GetEndMaxValue();
+  /// The lowest last value. The list must not be empty.
   DOUBLE GetEndMinValue();
+  /// Adds entries from a file that is not sorted yet, as indexing writes
+  /// it. Start must be 0, and End can be -1 for all. Returns how many there
+  /// were.
   INT4   LoadTable(INT4 Start, INT4 End);
+  /// Adds the entries from Start, from 0, to End from a sorted file. End
+  /// can be -1 for all, and Offset says which of its three blocks to read.
+  /// Returns how many there were.
   INT4   LoadTable(INT4 Start, INT4 End, IntBlock Offset);
+  /// Writes the entries to the file, not as a block.
   void   WriteTable();
+  /// Writes the entries as a block, at entry number Offset of the file.
+  /// Block 0 begins with how many there are.
   void   WriteTable(INT Offset);
+  /// The global position of entry i, from 0.
   GPTYPE GetGlobalStart(INT4 i) { return(table[i].GetGlobalStart()); }
+  /// The first value of entry i, from 0.
   DOUBLE GetStartValue(INT i)   { return(table[i].GetStartValue()); }
+  /// The last value of entry i, from 0.
   DOUBLE GetEndValue(INT i)     { return(table[i].GetEndValue()); }
+  /// Sets how many values an entry has. It only says how much room to make.
   void   SetCoords(INT n)       { Ncoords = n; }
+  /// What SetCoords() has set.
   INT    GetCoords()            { return Ncoords; }
-  // set file name to load from
+  /// Sets the file to load from and write to.
   void   SetFileName(STRING s)  { FileName = s; }
-  // set file name to load from
+  /// The same for a C string.
   void   SetFileName(CHR *s)    { FileName = s; }
-  // get number of items in table
+  /// The number of entries.
   INT4   GetCount() { return(Count); }
-  // make room for more entries
+  /// Makes room for more entries.
   void   Expand() { Resize(Count + (50*Ncoords)); }
-  // collapse size to total entries
+  /// Gives back the room that is not used.
   void   Cleanup() { Resize(Count); }
+  /// Makes room for exactly this many entries. If there are more, the last
+  /// ones are lost.
   void   Resize( INT4 Entries);      // resize table to Entries size
 
-  // This calls the old DiskFind and, now, MemFind
+  /// Searches the file Fn for the first or last entry whose value relates
+  /// to Key as Relation says, in the block FindBlock. Index gets its
+  /// number, from 0, or -1. TOO_LOW and TOO_HIGH say that Key is outside of
+  /// all values.
   SearchState  Find(STRING Fn, DOUBLE Key, INT4 Relation, 
 		    IntBlock FindBlock, INT4 *Index);
+  /// The same for a global position.
   SearchState  Find(STRING Fn, GPTYPE Key, INT4 Relation, 
 		    IntBlock FindBlock, INT4 *Index);
 
+  /// The same in the file from SetFileName().
   SearchState  Find(DOUBLE Key, INT4 Relation, IntBlock FindBlock, 
 		    INT4 *Index);
+  /// The same for a global position in the file from SetFileName().
   SearchState  Find(GPTYPE Key, INT4 Relation, IntBlock FindBlock, 
 		    INT4 *Index);
 
+  /// Prints the entries, to look for mistakes.
   void         Dump();                     // dump numeric field data
+  /// Prints the entries from start, from 0, up to but not including end.
   void         Dump(INT4 start, INT4 end); // dump numeric field data
+  /// Frees the entries.
   ~INTERVALLIST();
 };
 

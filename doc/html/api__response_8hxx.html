@@ -127,10 +127,14 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ade3528cde3a1cc6547832f40e70177ae" id="r_ade3528cde3a1cc6547832f40e70177ae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ade3528cde3a1cc6547832f40e70177ae">WriteHttpHeader</a> (INT status, bool problem_json)</td></tr>
 <tr class="memitem:a84af1f161d505b4f35e945ce34b56008" id="r_a84af1f161d505b4f35e945ce34b56008"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a84af1f161d505b4f35e945ce34b56008">BeginSearchResponse</a> (const <a class="el" href="structApiSearchMeta.html">ApiSearchMeta</a> &amp;meta)</td></tr>
+<tr class="memdesc:a84af1f161d505b4f35e945ce34b56008"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the answer to a search up to its list of results.  <br /></td></tr>
 <tr class="memitem:a8fc308192c040b5a16bbaeaaad72618f" id="r_a8fc308192c040b5a16bbaeaaad72618f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fc308192c040b5a16bbaeaaad72618f">WriteSearchHit</a> (INT index, const <a class="el" href="structApiHit.html">ApiHit</a> &amp;hit, bool first)</td></tr>
+<tr class="memdesc:a8fc308192c040b5a16bbaeaaad72618f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes one result. All but the first get a comma before them.  <br /></td></tr>
 <tr class="memitem:a5b40c40fbea8b40e57161db4a37ab371" id="r_a5b40c40fbea8b40e57161db4a37ab371"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5b40c40fbea8b40e57161db4a37ab371">EndSearchResponse</a> (const <a class="el" href="structApiLinks.html">ApiLinks</a> &amp;links)</td></tr>
 <tr class="memitem:a5e037f68a16ed3dbe274ef189e37aa93" id="r_a5e037f68a16ed3dbe274ef189e37aa93"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5e037f68a16ed3dbe274ef189e37aa93">WriteProblem</a> (INT status, const CHR *type, const CHR *title, const CHR *detail)</td></tr>
+<tr class="memdesc:a5e037f68a16ed3dbe274ef189e37aa93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes an error as JSON, in the form of RFC 7807.  <br /></td></tr>
 <tr class="memitem:a7b1cd1339418fe1cd5db56fc948064ac" id="r_a7b1cd1339418fe1cd5db56fc948064ac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b1cd1339418fe1cd5db56fc948064ac">WriteJsonEscaped</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;value)</td></tr>
+<tr class="memdesc:a7b1cd1339418fe1cd5db56fc948064ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes a string as JSON, with its quotes.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a84af1f161d505b4f35e945ce34b56008" name="a84af1f161d505b4f35e945ce34b56008"></a>
@@ -148,6 +152,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Writes the answer to a search up to its list of results. </p>
+
 </div>
 </div>
 <a id="a5b40c40fbea8b40e57161db4a37ab371" name="a5b40c40fbea8b40e57161db4a37ab371"></a>
@@ -164,6 +170,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Ends the list of results and writes the links to the next and the previous page. </p>
 
 </div>
 </div>
@@ -185,6 +192,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes the HTTP status and the header. With problem_json, it says that an error follows. </p>
 
 </div>
 </div>
@@ -202,6 +210,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Writes a string as JSON, with its quotes. </p>
 
 </div>
 </div>
@@ -234,6 +244,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Writes an error as JSON, in the form of RFC 7807. </p>
+
 </div>
 </div>
 <a id="a8fc308192c040b5a16bbaeaaad72618f" name="a8fc308192c040b5a16bbaeaaad72618f"></a>
@@ -259,6 +271,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Writes one result. All but the first get a comma before them. </p>
 
 </div>
 </div>

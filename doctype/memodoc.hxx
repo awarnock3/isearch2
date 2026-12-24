@@ -25,12 +25,17 @@ Copyright:	Basis Systeme netzwerk, Munich
 // and Present() are overridden.
 class MEMODOC :  public DOCTYPE {
 public:
+	/// A document type for memos: lines such as "To: name", a line of
+	/// "----" and the text.
 	MEMODOC(PIDBOBJ DbParent);
 	void AddFieldDefs();
 	void ParseRecords(const RECORD& FileRecord);
+	/// Makes a field of each line of the head, and Memo-Body of the text.
 	void ParseFields(PRECORD NewRecord);
+	/// Shows the record as DOCTYPE does.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~MEMODOC();
 };
 typedef MEMODOC* PMEMODOC;

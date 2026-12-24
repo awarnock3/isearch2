@@ -24,14 +24,20 @@ Copyright:	Basis Systeme netzwerk, Munich
 // grammar.
 class MEDLINE :  public DOCTYPE {
 public:
+	/// A document type for Medline records.
 	MEDLINE(PIDBOBJ DbParent);
 	void AddFieldDefs();
 	void ParseRecords(const RECORD& FileRecord);
+	/// Makes a field of each tag and its value.
 	void ParseFields(PRECORD NewRecord);
+	/// B is the title, the source in parentheses and the author.
 	void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		PSTRING StringBuffer);
+	/// Nothing to free.
 	~MEDLINE();
 // hooks into the guts of the field parser
+	/// The name of the field for a tag, which is the tag itself here.
+	/// FILMLINE has names of its own.
 	virtual const CHR *UnifiedName (const CHR *tag) const; // for children to play with
 };
 typedef MEDLINE* PMEDLINE;

@@ -1,4 +1,5 @@
 /* Don't edit this file, it is produced automaticaly from UnifiedList.txt */
+/// The name of a field for the number of a use attribute.
 const char *_UnifiedName(int id)
 {
   switch (id) {

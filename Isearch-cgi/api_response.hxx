@@ -19,6 +19,7 @@ struct ApiSearchMeta {
   INT start;
   INT max_hits;
 
+  /// No results yet.
   ApiSearchMeta();
 };
 
@@ -32,6 +33,7 @@ struct ApiHit {
   LONG record_start;
   LONG record_end;
 
+  /// An empty result.
   ApiHit();
 };
 
@@ -39,15 +41,24 @@ struct ApiLinks {
   STRING next;
   STRING prev;
 
+  /// No links.
   ApiLinks();
 };
 
+/// Writes the HTTP status and the header. With problem_json, it says that
+/// an error follows.
 void WriteHttpHeader(INT status, bool problem_json);
+/// Writes the answer to a search up to its list of results.
 void BeginSearchResponse(const ApiSearchMeta& meta);
+/// Writes one result. All but the first get a comma before them.
 void WriteSearchHit(INT index, const ApiHit& hit, bool first);
+/// Ends the list of results and writes the links to the next and the
+/// previous page.
 void EndSearchResponse(const ApiLinks& links);
+/// Writes an error as JSON, in the form of RFC 7807.
 void WriteProblem(INT status, const CHR* type, const CHR* title,
                   const CHR* detail);
+/// Writes a string as JSON, with its quotes.
 void WriteJsonEscaped(const STRING& value);
 
 #endif

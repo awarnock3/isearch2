@@ -33,6 +33,8 @@ Copyright:	A/WWW Enterprises, Columbia, MD
 // A MARC leader line: 24 characters, the first five giving the length.
 #define MARC_LEADER_LENGTH 24
 
+/// Whether a line is the leader of a record: 24 characters, the first five
+/// of them digits.
 static GDT_BOOLEAN
 IsLeaderLine(const CHR *Line, size_t Length)
 {
@@ -45,14 +47,24 @@ IsLeaderLine(const CHR *Line, size_t Length)
 }
 
 // Local prototypes
+/// Cuts the text into lines. The caller frees the array, which ends with a
+/// null.
 static CHR **parse_tags (CHR *b, GPTYPE len);
+/// Whether to make a field of this tag. Always 1.
 int          usefulMarcDumpField(char *fieldStr);
+/// The name of the field for a tag, such as Title for 245, or an empty
+/// string.
 void         marcdumpFieldNumToName(STRING& fieldStr, STRING *fieldName);
+/// Cuts a line into its tag and the rest. Returns the tag as a number.
 int          SplitLine(const STRING& TheLine, STRING* Tag, STRING* Buffer);
+/// Finds the first code of a subfield, such as "$a". Nothing calls it.
 GDT_BOOLEAN  HasSubfield(const STRING& TheContents, STRING* tag);
+/// Whether a line has this subfield.
 GDT_BOOLEAN  HasSubfieldTag(const STRING& TheContents, STRING& tag);
+/// Gets the text after the code of this subfield, up to the end of the line.
 GDT_BOOLEAN  GetSubfield(const STRING& TheContents, const STRING& SubfieldTag,
 			 STRING* Buffer);
+/// Makes a list of entries such as "$a=text" of a line. Returns how many.
 INT          GetSubfields(const STRING& TheContents, STRLIST* TheSubfields);
 
 

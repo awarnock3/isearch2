@@ -75,6 +75,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "dtreg.hxx"
 
 
+/// For sorting by the number of the document, the last one first.
 int 
 IrsetIndexCompare(const void* x, const void* y) 
 {
@@ -879,6 +880,8 @@ IRSET::MultiplyScores(const DOUBLE Factor) {
 }
 
 
+/// For sorting by score, the highest first. With the same score, the first
+/// document comes first.
 int 
 IrsetScoreCompare(const void* x, const void* y) {
   DOUBLE Difference = ( (*((PIRESULT)y)).GetScore() - 

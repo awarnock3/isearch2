@@ -127,9 +127,13 @@ Macros</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a2bbee602c0d0da64387e4a15bbf536ac" id="r_a2bbee602c0d0da64387e4a15bbf536ac"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2bbee602c0d0da64387e4a15bbf536ac">MD5Init</a> (struct <a class="el" href="structMD5Context.html">MD5Context</a> *ctx)</td></tr>
+<tr class="memdesc:a2bbee602c0d0da64387e4a15bbf536ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts a digest.  <br /></td></tr>
 <tr class="memitem:a6320448204fb1b509af4d7ddb181d555" id="r_a6320448204fb1b509af4d7ddb181d555"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6320448204fb1b509af4d7ddb181d555">MD5Update</a> (struct <a class="el" href="structMD5Context.html">MD5Context</a> *ctx, unsigned char const *buf, unsigned len)</td></tr>
+<tr class="memdesc:a6320448204fb1b509af4d7ddb181d555"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds len bytes to a digest.  <br /></td></tr>
 <tr class="memitem:a4eeac999f71dc03917b0fab90a4e703a" id="r_a4eeac999f71dc03917b0fab90a4e703a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4eeac999f71dc03917b0fab90a4e703a">MD5Final</a> (unsigned char digest[16], struct <a class="el" href="structMD5Context.html">MD5Context</a> *ctx)</td></tr>
+<tr class="memdesc:a4eeac999f71dc03917b0fab90a4e703a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ends a digest, and gives its 16 bytes.  <br /></td></tr>
 <tr class="memitem:ac9d04c26d536265a2cbab78fc21d703f" id="r_ac9d04c26d536265a2cbab78fc21d703f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9d04c26d536265a2cbab78fc21d703f">MD5Transform</a> (<a class="el" href="md5_8hxx.html#acbd4acd0d29e2d6c43104827f77d9cd2">uint32</a> buf[4], <a class="el" href="md5_8hxx.html#acbd4acd0d29e2d6c43104827f77d9cd2">uint32</a> const in[16])</td></tr>
+<tr class="memdesc:ac9d04c26d536265a2cbab78fc21d703f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Works on a block of 64 bytes. The other functions call it.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a2b4a8791145616dd3add6ae6db3494e3" name="a2b4a8791145616dd3add6ae6db3494e3"></a>
@@ -329,6 +333,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Ends a digest, and gives its 16 bytes. </p>
+
 </div>
 </div>
 <a id="a2bbee602c0d0da64387e4a15bbf536ac" name="a2bbee602c0d0da64387e4a15bbf536ac"></a>
@@ -345,6 +351,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Starts a digest. </p>
 
 </div>
 </div>
@@ -366,6 +374,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Works on a block of 64 bytes. The other functions call it. </p>
 
 </div>
 </div>
@@ -392,6 +402,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Adds len bytes to a digest. </p>
 
 </div>
 </div>

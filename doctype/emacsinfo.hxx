@@ -25,11 +25,15 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // record as-is.
 class EMACSINFO : public DOCTYPE {
 public:
+   /// A document type for the Info files of Emacs.
    EMACSINFO(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);   
+   /// Makes the fields file and node, from the first line of a node.
    void ParseFields(PRECORD NewRecord);
+   /// B is the first line, and everything else the whole node.
    void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                 PSTRING StringBuffer);
+   /// Nothing to free.
    ~EMACSINFO();
 };
 

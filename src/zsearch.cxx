@@ -72,6 +72,7 @@ Author:		Archie Warnock (warnock@awcubed.com), based on
 #include "vidb.hxx"
 #include "thesaurus.hxx"
 
+/// Searches a database, and gives the results as XML.
 int main(int argc, char** argv) {
   if (argc < 2) {
     fprintf(stderr,"zsearch v%s\n", IsearchVersion);

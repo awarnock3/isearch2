@@ -118,21 +118,32 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classDFT.html'
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a0c6490b91246e9c94e4982d775cad57c" id="r_a0c6490b91246e9c94e4982d775cad57c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0c6490b91246e9c94e4982d775cad57c">DFT</a> ()</td></tr>
+<tr class="memdesc:a0c6490b91246e9c94e4982d775cad57c"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty table.  <br /></td></tr>
 <tr class="memitem:a49de3d7fa65b10f882193bec2af4100c" id="r_a49de3d7fa65b10f882193bec2af4100c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a49de3d7fa65b10f882193bec2af4100c">DFT</a> (const <a class="el" href="classDFT.html">DFT</a> &amp;OtherDft)</td></tr>
+<tr class="memdesc:a49de3d7fa65b10f882193bec2af4100c"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy with entries of its own.  <br /></td></tr>
 <tr class="memitem:a76a134d5f486b86f2a3b9fc8a488abc5" id="r_a76a134d5f486b86f2a3b9fc8a488abc5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a76a134d5f486b86f2a3b9fc8a488abc5">Init</a> ()</td></tr>
 <tr class="memitem:a73f9db6bdc0c5ee7ca816008fb152a40" id="r_a73f9db6bdc0c5ee7ca816008fb152a40"><td class="memItemLeft"><a class="el" href="classDFT.html">DFT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a73f9db6bdc0c5ee7ca816008fb152a40">operator=</a> (const <a class="el" href="classDFT.html">DFT</a> &amp;OtherDft)</td></tr>
 <tr class="memdesc:a73f9db6bdc0c5ee7ca816008fb152a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deep-copies OtherDft's entries into this <a class="el" href="classDFT.html">DFT</a>, replacing whatever this table already held.  <br /></td></tr>
 <tr class="memitem:a7c1162d2bd1398b45fa9658645b0c74d" id="r_a7c1162d2bd1398b45fa9658645b0c74d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c1162d2bd1398b45fa9658645b0c74d">AddEntry</a> (const <a class="el" href="classDF.html">DF</a> &amp;DfRecord)</td></tr>
+<tr class="memdesc:a7c1162d2bd1398b45fa9658645b0c74d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends a copy of DfRecord, expanding Table first if it's full.  <br /></td></tr>
 <tr class="memitem:abb4fa385e4f9dba2c445585f012d5355" id="r_abb4fa385e4f9dba2c445585f012d5355"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abb4fa385e4f9dba2c445585f012d5355">GetEntry</a> (const INT Index, <a class="el" href="df_8hxx.html#abf4817ceb408520e1dc556ce440b1041">PDF</a> DfRecord) const</td></tr>
 <tr class="memitem:a8815edd3a2ed44b749739868942823ed" id="r_a8815edd3a2ed44b749739868942823ed"><td class="memItemLeft">const <a class="el" href="classDF.html">DF</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8815edd3a2ed44b749739868942823ed">EntryRef</a> (const INT Index) const</td></tr>
+<tr class="memdesc:a8815edd3a2ed44b749739868942823ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same without a copy; Index must be from 1 to <a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4" title="The number of fields.">GetTotalEntries()</a>.  <br /></td></tr>
 <tr class="memitem:acebd31f754c24eab4ccef4d2d8623163" id="r_acebd31f754c24eab4ccef4d2d8623163"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acebd31f754c24eab4ccef4d2d8623163">Swap</a> (<a class="el" href="classDFT.html">DFT</a> *OtherDft)</td></tr>
+<tr class="memdesc:acebd31f754c24eab4ccef4d2d8623163"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exchanges the contents of two tables without copying them.  <br /></td></tr>
 <tr class="memitem:aa4eb85350ea8fdef5360d79974c20e9a" id="r_aa4eb85350ea8fdef5360d79974c20e9a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4eb85350ea8fdef5360d79974c20e9a">Expand</a> ()</td></tr>
+<tr class="memdesc:aa4eb85350ea8fdef5360d79974c20e9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grows Table's capacity by 100 entries.  <br /></td></tr>
 <tr class="memitem:a4504d07911a87dfaf2fae6cde14ab776" id="r_a4504d07911a87dfaf2fae6cde14ab776"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4504d07911a87dfaf2fae6cde14ab776">CleanUp</a> ()</td></tr>
+<tr class="memdesc:a4504d07911a87dfaf2fae6cde14ab776"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shrinks Table's capacity down to exactly <a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4" title="The number of fields.">GetTotalEntries()</a>.  <br /></td></tr>
 <tr class="memitem:ab6bcb60a75aad3b359c6a363bf2f4d5b" id="r_ab6bcb60a75aad3b359c6a363bf2f4d5b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab6bcb60a75aad3b359c6a363bf2f4d5b">Resize</a> (const INT Entries)</td></tr>
 <tr class="memitem:afca6cd910a7034a6d3ebd94f1da35be4" id="r_afca6cd910a7034a6d3ebd94f1da35be4"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4">GetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:afca6cd910a7034a6d3ebd94f1da35be4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
 <tr class="memitem:a757c3ba0ee848e174937d4f81bfc04cf" id="r_a757c3ba0ee848e174937d4f81bfc04cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a757c3ba0ee848e174937d4f81bfc04cf">Write</a> (PFILE fp) const</td></tr>
+<tr class="memdesc:a757c3ba0ee848e174937d4f81bfc04cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serializes the table as text to fp.  <br /></td></tr>
 <tr class="memitem:a606d0eb4812bb4adfc24631e064c1878" id="r_a606d0eb4812bb4adfc24631e064c1878"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a606d0eb4812bb4adfc24631e064c1878">Read</a> (PFILE fp)</td></tr>
+<tr class="memdesc:a606d0eb4812bb4adfc24631e064c1878"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the table back from text previously written by <a class="el" href="#a757c3ba0ee848e174937d4f81bfc04cf" title="Serializes the table as text to fp.">Write()</a>.  <br /></td></tr>
 <tr class="memitem:a6ffdbff309d9fe1745b53057b17656a7" id="r_a6ffdbff309d9fe1745b53057b17656a7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6ffdbff309d9fe1745b53057b17656a7">~DFT</a> ()</td></tr>
+<tr class="memdesc:a6ffdbff309d9fe1745b53057b17656a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the entries.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0c6490b91246e9c94e4982d775cad57c" name="a0c6490b91246e9c94e4982d775cad57c"></a>
@@ -149,6 +160,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>An empty table. </p>
 
 </div>
 </div>
@@ -167,6 +180,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A copy with entries of its own. </p>
+
 </div>
 </div>
 <a id="a6ffdbff309d9fe1745b53057b17656a7" name="a6ffdbff309d9fe1745b53057b17656a7"></a>
@@ -183,6 +198,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the entries. </p>
 
 </div>
 </div>
@@ -202,6 +219,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Appends a copy of DfRecord, expanding Table first if it's full. </p>
+
 </div>
 </div>
 <a id="a4504d07911a87dfaf2fae6cde14ab776" name="a4504d07911a87dfaf2fae6cde14ab776"></a>
@@ -218,6 +237,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Shrinks Table's capacity down to exactly <a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4" title="The number of fields.">GetTotalEntries()</a>. </p>
 
 </div>
 </div>
@@ -244,6 +265,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The same without a copy; Index must be from 1 to <a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4" title="The number of fields.">GetTotalEntries()</a>. </p>
+
 </div>
 </div>
 <a id="aa4eb85350ea8fdef5360d79974c20e9a" name="aa4eb85350ea8fdef5360d79974c20e9a"></a>
@@ -260,6 +283,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Grows Table's capacity by 100 entries. </p>
 
 </div>
 </div>
@@ -281,6 +306,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies the Index'th entry (1-based) into *DfRecord; leaves *DfRecord untouched if Index is out of [1, <a class="el" href="#afca6cd910a7034a6d3ebd94f1da35be4" title="The number of fields.">GetTotalEntries()</a>] range. </p>
 
 </div>
 </div>
@@ -299,6 +325,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The number of fields. </p>
+
 </div>
 </div>
 <a id="a76a134d5f486b86f2a3b9fc8a488abc5" name="a76a134d5f486b86f2a3b9fc8a488abc5"></a>
@@ -315,6 +343,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Allocates a fresh, empty 100-entry Table. Used internally by the constructors; calling it directly on a <a class="el" href="classDFT.html">DFT</a> that already owns entries overwrites Table without freeing it first and leaks the old array, so prefer assignment (operator=) or a fresh <a class="el" href="classDFT.html">DFT</a> instead. </p>
 
 </div>
 </div>
@@ -359,6 +388,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Reads the table back from text previously written by <a class="el" href="#a757c3ba0ee848e174937d4f81bfc04cf" title="Serializes the table as text to fp.">Write()</a>. </p>
+
 </div>
 </div>
 <a id="ab6bcb60a75aad3b359c6a363bf2f4d5b" name="ab6bcb60a75aad3b359c6a363bf2f4d5b"></a>
@@ -375,6 +406,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reallocates Table to hold exactly Entries entries, copying over min(Entries, GetTotalEntries()) existing ones. </p>
 
 </div>
 </div>
@@ -393,6 +425,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Exchanges the contents of two tables without copying them. </p>
+
 </div>
 </div>
 <a id="a757c3ba0ee848e174937d4f81bfc04cf" name="a757c3ba0ee848e174937d4f81bfc04cf"></a>
@@ -409,6 +443,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Serializes the table as text to fp. </p>
 
 </div>
 </div>

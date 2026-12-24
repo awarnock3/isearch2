@@ -89,7 +89,11 @@ class DOCTYPE;
 #define FIELDCACHERATIO 4000
 #endif
 
+/// Sorts global positions, from the lowest. For long lists it is quicker
+/// than std::sort().
 void SortGps(GPTYPE* List, const SIZE_T Count);
+/// Sorts the positions of words in Data by the text that begins there, as
+/// strncmp() does. Equal ones stay in the order of their positions.
 void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
 
 // A place in the indexer's memory where a record ends and the text after it
@@ -97,8 +101,12 @@ void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data);
 struct TEXTBREAK {
   GPTYPE End;				// position after the record
   CHR    After[StringCompLength + 1];	// what follows in the file, cleaned
+  /// Copies the text that follows the record in its file, with everything
+  /// but letters and digits as spaces.
   void   SetAfter(const CHR* Text, const INT Length);
 };
+/// The same for text from more than one record. Breaks says where the text
+/// after a position is not what follows it in its file.
 void SortWordIndex(GPTYPE* Index, const INT Count, const CHR* Data,
 		   const std::vector<TEXTBREAK>& Breaks);
 
@@ -117,81 +125,137 @@ class INDEX {
 #endif
 
 public:
+  /// Opens the index with this file name, or prepares a new one. DbParent
+  /// is the database that it belongs to.
   INDEX(const PIDBOBJ DbParent, const STRING& NewFileName);
 //int MemIndexCompare(PGPTYPE x, PGPTYPE y);
 //void AddRecord(const RECORD& NewRecord);
+  /// Sorts the values of all number and date fields and writes them to
+  /// their files again, so that they can be searched.
   void        SortNumericFieldData();
+  /// Writes where the fields of a record are, and the values of number and
+  /// date fields, to the files of the fields. GpOffset is added to each
+  /// position.
   void        WriteFieldData(const RECORD& Record, const GPTYPE GpOffset);
 #ifdef DICTIONARY
   void        CreateDictionary(void);
   void        CreateCentroid(void);
 #endif
+  /// Indexes the documents in the list that IDB::Index() has made: loads
+  /// their text, finds the fields and words, and writes the index, in parts
+  /// if the memory is full.
   void        AddRecordList(PFILE RecordListFp);
+  /// Whether HitGp is inside one of the places of a field. fp is the
+  /// field's file with Entries places, Cache a part of it that begins at
+  /// CacheBase. It looks in the file where Cache does not reach, or
+  /// everywhere if Disk is set.
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
 			      GPSIGNED& CacheBase );
+  /// Reads place number X, from 0, from the file of a field: its first and
+  /// last position.
   void        ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS,
 			 GPTYPE* GpE) const;
+  /// The same as ValidateInField(), without a cache.
   GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
+  /// Does nothing, and returns no result.
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
+  /// Searches the index. The caller deletes the result. If this engine
+  /// cannot do the query, it prints why, and the result is empty.
   PIRSET      Search(const SQUERY& SearchQuery);
+  /// The same with "and" in place of every operator except for near.
   PIRSET      AndSearch(const SQUERY& SearchQuery);
   //  PRSET AndSearch(const SQUERY& SearchQuery);
   //  PRSET OrSearch(const SQUERY& SearchQuery);
+  /// Finds words that sound like SearchTerm. See soundex.hxx.
   PIRSET      SoundexSearch(const STRING& SearchTerm, const STRING& FieldName);
 
   // Date Searching Routines
+  /// Searches a date field, with Strict as false.
   PIRSET DoDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
 		      INT4 Relation, INT4 Structure);
+  /// Searches a date field. Structure says whether QueryTerm is a date or a
+  /// range of dates, and Relation how the dates in the field are to relate
+  /// to it, such as ZRelBefore. Strict is not used. The result is null if
+  /// the field is not a date field.
   PIRSET DoDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
 		      INT4 Relation, INT4 Structure, GDT_BOOLEAN Strict);
+  /// The same for a range of dates. For ZRelOverlaps, it only looks for
+  /// dates that begin after the start of the range.
   PIRSET DateRangeSearch(const STRING& QueryTerm, const STRING& FieldName, 
 			 INT4 Relation, GDT_BOOLEAN Strict);
+  /// The same for one date.
   PIRSET SingleDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
 			  INT4 Relation, GDT_BOOLEAN Strict);
   PIRSET SingleDateSearchBefore(const SRCH_DATE& QueryDate, 
 				const STRING& FieldName, 
 				IntBlock FindBlock,
 				GDT_BOOLEAN EndpointFlag);
+  /// Finds dates before DateY among those that are only a year. FindBlock
+  /// says whether to look at the first or the last day of a range, and
+  /// EndpointFlag whether DateY itself counts.
   PIRSET YSearchBefore(const SRCH_DATE& DateY, const STRING& FieldName,
 		       IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
+  /// The same for a year and month.
   PIRSET YMSearchBefore(const SRCH_DATE& DateYM, const STRING& FieldName,
 			IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
+  /// The same for a year, month and day.
   PIRSET YMDSearchBefore(const SRCH_DATE& QueryDate, const STRING& FieldName,
 			 IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
   PIRSET SingleDateSearchAfter(const SRCH_DATE& QueryDate, 
 			       const STRING& FieldName, 
 			       IntBlock FindBlock,
 			       GDT_BOOLEAN EndpointFlag);
+  /// Finds dates after DateYMD among those with year, month and day.
+  /// FindBlock and EndpointFlag are as for YSearchBefore().
   PIRSET YMDSearchAfter(const SRCH_DATE& DateYMD, const STRING& FieldName,
 			IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
+  /// The same for a year and month.
   PIRSET YMSearchAfter(const SRCH_DATE& DateYM, const STRING& FieldName,
 		       IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
+  /// The same for only a year.
   PIRSET YSearchAfter(const SRCH_DATE& DateY, const STRING& FieldName,
 		      IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
+  /// Finds dates inside a range. FindBlock and EndpointFlag are as for
+  /// YSearchBefore().
   PIRSET DateRangeSearchContains(const DATERANGE& QueryDate, 
 				 const STRING& FieldName,
 				 IntBlock FindBlock,
 				 GDT_BOOLEAN EndpointFlag);
   // This searches indexes of intervals
+  /// Finds the documents whose date relates to fKey as Relation says. The
+  /// other date searches use it.
   PIRSET DateSearch(const DOUBLE fKey, const STRING& FieldName, 
 			INT4 Relation, IntBlock FindBlock);
 
 
   // Text Searching
+  /// Finds a word in a field, or everywhere if FieldName is empty.
   PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName);
+  /// The same with a relation. For a text field it finds the word, or
+  /// words, whatever Relation is. For a number field, SearchTerm is taken
+  /// as a number.
   virtual PIRSET TermSearch(const STRING& SearchTerm, const STRING& FieldName,
 			    INT4 Relation);
+  /// The same for an index that is still in more than one part.
   PIRSET MultiTermSearch(const STRING& SearchTerm, 
 			 const STRING& FieldName, INT4 Relation);
+  /// Finds a number in a field.
   PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName);
+  /// Finds the documents whose number in the field relates to QueryTerm as
+  /// Relation says.
   PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName, 
 		    INT4 Relation);
+  /// Compares QueryTerm with the text at position gp plus Offset. 0 if the
+  /// word is there. A * at the end of QueryTerm stands for any ending.
   INT    Match(const CHR *QueryTerm, const INT TermLength, const GPTYPE gp, 
 	       const INT4 Offset=0);
 
   // Numeric Searching
   // This searches indexes of single numeric values
+  /// Finds the documents whose number in the field relates to fKey as
+  /// Relation says. The other number searches use it. If it is a text
+  /// field, the result is empty.
   PIRSET NumericSearch(const DOUBLE fKey, const STRING& FieldName, 
 		       INT4 Relation);
   // This searches indexes of intervals
@@ -206,41 +270,58 @@ public:
 			   DOUBLE WestBC,
 			   DOUBLE EastBC);
 
+  /// Whether AddRecordList() merges the parts of the index at the end.
   void   SetMergeStatus(GDT_BOOLEAN a) { MergeStatus=a; }
+  /// Prints the index: each word with its position and document. DebugSkip
+  /// is how many entries to leave out at the start.
   virtual void DumpIndex(INT DebugSkip);
+  /// Writes the words and how often each occurs, and the values of number
+  /// and date fields in short, as XML.
   void   WriteCentroid(FILE* fp);
 
   // What another search engine does in its own way (see FTSINDEX). It has to
   // provide TermSearch() above as well.
 
-  // Gets a query ready for Search(). Stack gives the query in RPN order.
-  // FALSE, with a message for the user, if this engine cannot do it.
+  /// Gets a query ready for Search(). Stack gives the query in RPN order.
+  /// FALSE, with a message for the user, if this engine cannot do it.
   virtual GDT_BOOLEAN PrepareQuery(OPSTACK* Stack, STRING* Error) const;
-  // Gives the result of TermSearch() its scores.
+  /// Gives the result of TermSearch() its scores.
   virtual void ScoreTerm(PIRSET Set, const INT TermWeight) const {
     Set->ComputeScores(TermWeight); }
-  // AddRecordList() calls this with the text of each record as it is in the
-  // file, before it is changed ...
+  /// AddRecordList() calls this with the text of each record as it is in
+  /// the file, before AddText() gets it changed. Only the FTS5 engine needs
+  /// it.
   virtual void KeepText(const CHR* Text, const INT Length) { }
-  // ... and this when it is changed. Start is the record's first global
-  // position, and Words has the positions, plus Offset, of the words to
-  // index. Returns how many of Words the list in memory has to keep.
+  /// AddRecordList() calls this with the text of a record as it is to be
+  /// indexed. Start is the record's first global position, and Words has
+  /// the positions, plus Offset, of the words to index. Returns how many of
+  /// Words the list in memory has to keep.
   virtual INT  AddText(const RECORD& Record, const GPTYPE Start,
 		       const CHR* Text, const INT Length, const GPTYPE* Words,
 		       const INT WordCount, const GPTYPE Offset) {
     return WordCount; }
-  // True if records must keep their global positions when others are removed.
+  /// True if records must keep their global positions when others are removed.
   virtual GDT_BOOLEAN KeepsPositions() const { return GDT_FALSE; }
-  // Removes the records that begin at these positions.
+  /// Removes the records that begin at these positions.
   virtual void RemoveRecords(const std::vector<GPTYPE>& Starts) { }
+  /// Whether this is a list of languages that are supported, such as
+  /// "de,fr".
   static GDT_BOOLEAN IsLanguage(const STRING& Languages);
-  // The languages whose common words are ignored. The default is "en".
+  /// The languages whose common words are ignored. The default is "en".
+  /// False if one is unknown.
   GDT_BOOLEAN SetLanguage(const STRING& Languages);
+  /// Whether the word that begins here is one of the common words that are
+  /// ignored. If so, its length, and otherwise 0.
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
+  /// Whether all words of a search term are common words that are ignored.
+  /// One with a * is not.
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
+  /// The document type that is asked how to read numbers and dates.
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
                           DocTypePtr = NewDocTypePtr; }
+  /// The document type that is asked how to read numbers and dates.
   DOCTYPE *GetDocTypePtr() { return DocTypePtr; }
+  /// Closes the last file that was read.
   virtual ~INDEX();
 
 protected:
@@ -249,7 +330,7 @@ protected:
 
 private:
   std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
-  // Writes each word and how often it occurs, for WriteCentroid().
+  /// Writes each word and how often it occurs, for WriteCentroid().
   virtual void WriteWords(FILE* fp);
   // One open field file during indexing (see GetFieldFile()).
   struct FIELDFILE {
@@ -261,33 +342,51 @@ private:
   enum { MaxFieldFiles = 64 };
   std::vector<FIELDFILE> FieldFiles;
   UINT8       FieldFileUse = 0;
+  /// The open file of a field, for indexing. It opens the file if
+  /// necessary, and closes the one not used for the longest time if there
+  /// are too many.
   const FIELDFILE& GetFieldFile(const STRING& FieldName);
+  /// Closes a file, and ends the program if not everything could be
+  /// written.
   void        CloseFieldFile(const FIELDFILE& File);
+  /// Closes all of them.
   void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
+  /// Reads the text that begins at a global position from its file, up to
+  /// the length that the index compares.
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);
+  /// The same, from len bytes after the position.
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer, 
 				const INT len);
+  /// The same for BufferLen bytes. Returns how many there were. At the end
+  /// of a file, there are fewer.
   INT GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer, 
 			const INT len, const INT BufferLen);
-  //  INT IsStopWord(PCHR WordStart, INT WordMaximum);
-  //  GPTYPE BuildGpList(INT StartingPosition, PCHR MemoryData,
-  //		     INT MemoryDataLength, PGPTYPE MemoryIndex,
-  //		     INT MemoryIndexLength);
-  //@ManMemo: Calls IDB::ParseWords()
+  /// Finds the words in the text that is in memory, with IDB::ParseWords().
+  /// Returns how many there are.
   GPTYPE  BuildGpList(const STRING& Doctype, INT StartingPosition,
 		      CHR *MemoryData, INT MemoryDataLength, 
 		      GPTYPE *MemoryIndex, INT MemoryIndexLength);
   //  void MergeIndex(PCHR MemoryData, INT MemoryDataLength,
+  /// Writes the words in memory as the next part of the index.
   virtual void FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
 			  GPTYPE *MemoryIndex, INT MemoryIndexLength,
 			  GPTYPE GlobalStart);
+  /// The file name of a part of the index, such as db.inx.2.
   STRING  PartName(const INT Number) const;
+  /// How many parts the index has, from the .num file. 0 if it is in one
+  /// file.
   INT     ReadPartCount() const;
+  /// Merges the parts from First to Last into the file OutName. Memory is
+  /// what it may use, in bytes. False if a file cannot be opened.
   GDT_BOOLEAN MergeParts(const INT First, const INT Last,
 			 const STRING& OutName, const INT Memory);
+  /// Merges all parts into one file.
   virtual void MergeIndexFiles(INT MemMB);
+  /// Merges the last two parts into one.
   virtual void CollapseIndexFiles(INT MemMB);
+  /// Opens the file with the text at this global position, and goes there.
+  /// The caller closes it.
   PFILE   GetFilePointer(const GPTYPE gp) const;
   INT     IndexNum; // count of indexes to merge
 //  UINT4 DataMemorySize, IndexMemorySize;
@@ -308,8 +407,8 @@ private:
   GPTYPE      SourceStart;	// its GlobalFileStart, if SourceFile is not 0
   GPTYPE      SourceLow, SourceHigh;	// positions known to be in it, then
 
-  // How many results to make room for, with Hits hits: no more than there
-  // are documents, as AddHit() counts the hits in one document together.
+  /// How many results to make room for, with Hits hits: no more than there
+  /// are documents, as AddHit() counts the hits in one document together.
   INT ExpectedResults(const GPSIGNED Hits) const {
 #ifndef DO_HIGHLIGHTING
     const GPSIGNED Docs = (GPSIGNED)Parent->GetMainMdt()->GetTotalEntries();

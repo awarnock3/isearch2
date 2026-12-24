@@ -64,20 +64,23 @@ class SGMLTAG
   : public DOCTYPE {
 
 public:
+  /// A document type for text with tags like those of SGML.
   SGMLTAG(PIDBOBJ DbParent);
+  /// Nothing to free.
   ~SGMLTAG();
+  /// Makes a field of each pair of tags.
   void ParseFields(PRECORD NewRecord);
-  // Scans t (nullptr-terminated) starting at *t for a "/"+tag closing
-  // tag matching tag's full text, case-insensitively. Returns a
-  // pointer to the matching entry, or nullptr if none/t is empty.
+  /// Scans t (nullptr-terminated) starting at *t for a "/"+tag closing
+  /// tag matching tag's full text, case-insensitively. Returns a
+  /// pointer to the matching entry, or nullptr if none/t is empty.
   virtual char *find_end_tag(char **t, char *tag);
-  // Splits b (len bytes) in place into a nullptr-terminated array of
-  // pointers to each tag's contents (each tag's '>' is overwritten
-  // with '\0' to terminate it); *numtags counts how many of those tags
-  // DOCTYPE::UsefulSearchField() considers worth indexing (informational
-  // only -- ParseFields() doesn't currently act on it). Returns nullptr
-  // on allocation failure. Caller owns the returned array (delete[] it;
-  // the char* elements point into b, not separately allocated).
+  /// Splits b (len bytes) in place into a nullptr-terminated array of
+  /// pointers to each tag's contents (each tag's '>' is overwritten
+  /// with '\0' to terminate it); *numtags counts how many of those tags
+  /// DOCTYPE::UsefulSearchField() considers worth indexing (informational
+  /// only -- ParseFields() doesn't currently act on it). Returns nullptr
+  /// on allocation failure. Caller owns the returned array (delete[] it;
+  /// the char* elements point into b, not separately allocated).
   virtual char **sgml_parse_tags(char *b, int len, int *numtags);
 };
 

@@ -88,30 +88,40 @@ typedef GPOSITION *PGPOSITION;
 // fixing it needs a header change).
 class GLIST {
 public:
+  /// An empty list.
   GLIST();
+  /// Whether the list is empty.
   GDT_BOOLEAN IsEmpty();
+  /// The first cell, or null.
   GPOSITION* First();
+  /// The last cell, or null.
   GPOSITION* Last();
+  /// The cell after c, or null.
   GPOSITION* Next(GPOSITION *c);
+  /// The cell before c, or null.
   GPOSITION* Prev(GPOSITION *c);
-  // Inserts a new cell holding a (tagged with Type) immediately before
-  // c, by inserting after c and then swapping the two cells' contents
-  // -- c keeps its identity/position for any other GPOSITION* already
-  // pointing at it, but now holds the new data.
+  /// Inserts a new cell holding a (tagged with Type) immediately before
+  /// c, by inserting after c and then swapping the two cells' contents
+  /// -- c keeps its identity/position for any other GPOSITION* already
+  /// pointing at it, but now holds the new data.
   GDT_BOOLEAN InsertBefore(GPOSITION *c, GATOM *a, int Type);
-  // c == nullptr is only valid when the list is empty (starts a new
-  // Head/Tail); otherwise inserts immediately after c.
+  /// c == nullptr is only valid when the list is empty (starts a new
+  /// Head/Tail); otherwise inserts immediately after c.
   GDT_BOOLEAN InsertAfter(GPOSITION *c, GATOM *a, int Type);
-  // Same as the 4-argument overloads, tagged with LIST_PTR.
+  /// The same for an entry of the type LIST_PTR.
   GDT_BOOLEAN InsertBefore(GPOSITION *c, GATOM *a);
+  /// The same for an entry of the type LIST_PTR.
   GDT_BOOLEAN InsertAfter(GPOSITION *c, GATOM *a);
+  /// What is in cell c.
   GATOM* Retrieve(GPOSITION *c);
-  // Replaces c's atom in place; does not change c's type tag.
+  /// Replaces c's atom in place; does not change c's type tag.
   GDT_BOOLEAN Update(GPOSITION *c, GATOM *a);
+  /// The number of cells.
   INT GetLength();
+  /// The type that the entry in cell c was given.
   INT DataType(GPOSITION *c);
-  // Unlinks and frees cell c (not its atom -- see the class comment
-  // above). Any other GPOSITION* pointing at c becomes dangling.
+  /// Unlinks and frees cell c (not its atom -- see the class comment
+  /// above). Any other GPOSITION* pointing at c becomes dangling.
   void Delete(GPOSITION *c);
 
 private:

@@ -47,19 +47,21 @@ class FILEMAP{
 
  public:
 
+  /// Reads the place of every record from the document table.
   FILEMAP(const PIDBOBJ p);
-  // Returns the global start offset of the file containing gp, and
-  // writes that file's path into *s, its length into *size, and its
-  // local (within-file) start offset into *LS. Returns 0 (with a
-  // "Lookup failed" diagnostic to stdout) if gp isn't in any file.
+  /// Returns the global start offset of the file containing gp, and
+  /// writes that file's path into *s, its length into *size, and its
+  /// local (within-file) start offset into *LS. Returns 0 (with a
+  /// "Lookup failed" diagnostic to stdout) if gp isn't in any file.
   GPTYPE GetNameByGlobal(GPTYPE gp, PSTRING s,INT *size, GPTYPE *LS);
-  // Like GetNameByGlobal, but only returns the global start offset.
+  /// Like GetNameByGlobal, but only returns the global start offset.
   GPTYPE GetKeyByGlobal(GPTYPE gp);
-  // Reads the text at gp, at most Length characters and not beyond the end
-  // of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record
-  // or the file cannot be opened (and prints why). The file stays open for
-  // the next call.
+  /// Reads the text at gp, at most Length characters and not beyond the end
+  /// of the file (but beyond the end of the record), and returns how many it got; -1 if gp is in no record
+  /// or the file cannot be opened (and prints why). The file stays open for
+  /// the next call.
   INT GetText(GPTYPE gp, CHR *Buffer, INT Length);
+  /// Closes the file that is still open.
   ~FILEMAP();
 
  private:

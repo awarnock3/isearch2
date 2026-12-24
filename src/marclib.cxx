@@ -55,6 +55,8 @@
 #include "marcdefs.hxx"
 #include "memcntl.hxx"
 
+/// Looks for the start of the next record after a damaged one, for
+/// ReadMARC().
 int rescan(int file,char *buffer,int badpos);
 
 /***********************************************************/

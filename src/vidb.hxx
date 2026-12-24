@@ -72,32 +72,59 @@ class VIDB
   friend class IDB;
 
 public:
+  /// Opens the database. If there is a .vdb file of this name, it opens all
+  /// databases that the file lists. NewDocTypeOptions are as after -o.
   VIDB(const STRING& NewPathName, const STRING& NewFileName,
        const STRLIST& NewDocTypeOptions);
+  /// The same without options.
   VIDB(const STRING& NewPathName, const STRING& NewFileName);
+  /// What both constructors do.
   void Initialize(const STRING& NewPathName, const STRING& NewFileName, 
 		  const STRLIST& NewDocTypeOptions);
 
+  /// Closes all databases.
   ~VIDB();
+  /// Calls DebugModeOn() for all databases.
   void        DebugModeOn();
+  /// Whether this version can read all of the databases.
   GDT_BOOLEAN IsDbCompatible();
+  /// Whether there is a .vdb file, that is, whether this can be more than
+  /// one database.
   GDT_BOOLEAN IsDbVirtual(void);
+  /// Searches all databases and returns one list of results, each with the
+  /// number of its database. The caller deletes it.
   IRSET*      Search(const SQUERY& SearchQuery);
+  /// The same with "and" in place of every operator except for near.
   IRSET*      AndSearch(const SQUERY& SearchQuery);
-  // FALSE, with a message for the user, if one of the databases cannot do
-  // the query, such as one with NEAR.
+  /// FALSE, with a message for the user, if one of the databases cannot do
+  /// the query, such as one with NEAR.
   GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
+  /// Calls BeginRsetPresent() for all databases.
   void        BeginRsetPresent(const STRING& RecordSyntax);
+  /// Writes what is to be shown of a document into StringBuffer. The
+  /// database is the one whose number is in ResultRecord.
   void        Present(const RESULT& ResultRecord, const STRING& ElementSet, 
 		      const STRING& RecordSyntax, STRING* StringBuffer);
+  /// Calls EndRsetPresent() for all databases.
   void        EndRsetPresent(const STRING& RecordSyntax);
 
   // Needed by SAPI
+  /// The number of documents in all databases, with those marked as
+  /// deleted.
   INT         GetTotalRecords() const;
+  /// The document type of the databases, or VIRTUAL if they do not all have
+  /// the same.
   void        GetGlobalDocType(STRING *StringBuffer) const;
+  /// The fields of the first database. Those of the others are left out.
   void        GetDfdt(DFDT *DfdtBuffer) const;
+  /// The fields of a document. It looks for it in the first database only.
   void        GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const;
+  /// Finds a document by its key. The number of the database and a colon
+  /// may be in front, as in 2:key, from 0. Without them it looks in the
+  /// first database only.
   void        KeyLookup(const STRING& Key, RESULT *ResultBuffer) const;
+  /// The name of database number DbNumber, from 0. If there is none, DbName
+  /// stays as it is.
   void        GetDbNameByNumber(INT DbNumber, STRING *DbName);
 private:
   GDT_BOOLEAN DbisVirtual;

@@ -53,6 +53,7 @@ Author:		Jon Magid, jem@cnidr.org
 // makes the compiler enforce future consistency.
 #include "merge.hxx"
 
+/// Prints an array, to look for mistakes. Nothing calls it.
 void printint(int *data, int nel) {
   for (int i = 0; i < nel; i++)
     printf("%d ", *(data + i));

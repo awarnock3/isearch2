@@ -65,24 +65,29 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 class INFIX2RPN {
 
 public:
+  /// A parser whose default operator is "and".
   INFIX2RPN();
+  /// The same, which calls Parse() at once.
   INFIX2RPN(const STRING &StrInput, STRING *StrOutput);
-  // Op is the default operator, see SetDefaultOp().
+  /// Op is the default operator, see SetDefaultOp().
   INFIX2RPN(const STRING &StrInput, STRING *StrOutput, const CHR *Op);
   // StrOutput is empty if the query has an error.
+  /// Turns a query such as "a or (b and c)" into RPN, "a b c AND OR".
+  /// StrOutput is empty if the query has an error.
   void        Parse(const STRING &StrInput, STRING *StrOutput);
-  // True if the last Parse() found no error.
+  /// True if the last Parse() found no error.
   GDT_BOOLEAN InputParsedOK(void);
-  // What was wrong, for the user. It may repeat words of the query: escape
-  // it before you put it in HTML or XML. GDT_FALSE if nothing was.
+  /// What was wrong, for the user. It may repeat words of the query: escape
+  /// it before you put it in HTML or XML. GDT_FALSE if nothing was.
   GDT_BOOLEAN GetErrorMessage(STRING *Error) const;
-  // Op longer than MAX_OP_LEN-1 (7) characters falls back to "AND"
-  // rather than truncating or overflowing DefaultOp.
+  /// Op longer than MAX_OP_LEN-1 (7) characters falls back to "AND"
+  /// rather than truncating or overflowing DefaultOp.
   void        SetDefaultOp(const CHR *Op);
-  // Caller-owned buffer; must be at least MAX_OP_LEN bytes.
+  /// Caller-owned buffer; must be at least MAX_OP_LEN bytes.
   void        GetDefaultOp(CHR *Op);
 
 private:
+  /// Keeps the message for GetErrorMessage().
   void        RegisterError(const STRING &Error);
   GDT_BOOLEAN ParsedOK;
   STRING      ErrorMessage;

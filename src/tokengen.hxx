@@ -65,11 +65,18 @@ public:
 	// double-free (ASan) on copy. No live call site ever copies a
 	// TOKENGEN, so it's made explicitly non-copyable rather than given
 	// deep-copy semantics.
+	/// Not possible: the object owns its copy of the text.
 	TOKENGEN(const TOKENGEN&) = delete;
+	/// Not possible: the object owns its copy of the text.
 	TOKENGEN& operator=(const TOKENGEN&) = delete;
+	/// Frees the copy of the text.
 	~TOKENGEN();
+	/// Gives token number Index, from 1.
 	void GetEntry(const SIZE_T Index, STRING* StringEntry);
+	/// Sets whether the quotes around a phrase are taken off, and reads
+	/// the text again.
 	void SetQuoteStripping(GDT_BOOLEAN);
+	/// The number of tokens.
 	SIZE_T GetTotalEntries(void);
 
 

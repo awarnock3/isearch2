@@ -118,19 +118,28 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classVLIST.htm
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a43b85c652238279f635e1129a40f75f5" id="r_a43b85c652238279f635e1129a40f75f5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a43b85c652238279f635e1129a40f75f5">VLIST</a> ()</td></tr>
+<tr class="memdesc:a43b85c652238279f635e1129a40f75f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">A list with no nodes: a circle of only this head.  <br /></td></tr>
 <tr class="memitem:a09d98cdabbd5eb6d63fa71f961597f1d" id="r_a09d98cdabbd5eb6d63fa71f961597f1d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a09d98cdabbd5eb6d63fa71f961597f1d">VLIST</a> (const <a class="el" href="classVLIST.html">VLIST</a> &amp;OtherVlist)</td></tr>
 <tr class="memitem:a511b4c789fc5977c60191ff51a4af803" id="r_a511b4c789fc5977c60191ff51a4af803"><td class="memItemLeft"><a class="el" href="classVLIST.html">VLIST</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a511b4c789fc5977c60191ff51a4af803">operator=</a> (const <a class="el" href="classVLIST.html">VLIST</a> &amp;OtherVlist)</td></tr>
+<tr class="memdesc:a511b4c789fc5977c60191ff51a4af803"><td class="mdescLeft">&#160;</td><td class="mdescRight">Leaves the circle this node is in, and becomes one of its own.  <br /></td></tr>
 <tr class="memitem:ac9f98db0f09a8f384761ca68e2b36343" id="r_ac9f98db0f09a8f384761ca68e2b36343"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac9f98db0f09a8f384761ca68e2b36343">Clear</a> ()</td></tr>
+<tr class="memdesc:ac9f98db0f09a8f384761ca68e2b36343"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes all nodes but the head.  <br /></td></tr>
 <tr class="memitem:a80086f7079dc8a4e8e263966144bd099" id="r_a80086f7079dc8a4e8e263966144bd099"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a80086f7079dc8a4e8e263966144bd099">EraseAfter</a> (const INT Index)</td></tr>
 <tr class="memitem:a349cda5e080ffc92e24ea501ccef7d5c" id="r_a349cda5e080ffc92e24ea501ccef7d5c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a349cda5e080ffc92e24ea501ccef7d5c">Reverse</a> ()</td></tr>
+<tr class="memdesc:a349cda5e080ffc92e24ea501ccef7d5c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns the order of the nodes around.  <br /></td></tr>
 <tr class="memitem:a871f63576f7c006c3842785b6517c021" id="r_a871f63576f7c006c3842785b6517c021"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#a871f63576f7c006c3842785b6517c021">GetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:a871f63576f7c006c3842785b6517c021"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts the nodes. It walks the whole list.  <br /></td></tr>
 <tr class="memitem:a39c00306a11951e57ef27ee6f42d2ef8" id="r_a39c00306a11951e57ef27ee6f42d2ef8"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a39c00306a11951e57ef27ee6f42d2ef8">~VLIST</a> ()</td></tr>
+<tr class="memdesc:a39c00306a11951e57ef27ee6f42d2ef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the nodes after this one, one from within the other.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ab40d2ac539e5273bc16abb3cc7c9d4d0" id="r_ab40d2ac539e5273bc16abb3cc7c9d4d0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ab40d2ac539e5273bc16abb3cc7c9d4d0">AddNode</a> (<a class="el" href="classVLIST.html">VLIST</a> *NewEntryPtr)</td></tr>
+<tr class="memdesc:ab40d2ac539e5273bc16abb3cc7c9d4d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a node at the end. The list owns it from then on.  <br /></td></tr>
 <tr class="memitem:afca6358d47bd9965fba18aea42b3742d" id="r_afca6358d47bd9965fba18aea42b3742d"><td class="memItemLeft">virtual <a class="el" href="classVLIST.html">VLIST</a> *&#160;</td><td class="memItemRight"><a class="el" href="#afca6358d47bd9965fba18aea42b3742d">GetNodePtr</a> (const INT Index) const</td></tr>
+<tr class="memdesc:afca6358d47bd9965fba18aea42b3742d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Node number Index, from 1, or nullptr if there is none.  <br /></td></tr>
 <tr class="memitem:aac417eb343c9cedfe3a5ea8789114458" id="r_aac417eb343c9cedfe3a5ea8789114458"><td class="memItemLeft">virtual <a class="el" href="classVLIST.html">VLIST</a> *&#160;</td><td class="memItemRight"><a class="el" href="#aac417eb343c9cedfe3a5ea8789114458">GetNextNodePtr</a> () const</td></tr>
+<tr class="memdesc:aac417eb343c9cedfe3a5ea8789114458"><td class="mdescLeft">&#160;</td><td class="mdescRight">The next node. For the last one, that is the head.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a43b85c652238279f635e1129a40f75f5" name="a43b85c652238279f635e1129a40f75f5"></a>
@@ -148,6 +157,8 @@ Protected Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A list with no nodes: a circle of only this head. </p>
+
 </div>
 </div>
 <a id="a09d98cdabbd5eb6d63fa71f961597f1d" name="a09d98cdabbd5eb6d63fa71f961597f1d"></a>
@@ -164,6 +175,7 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Makes a circle of its own. The nodes of OtherVlist are not copied. </p>
 
 </div>
 </div>
@@ -189,6 +201,8 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Deletes the nodes after this one, one from within the other. </p>
 
 </div>
 </div>
@@ -216,6 +230,8 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Adds a node at the end. The list owns it from then on. </p>
+
 </div>
 </div>
 <a id="ac9f98db0f09a8f384761ca68e2b36343" name="ac9f98db0f09a8f384761ca68e2b36343"></a>
@@ -241,6 +257,8 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Deletes all nodes but the head. </p>
+
 </div>
 </div>
 <a id="a80086f7079dc8a4e8e263966144bd099" name="a80086f7079dc8a4e8e263966144bd099"></a>
@@ -265,6 +283,7 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Deletes all nodes after number Index. 0 deletes none, as it is the head. </p>
 
 </div>
 </div>
@@ -291,6 +310,8 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The next node. For the last one, that is the head. </p>
+
 </div>
 </div>
 <a id="afca6358d47bd9965fba18aea42b3742d" name="afca6358d47bd9965fba18aea42b3742d"></a>
@@ -315,6 +336,8 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Node number Index, from 1, or nullptr if there is none. </p>
 
 </div>
 </div>
@@ -341,6 +364,8 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Counts the nodes. It walks the whole list. </p>
+
 </div>
 </div>
 <a id="a511b4c789fc5977c60191ff51a4af803" name="a511b4c789fc5977c60191ff51a4af803"></a>
@@ -357,6 +382,8 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Leaves the circle this node is in, and becomes one of its own. </p>
 
 </div>
 </div>
@@ -382,6 +409,8 @@ Protected Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Turns the order of the nodes around. </p>
 
 </div>
 </div>

@@ -54,15 +54,19 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 // reused (overwritten) by later pushes instead of being freed.
 class STRSTACK {
 public:
+	/// An empty stack.
 	STRSTACK();
+	/// Puts a string on top.
 	void Push(const STRING &Value);
-	// Copies the top entry into *Value and pops it. Returns GDT_FALSE
-	// (leaving *Value untouched) if the stack is empty.
+	/// Copies the top entry into *Value and pops it. Returns GDT_FALSE
+	/// (leaving *Value untouched) if the stack is empty.
 	GDT_BOOLEAN Pop(STRING  *Value);
+	/// The number of strings.
 	INT GetTotalEntries(void);
-	// Copies the top entry into *Value without popping it. Returns
-	// GDT_FALSE (leaving *Value untouched) if the stack is empty.
+	/// Copies the top entry into *Value without popping it. Returns
+	/// GDT_FALSE (leaving *Value untouched) if the stack is empty.
 	GDT_BOOLEAN Examine(STRING *Value);
+	/// Whether the stack is empty.
 	GDT_BOOLEAN IsEmpty(void);
 private:
 	INT CurrIndex;

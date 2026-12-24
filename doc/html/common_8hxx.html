@@ -134,23 +134,32 @@ Functions</h2></td></tr>
 <tr class="memitem:a957e2019fedad15bacf2a653d12ec5ed" id="r_a957e2019fedad15bacf2a653d12ec5ed"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a957e2019fedad15bacf2a653d12ec5ed">RemoveFileName</a> (<a class="el" href="classSTRING.html">STRING</a> *PathName)</td></tr>
 <tr class="memitem:a7e3eb433867c3a34842087f94a114d05" id="r_a7e3eb433867c3a34842087f94a114d05"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7e3eb433867c3a34842087f94a114d05">RemoveFileExtension</a> (<a class="el" href="classSTRING.html">STRING</a> *PathName)</td></tr>
 <tr class="memitem:aa180ee080b4c0977aa811600df4628a8" id="r_aa180ee080b4c0977aa811600df4628a8"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#aa180ee080b4c0977aa811600df4628a8">GetFileSize</a> (const <a class="el" href="classSTRING.html">STRING</a> FileName)</td></tr>
+<tr class="memdesc:aa180ee080b4c0977aa811600df4628a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of a file in bytes, or -1 if there is no such file.  <br /></td></tr>
 <tr class="memitem:a7a963bedbac177cd6edff0b66d42030a" id="r_a7a963bedbac177cd6edff0b66d42030a"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#a7a963bedbac177cd6edff0b66d42030a">GetFileSize</a> (const CHR *FileName)</td></tr>
+<tr class="memdesc:a7a963bedbac177cd6edff0b66d42030a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with a C string as the name.  <br /></td></tr>
 <tr class="memitem:acc921809da76b0da7dea2c5a0ed48b02" id="r_acc921809da76b0da7dea2c5a0ed48b02"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#acc921809da76b0da7dea2c5a0ed48b02">GetFileSize</a> (FILE *FilePointer)</td></tr>
+<tr class="memdesc:acc921809da76b0da7dea2c5a0ed48b02"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for an open file.  <br /></td></tr>
 <tr class="memitem:a50c22f4f249809078236a1c59513ebc2" id="r_a50c22f4f249809078236a1c59513ebc2"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a50c22f4f249809078236a1c59513ebc2">IsFile</a> (const <a class="el" href="classSTRING.html">STRING</a> FileName)</td></tr>
 <tr class="memitem:a08539cbeee2d5e254c9c915fed3922b9" id="r_a08539cbeee2d5e254c9c915fed3922b9"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a08539cbeee2d5e254c9c915fed3922b9">IsFile</a> (const CHR *FileName)</td></tr>
+<tr class="memdesc:a08539cbeee2d5e254c9c915fed3922b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with a C string as the name.  <br /></td></tr>
 <tr class="memitem:a60c62f7a9db5287b731140b8bdcdf324" id="r_a60c62f7a9db5287b731140b8bdcdf324"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a60c62f7a9db5287b731140b8bdcdf324">ExpandFileSpec</a> (<a class="el" href="classSTRING.html">STRING</a> *FileSpec)</td></tr>
 <tr class="memitem:a045cbc8d4cc5aeb8787ee3c9b3cc0faf" id="r_a045cbc8d4cc5aeb8787ee3c9b3cc0faf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a045cbc8d4cc5aeb8787ee3c9b3cc0faf">GpSwab</a> (<a class="el" href="defs_8hxx.html#ae42c465ba7ead958443bc4279b4a5026">PGPTYPE</a> GpPtr)</td></tr>
 <tr class="memitem:a4ebff5d24f4f0e026e137dce74d7f7d4" id="r_a4ebff5d24f4f0e026e137dce74d7f7d4"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a4ebff5d24f4f0e026e137dce74d7f7d4">IsBigEndian</a> ()</td></tr>
+<tr class="memdesc:a4ebff5d24f4f0e026e137dce74d7f7d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether this machine puts the highest byte of a number first.  <br /></td></tr>
 <tr class="memitem:aca504c24670992dda5041123975087de" id="r_aca504c24670992dda5041123975087de"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aca504c24670992dda5041123975087de">DBExists</a> (const <a class="el" href="classSTRING.html">STRING</a> FileSpec)</td></tr>
+<tr class="memdesc:aca504c24670992dda5041123975087de"><td class="mdescLeft">&#160;</td><td class="mdescRight">GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk.  <br /></td></tr>
 <tr class="memitem:a3f4d7f6f183180b1aa0817ab34763fa3" id="r_a3f4d7f6f183180b1aa0817ab34763fa3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename</a> (const <a class="el" href="classSTRING.html">STRING</a> From, const <a class="el" href="classSTRING.html">STRING</a> To)</td></tr>
 <tr class="memitem:ab2420d6aa8625e0749009bdbf8dd0005" id="r_ab2420d6aa8625e0749009bdbf8dd0005"><td class="memItemLeft">const <a class="el" href="structCHARTABLE.html">CHARTABLE</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab2420d6aa8625e0749009bdbf8dd0005">CharTable</a> ()</td></tr>
+<tr class="memdesc:ab2420d6aa8625e0749009bdbf8dd0005"><td class="mdescLeft">&#160;</td><td class="mdescRight">The one table that all callers share.  <br /></td></tr>
 <tr class="memitem:a90146c36a86d1b6d5595174da724ab55" id="r_a90146c36a86d1b6d5595174da724ab55"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a90146c36a86d1b6d5595174da724ab55">IsAlnum</a> (int c)</td></tr>
 <tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
+<tr class="memdesc:a180523593fb3688756d36ede6f35b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a character to Text in UTF-8.  <br /></td></tr>
 <tr class="memitem:a73383b68c35c99cc6bccf1abbbe54999" id="r_a73383b68c35c99cc6bccf1abbbe54999"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a73383b68c35c99cc6bccf1abbbe54999">Windows1252</a> (const UCHR Byte)</td></tr>
 <tr class="memitem:a3803c52c4c6130657a4f0add123b95f8" id="r_a3803c52c4c6130657a4f0add123b95f8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3803c52c4c6130657a4f0add123b95f8">JsonQuoted</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Value)</td></tr>
 <tr class="memitem:a6741289ae02e30564080e0f970463c0f" id="r_a6741289ae02e30564080e0f970463c0f"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a6741289ae02e30564080e0f970463c0f">ReadJsonEscape</a> (const CHR *Digits, const size_t Length, std::string *Text)</td></tr>
 <tr class="memitem:a59f0ac73984e660b439a7e1d9523e3d6" id="r_a59f0ac73984e660b439a7e1d9523e3d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a59f0ac73984e660b439a7e1d9523e3d6">trimWhitespace</a> (char *s)</td></tr>
+<tr class="memdesc:a59f0ac73984e660b439a7e1d9523e3d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trims leading and trailing whitespace from s in place.  <br /></td></tr>
 <tr class="memitem:a83033d69dac96d5d4e368ff7ccf025d4" id="r_a83033d69dac96d5d4e368ff7ccf025d4"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a83033d69dac96d5d4e368ff7ccf025d4">ParseIsoDate</a> (const <a class="el" href="classSTRING.html">STRING</a> DateString)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
@@ -197,6 +206,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Appends DIR_SLASH ('/' on UNIX) unless PathName is empty or already ends in one. </p>
 
 </div>
 </div>
@@ -218,6 +228,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Adds a character to Text in UTF-8. </p>
 
 </div>
 </div>
@@ -244,6 +256,8 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>The one table that all callers share. </p>
+
 </div>
 </div>
 <a id="aca504c24670992dda5041123975087de" name="aca504c24670992dda5041123975087de"></a>
@@ -261,6 +275,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk. </p>
+
 </div>
 </div>
 <a id="a60c62f7a9db5287b731140b8bdcdf324" name="a60c62f7a9db5287b731140b8bdcdf324"></a>
@@ -277,6 +293,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Rewrites a relative FileSpec into an absolute path against the current working directory, resolving "./" and "../" components. A no-op if FileSpec is already absolute. </p>
 
 </div>
 </div>
@@ -295,6 +312,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same with a C string as the name. </p>
+
 </div>
 </div>
 <a id="aa180ee080b4c0977aa811600df4628a8" name="aa180ee080b4c0977aa811600df4628a8"></a>
@@ -311,6 +330,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The size of a file in bytes, or -1 if there is no such file. </p>
 
 </div>
 </div>
@@ -329,6 +350,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same for an open file. </p>
+
 </div>
 </div>
 <a id="a045cbc8d4cc5aeb8787ee3c9b3cc0faf" name="a045cbc8d4cc5aeb8787ee3c9b3cc0faf"></a>
@@ -345,6 +368,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Turns the bytes of a <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> around in place, for databases that another kind of machine has made. </p>
 
 </div>
 </div>
@@ -370,6 +394,7 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Whether c is a letter, a digit or an underscore. For a byte, not for a whole UTF-8 character. </p>
 
 </div>
 </div>
@@ -388,6 +413,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Whether this machine puts the highest byte of a number first. </p>
+
 </div>
 </div>
 <a id="a08539cbeee2d5e254c9c915fed3922b9" name="a08539cbeee2d5e254c9c915fed3922b9"></a>
@@ -405,6 +432,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same with a C string as the name. </p>
+
 </div>
 </div>
 <a id="a50c22f4f249809078236a1c59513ebc2" name="a50c22f4f249809078236a1c59513ebc2"></a>
@@ -421,6 +450,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>GDT_TRUE iff FileName exists and stat() reports it as a regular file (not a directory, device, etc). </p>
 
 </div>
 </div>
@@ -438,6 +468,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Value as a string in JSON, with its quotes. Bytes that are not UTF-8 are taken for Windows-1252, since JSON has to be UTF-8. </p>
 
 </div>
 </div>
@@ -459,6 +490,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Prints where the program went wrong, and the last error of the system, and ends it with abort(). </p>
 
 </div>
 </div>
@@ -476,6 +508,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z") into a fractional-day DOUBLE (integer part is the date, fractional part is the time of day). Returns 0.0 for an empty DateString and -99999999.0 if the date portion isn't digits. </p>
 
 </div>
 </div>
@@ -502,6 +535,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Reads the digits after a backslash and u in JSON, and adds the character to Text in UTF-8. Returns how many characters it read: 4, or 10 for two halves of one character. 0 if it is not valid. </p>
 
 </div>
 </div>
@@ -519,6 +553,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Erases everything after the last '.' (the dot itself is kept). A no-op if PathName has no '.'. </p>
 
 </div>
 </div>
@@ -536,6 +571,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Keeps only the directory prefix (through the last DIR_SLASH, inclusive): the complement of <a class="el" href="#abe40d53ec1eabc830cd81e614d40961c">RemovePath()</a>. No DIR_SLASH means no directory, so the result is the empty string, not the input unchanged &ndash; see <a class="el" href="#abe40d53ec1eabc830cd81e614d40961c">RemovePath()</a> for the case that IS a no-op. </p>
 
 </div>
 </div>
@@ -553,6 +589,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Keeps only the last path component: erases everything up to and including the last DIR_SLASH. A no-op if there's no DIR_SLASH. </p>
 
 </div>
 </div>
@@ -574,6 +611,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Shadows the C library's ::rename(const char*, const char*); unlike it, first removes an existing To on MSDOS/WIN32, where <a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename()</a> alone wouldn't replace it. </p>
 
 </div>
 </div>
@@ -591,6 +629,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Trims leading and trailing whitespace from s in place. </p>
 
 </div>
 </div>
@@ -612,6 +652,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The number of bytes of the UTF-8 character at Text, which has Length bytes, or 0 if there is none. </p>
 
 </div>
 </div>
@@ -629,6 +670,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
 
 </div>
 </div>

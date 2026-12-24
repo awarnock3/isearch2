@@ -25,10 +25,12 @@ Author:      Erik Scott, Scott Technologies, Inc.
 // inherited unchanged from DOCTYPE; only ParseRecords() is overridden.
 class PARA : public DOCTYPE {
 public:
+   /// A document type for files with paragraphs, each of which is a record.
    PARA(PIDBOBJ DbParent);
    void ParseRecords(const RECORD& FileRecord);
 //   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 //                PSTRING StringBuffer);
+   /// Nothing to free.
    ~PARA();
 };
 

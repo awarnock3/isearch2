@@ -62,17 +62,27 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // DbNum/MDT it came from.
 class IRESULT {
 public:
+  /// An entry for no document yet.
   IRESULT();
-  // Copies every field, including Mdt; safe under self-assignment.
+  /// Copies every field, including Mdt; safe under self-assignment.
   IRESULT& operator=(const IRESULT& OtherIresult);
+  /// Sets the document, by its number in the table of documents.
   void   SetMdtIndex(const INT NewMdtIndex);
+  /// The number of the document in the table of documents, from 1.
   INT    GetMdtIndex() const;
+  /// Sets how often the word was found in the document.
   void   SetHitCount(const INT NewHitCount);
+  /// Adds one to how often the word was found.
   void   IncHitCount();
+  /// Adds AddCount to how often the word was found.
   void   IncHitCount(const INT AddCount);
+  /// How often the word was found in the document.
   INT    GetHitCount() const;
+  /// Sets the score.
   void   SetScore(const DOUBLE NewScore);
+  /// Adds to the score.
   void   IncScore(const DOUBLE AddScore);
+  /// The score.
   DOUBLE GetScore() const;
 #ifdef DO_HIGHLIGHTING
   void   SetHitTable(const FCT& NewHitTable);
@@ -80,11 +90,15 @@ public:
   // Appends ResultRecord's HitTable entries onto this one's.
   void   AddToHitTable(const IRESULT& ResultRecord);
 #endif
-  // Saves a reference to NewMdt (not a copy or an owned pointer).
+  /// Saves a reference to NewMdt (not a copy or an owned pointer).
   void   SetMdt(MDT& NewMdt);
+  /// The table of documents that the number belongs to.
   MDT*   GetMdt() const;
+  /// Sets which database of a virtual one the document is from.
   void   SetDbNum(const INT NewDbNum);
+  /// Which database of a virtual one the document is from.
   INT    GetDbNum() const;
+  /// Does nothing. The table of documents is not freed.
   ~IRESULT();
 private:
   INT    MdtIndex;

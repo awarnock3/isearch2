@@ -38,13 +38,20 @@ Copyright:	Basis Systeme netzwerk, Munich
 class HTML:public SGMLNORM
 {
 public:
+	/// A document type for HTML.
 	HTML (PIDBOBJ DbParent);
 	void ParseRecords (const RECORD & FileRecord);
+	/// Makes a field of each pair of tags that is worth it, and of the
+	/// attributes of some tags.
 	void ParseFields (PRECORD NewRecord);
+	/// Writes a GILS record for the document, for "Iutil -gilsdocs".
 	void GetMetadata(const RECORD& record, const STRING& mdType,
 			   STRING* buffer);
+	/// B is the title. If there is nothing to show, it gives the name
+	/// of the file.
 	void Present (const RESULT & ResultRecord, const STRING & ElementSet,
 		      PSTRING StringBuffer);
+	/// Nothing to free.
 	~HTML ();
 };
 typedef HTML *PHTML;

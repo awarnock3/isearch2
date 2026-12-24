@@ -118,23 +118,33 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classDFDT.html
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a98559b9e6541205b1ffef1de91813956" id="r_a98559b9e6541205b1ffef1de91813956"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a98559b9e6541205b1ffef1de91813956">DFDT</a> ()</td></tr>
+<tr class="memdesc:a98559b9e6541205b1ffef1de91813956"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty table.  <br /></td></tr>
 <tr class="memitem:af97089e1dd2ef510727164087b86acce" id="r_af97089e1dd2ef510727164087b86acce"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af97089e1dd2ef510727164087b86acce">DFDT</a> (const <a class="el" href="classDFDT.html">DFDT</a> &amp;OtherDfdt)</td></tr>
+<tr class="memdesc:af97089e1dd2ef510727164087b86acce"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy with entries of its own.  <br /></td></tr>
 <tr class="memitem:a0fd36a05bde345a9e59aa1849a9eb5dc" id="r_a0fd36a05bde345a9e59aa1849a9eb5dc"><td class="memItemLeft"><a class="el" href="classDFDT.html">DFDT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a0fd36a05bde345a9e59aa1849a9eb5dc">operator=</a> (const <a class="el" href="classDFDT.html">DFDT</a> &amp;OtherDfdt)</td></tr>
+<tr class="memdesc:a0fd36a05bde345a9e59aa1849a9eb5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the table by a copy of another one.  <br /></td></tr>
 <tr class="memitem:a02eda6b869e196d046eecc40d261d285" id="r_a02eda6b869e196d046eecc40d261d285"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02eda6b869e196d046eecc40d261d285">Initialize</a> ()</td></tr>
+<tr class="memdesc:a02eda6b869e196d046eecc40d261d285"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets up an empty table. A table that is already there is not freed.  <br /></td></tr>
 <tr class="memitem:a9a1773478bd0cd2487cdf2720a8eafba" id="r_a9a1773478bd0cd2487cdf2720a8eafba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9a1773478bd0cd2487cdf2720a8eafba">LoadTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memdesc:a9a1773478bd0cd2487cdf2720a8eafba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples.  <br /></td></tr>
 <tr class="memitem:a09ae7ae14b9fa5be068a6ea165796cba" id="r_a09ae7ae14b9fa5be068a6ea165796cba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:ac2cb88cb9956e02edaef8d18bf0314b5" id="r_ac2cb88cb9956e02edaef8d18bf0314b5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2cb88cb9956e02edaef8d18bf0314b5">AddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
 <tr class="memitem:ad3e9495bca715fa3a70eea8de9c0488a" id="r_ad3e9495bca715fa3a70eea8de9c0488a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3e9495bca715fa3a70eea8de9c0488a">FastAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
+<tr class="memdesc:ad3e9495bca715fa3a70eea8de9c0488a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same without looking whether there is one of that name.  <br /></td></tr>
 <tr class="memitem:a8fe1574d57f67e4ac9fd4463d2f2c436" id="r_a8fe1574d57f67e4ac9fd4463d2f2c436"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fe1574d57f67e4ac9fd4463d2f2c436">GetEntry</a> (const INT Index, <a class="el" href="dfd_8hxx.html#a824e7d326ba67f174143b8078be104d6">PDFD</a> DfdRecord) const</td></tr>
 <tr class="memitem:a2d2166e7c75b670e578ae0a1396e574c" id="r_a2d2166e7c75b670e578ae0a1396e574c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2d2166e7c75b670e578ae0a1396e574c">GetDfdRecord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="dfd_8hxx.html#a824e7d326ba67f174143b8078be104d6">PDFD</a> DfdRecord) const</td></tr>
 <tr class="memitem:a4d5418e9733f085bf1fb7b47b6ad8aae" id="r_a4d5418e9733f085bf1fb7b47b6ad8aae"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a4d5418e9733f085bf1fb7b47b6ad8aae">GetNewFileNumber</a> () const</td></tr>
 <tr class="memitem:a58f5ce29cb6128075a216bce5a6b90cc" id="r_a58f5ce29cb6128075a216bce5a6b90cc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a58f5ce29cb6128075a216bce5a6b90cc">Expand</a> ()</td></tr>
+<tr class="memdesc:a58f5ce29cb6128075a216bce5a6b90cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes room for 500 more fields.  <br /></td></tr>
 <tr class="memitem:ac6a780a118a8d2e61b2a7f5e312c26a3" id="r_ac6a780a118a8d2e61b2a7f5e312c26a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac6a780a118a8d2e61b2a7f5e312c26a3">CleanUp</a> ()</td></tr>
+<tr class="memdesc:ac6a780a118a8d2e61b2a7f5e312c26a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives back the room that is not used.  <br /></td></tr>
 <tr class="memitem:a8263b2d88c19dd40c5e4e4defec45d08" id="r_a8263b2d88c19dd40c5e4e4defec45d08"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8263b2d88c19dd40c5e4e4defec45d08">Resize</a> (const INT Entries)</td></tr>
 <tr class="memitem:a32f22c762d07d2862b0251e56eef857c" id="r_a32f22c762d07d2862b0251e56eef857c"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a32f22c762d07d2862b0251e56eef857c">GetTotalEntries</a> () const</td></tr>
+<tr class="memdesc:a32f22c762d07d2862b0251e56eef857c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
 <tr class="memitem:a8b7804bd6dd64deec479dfd64625b2d3" id="r_a8b7804bd6dd64deec479dfd64625b2d3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a8b7804bd6dd64deec479dfd64625b2d3">GetChanged</a> () const</td></tr>
+<tr class="memdesc:a8b7804bd6dd64deec479dfd64625b2d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the table has changed since it was read.  <br /></td></tr>
 <tr class="memitem:ad724850d928be2121b8b8bc195ccfa7f" id="r_ad724850d928be2121b8b8bc195ccfa7f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad724850d928be2121b8b8bc195ccfa7f">~DFDT</a> ()</td></tr>
+<tr class="memdesc:ad724850d928be2121b8b8bc195ccfa7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the entries.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a98559b9e6541205b1ffef1de91813956" name="a98559b9e6541205b1ffef1de91813956"></a>
@@ -151,6 +161,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>An empty table. </p>
 
 </div>
 </div>
@@ -169,6 +181,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>A copy with entries of its own. </p>
+
 </div>
 </div>
 <a id="ad724850d928be2121b8b8bc195ccfa7f" name="ad724850d928be2121b8b8bc195ccfa7f"></a>
@@ -185,6 +199,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the entries. </p>
 
 </div>
 </div>
@@ -203,6 +219,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Adds a field, with a file number of its own. If there is one of that name, only its attributes change. </p>
 
 </div>
 </div>
@@ -221,6 +238,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Gives back the room that is not used. </p>
+
 </div>
 </div>
 <a id="a58f5ce29cb6128075a216bce5a6b90cc" name="a58f5ce29cb6128075a216bce5a6b90cc"></a>
@@ -237,6 +256,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Makes room for 500 more fields. </p>
 
 </div>
 </div>
@@ -255,6 +276,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The same without looking whether there is one of that name. </p>
+
 </div>
 </div>
 <a id="a8b7804bd6dd64deec479dfd64625b2d3" name="a8b7804bd6dd64deec479dfd64625b2d3"></a>
@@ -271,6 +294,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Whether the table has changed since it was read. </p>
 
 </div>
 </div>
@@ -292,6 +317,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Leaves *DfdRecord untouched if FieldName isn't found &ndash; same convention as <a class="el" href="#a8fe1574d57f67e4ac9fd4463d2f2c436">GetEntry()</a> above (see BUGFIX #3 in source: this used to try to signal "not found" by nulling the DfdRecord parameter itself, which is a by-value pointer and has no effect the caller can observe). </p>
 
 </div>
 </div>
@@ -313,6 +339,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Copies field number Index, from 1. If there is none, nothing is copied. </p>
 
 </div>
 </div>
@@ -330,6 +357,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>The lowest file number that no field has, from 1 to 999. 0 if all are taken. </p>
 
 </div>
 </div>
@@ -348,6 +376,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>The number of fields. </p>
+
 </div>
 </div>
 <a id="a02eda6b869e196d046eecc40d261d285" name="a02eda6b869e196d046eecc40d261d285"></a>
@@ -364,6 +394,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Sets up an empty table. A table that is already there is not freed. </p>
 
 </div>
 </div>
@@ -385,7 +417,7 @@ Public Member Functions</h2></td></tr>
 <p>Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">FileName</td><td>Path to the .dfd file to load; a zero-length name or a file that can't be opened leaves the table empty (<a class="el" href="#a02eda6b869e196d046eecc40d261d285">Initialize()</a>'s state) rather than erroring.</td></tr>
+    <tr><td class="paramname">FileName</td><td>Path to the .dfd file to load; a zero-length name or a file that can't be opened leaves the table empty (<a class="el" href="#a02eda6b869e196d046eecc40d261d285" title="Sets up an empty table. A table that is already there is not freed.">Initialize()</a>'s state) rather than erroring.</td></tr>
   </table>
   </dd>
 </dl>
@@ -408,6 +440,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Replaces the table by a copy of another one. </p>
+
 </div>
 </div>
 <a id="a8263b2d88c19dd40c5e4e4defec45d08" name="a8263b2d88c19dd40c5e4e4defec45d08"></a>
@@ -424,6 +458,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Makes room for exactly this many fields. If there are more, the last ones are lost. </p>
 
 </div>
 </div>
@@ -441,6 +476,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Writes the table to a file. An empty table has no file. Ends the program if the file cannot be opened. </p>
 
 </div>
 </div>

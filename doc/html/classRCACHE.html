@@ -118,10 +118,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classRCACHE.ht
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aac219c47b179d01a8e89af3fd732976a" id="r_aac219c47b179d01a8e89af3fd732976a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aac219c47b179d01a8e89af3fd732976a">RCACHE</a> (const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> Parent)</td></tr>
+<tr class="memdesc:aac219c47b179d01a8e89af3fd732976a"><td class="mdescLeft">&#160;</td><td class="mdescRight">An empty cache.  <br /></td></tr>
 <tr class="memitem:a29d1c128eca79006eac90b35c6de83b6" id="r_a29d1c128eca79006eac90b35c6de83b6"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a29d1c128eca79006eac90b35c6de83b6">Check</a> (<a class="el" href="classSTRING.html">STRING</a> Term, INT Relation, <a class="el" href="classSTRING.html">STRING</a> FieldName, <a class="el" href="classSTRING.html">STRING</a> DBName)</td></tr>
 <tr class="memitem:a9e28766e6afbf6f134c08ed04fbb8fd2" id="r_a9e28766e6afbf6f134c08ed04fbb8fd2"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a9e28766e6afbf6f134c08ed04fbb8fd2">Add</a> (<a class="el" href="classSTRING.html">STRING</a> Term, INT Relation, <a class="el" href="classSTRING.html">STRING</a> FieldName, <a class="el" href="classSTRING.html">STRING</a> DBName, <a class="el" href="classIRSET.html">IRSET</a> *Set)</td></tr>
 <tr class="memitem:aef2b9dc404cb364ea6471adfc2fdba23" id="r_aef2b9dc404cb364ea6471adfc2fdba23"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#aef2b9dc404cb364ea6471adfc2fdba23">Fetch</a> (INT Location)</td></tr>
 <tr class="memitem:a9e198872ae70e26d8d6c85a6147252af" id="r_a9e198872ae70e26d8d6c85a6147252af"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9e198872ae70e26d8d6c85a6147252af">~RCACHE</a> ()</td></tr>
+<tr class="memdesc:a9e198872ae70e26d8d6c85a6147252af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the results.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aac219c47b179d01a8e89af3fd732976a" name="aac219c47b179d01a8e89af3fd732976a"></a>
@@ -139,6 +141,8 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>An empty cache. </p>
+
 </div>
 </div>
 <a id="a9e198872ae70e26d8d6c85a6147252af" name="a9e198872ae70e26d8d6c85a6147252af"></a>
@@ -155,6 +159,8 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frees the results. </p>
 
 </div>
 </div>
@@ -192,6 +198,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Caches a duplicate of *Set under this query, evicting the entry with the fewest total entries first if the cache is full. Returns the slot it was stored at. </p>
 
 </div>
 </div>
@@ -223,6 +230,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Returns the cache slot matching this exact query, or -1 if none matches. Pass the result to <a class="el" href="#aef2b9dc404cb364ea6471adfc2fdba23">Fetch()</a> to retrieve the cached <a class="el" href="classIRSET.html">IRSET</a>. </p>
 
 </div>
 </div>
@@ -240,6 +248,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Returns a duplicate of the <a class="el" href="classIRSET.html">IRSET</a> at Location (as returned by a prior <a class="el" href="#a29d1c128eca79006eac90b35c6de83b6">Check()</a>), or nullptr if Location is out of range. </p>
 
 </div>
 </div>
