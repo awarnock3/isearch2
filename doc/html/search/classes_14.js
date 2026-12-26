@@ -8,13 +8,14 @@ var searchData=
   ['tagpato_5fpatent_5',['tagPATO_PATENT',['../structtagPATO__PATENT.html',1,'']]],
   ['termobj_6',['TERMOBJ',['../classTERMOBJ.html',1,'']]],
   ['textbreak_7',['TEXTBREAK',['../structTEXTBREAK.html',1,'']]],
-  ['textescape_8',['TEXTESCAPE',['../structTEXTESCAPE.html',1,'']]],
-  ['textplace_9',['TEXTPLACE',['../structTEXTPLACE.html',1,'']]],
-  ['textwriter_10',['TEXTWRITER',['../classTEXTWRITER.html',1,'']]],
-  ['th_5fentry_11',['TH_ENTRY',['../classTH__ENTRY.html',1,'']]],
-  ['th_5fentry_5flist_12',['TH_ENTRY_LIST',['../classTH__ENTRY__LIST.html',1,'']]],
-  ['th_5fparent_13',['TH_PARENT',['../classTH__PARENT.html',1,'']]],
-  ['th_5fparent_5flist_14',['TH_PARENT_LIST',['../classTH__PARENT__LIST.html',1,'']]],
-  ['thesaurus_15',['THESAURUS',['../classTHESAURUS.html',1,'']]],
-  ['tokengen_16',['TOKENGEN',['../classTOKENGEN.html',1,'']]]
+  ['textdoc_8',['TEXTDOC',['../classTEXTDOC.html',1,'']]],
+  ['textescape_9',['TEXTESCAPE',['../structTEXTESCAPE.html',1,'']]],
+  ['textplace_10',['TEXTPLACE',['../structTEXTPLACE.html',1,'']]],
+  ['textwriter_11',['TEXTWRITER',['../classTEXTWRITER.html',1,'']]],
+  ['th_5fentry_12',['TH_ENTRY',['../classTH__ENTRY.html',1,'']]],
+  ['th_5fentry_5flist_13',['TH_ENTRY_LIST',['../classTH__ENTRY__LIST.html',1,'']]],
+  ['th_5fparent_14',['TH_PARENT',['../classTH__PARENT.html',1,'']]],
+  ['th_5fparent_5flist_15',['TH_PARENT_LIST',['../classTH__PARENT__LIST.html',1,'']]],
+  ['thesaurus_16',['THESAURUS',['../classTHESAURUS.html',1,'']]],
+  ['tokengen_17',['TOKENGEN',['../classTOKENGEN.html',1,'']]]
 ];

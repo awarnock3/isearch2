@@ -273,7 +273,8 @@ Without `-t`, each file is one document of plain text, without fields.
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
 | `USPAT` | US patents in the Green Book format; use it with `-s PATN` |
-| `BIBTEX`, `REFERBIB`, `MEDLINE`, `FILMLINE` | bibliographies |
+| `BIBTEX` | [bibliographies](#bibliographies-in-bibtex) for BibTeX and biblatex; every entry is a document |
+| `REFERBIB`, `MEDLINE`, `FILMLINE` | other bibliographies |
 | `USMARC`, `MARCDUMP` | library records |
 | `MAILFOLDER`, `MAILDIGEST`, `LISTDIGEST` | mail |
 | `COLONDOC`, `IAFADOC`, `MEMODOC` | lines like `Subject: text` |
@@ -354,6 +355,31 @@ Some things to know:
   UTF-8".
 - A database can have 999 different fields. `Iindex` says so if there are more.
 
+### Bibliographies in BibTeX
+
+Every entry is a document, and every value in it a field:
+
+```bash
+Iindex -d BIB -t BIBTEX data/BIBTEX/lighthouses.bib
+Isearch -d BIB title/storm
+Isearch -d BIB -and author/sample year/1987
+```
+
+`ENTRYTYPE` is the kind of entry, such as `article`, and `CITEKEY` its name.
+`-p F` shows the entry as it is in the file, ready to copy.
+
+Some things to know:
+
+- An entry without an end, for lack of a `}`, stops at the next entry. `Iindex`
+  says so.
+- Search for names as people write them: `Gödel` finds `G{\"o}del`, and
+  `association` finds `{A}ssociation`. With [`-engine fts5`](#two-search-engines),
+  `godel` finds it too.
+- An abbreviation from `@string` in the same file is found by what it stands
+  for, and so are months: `month/july` finds `month = jul`.
+- The text for this is in the folder with the name of the database and
+  `.unpacked`, as for books. Move or copy that folder with the other files.
+
 ### Books and Word documents
 
 In a book, every chapter is a document:
@@ -396,6 +422,9 @@ first chapter only.
 Some things to know:
 
 - `-p F` shows the text without its formatting. Headings begin with `#`.
+- `Iindex` says which files it cannot read, and why. Some sites send a short
+  message in place of a file when you have downloaded too many. That is then a
+  `.docx` with only a text in it.
 - The text is unpacked to a folder with the name of the database and
   `.unpacked`, next to its other files. Move or copy that folder with them.
   `Iutil -erase` deletes it. The folder has a copy of the text, so take care

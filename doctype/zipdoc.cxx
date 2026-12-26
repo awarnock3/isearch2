@@ -132,12 +132,45 @@ OneLine(const std::string& Text) {
 }
 
 
-ZIPDOC::ZIPDOC(PIDBOBJ DbParent) : FIELDDOC(DbParent) {
+TEXTDOC::TEXTDOC(PIDBOBJ DbParent) : FIELDDOC(DbParent) {
+}
+
+
+PFILE
+TEXTDOC::CreateText(const RECORD& FileRecord, RECORD* TextRecord) const {
+  STRING FileName, PathName, Stem;
+  *TextRecord = FileRecord;
+  Db->ComposeDbFn(&Stem, "");
+  FileRecord.GetPathName(&PathName);
+  PathName = UnpackedPath(Stem, PathName);
+  TextRecord->SetPathName(PathName);
+  FileRecord.GetFileName(&FileName);
+  FileName.Cat(UnpackedExtension);
+  TextRecord->SetFileName(FileName);
+  TextRecord->GetFullFileName(&FileName);
+  std::error_code Problem;
+  std::filesystem::create_directories((const CHR*)PathName, Problem);
+  PFILE Fp = fopen(FileName, "wb");
+  if (!Fp) perror(FileName);
+  return Fp;
+}
+
+
+std::string
+TEXTDOC::Written(const PART& Part) {
+  std::string Result;
+  for (const auto& Line : Part.Head)
+    Result += Line.first + ": " + Line.second + "\n";
+  return Result + "\n" + Part.Text + "\n";
+}
+
+
+ZIPDOC::ZIPDOC(PIDBOBJ DbParent) : TEXTDOC(DbParent) {
 }
 
 
 void
-ZIPDOC::AddLine(PART* Part, const char* Name, const std::string& Value) {
+TEXTDOC::AddLine(PART* Part, const std::string& Name, const std::string& Value) {
   const std::string Line = OneLine(Value);
   if (!Line.empty()) Part->Head.emplace_back(Name, Line);
 }
@@ -204,7 +237,7 @@ ZIPDOC::Resolve(const std::string& From, const std::string& Link,
 
 void
 ZIPDOC::ParseRecords(const RECORD& FileRecord) {
-  STRING FileName, PathName, Stem;
+  STRING FileName;
   FileRecord.GetFullFileName(&FileName);
   ZIPFILE Zip(FileName);
   std::vector<PART> Parts;
@@ -219,35 +252,20 @@ ZIPDOC::ParseRecords(const RECORD& FileRecord) {
     cout << "Warning: '" << FileName << "': " << Error.c_str()
 	 << ". The rest is indexed.\n";
 
-  RECORD TextRecord = FileRecord;
-  Db->ComposeDbFn(&Stem, "");
-  FileRecord.GetPathName(&PathName);
-  PathName = UnpackedPath(Stem, PathName);
-  TextRecord.SetPathName(PathName);
-  FileRecord.GetFileName(&FileName);
-  FileName.Cat(UnpackedExtension);
-  TextRecord.SetFileName(FileName);
-  TextRecord.GetFullFileName(&FileName);
-  std::error_code Problem;
-  std::filesystem::create_directories((const CHR*)PathName, Problem);
-  PFILE Fp = fopen(FileName, "wb");
-  if (!Fp) {
-    perror(FileName);
-    return;
-  }
+  RECORD TextRecord;
+  PFILE Fp = CreateText(FileRecord, &TextRecord);
+  if (!Fp) return;
   std::vector<std::pair<GPTYPE, GPTYPE> > Places;
   GPTYPE Position = 0;
   bool Good = true;
   for (const PART& Part : Parts) {
-    std::string Text;
-    for (const auto& Line : Part.Head)
-      Text += Line.first + ": " + Line.second + "\n";
-    Text += "\n" + Part.Text + "\n";
+    const std::string Text = Written(Part);
     if (fwrite(Text.data(), 1, Text.size(), Fp) != Text.size()) Good = false;
     Places.emplace_back(Position, Position + Text.size());
     Position += Text.size();
   }
   if (fclose(Fp) != 0 || !Good) {
+    TextRecord.GetFullFileName(&FileName);
     perror(FileName);
     return;
   }
@@ -269,7 +287,7 @@ NameOfLine(const CHR* Text, const size_t Length, const size_t At, size_t* Next) 
 
 
 void
-ZIPDOC::FindValues(const STRING&, const std::string& Text,
+TEXTDOC::FindValues(const STRING&, const std::string& Text,
 		   std::vector<VALUE>* Values, std::string*) {
   size_t At = 0, Next = 0;
   for (; At < Text.size() && Text[At] != '\n'; At = Next) {
@@ -319,7 +337,7 @@ ZIPDOC::FindTitle(const std::vector<VALUE>& Values) const {
 
 
 void
-ZIPDOC::ReplaceWithSpace(PCHR data, INT length) {
+TEXTDOC::ReplaceWithSpace(PCHR data, INT length) {
   const size_t Length = (size_t)length;
   size_t Next = 0;
   for (size_t At = 0; At < Length && data[At] != '\n'; At = Next)

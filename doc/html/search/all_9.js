@@ -15,7 +15,7 @@ var searchData=
   ['hash_2ehxx_12',['hash.hxx',['../hash_8hxx.html',1,'']]],
   ['hassubfield_13',['HasSubfield',['../marcdump_8cxx.html#a5a7305ee6d0802404ef0b00a35fb624c',1,'marcdump.cxx']]],
   ['hassubfieldtag_14',['HasSubfieldTag',['../marcdump_8cxx.html#a421d21ba1775c4a06a3fe787e5de3f3e',1,'marcdump.cxx']]],
-  ['head_15',['Head',['../structZIPDOC_1_1PART.html#aa51d8157c6ef2913c9a3a8e08d486715',1,'ZIPDOC::PART']]],
+  ['head_15',['Head',['../structTEXTDOC_1_1PART.html#a97e6ce7fd14920d3e7e0a440b9cd86b0',1,'TEXTDOC::PART']]],
   ['heading_16',['Heading',['../classTEXTWRITER.html#a4c3ddb9ff9b110a2d5cb5845e10944bd',1,'TEXTWRITER']]],
   ['headline_17',['headline',['../structApiHit.html#a76dd3fa1c09ddbbfb0716512992a42e0',1,'ApiHit']]],
   ['hex_5fdigit_18',['hex_digit',['../md5sum_8cxx.html#ab21b3d06ab94d87d0e8b785ca41de354',1,'md5sum.cxx']]],
