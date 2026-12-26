@@ -4,7 +4,7 @@ var searchData=
   ['tags_1',['tags',['../structDISP__FORMAT.html#a5b7ab3f54216b77e2368b66390caae06',1,'DISP_FORMAT']]],
   ['term_2',['term',['../structApiTerm.html#a72c1dd3c5aa5ef6925deb5950d2353da',1,'ApiTerm']]],
   ['terms_3',['terms',['../structApiRequest.html#ad5ea7b56efa5ed2b0d373ddb770de40d',1,'ApiRequest']]],
-  ['text_4',['Text',['../structFIELDDOC_1_1VALUE.html#a4ee4a75fa7db4d1b119dee81ee3a5e2d',1,'FIELDDOC::VALUE::Text'],['../structZIPDOC_1_1PART.html#aa813d4eda480f6fa0528dc297d88399f',1,'ZIPDOC::PART::Text'],['../structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808',1,'TEXTESCAPE::Text']]],
+  ['text_4',['Text',['../structFIELDDOC_1_1VALUE.html#a4ee4a75fa7db4d1b119dee81ee3a5e2d',1,'FIELDDOC::VALUE::Text'],['../structTEXTDOC_1_1PART.html#a3571f1adcbf5b1762bd4abb7c40b6125',1,'TEXTDOC::PART::Text'],['../structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808',1,'TEXTESCAPE::Text']]],
   ['titleformat_5',['titleformat',['../marc_8cxx.html#ab346254be04522b93168cf2e3e04c2ff',1,'marc.cxx']]],
   ['token_6',['Token',['../structSTEMCALL.html#aa8520b4f98d28377e0886d14e9827314',1,'STEMCALL']]],
   ['tokenizer_7',['Tokenizer',['../structSTEMCALL.html#abbb7ca70ed05cfe34bf7b0c1c8da84f0',1,'STEMCALL']]],

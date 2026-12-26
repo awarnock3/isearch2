@@ -47,7 +47,7 @@ para		# paragraphs ending in "\n\n"
 filename	# use the filename as the indexed text, present orig file
 ftp		# present either first line only or rest of doc only
 emacsinfo	# file with File: markers, GNU-style info files
-bibtex		# index BibTEX files and treat "author = " as a search field
+bibtex		# index BibTeX files: each value of an entry is a field
 usmarc		# index USMARC formatted records
 
 # Developed by Archie Warnock (warnock@awcubed.com)

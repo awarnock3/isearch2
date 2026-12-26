@@ -271,18 +271,30 @@ ZIPFILE::ReadAt(const GPTYPE Offset, const size_t Length, std::string* Data) {
 void
 ZIPFILE::ReadContents() {
   std::string Data;
-  if (!ReadAt(0, 8, &Data)) {
-    Error = "it is not a ZIP file";
+  if (FileSize == 0) {
+    Error = "it is empty";
     return;
   }
+  // Some sites send a message, such as "too many downloads", in place of a file.
+  ReadAt(0, (size_t)std::min(FileSize, (GPTYPE)200), &Data);
+  if (Data.compare(0, 2, "PK") != 0) {
+    std::string Start;
+    for (const char c : Data) {
+      if ((UCHR)c < ' ' && !isspace((UCHR)c)) {	// it is not a text
+	Start.clear();
+	break;
+      }
+      if (Start.size() < 60) Start += isspace((UCHR)c) ? ' ' : c;
+    }
+    Error = "it is not a ZIP file";
+    if (!Start.empty()) Error += ", but a text that begins with \"" + Start + "\"";
+  }
+  Data.resize(8);
   if (Data == "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1") {
     Error = "it is a file of an old version of Word, or it has a password";
     return;
   }
-  if (Data.compare(0, 2, "PK") != 0) {
-    Error = "it is not a ZIP file";
-    return;
-  }
+  if (!Error.empty()) return;
   // The place of the table of contents is at the end, before a comment.
   const size_t Tail = (size_t)std::min(FileSize, (GPTYPE)(22 + 65535));
   ReadAt(FileSize - Tail, Tail, &Data);
