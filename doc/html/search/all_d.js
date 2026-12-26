@@ -42,10 +42,9 @@ var searchData=
   ['localstart_39',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
   ['locatefieldbyattribute_40',['LocateFieldByAttribute',['../classNUMERICFLDMGR.html#a35dabc465970635f14059574c4125d74',1,'NUMERICFLDMGR']]],
   ['lonerror_41',['LonERROR',['../nlatlon_8hxx.html#a6f1378ee79fc1df6a8a4c0023c8cd83f',1,'nlatlon.hxx']]],
-  ['looking_42',['LOOKING',['../bibtex_8cxx.html#aa01f36b07e07c3022269d5a6b67764d4',1,'bibtex.cxx']]],
-  ['lookup_43',['Lookup',['../classATTRLIST.html#a58ca22791f3769e3da86308aacca7378',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType) const'],['../classATTRLIST.html#a9aea851f9ae69e748d2329bad4a96e73',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType, const INT AttrValue) const']]],
-  ['lookupbygp_44',['LookupByGp',['../classMDT.html#a2c591b9173a310d9639f9fd55af2500b',1,'MDT::LookupByGp()'],['../classMdtFlat.html#a0df2a65570880ff77da15d56f1fd7749',1,'MdtFlat::LookupByGp()'],['../classMdtSqlite.html#a9ca9e48dc038fceeaf37ab0057e61252',1,'MdtSqlite::LookupByGp()']]],
-  ['lookupbykey_45',['LookupByKey',['../classMDT.html#a7093e59c6f4ee1f087f15a22b8f19f86',1,'MDT::LookupByKey()'],['../classMdtFlat.html#a6dcfdba5dce8168044bcaeadb39b2955',1,'MdtFlat::LookupByKey()'],['../classMdtSqlite.html#a9a14343d6edc484363bd8640031c5fe1',1,'MdtSqlite::LookupByKey()']]],
-  ['loose_5fmatch_46',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
-  ['lrecl_47',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
+  ['lookup_42',['Lookup',['../classATTRLIST.html#a58ca22791f3769e3da86308aacca7378',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType) const'],['../classATTRLIST.html#a9aea851f9ae69e748d2329bad4a96e73',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType, const INT AttrValue) const']]],
+  ['lookupbygp_43',['LookupByGp',['../classMDT.html#a2c591b9173a310d9639f9fd55af2500b',1,'MDT::LookupByGp()'],['../classMdtFlat.html#a0df2a65570880ff77da15d56f1fd7749',1,'MdtFlat::LookupByGp()'],['../classMdtSqlite.html#a9ca9e48dc038fceeaf37ab0057e61252',1,'MdtSqlite::LookupByGp()']]],
+  ['lookupbykey_44',['LookupByKey',['../classMDT.html#a7093e59c6f4ee1f087f15a22b8f19f86',1,'MDT::LookupByKey()'],['../classMdtFlat.html#a6dcfdba5dce8168044bcaeadb39b2955',1,'MdtFlat::LookupByKey()'],['../classMdtSqlite.html#a9a14343d6edc484363bd8640031c5fe1',1,'MdtSqlite::LookupByKey()']]],
+  ['loose_5fmatch_45',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
+  ['lrecl_46',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
 ];

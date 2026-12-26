@@ -50,7 +50,7 @@ var searchData=
   ['context_47',['Context',['../structSTEMCALL.html#a412922e4e99d62cbc377be1423afaf0c',1,'STEMCALL']]],
   ['copy_48',['Copy',['../classBITREADER.html#a462921fb33a934a3a776850ff80e0911',1,'BITREADER::Copy()'],['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT::Copy()']]],
   ['copyrest_49',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
-  ['cout_50',['COUT',['../uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;uspat.cxx'],['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'COUT:&#160;defs.hxx']]],
+  ['cout_50',['COUT',['../defs_8hxx.html#a8c54b10b84183429bcbcbc82c92fcca9',1,'defs.hxx']]],
   ['csv_51',['CSV',['../classCSV.html',1,'CSV'],['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV::CSV()']]],
   ['csv_2ecxx_52',['csv.cxx',['../csv_8cxx.html',1,'']]],
   ['csv_2ehxx_53',['csv.hxx',['../csv_8hxx.html',1,'']]],

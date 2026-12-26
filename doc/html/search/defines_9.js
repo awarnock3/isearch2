@@ -16,6 +16,5 @@ var searchData=
   ['list_5funsignedchar_13',['LIST_UNSIGNEDCHAR',['../glist_8hxx.html#a28d72afbfbee9d34eac257d73b426bf4',1,'glist.hxx']]],
   ['list_5funsignedint_14',['LIST_UNSIGNEDINT',['../glist_8hxx.html#afc48cb2467e07c75487e0cc4cfac37ea',1,'glist.hxx']]],
   ['list_5funsignedlong_15',['LIST_UNSIGNEDLONG',['../glist_8hxx.html#ab15958d7434ef59561d711338af6ee9b',1,'glist.hxx']]],
-  ['lonerror_16',['LonERROR',['../nlatlon_8hxx.html#a6f1378ee79fc1df6a8a4c0023c8cd83f',1,'nlatlon.hxx']]],
-  ['looking_17',['LOOKING',['../bibtex_8cxx.html#aa01f36b07e07c3022269d5a6b67764d4',1,'bibtex.cxx']]]
+  ['lonerror_16',['LonERROR',['../nlatlon_8hxx.html#a6f1378ee79fc1df6a8a4c0023c8cd83f',1,'nlatlon.hxx']]]
 ];

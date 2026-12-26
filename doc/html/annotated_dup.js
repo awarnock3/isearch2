@@ -15,7 +15,6 @@ var annotated_dup =
     [ "ApiTerm", "structApiTerm.html", "structApiTerm" ],
     [ "ATTR", "classATTR.html", "classATTR" ],
     [ "ATTRLIST", "classATTRLIST.html", "classATTRLIST" ],
-    [ "BIBTEX", "classBIBTEX.html", "classBIBTEX" ],
     [ "BITREADER", "classBITREADER.html", "classBITREADER" ],
     [ "CGIAPP", "classCGIAPP.html", "classCGIAPP" ],
     [ "CHARTABLE", "structCHARTABLE.html", "structCHARTABLE" ],

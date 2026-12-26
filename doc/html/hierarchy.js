@@ -25,7 +25,6 @@ var hierarchy =
     [ "DFT", "classDFT.html", null ],
     [ "DISP_FORMAT", "structDISP__FORMAT.html", null ],
     [ "DOCTYPE", "classDOCTYPE.html", [
-      [ "BIBTEX", "classBIBTEX.html", null ],
       [ "COLONDOC", "classCOLONDOC.html", [
         [ "IAFADOC", "classIAFADOC.html", null ]
       ] ],
