@@ -4,7 +4,7 @@ var searchData=
   ['has_5fend_5fdoc_1',['has_end_doc',['../structApiRequest.html#a09a243594fffe4a0a8a98ce45ab20748',1,'ApiRequest']]],
   ['has_5frect_2',['has_rect',['../structApiRequest.html#a495b8e7816f4945943bd08bd2c6dd351',1,'ApiRequest']]],
   ['has_5fstart_5fdoc_3',['has_start_doc',['../structApiRequest.html#a10d08f256aad796429cfd6f0fe5f5e70',1,'ApiRequest']]],
-  ['head_4',['Head',['../structZIPDOC_1_1PART.html#aa51d8157c6ef2913c9a3a8e08d486715',1,'ZIPDOC::PART']]],
+  ['head_4',['Head',['../structTEXTDOC_1_1PART.html#a97e6ce7fd14920d3e7e0a440b9cd86b0',1,'TEXTDOC::PART']]],
   ['headline_5',['headline',['../structApiHit.html#a76dd3fa1c09ddbbfb0716512992a42e0',1,'ApiHit']]],
   ['highlight_5fprefix_6',['highlight_prefix',['../structApiRequest.html#ab20f63c7727a2ff7ddb99f61b451fd60',1,'ApiRequest']]],
   ['highlight_5fsuffix_7',['highlight_suffix',['../structApiRequest.html#aa4b1ce51e9fe16233cbb8235ed6918b4',1,'ApiRequest']]],

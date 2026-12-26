@@ -131,6 +131,7 @@ var annotated_dup =
     [ "tagPATO_PATENT", "structtagPATO__PATENT.html", "structtagPATO__PATENT" ],
     [ "TERMOBJ", "classTERMOBJ.html", "classTERMOBJ" ],
     [ "TEXTBREAK", "structTEXTBREAK.html", "structTEXTBREAK" ],
+    [ "TEXTDOC", "classTEXTDOC.html", "classTEXTDOC" ],
     [ "TEXTESCAPE", "structTEXTESCAPE.html", "structTEXTESCAPE" ],
     [ "TEXTPLACE", "structTEXTPLACE.html", "structTEXTPLACE" ],
     [ "TEXTWRITER", "classTEXTWRITER.html", "classTEXTWRITER" ],

@@ -178,6 +178,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac75dac38eef1b9c905c12bd02756bd1e" id="r_ac75dac38eef1b9c905c12bd02756bd1e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ac75dac38eef1b9c905c12bd02756bd1e">FindValues</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const std::string &amp;Text, std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; *Values, std::string *Error)=0</td></tr>
 <tr class="memitem:a93e829d47b75d7c31cdecc334f78fa14" id="r_a93e829d47b75d7c31cdecc334f78fa14"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a93e829d47b75d7c31cdecc334f78fa14">Untitled</a> (const std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; &amp;Values) const</td></tr>
 <tr class="memitem:a60e1c469860d791a94f794278964a65a" id="r_a60e1c469860d791a94f794278964a65a"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a60e1c469860d791a94f794278964a65a">FindTitle</a> (const std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; &amp;Values) const</td></tr>
+<tr class="memitem:a873081dbd021faf0f84b03c018222823" id="r_a873081dbd021faf0f84b03c018222823"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a873081dbd021faf0f84b03c018222823">GetFull</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const std::string &amp;Text) const</td></tr>
+<tr class="memdesc:a873081dbd021faf0f84b03c018222823"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the element set F shows of a record whose text is Text: that text.  <br /></td></tr>
 <tr class="memitem:ac4ad5c962e2b79d732be00cc347dd76b" id="r_ac4ad5c962e2b79d732be00cc347dd76b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac4ad5c962e2b79d732be00cc347dd76b">AddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> End)</td></tr>
 <tr class="memitem:a4778e7fca44b4d87f1d6ee2f3229c1c4" id="r_a4778e7fca44b4d87f1d6ee2f3229c1c4"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4778e7fca44b4d87f1d6ee2f3229c1c4">GetOption</a> (const CHR *Name) const</td></tr>
 <tr class="memdesc:a4778e7fca44b4d87f1d6ee2f3229c1c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of an option such as "delimiter=tab", or an empty string.  <br /></td></tr>
@@ -345,7 +347,38 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 <p>Finds the values of a record, whose text is Text, and what is wrong with it, if anything. </p>
 
-<p>Implemented in <a class="el" href="classCSV.html#ab93293f68910c54d056de31987ccfaac">CSV</a>, <a class="el" href="classJSON.html#aab6b8c461063c3d1a419c5d9b93181eb">JSON</a>, and <a class="el" href="classZIPDOC.html#adcca88cad2cada34de73d9abdf30ac2e">ZIPDOC</a>.</p>
+<p>Implemented in <a class="el" href="classCSV.html#ab93293f68910c54d056de31987ccfaac">CSV</a>, <a class="el" href="classJSON.html#aab6b8c461063c3d1a419c5d9b93181eb">JSON</a>, and <a class="el" href="classTEXTDOC.html#a9780bf31f0a69c2b892bc82e305dcac4">TEXTDOC</a>.</p>
+
+</div>
+</div>
+<a id="a873081dbd021faf0f84b03c018222823" name="a873081dbd021faf0f84b03c018222823"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a873081dbd021faf0f84b03c018222823">&#9670;&#160;</a></span>GetFull()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string FIELDDOC::GetFull </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRESULT.html">RESULT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ResultRecord</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What the element set F shows of a record whose text is Text: that text. </p>
 
 </div>
 </div>

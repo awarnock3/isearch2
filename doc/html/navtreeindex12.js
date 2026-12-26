@@ -1,5 +1,9 @@
 var NAVTREEINDEX12 =
 {
+"usmarc_8hxx.html#a777a66e9c31e462a1a60be3461abf66c":[2,0,0,68,7],
+"usmarc_8hxx.html#ab45ae1a73e05b28e701830b95920d271":[2,0,0,68,4],
+"usmarc_8hxx.html#aef6197a45bd9a9bd1266e74170c96486":[2,0,0,68,8],
+"usmarc_8hxx_source.html":[2,0,0,68],
 "uspat_8cxx.html":[2,0,0,69],
 "uspat_8cxx.html#a1a1d2ef2e222a14aa3a2efecb427561d":[2,0,0,69,0],
 "uspat_8cxx.html#a8df6f2a346726e28a50f3aa5dbafbd3d":[2,0,0,69,1],

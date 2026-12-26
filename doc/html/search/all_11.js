@@ -31,7 +31,7 @@ var searchData=
   ['parserequest_28',['ParseRequest',['../api__request_8cxx.html#ae13e88cf1ef7699417c26a10e416c0f7',1,'ParseRequest(CGIAPP *cgi, const CHR *method, const CHR *body, ApiRequest &amp;out, STRING &amp;error_detail):&#160;api_request.cxx'],['../api__request_8hxx.html#ae13e88cf1ef7699417c26a10e416c0f7',1,'ParseRequest(CGIAPP *cgi, const CHR *method, const CHR *body, ApiRequest &amp;out, STRING &amp;error_detail):&#160;api_request.cxx']]],
   ['parsestring_29',['ParseString',['../classJsonReader.html#a19084cbc2f7671fc15339d36c66c4740',1,'JsonReader']]],
   ['parsewords_30',['ParseWords',['../classDOCTYPE.html#aa22449c7332627a2d8acdf1ec05c20dd',1,'DOCTYPE::ParseWords()'],['../classTAGLIST.html#a9735e1889fe79c970319ff0b117344db',1,'TAGLIST::ParseWords()'],['../classUSMARC.html#a6d7d9dce20ac4996cd2f7ae65ab8c322',1,'USMARC::ParseWords()'],['../classIDB.html#a2d8bcc6104d09a0c5259169254554022',1,'IDB::ParseWords()']]],
-  ['part_31',['PART',['../structZIPDOC_1_1PART.html',1,'ZIPDOC']]],
+  ['part_31',['PART',['../structTEXTDOC_1_1PART.html',1,'TEXTDOC']]],
   ['patent_32',['Patent',['../classUSPAT.html#a3bfc3bf7fe6c97b8fd9316f606a95bb4',1,'USPAT']]],
   ['path_33',['Path',['../struct__table.html#a0cc82ffa0e22fc4ec89192e6b313d53e',1,'_table']]],
   ['pato_5fbuffer_34',['PATO_BUFFER',['../uspat_8hxx.html#a83999e043e7ab59f32c7a9f694ca15e9',1,'uspat.hxx']]],
