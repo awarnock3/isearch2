@@ -5275,6 +5275,28 @@ scope for this file's own turn.
 No live `NULL`/`sprintf` to modernize. Added class-level and
 per-function doc comments.
 
+**2026-12-26:** Archie Warnock got many errors from real BibTeX files. Seven
+public ones, with 2,497 entries, gave more than 2,000 messages, and a search in
+the title found nothing. `BIBTEX` is now a `FIELDDOC`, as `CSV` and `JSON` are.
+The bugs above are gone with the old code.
+
+6. **Each `}` was the end of a record** -- also the one after a value. An entry
+   such as `@article{key, title = {...}, year = 1986}` became two records or
+   more, none of them whole. The pieces gave "couldn't find ending quote",
+   "Failed to fread" and other messages. An entry now ends at the bracket that
+   belongs to its first one, `{` or `(`. `@string`, `@preamble`, `@comment` and
+   the text between entries are not records. An entry without an end stops at
+   the next one. `BUGFIX #6` in source.
+7. **Only a title in quotes was found** -- most files have `title = {...}`. The
+   letters "title" also counted inside other names, such as `booktitle`, and
+   `Title` or `TITLE` did not count. Now every value is a field, with
+   `ENTRYTYPE` and `CITEKEY`. `BUGFIX #7` in source.
+
+Tests: `tests/doctype/test_bibtex.cxx` and `integration_tests.sh`.
+
+Known limit: words are indexed as they are in the file, so `{A}ssociation` is
+"A" and "ssociation".
+
 ## doctype/cipc.cxx
 
 `class CIPC` (`: public SGMLNORM`) is the NASA/CIP Collection metadata
@@ -7925,6 +7947,17 @@ header comment as well.
    "reissue of:"** -- `pato_Code()` had no `break` after code 4. Seen when
    reading the code. `BUGFIX #7` in source; test in
    `tests/doctype/test_uspat.cxx`.
+
+8. **A short number of a class was shown with the end of the text before it** --
+   the characters after the third and the sixth were read also when the number
+   had fewer. "362/42" after the name "Montgomery" became "362/42mery".
+   `BUGFIX #8` in source; test in `tests/doctype/test_uspat.cxx`.
+
+**Compiler warnings (2026-12-26, reported by Archie Warnock):** this file gave
+all 218 warnings of an ordinary build. The 19 "may write past the end" ones
+could not happen, as a line is cut at 200 characters. The buffers now have
+the size that they need, and `snprintf()` cannot write past their end. The names
+of groups and fields are `const`, and `COUT` is no longer defined twice.
 
 ## src/Debug.h
 

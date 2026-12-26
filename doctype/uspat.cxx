@@ -82,6 +82,7 @@ US Patent Document Types added
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <algorithm>
 #include <ctype.h>
 
 #ifdef UNIX
@@ -107,7 +108,17 @@ US Patent Document Types added
 
 #define HIERARCHIES "PATN,INVT,ASSG,CLAS,UREF,OREF,FREF,LREP,ABST,DCLM,BSUM,CLMS,DETD,DRWD"
 
-#define COUT cout
+// BUGFIX #8 (docs/BUG_CATALOG.md#doctypeuspatcxx): the characters at 3 to 8 were
+// read also when the text ended before them. They were then what the array held
+// before, such as the end of a name.
+/// Copies the number of a class to To, and fills the rest of it with zeros.
+static void
+CopyClass(const CHR* From, PCHR To, const size_t Size) {
+  const size_t Length = std::min(strlen(From), Size - 1);
+  memcpy(To, From, Length);
+  memset(To + Length, 0, Size - Length);
+}
+
 
 USPAT::USPAT(PIDBOBJ DbParent) 
   : DOCTYPE(DbParent) {
@@ -579,7 +590,7 @@ USPAT::pato_itemCount(PCHR S, CHR Delim) const
     return 0;
   }
   c = 1;
-  for (x = 0; x < strlen(NS); x++)
+  for (x = 0; x < (INT)strlen(NS); x++)
     c += (NS[x] == Delim);
   free(NS);
   return c;
@@ -681,7 +692,7 @@ USPAT::pato_Cleanup(PCHR s) const
    ###################################################################
    */
 PATO_FIELD* 
-USPAT::pato_FindField(PATO_GROUP* Group, PCHR Field) const
+USPAT::pato_FindField(PATO_GROUP* Group, const CHR* Field) const
 {
   PATO_FIELD* P;
   INT Found;
@@ -714,7 +725,7 @@ USPAT::pato_FindField(PATO_GROUP* Group, PCHR Field) const
    ###################################################################
    */
 PATO_GROUP* 
-USPAT::pato_FindGroup(PATO_PATENT* Patent, char* Group) const
+USPAT::pato_FindGroup(PATO_PATENT* Patent, const CHR* Group) const
 {
   PATO_GROUP* P;
   int Found;
@@ -1008,7 +1019,7 @@ USPAT::pato_FreeBuffer(PATO_BUFFER* Buffer) const
    ###################################################################
    */
 PCHR 
-USPAT::pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S, size_t SSize) const
+USPAT::pato_GetField(PATO_GROUP* Group, const CHR* Field, PCHR S, size_t SSize) const
 {
   PATO_FIELD* F;
   
@@ -2102,7 +2113,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	if ( Code[2] == 'X') Code[2] = '\0';
 	// write date/code pair
 	CHR oBuf[1024];
-	sprintf(oBuf,"<TD WIDTH=100%%>%s [%s]</TD>",T,Code);
+	snprintf(oBuf, sizeof(oBuf), "<TD WIDTH=100%%>%.100s [%.10s]</TD>",T,Code);
 	pato_Write(Output,"<TR>");
 	pato_Write(Output,oBuf);
 	Field = pato_FindField(Group, "APN");
@@ -2126,7 +2137,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       (strcmp(Element, "CIT") == 0) ) {
     Group = pato_FindGroup(Patent, "CLAS");
     if (Group != NULL) {
-      CHR xBuf[1024],U[1024];
+      CHR xBuf[1040],U[1024];
       INT bold=1;
       
       Field = pato_FindField(Group, "ICL");
@@ -2144,7 +2155,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  
 	  if(bold)
 	    pato_Write(Output,"<B>");
-	  sprintf(xBuf,"%s %s/%s",S,T,U);
+	  snprintf(xBuf, sizeof(xBuf), "%.4s %.3s/%s",S,T,U);
 	  
 	  pato_Write(Output,xBuf);
 	  if(bold){
@@ -2163,7 +2174,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "OCL");
       if (Field != NULL) {
-	char s[1024], t[1024], u[1024], v[1024], w[1024];
+	char s[1024], t[1024], u[4], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -2178,11 +2189,11 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	while ( (p >= v) && (*p == ' ') ) // cut off trailing space from v - gem
 	  *(p--) = '\0';
 	
-	strcpy(t, v);
+	CopyClass(v, t, sizeof(t));
 	if ( t[6] == '\0')
-	  sprintf(s, "%c%c%c", t[3], t[4], t[5]);
+	  snprintf(s, sizeof(s), "%c%c%c", t[3], t[4], t[5]);
 	else
-	  sprintf(s, "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
+	  snprintf(s, sizeof(s), "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
 	
 	t[3] = '\0';
 	x = 0;
@@ -2204,7 +2215,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output,"<TD ALIGN=RIGHT WIDTH=50%><B>");
 	
 	if (isdigit(u[0])) {		// No 'D' class files available yet
-	  sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	  snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	  pato_Write(Output,"<a href=\"");
 	  pato_Write(Output, w);
 	  pato_Write(Output,"\">");
@@ -2225,7 +2236,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "XCL");
       if (Field != NULL) {
-	char s[1024], t[1024], u[1024], v[1024], w[1024];
+	char s[1024], t[1024], u[4], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -2241,12 +2252,12 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  while ( (p >= v) && (*p == ' ') ) // cut off trailing space from v - gem
 	    *(p--) = '\0';
 	  
-	  strcpy(t, v);
+	  CopyClass(v, t, sizeof(t));
 	  
 	  if ( t[6] == '\0' )
-	    sprintf(s, "%c%c%c", t[3], t[4], t[5]);
+	    snprintf(s, sizeof(s), "%c%c%c", t[3], t[4], t[5]);
 	  else
-	    sprintf(s, "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
+	    snprintf(s, sizeof(s), "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
 	  
 	  t[3] = '\0';
 	  x = 0;
@@ -2266,7 +2277,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  while (*p == ' ') p++;	// cut off initial spaces from v - gem
 	  
 	  if ( isdigit(u[0]) ) {	// No 'D' class files available yet
-	    sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	    snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, w);
 	    pato_Write(Output,"\">");
@@ -2292,7 +2303,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "FSC");
       if( Field != NULL ) {
-	char t[1024], u[1024], v[1024], w[1024];
+	char t[1024], u[4], v[1024], w[1024];
 	char* p;
 	int x, y;
 	fsc_flag = 1;
@@ -2321,7 +2332,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  p = t;
 	  while (*p == ' ') p++;
 	  if ( isdigit(u[0]) ) {	// No 'D' class files available yet
-	    sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	    snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, w);
 	    pato_Write(Output,"\">");
@@ -2439,10 +2450,10 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	
 	if (Field != NULL) {
-	  char cl[1024],scl[1024],ex[1024],bf[1024],temp[1024];
+	  char cl[4],scl[4],ex[1024],bf[1040],temp[4];
 	  int x=0;
 	  int y=0;
-	  strcpy(S,Field->Data);
+	  CopyClass(Field->Data, S, sizeof(S));
 	  strncpy(cl,S,3);
 	  cl[3]='\0';
 	  while ( x <= 2) {
@@ -2457,7 +2468,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  scl[3]='\0';
 	  strcpy(ex,S+6);
 	  if (isdigit(temp[0])) {
-	    sprintf(bf, "/CLASSES/%s/%s.html", temp, temp);
+	    snprintf(bf, sizeof(bf), "/CLASSES/%s/%s.html", temp, temp);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, bf);
 	    pato_Write(Output,"\">");
@@ -2472,9 +2483,9 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  pato_Write(Output, "/");
 	  
 	  if(!strlen(ex))
-	    sprintf(bf,"%s",scl);
+	    snprintf(bf, sizeof(bf), "%s",scl);
 	  else
-	    sprintf(bf,"%s%s",scl,ex);
+	    snprintf(bf, sizeof(bf), "%s%s",scl,ex);
 	  pato_Write(Output, bf);
 	  
 	}
@@ -2525,17 +2536,17 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "<TD WIDTH=25% ALIGN=RIGHT> ");
 	Field=pato_FindField(Group, "OCL");
 	if(Field!=NULL){
-	  char cl[1024],scl[1024],ex[1024],bf[1024];
-	  strcpy(S,Field->Data);
+	  char cl[4],scl[4],ex[1024],bf[1040];
+	  CopyClass(Field->Data, S, sizeof(S));
 	  strncpy(cl,S,3);
 	  cl[3]='\0';
 	  strncpy(scl,S+3,3);
 	  scl[3]='\0';
 	  strcpy(ex,S+6);
 	  if(!strlen(ex))
-	    sprintf(bf,"%s/%s",cl,scl);
+	    snprintf(bf, sizeof(bf), "%s/%s",cl,scl);
 	  else
-	    sprintf(bf,"%s/%s %s",cl,scl,ex);
+	    snprintf(bf, sizeof(bf), "%s/%s %s",cl,scl,ex);
 	  pato_Write(Output,bf);
 	}else
 	  pato_Write(Output, " ");
@@ -2668,16 +2679,16 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	i=atoi(Field->Data);
 	if(i>1)
-	  sprintf(fBuf,"%d Claims, ",i);
+	  snprintf(fBuf, sizeof(fBuf), "%d Claims, ",i);
 	else if(i==1)
-	  sprintf(fBuf,"%d Claim, ",i);
+	  snprintf(fBuf, sizeof(fBuf), "%d Claim, ",i);
 	pato_Write(Output,"<CENTER><B>");
 	pato_Write(Output, fBuf);
 	pato_Write(Output, "</B>\n");
       }
     }else{
       CHR fBuf[1024];
-      sprintf(fBuf,"No Claims, ");
+      snprintf(fBuf, sizeof(fBuf), "No Claims, ");
       pato_Write(Output,"<CENTER><B>");
       pato_Write(Output, fBuf);
       pato_Write(Output, "</B>\n");
@@ -3199,7 +3210,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	// write date/code pair
 	CHR oBuf[1024];
-	sprintf(oBuf, " %s [%s] ", T, Code);
+	snprintf(oBuf, sizeof(oBuf), " %.100s [%.10s] ", T, Code);
 	pato_Write(Output, oBuf);
 	Field = pato_FindField(Group, "APN");
 	if(Field) {
@@ -3221,7 +3232,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       (strcmp(Element, "CIT") == 0) ) {
     Group = pato_FindGroup(Patent, "CLAS");
     if (Group != NULL) {
-      CHR xBuf[1024],U[1024];
+      CHR xBuf[1040],U[1024];
       INT bold=1;
       
       Field = pato_FindField(Group, "ICL");
@@ -3237,7 +3248,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  
 	  if(bold)
 	    pato_Write(Output,"<B>");
-	  sprintf(xBuf,"%s %s/%s",S,T,U);
+	  snprintf(xBuf, sizeof(xBuf), "%.4s %.3s/%s",S,T,U);
 	  
 	  pato_Write(Output,xBuf);
 	  if(bold){
@@ -3256,7 +3267,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "OCL");
       if (Field != NULL) {
-	char s[1024], t[1024], u[1024], v[1024], w[1024];
+	char s[1024], t[1024], u[4], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -3269,11 +3280,11 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	while ( (p >= v) && (*p == ' ') ) // cut off trailing space from v - gem
 	  *(p--) = '\0';
 	
-	strcpy(t, v);
+	CopyClass(v, t, sizeof(t));
 	if ( t[6] == '\0')
-	  sprintf(s, "%c%c%c", t[3], t[4], t[5]);
+	  snprintf(s, sizeof(s), "%c%c%c", t[3], t[4], t[5]);
 	else
-	  sprintf(s, "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
+	  snprintf(s, sizeof(s), "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
 	
 	t[3] = '\0';
 	x = 0;
@@ -3294,7 +3305,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	pato_Write(Output, "<B>U.S. Cl.:</B> <B>");
 	
 	if (isdigit(u[0])) {		// No 'D' class files available yet
-	  sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	  snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	  pato_Write(Output,"<a href=\"");
 	  pato_Write(Output, w);
 	  pato_Write(Output,"\">");
@@ -3315,7 +3326,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "XCL");
       if (Field != NULL) {
-	char s[1024], t[1024], u[1024], v[1024], w[1024];
+	char s[1024], t[1024], u[4], v[1024], w[1024];
 	char* p;
 	char* q;
 	int x, y;
@@ -3331,12 +3342,12 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  while ( (p >= v) && (*p == ' ') ) // cut off trailing space from v - gem
 	    *(p--) = '\0';
 	  
-	  strcpy(t, v);
+	  CopyClass(v, t, sizeof(t));
 	  
 	  if ( t[6] == '\0' )
-	    sprintf(s, "%c%c%c", t[3], t[4], t[5]);
+	    snprintf(s, sizeof(s), "%c%c%c", t[3], t[4], t[5]);
 	  else
-	    sprintf(s, "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
+	    snprintf(s, sizeof(s), "%c%c%c.%c%c%c", t[3], t[4], t[5], t[6], t[7], t[8]);
 	  
 	  t[3] = '\0';
 	  x = 0;
@@ -3356,7 +3367,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  while (*p == ' ') p++;	// cut off initial spaces from v - gem
 	  
 	  if ( isdigit(u[0]) ) {	// No 'D' class files available yet
-	    sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	    snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, w);
 	    pato_Write(Output,"\">");
@@ -3381,7 +3392,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       
       Field = pato_FindField(Group, "FSC");
       if( Field != NULL ) {
-	char t[1024], u[1024], v[1024], w[1024];
+	char t[1024], u[4], v[1024], w[1024];
 	char* p;
 	int x, y;
 	fsc_flag = 1;
@@ -3406,7 +3417,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  p = t;
 	  while (*p == ' ') p++;
 	  if ( isdigit(u[0]) ) {	// No 'D' class files available yet
-	    sprintf(w, "/CLASSES/%s/%s.html", u, u);
+	    snprintf(w, sizeof(w), "/CLASSES/%s/%s.html", u, u);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, w);
 	    pato_Write(Output,"\">");
@@ -3516,10 +3527,10 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	}
 	
 	if (Field != NULL) {
-	  char cl[1024],scl[1024],ex[1024],bf[1024],temp[1024];
+	  char cl[4],scl[4],ex[1024],bf[1040],temp[4];
 	  int x=0;
 	  int y=0;
-	  strcpy(T,Field->Data);
+	  CopyClass(Field->Data, T, sizeof(T));
 	  strncpy(cl,T,3);
 	  cl[3]='\0';
 	  while ( x <= 2) {
@@ -3535,7 +3546,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  strcpy(ex,T+6);
 	  space(S,20,Output);
 	  if (isdigit(temp[0])) {
-	    sprintf(bf, "/CLASSES/%s/%s.html", temp, temp);
+	    snprintf(bf, sizeof(bf), "/CLASSES/%s/%s.html", temp, temp);
 	    pato_Write(Output,"<a href=\"");
 	    pato_Write(Output, bf);
 	    pato_Write(Output,"\">");
@@ -3550,9 +3561,9 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	  pato_Write(Output, "/");
 	  
 	  if(!strlen(ex))
-	    sprintf(bf,"%s",scl);
+	    snprintf(bf, sizeof(bf), "%s",scl);
 	  else
-	    sprintf(bf,"%s%s",scl,ex);
+	    snprintf(bf, sizeof(bf), "%s%s",scl,ex);
 	  pato_Write(Output, bf);
 	  
 	}
@@ -3594,17 +3605,17 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	Field=pato_FindField(Group, "OCL");
 	if(Field!=NULL){
-	  char cl[1024],scl[1024],ex[1024],bf[1024];
-	  strcpy(S,Field->Data);
+	  char cl[4],scl[4],ex[1024],bf[1040];
+	  CopyClass(Field->Data, S, sizeof(S));
 	  strncpy(cl,S,3);
 	  cl[3]='\0';
 	  strncpy(scl,S+3,3);
 	  scl[3]='\0';
 	  strcpy(ex,S+6);
 	  if(!strlen(ex))
-	    sprintf(bf,"%s/%s",cl,scl);
+	    snprintf(bf, sizeof(bf), "%s/%s",cl,scl);
 	  else
-	    sprintf(bf,"%s/%s %s",cl,scl,ex);
+	    snprintf(bf, sizeof(bf), "%s/%s %s",cl,scl,ex);
 	  pato_Write(Output,bf);
 	}else
 	  pato_Write(Output, " ");
@@ -3736,16 +3747,16 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	
 	i=atoi(Field->Data);
 	if(i>1)
-	  sprintf(fBuf,"%d Claims, ",i);
+	  snprintf(fBuf, sizeof(fBuf), "%d Claims, ",i);
 	else if(i==1)
-	  sprintf(fBuf,"%d Claim, ",i);
+	  snprintf(fBuf, sizeof(fBuf), "%d Claim, ",i);
 	pato_Write(Output,"<CENTER><B>");
 	pato_Write(Output, fBuf);
 	pato_Write(Output, "</B>\n");
       }
     }else{
       CHR fBuf[1024];
-      sprintf(fBuf,"No Claims, ");
+      snprintf(fBuf, sizeof(fBuf), "No Claims, ");
       pato_Write(Output,"<CENTER><B>");
       pato_Write(Output, fBuf);
       pato_Write(Output, "</B>\n");
@@ -3966,15 +3977,15 @@ USPAT::pato_TextElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 void 
 USPAT::PatentPath(PCHR fn, PCHR path) const
 {
-  char t[1024], d1[1024], d2[1024], d3[1024], buf[1024];
+  char t[1024], d1[5], d2[5], d3[5], buf[16];
   if (fn[2] == 'T') {
     strcpy(path, fn);
   } else {
-    sprintf(t, "00%s", fn+2);
-    sprintf(d1, "%c%c%c/", t[0], t[1], t[2]);
-    sprintf(d2, "%c%c%c/", t[3], t[4], t[5]);
-    sprintf(d3, "%c%c%c/", t[6], t[7], t[8]);
-    sprintf(buf, "%s%s%s", d1, d2, d3);
+    snprintf(t, sizeof(t), "00%s", fn+2);
+    snprintf(d1, sizeof(d1), "%c%c%c/", t[0], t[1], t[2]);
+    snprintf(d2, sizeof(d2), "%c%c%c/", t[3], t[4], t[5]);
+    snprintf(d3, sizeof(d3), "%c%c%c/", t[6], t[7], t[8]);
+    snprintf(buf, sizeof(buf), "%s%s%s", d1, d2, d3);
     sprintf(path, "%s%s", buf, fn);
   }
 }
@@ -4509,16 +4520,16 @@ USPAT::pato_ExpandDate(PCHR S, PCHR Buffer) const
 {
   int x;
   char T[PATO_MAXSTR];
-  sprintf(T, "%c%c", S[4], S[5]);
+  snprintf(T, sizeof(T), "%c%c", S[4], S[5]);
   x = atoi(T);
   pato_GetMonth(x, T);
   strcpy(Buffer, T);
-  sprintf(T, "%c%c", S[6], S[7]);
+  snprintf(T, sizeof(T), "%c%c", S[6], S[7]);
   x = atoi(T);
   if (x == 0)
-    sprintf(T, ", ");
+    snprintf(T, sizeof(T), ", ");
   else
-    sprintf(T, " %i, ", x);
+    snprintf(T, sizeof(T), " %i, ", x);
   strcat(Buffer, T);
   S[4] = '\0';
   strcat(Buffer, S);

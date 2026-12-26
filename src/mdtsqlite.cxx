@@ -7,6 +7,7 @@ Description:	Class MdtSqlite - the MDT stored in one SQLite file (<stem>.mdb)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <algorithm>
 
 #include "../vendor/sqlite/sqlite3.h"
@@ -154,6 +155,11 @@ void MdtSqlite::OpenWrite() {
   if (sqlite3_open_v2(FilePath.c_str(), &Db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, 0)
         != SQLITE_OK || sqlite3_db_readonly(Db, "main") == 1) {
     fprintf(stderr, "MdtSqlite: cannot open %s for writing\n", FilePath.c_str());
+    const size_t Slash = FilePath.rfind('/');
+    if (Slash != std::string::npos && Slash > 0 &&
+	access(FilePath.substr(0, Slash).c_str(), F_OK) != 0)
+      fprintf(stderr, "The directory %s does not exist. Make it first.\n",
+	      FilePath.substr(0, Slash).c_str());
     exit(1);
   }
   sqlite3_busy_timeout(Db, BusyMilliseconds);

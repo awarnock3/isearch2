@@ -7,377 +7,244 @@
 File:        bibtex.cxx
 Version:     1
 $Revision $
-Description: class BIBTEX - index documents by paragraphs
+Description: class BIBTEX - index BibTeX files
 Author:      Erik Scott, Scott Technologies, Inc.
 */
 
-#include <iostream>
 #include <ctype.h>
+#include <string.h>
+
 #include "isearch.hxx"
 #include "bibtex.hxx"
 
-BIBTEX::BIBTEX(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
-}
-
-// Splits FileRecord's file into one record per "}"-terminated BibTeX
-// entry (the last record's end is extended to the last byte of the
-// file, to absorb any trailing whitespace/comments after its closing
-// "}"). Registers each with Db->DocTypeAddRecord(); ParseFields()
-// later re-reads each record's own byte range to extract its title.
-void BIBTEX::ParseRecords(const RECORD& FileRecord) {
-
-  GPTYPE Start = 0;
-  GPTYPE i = 0;
-  int    lastBrace = 0;		// this is an int because I need signed.
-  PCHR   RecBuffer;
-  GPTYPE RecStart, RecEnd, RecLength;
-  GPTYPE ActualLength=0;
-  
-  STRING fn;
-  FileRecord.GetFullFileName (&fn);
-  PFILE fp = fopen (fn, "rb");
-  if (!fp)
-    {
-      cout << "Could not access '" << fn << "'\n";
-      return;			// File not accessed
-      
-    }
-  
-  
-  
-  RECORD Record;
-  STRING s;
-  FileRecord.GetPathName(&s);
-  Record.SetPathName( s );
-  
-  FileRecord.GetFileName(&s);
-  Record.SetFileName( s );
-  
-  FileRecord.GetDocumentType(&s);
-  Record.SetDocumentType ( s );
-  
-  
-  
-  if(Fseek64(fp, 0L, SEEK_END) == -1) {
-    cout << "BIBTEX::ParseRecords(): Seek failed - ";
-    cout << fn << "\n";
-    fclose(fp);
-    return;	
-  }
-  
-  RecStart = 0;
-  RecEnd = Ftell64(fp);
-  if(RecEnd == 0) {
-    cout << "BIBTEX::ParseRecords(): Skipping ";
-    cout << " zero-length record -" << fn << "...\n";
-    fclose(fp);
-    return;
-  }
-  
-  
-  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
-    cout << "BIBTEX::ParseRecords(): Seek failed - " << fn << "\n";
-    fclose(fp);
-    return;	
-  }
-  
-  RecLength = RecEnd - RecStart;
-  
-  RecBuffer = new CHR[RecLength + 2];
-  if(!RecBuffer) {
-    cout << "BIBTEX::ParseRecords(): Failed to allocate ";
-    cout << RecLength + 1 << " bytes - " << fn << "\n";
-    fclose(fp);
-    return;
-  }
-  
-  ActualLength = (GPTYPE)fread(RecBuffer, 1, RecLength, fp);
-  if(ActualLength == 0) {
-    cout << "BIBTEX::ParseRecords(): Failed to fread\n";
-    delete [] RecBuffer;
-    fclose(fp);
-    return;
-  }
-  fclose(fp);
-  if(ActualLength != RecLength) {
-    cout << "BIBTEX::ParseRecords(): Failed to fread ";
-    cout << RecLength << " bytes.  Actually read " << ActualLength;
-    cout << " bytes - " << fn << "\n";
-    delete [] RecBuffer;
-    return;
-  }
-  
-  RecBuffer[ActualLength]='\0'; // NULL-terminate the buffer for strfns
-  
-  int w;
-  for (w=ActualLength; w>0; w--) 
-    if (RecBuffer[w]=='}') {
-      lastBrace = w;
-      w=-1;				// to break out of loop.
-    }
-  
-  for (i=Start; i<= ActualLength; i++) {
-    if (RecBuffer[i]=='}') {	// did we find the end of a record?  Good.
-      if (i==(GPTYPE)lastBrace) {	// we're on the very last one.
-	i=ActualLength-1;			// so we mark it at the very end, after the whitespace.
-      }
-      Record.SetRecordStart(Start);
-      Record.SetRecordEnd(i);
-      Db->DocTypeAddRecord(Record);
-      Start = i+1;
-    }
-  }
-
-  // BUGFIX #1 (docs/BUG_CATALOG.md#doctypebibtexcxx): RecBuffer (the
-  // whole file's contents) was never freed on this function's normal
-  // return path -- a confirmed leak of the entire file on every
-  // successful ParseRecords() call.
-  delete [] RecBuffer;
-}
-
-//
-//
-// The new goal:  scan the record looking for (title = ") and (") pairs
-// and mark them as a field named "title".
-//
-//
-
-// Reads NewRecord's bytes off disk and adds a single "title" DF field
-// (see BUGFIX #4 below) spanning the first quoted string found after
-// the literal substring "title" outside of any other quoted string.
-void BIBTEX::ParseFields(PRECORD NewRecord) {
-  PFILE 	fp;
-  STRING 	fn;
-  GPTYPE 	RecStart, 
-  RecEnd, 
-  RecLength, 
-  ActualLength;
-  PCHR 	RecBuffer;
-
-  // Open the file
-  NewRecord->GetFullFileName(&fn);
-  fp = fopen(fn, "rb");
-  if (!fp) {
-    cout << "BIBTEX::ParseRecords(): Failed to open file\n\t";
-    // BUGFIX #2 (docs/BUG_CATALOG.md#doctypebibtexcxx): this used to
-    // call fn.NewCString() into a `file` variable that was never
-    // freed on any return path (a leak on every call, since fopen()
-    // already uses fn directly via STRING::operator const char*()).
-    // perror() can just take fn the same way.
-    perror(fn);
-    return;
-  }
-  
-  // Determine the start and size of the record
-  RecStart = NewRecord->GetRecordStart();
-  RecEnd = NewRecord->GetRecordEnd();
-  
-  if (RecEnd == 0) {
-    if(Fseek64(fp, 0L, SEEK_END) == -1) {
-      cout << "BIBTEX::ParseRecords(): Seek failed - ";
-      cout << fn << "\n";
-      fclose(fp);
-      return;	
-    }
-    RecStart = 0;
-    RecEnd = Ftell64(fp);
-    if(RecEnd == 0) {
-      cout << "BIBTEX::ParseRecords(): Skipping ";
-      cout << " zero-length record -" << fn << "...\n";
-      fclose(fp);
-      return;
-    }
-    //RecEnd -= 1;
-  }
-  
-  // Make two copies of the record in memory
-  if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
-    cout << "BIBTEX::ParseRecords(): Seek failed - " << fn << "\n";
-    fclose(fp);
-    return;	
-  }
-  RecLength = RecEnd - RecStart;
-  
-  RecBuffer = new CHR[RecLength + 1];
-  if(!RecBuffer) {
-    cout << "BIBTEX::ParseRecords(): Failed to allocate ";
-    cout << RecLength + 1 << " bytes - " << fn << "\n";
-    fclose(fp);
-    return;
-  }
-  
-  ActualLength = (GPTYPE)fread(RecBuffer, 1, RecLength, fp);
-  if(ActualLength == 0) {
-    cout << "BIBTEX::ParseRecords(): Failed to fread\n\t";
-    perror(fn);
-    delete [] RecBuffer;
-    fclose(fp);
-    return;
-  }
-  fclose(fp);
-  if(ActualLength != RecLength) {
-    cout << "BIBTEX::ParseRecords(): Failed to fread ";
-    cout << RecLength << " bytes.  Actually read " << ActualLength;
-    cout << " bytes - " << fn << "\n";
-    delete [] RecBuffer;
-    return;
-  }
-  RecBuffer[RecLength]='\0';
-  
-  
-  
-  // Parse the record and add fields to record structure
-  STRING FieldName;
-  FC fc;
-  PFCT pfct;
-  DF df;
-  PDFT pdft;
-//  PCHR p;
-  INT val_start;
-  INT val_end=0;
-  //INT val_len;
-  DFD dfd;
-  
-  pdft = new DFT();
-  if(!pdft) {
-    cout << "BIBTEX::ParseRecords(): Failed to allocate DFT - ";
-    cout << fn << "\n";
-    delete [] RecBuffer;
-    return;
-  }
-  
-  // OK - we need to scan RecBuffer and find the "title" element, then fast-
-  // forward to the next '"' character.  That will be the title field val_start.
-    // Then we go forward again until we see another '"' character, and that will
-      // be the field end.
-      // If someone (a) knows how BibTeX represents a literal quotation mark and
-      // (b) wants to hack this to do the right thing, be my guest.  I'm a long-
-      // time [nt]roff user, myself. :-)
-      
-      GPTYPE i;  // was `int`; unified with ActualLength's type (both
-                 // are always non-negative here) to avoid signed/
-                 // unsigned comparison warnings throughout this loop.
-  int state;
-#define LOOKING 1
-#define INQUOTES 2
-  
-  // Basically, the following God-awful excuse for a state machine will
-  // look for title not occuring inside quotation marks.
-  
-  val_start = 0;
-  state = LOOKING;
-  for (i=0; i< ActualLength; i++) {
-    if (state==LOOKING) {
-      if (RecBuffer[i]=='t')
-	if (RecBuffer[i+1]=='i')
-	  if (RecBuffer[i+2]=='t')
-	    if (RecBuffer[i+3]=='l') {
-	      if (RecBuffer[i+4]=='e') {
-		// look for the quotation mark
-		i=i+5;
-		for (;(i<ActualLength) && (val_start==0); i++) {
-		  if (RecBuffer[i]=='"') {
-		    val_start = i;
-		  }
-		}
-		if (i==ActualLength) {
-		  cout << "Cannot find quote mark after title.\n";
-		  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypebibtexcxx): this
-		  // early return leaked both RecBuffer and pdft (the
-		  // heap-allocated DFT from a few lines above).
-		  delete pdft;
-		  delete [] RecBuffer;
-		  return;
-		}
-		for (i=val_start+1; (RecBuffer[i]!='"') && (i<ActualLength); i++);
-		if (i==ActualLength) {
-		  cout << "couldn't find ending quote.\n";
-		  // BUGFIX #3: same leak as above, same fix.
-		  delete pdft;
-		  delete [] RecBuffer;
-		  return;
-		}
-		else {
-		  val_end = i;
-		  i=ActualLength + 2;		// a side effect to ensure exiting.
-		}
-	      }				// end of if we found title
-	      else if (RecBuffer[i]=='"') state=INQUOTES;
-	    }
-    }				// end of looking
-    else if (state == INQUOTES) {
-      if (RecBuffer[i]=='"') state=LOOKING;
-    }
-  }				// end of for loop
-  
-  
-  // BUGFIX #4 (docs/BUG_CATALOG.md#doctypebibtexcxx): val_start stays
-  // at its 0 initializer if and only if "title" was never found in the
-  // record at all (both malformed-title early-return paths above
-  // already returned before reaching here, and a legitimately parsed
-  // title's quote position is always >= 5). This block used to run
-  // unconditionally, adding a bogus zero-length "title" field
-  // (FieldStart=0, FieldEnd=0) to every record that has no title at
-  // all. Only add the tag pair once we've actually found one.
-  if (val_start != 0) {
-    // We have a tag pair
-    FieldName = "title";
-    dfd.SetFieldName(FieldName);
-    Db->DfdtAddEntry(dfd);
-    // BUGFIX #5 (docs/BUG_CATALOG.md#doctypebibtexcxx): val_start/
-    // val_end are the positions of the opening/closing quote
-    // characters themselves, not the title text between them -- using
-    // them directly made the field's stored text read as
-    // `"A Great Title"`, quote marks included, rather than
-    // `A Great Title`. Excluded here. (A `title = ""` empty title is
-    // a pre-existing, unhandled degenerate case either way -- val_end
-    // would equal val_start+1, giving an inverted, not just empty,
-    // range; not pursued further since it's vanishingly rare input.)
-    fc.SetFieldStart(val_start + 1);
-    fc.SetFieldEnd(val_end - 1);
-    pfct = new FCT();
-    pfct->AddEntry(fc);
-    df.SetFct(*pfct);
-    df.SetFieldName(FieldName);
-    pdft->AddEntry(df);
-    delete pfct;
-  }
-
-  NewRecord->SetDft(*pdft);
-  delete pdft;
-  delete [] RecBuffer;
-
-}
+// A name of an entry that is longer is not one.
+static const size_t MaxKey = 500;
 
 
-
-// "F" returns the whole record verbatim; anything else returns the
-// "title" field's value (empty if the record has none).
-void BIBTEX::Present(const RESULT& ResultRecord, const STRING& ElementSet,
-		     STRING* StringBufferPtr) {
-  *StringBufferPtr = "";
-  
-  // rationale:  If an F present, dump the whole buffer.
-  // Otherwise, if there are fields, then on any othjer present
-  // return the "title" field value.
-  
-  if (ElementSet.Equals("F")) {
-    ResultRecord.GetRecordData(StringBufferPtr);
-    return;
-  }
-  if (!ElementSet.Equals("B")) {
-    DOCTYPE::Present(ResultRecord, ElementSet, StringBufferPtr);
-    return;
-  }
-  if (Db->DfdtGetTotalEntries() == 0) {
-    return;
-  }
-  STRING FieldName;
-  FieldName = "title";
-  
-  Db->GetFieldData(ResultRecord, FieldName, StringBufferPtr);
+BIBTEX::BIBTEX(PIDBOBJ DbParent) : FIELDDOC(DbParent) {
 }
 
 
 BIBTEX::~BIBTEX() {
+}
+
+
+bool
+BIBTEX::ReadStart(FILEREADER* File, std::string* Type, INT* Bracket) {
+  Type->clear();
+  while (File->Peek() != EOF && isspace(File->Peek())) File->Get();
+  while (File->Peek() != EOF && isalpha(File->Peek()) && Type->size() < MaxKey)
+    *Type += (char)tolower(File->Get());
+  while (File->Peek() != EOF && isspace(File->Peek())) File->Get();
+  *Bracket = File->Peek();
+  if (Type->empty() || (*Bracket != '{' && *Bracket != '(')) return false;
+  File->Get();
+  return true;
+}
+
+
+bool
+BIBTEX::IsStart(FILEREADER* File) {
+  const GPTYPE Here = File->GetPosition();
+  std::string Type;
+  INT Bracket;
+  bool Result = ReadStart(File, &Type, &Bracket);
+  if (Result && Type != "string" && Type != "preamble" && Type != "comment") {
+    // The name of the entry and a comma have to follow.
+    size_t Length = 0;
+    while (File->Peek() == ' ') File->Get();
+    while (File->Peek() != EOF && !isspace(File->Peek()) && Length < MaxKey &&
+	   !strchr(",{}()\"=", File->Peek())) {
+      File->Get();
+      Length++;
+    }
+    while (File->Peek() == ' ') File->Get();
+    Result = Length > 0 && File->Peek() == ',';
+  }
+  File->SetPosition(Here);
+  return Result;
+}
+
+
+// BUGFIX #6 (docs/BUG_CATALOG.md#doctypebibtexcxx): each "}" was the end of a
+// record, also the one after a value. An entry ends at the bracket that belongs
+// to its first one. As in BibTeX, a quote only counts outside of braces, and
+// "\" changes nothing.
+bool
+BIBTEX::SkipEntry(FILEREADER* File, const INT Bracket, const bool IsComment,
+		  GPTYPE* End) {
+  INT Depth = 0;		// of braces, not counting that of the entry
+  bool Quoted = false, LineStart = false;
+  *End = File->GetPosition();
+  for (INT c; (c = File->Get()) != EOF; ) {
+    if (c == '@' && LineStart && !IsComment && IsStart(File)) {
+      File->SetPosition(File->GetPosition() - 1);
+      return false;
+    }
+    if (c == '\n' || c == '\r') LineStart = true;
+    if (isspace(c)) continue;
+    LineStart = false;
+    *End = File->GetPosition();
+    if (Depth == 0 && !Quoted && c == (Bracket == '{' ? '}' : ')')) return true;
+    if (c == '{') Depth++;
+    else if (c == '}' && Depth > 0) Depth--;
+    else if (c == '"' && Depth == 0 && !IsComment) Quoted = !Quoted;
+  }
+  return false;
+}
+
+
+void
+BIBTEX::ParseRecords(const RECORD& FileRecord) {
+  STRING FileName;
+  FileRecord.GetFullFileName(&FileName);
+  if (IsUtf16(FileName)) return;
+  FILEREADER File(FileName);
+  if (!File.IsOpen()) return;
+
+  std::string Type;
+  INT Bracket, Last = ' ';
+  size_t Count = 0, Unfinished = 0;
+  GPTYPE FirstUnfinished = 0;
+  bool Comments = true;		// whether they have an end
+  for (INT c; (c = File.Get()) != EOF; Last = c) {
+    // Not one such as that in "name@example.org".
+    if (c != '@' || isalnum(Last)) continue;
+    const GPTYPE Start = File.GetPosition() - 1;
+    if (!ReadStart(&File, &Type, &Bracket)) continue;
+    const GPTYPE Inside = File.GetPosition();
+    GPTYPE End;
+    if (Type == "comment") {
+      if (Comments && !SkipEntry(&File, Bracket, true, &End)) {
+	Comments = false;
+	File.SetPosition(Inside);
+      }
+      continue;
+    }
+    if (!SkipEntry(&File, Bracket, false, &End)) {
+      if (Unfinished++ == 0) FirstUnfinished = Start;
+    }
+    if (Type == "string" || Type == "preamble") continue;
+    AddRecord(FileRecord, Start, End);
+    Count++;
+  }
+  if (Unfinished > 0)
+    cout << "Warning: '" << FileName << "': " << Unfinished
+	 << " entries have no end, the first one at byte " << FirstUnfinished
+	 << ". They are indexed up to the next entry.\n";
+  if (Count == 0)
+    cout << "Not indexed: '" << FileName << "': there are no entries in it.\n";
+}
+
+
+/// Goes past blanks.
+static void
+SkipBlanks(const std::string& Text, size_t* At) {
+  while (*At < Text.size() && isspace((UCHR)Text[*At])) ++*At;
+}
+
+
+/// The end of a value that begins at At: where the bracket or quote that ends
+/// it is, or the end of the text.
+static size_t
+EndOfValue(const std::string& Text, size_t At) {
+  const char Close = (Text[At] == '{') ? '}' : '"';
+  INT Depth = 0;
+  for (At++; At < Text.size(); At++) {
+    if (Depth == 0 && Text[At] == Close) break;
+    if (Text[At] == '{') Depth++;
+    else if (Text[At] == '}' && Depth > 0) Depth--;
+  }
+  return At;
+}
+
+
+/// Adds a piece of a value as people want to see it: without the braces, and
+/// with one blank for several.
+static void
+AddPiece(const std::string& Piece, std::string* Value) {
+  for (const char c : Piece) {
+    if (c == '{' || c == '}') continue;
+    if (!isspace((UCHR)c)) *Value += c;
+    else if (!Value->empty() && Value->back() != ' ') *Value += ' ';
+  }
+}
+
+
+// BUGFIX #7 (docs/BUG_CATALOG.md#doctypebibtexcxx): only a title in quotes was
+// found, and "title" was also found in names such as "booktitle".
+void
+BIBTEX::FindValues(const STRING&, const std::string& Text,
+		   std::vector<VALUE>* Values, std::string* Error) {
+  const size_t Open = Text.find_first_of("{(");
+  if (Text.empty() || Text[0] != '@' || Open == std::string::npos) return;
+  const char Last = (Text[Open] == '{') ? '}' : ')';
+  auto AddValue = [&](const char* Name, size_t Start, size_t End) {
+    while (Start < End && isspace((UCHR)Text[Start])) Start++;
+    while (End > Start && isspace((UCHR)Text[End-1])) End--;
+    const VALUE Value = { Name, Start, End - Start,
+			  Text.substr(Start, End - Start), false };
+    Values->push_back(Value);
+  };
+  AddValue("ENTRYTYPE", 1, Open);
+  size_t At = Text.find_first_of(std::string(",=") + Last, Open + 1);
+  if (At == std::string::npos) At = Text.size();
+  if (At < Text.size() && Text[At] == '=') At = Open;	// it has no name
+  else AddValue("CITEKEY", Open + 1, At);
+
+  while (At < Text.size() && Text[At] != Last) {
+    At++;			// the comma
+    SkipBlanks(Text, &At);
+    if (At >= Text.size() || Text[At] == Last) break;
+    if (Text[At] == ',') continue;
+    const size_t Name = At;
+    while (At < Text.size() && !isspace((UCHR)Text[At]) &&
+	   !strchr("=,{}()\"#", Text[At])) At++;
+    const size_t NameEnd = At;
+    SkipBlanks(Text, &At);
+    if (NameEnd == Name || At >= Text.size() || Text[At] != '=') {
+      if (Error->empty()) *Error = "there is something other than name = value";
+      // Go on after the next comma.
+      while (At < Text.size() && Text[At] != ',' && Text[At] != Last) {
+	if (Text[At] == '{' || Text[At] == '"') At = EndOfValue(Text, At);
+	if (At < Text.size()) At++;
+      }
+      continue;
+    }
+    VALUE Value = { FieldName(Text.substr(Name, NameEnd - Name)), 0, 0, "",
+		    false };
+    bool First = true;
+    size_t End = At;
+    // The pieces of a value have a "#" between them.
+    do {
+      At++;
+      SkipBlanks(Text, &At);
+      if (At >= Text.size()) break;
+      size_t Start = At;
+      if (Text[At] == '{' || Text[At] == '"') {
+	Start++;
+	End = At = EndOfValue(Text, At);
+	if (At < Text.size()) At++;
+      } else {
+	while (At < Text.size() && !isspace((UCHR)Text[At]) &&
+	       Text[At] != ',' && Text[At] != '#' && Text[At] != Last) At++;
+	End = At;
+      }
+      if (First) Value.Start = Start;
+      First = false;
+      AddPiece(Text.substr(Start, End - Start), &Value.Text);
+      SkipBlanks(Text, &At);
+    } while (At < Text.size() && Text[At] == '#');
+    if (First) break;
+    while (End > Value.Start && isspace((UCHR)Text[End-1])) End--;
+    while (Value.Start < End && isspace((UCHR)Text[Value.Start])) Value.Start++;
+    Value.Length = End - Value.Start;
+    if (!Value.Text.empty() && Value.Text.back() == ' ') Value.Text.pop_back();
+    if (Value.Length > 0) Values->push_back(Value);
+    if (At < Text.size() && Text[At] != ',' && Text[At] != Last) {
+      if (Error->empty())
+	*Error = "there is no comma after the value of " + Value.Name;
+      At--;			// as if it were there
+    }
+  }
 }

@@ -228,8 +228,12 @@ TEST_CASE("ZIPFILE reads files and says what is wrong", "[zipfile]") {
 		CHECK(File.GetError() == Case.second);
 	}
 	const std::vector<std::pair<std::string, std::string>> NoZip = {
-		{ "", "it is not a ZIP file" },
-		{ "<html>no</html>", "it is not a ZIP file" },
+		{ "", "it is empty" },
+		{ "<html>no</html>", "it is not a ZIP file, but a text that begins with \"<html>no</html>\"" },
+		{ "PG\x01\x02 rest", "it is not a ZIP file" },
+		{ "Too many\ndownloads. " + std::string(300, 'x'),
+		  "it is not a ZIP file, but a text that begins with \"Too many downloads. " +
+		  std::string(40, 'x') + "\"" },
 		{ "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1 rest", "it is a file of an old version of Word, or it has a password" },
 		{ Data.substr(0, 40), "it is damaged: its end is missing" },
 		{ Data.substr(40), "it is not a ZIP file" } };

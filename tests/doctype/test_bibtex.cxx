@@ -85,134 +85,110 @@ std::string ExtractField(const char* FileContents, FC& fc) {
 			    fc.GetFieldEnd() - fc.GetFieldStart() + 1);
 }
 
-}  // namespace
-
-TEST_CASE("BIBTEX::ParseRecords splits a file into one record per closing brace", "[bibtex]") {
-	// BUGFIX #1 (docs/BUG_CATALOG.md#doctypebibtexcxx) regression test:
-	// ParseRecords() used to leak the whole file's buffer on every
-	// successful call; make tests-asan's LeakSanitizer is what actually
-	// verifies the fix, same as elsewhere this session.
-	const std::string content =
-		"@article{k1,title=\"First\"}@article{k2,title=\"Second\"}";
-	TempFile file(content.c_str());
+/// The entries of a file: their text, as the records have it.
+std::vector<std::string> Entries(const std::string& Contents) {
+	TempFile file(Contents.c_str());
 	TESTIDBOBJ db;
 	BIBTEX bt(&db);
-
 	RECORD FileRecord;
 	FileRecord.SetPathName(file.Dir);
 	FileRecord.SetFileName(file.Base);
-
 	bt.ParseRecords(FileRecord);
-
-	REQUIRE(db.Records.size() == 2);
-	GPTYPE firstBrace = (GPTYPE)content.find('}');
-	// The first record ends exactly at its closing brace.
-	REQUIRE(db.Records[0].first == 0);
-	REQUIRE(db.Records[0].second == firstBrace);
-	// The second (last) record starts right after the first ends, and
-	// its end is extended to the last byte of the file.
-	REQUIRE(db.Records[1].first == firstBrace + 1);
-	REQUIRE(db.Records[1].second == content.size() - 1);
+	std::vector<std::string> Result;
+	for (const auto& Place : db.Records)
+		Result.push_back(Contents.substr(Place.first, Place.second - Place.first + 1));
+	return Result;
 }
 
-TEST_CASE("BIBTEX::ParseFields extracts the title field", "[bibtex]") {
-	const char* content = "@article{key, title = \"A Great Title\"}";
-	TempFile file(content);
+/// The fields of an entry, as "NAME=text in the file;".
+std::string Fields(const std::string& Entry) {
+	TempFile file(Entry.c_str());
 	TESTIDBOBJ db;
 	BIBTEX bt(&db);
-
 	RECORD record;
 	record.SetPathName(file.Dir);
 	record.SetFileName(file.Base);
 	record.SetRecordStart(0);
-	record.SetRecordEnd(0);  // 0 => ParseFields reads to EOF itself
-
+	record.SetRecordEnd(0);  // 0: up to the end of the file
 	bt.ParseFields(&record);
-
 	DFT dft;
 	record.GetDft(&dft);
-	REQUIRE(dft.GetTotalEntries() == 1);
-
-	DF df;
-	dft.GetEntry(1, &df);
-	STRING name;
-	df.GetFieldName(&name);
-	// DF::SetFieldName() (src/df.cxx) uppercases internally.
-	REQUIRE(name == "TITLE");
-
-	FCT fct;
-	df.GetFct(&fct);
-	FC fc;
-	fct.GetEntry(1, &fc);
-	REQUIRE(ExtractField(content, fc) == "A Great Title");
+	std::string Result;
+	for (INT x = 1; x <= dft.GetTotalEntries(); x++) {
+		DF df;
+		STRING name;
+		FCT fct;
+		FC fc;
+		dft.GetEntry(x, &df);
+		df.GetFieldName(&name);
+		df.GetFct(&fct);
+		for (INT y = 1; y <= fct.GetTotalEntries(); y++) {
+			fct.GetEntry(y, &fc);
+			Result += std::string((const char*)name) + "=" + ExtractField(Entry.c_str(), fc) + ";";
+		}
+	}
+	return Result;
 }
 
-TEST_CASE("BIBTEX::ParseFields adds no field when the record has no title", "[bibtex]") {
-	// BUGFIX #4 regression test: this used to unconditionally add a
-	// bogus zero-length "title" field (FieldStart=0, FieldEnd=0) even
-	// when "title" never appeared in the record at all.
-	const char* content = "@article{key, author = \"Someone\"}";
-	TempFile file(content);
-	TESTIDBOBJ db;
-	BIBTEX bt(&db);
+}  // namespace
 
-	RECORD record;
-	record.SetPathName(file.Dir);
-	record.SetFileName(file.Base);
-	record.SetRecordStart(0);
-	record.SetRecordEnd(0);
+typedef std::vector<std::string> LIST;
 
-	bt.ParseFields(&record);
-
-	DFT dft;
-	record.GetDft(&dft);
-	REQUIRE(dft.GetTotalEntries() == 0);
+TEST_CASE("BIBTEX::ParseRecords makes a record of each entry", "[bibtex]") {
+	REQUIRE(Entries("@article{k1,title=\"First\"}@article{k2,title=\"Second\"}") ==
+		LIST{"@article{k1,title=\"First\"}", "@article{k2,title=\"Second\"}"});
+	// BUGFIX #6: each "}" used to be the end of a record.
+	REQUIRE(Entries("@a{k, title = {One {T}wo}, year = 1}\n\n@b{l, title = {Three}}\n") ==
+		LIST{"@a{k, title = {One {T}wo}, year = 1}", "@b{l, title = {Three}}"});
+	// Round brackets, and brackets inside of quotes.
+	REQUIRE(Entries("@a(k, t = \"x) y\", u = {)})\n@b{l, t = \"{\"} }\"}") ==
+		LIST{"@a(k, t = \"x) y\", u = {)})", "@b{l, t = \"{\"} }\"}"});
 }
 
-TEST_CASE("BIBTEX::ParseFields does not crash or leak when the title has no opening quote", "[bibtex]") {
-	// BUGFIX #3 regression test (the "Cannot find quote mark after
-	// title" path): used to leak both RecBuffer and the DFT. No '"'
-	// appears anywhere after "title" (or at all) in this content.
-	const char* content = "@article{key, title is unquoted here}";
-	TempFile file(content);
-	TESTIDBOBJ db;
-	BIBTEX bt(&db);
-
-	RECORD record;
-	record.SetPathName(file.Dir);
-	record.SetFileName(file.Base);
-	record.SetRecordStart(0);
-	record.SetRecordEnd(0);
-
-	bt.ParseFields(&record);  // Must not crash.
-	SUCCEED();
+TEST_CASE("BIBTEX::ParseRecords leaves out what is not an entry", "[bibtex]") {
+	REQUIRE(Entries("a@b.org, me@x (y, z) @ {k, }\n@string{s = \"@a{k, }\"}\n"
+			"@Preamble{\"\\x{y}\"}\n@comment{\n@a{no, t = {no}}\n}\n@a{k, t = s}") ==
+		LIST{"@a{k, t = s}"});
+	// Such as BibTeX itself: only the word "@comment" is left out.
+	REQUIRE(Entries("@comment{ no end\n@a{k, t = s}") == LIST{"@a{k, t = s}"});
+	REQUIRE(Entries("").empty());
+	REQUIRE(Entries("@").empty());
+	REQUIRE(Entries("Only text {here}.").empty());
 }
 
-TEST_CASE("BIBTEX::ParseFields does not crash or leak when the title has no closing quote", "[bibtex]") {
-	// BUGFIX #3 regression test (the "couldn't find ending quote" path).
-	const char* content = "@article{key, title = \"Unterminated";
-	TempFile file(content);
-	TESTIDBOBJ db;
-	BIBTEX bt(&db);
-
-	RECORD record;
-	record.SetPathName(file.Dir);
-	record.SetFileName(file.Base);
-	record.SetRecordStart(0);
-	record.SetRecordEnd(0);
-
-	bt.ParseFields(&record);  // Must not crash.
-	SUCCEED();
+TEST_CASE("BIBTEX::ParseRecords: an entry without an end does not take the next ones", "[bibtex]") {
+	REQUIRE(Entries("@a{k, t = {no end,\n  y = 1}\n\n@a{l, t = {x}}\n@a{m, t = \"no end}\n@string{s = {x}}") ==
+		LIST{"@a{k, t = {no end,\n  y = 1}", "@a{l, t = {x}}", "@a{m, t = \"no end}"});
+	// This is not the start of an entry.
+	REQUIRE(Entries("@a{k, t = {x\n@home {or not}}}") == LIST{"@a{k, t = {x\n@home {or not}}}"});
+	REQUIRE(Entries("@a{k") == LIST{"@a{k"});
 }
 
-// Present() itself is not exercised directly: the ElementSet=="F"
-// path just delegates to ResultRecord.GetRecordData() (RESULT, not
-// BIBTEX, code), which crashes on a default-constructed RESULT for
-// reasons unrelated to any BIBTEX-specific logic; and the non-"F"
-// path's very first check, Db->DfdtGetTotalEntries(), always returns 0
-// via IDBOBJ's own default (TESTIDBOBJ doesn't override it), so it
-// would always take the early "no fields" return regardless of what
-// ParseFields() populated on the RECORD itself. Building a real,
-// exercisable RESULT/IDBOBJ pair is out of scope for this doctype's
-// own turn; ParseFields()'s field-extraction logic (what Present()
-// would otherwise report) is already covered above.
+TEST_CASE("BIBTEX::ParseFields makes a field of each value", "[bibtex]") {
+	// BUGFIX #5: without the quotes. BUGFIX #7: not only the title in quotes.
+	REQUIRE(Fields("@article{key, title = \"A Great Title\"}") ==
+		"ENTRYTYPE=article;CITEKEY=key;TITLE=A Great Title;");
+	REQUIRE(Fields("@Book(k:1, booktitle = { In {B}races }, TITLE={T}, year = 1986 ,)") ==
+		"ENTRYTYPE=Book;CITEKEY=k:1;BOOKTITLE=In {B}races;TITLE=T;YEAR=1986;");
+	REQUIRE(Fields("@a{k, month = \"1~\" # jan # {, x}, note = \"a {\"}b{\"} c\"}") ==
+		"ENTRYTYPE=a;CITEKEY=k;MONTH=1~\" # jan # {, x;NOTE=a {\"}b{\"} c;");
+}
+
+TEST_CASE("BIBTEX::ParseFields adds no field without a value", "[bibtex]") {
+	// BUGFIX #4: an entry without a title had an empty one.
+	REQUIRE(Fields("@article{key, author = \"Someone\"}") ==
+		"ENTRYTYPE=article;CITEKEY=key;AUTHOR=Someone;");
+	REQUIRE(Fields("@a{k, title = {}, note = \"\"}") == "ENTRYTYPE=a;CITEKEY=k;");
+}
+
+TEST_CASE("BIBTEX::ParseFields goes on after a mistake", "[bibtex]") {
+	REQUIRE(Fields("@a{k, title is not here, year = 1986}") ==
+		"ENTRYTYPE=a;CITEKEY=k;YEAR=1986;");
+	REQUIRE(Fields("@a{k, title = {No comma} year = 1986}") ==
+		"ENTRYTYPE=a;CITEKEY=k;TITLE=No comma;YEAR=1986;");
+	REQUIRE(Fields("@a{title = {No key}}") == "ENTRYTYPE=a;TITLE=No key;");
+	// BUGFIX #3: these leaked. They must not read past the end either.
+	for (const char* Entry : {"@a{k, title = \"Unterminated", "@a{k, title = {", "@a{k, title =",
+				  "@a{k, title", "@a{k,", "@a{", "@a{k, = , \" , { , # }", "@a{k, t = #"})
+		REQUIRE(Fields(Entry).compare(0, 12, "ENTRYTYPE=a;") == 0);
+}

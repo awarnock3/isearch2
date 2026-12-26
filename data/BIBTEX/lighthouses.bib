@@ -1,0 +1,27 @@
+% Made-up books and articles, for trying the document type BIBTEX.
+This text is between the entries, so it is a comment. So is an address such as
+keeper@example.org.
+
+@string{jl = "Journal of Lighthouses"}
+
+@article{example2001,
+  author    = {Example, Anne and Sample, {\'E}mile},
+  title     = {Three Keepers and One {Storm}},
+  journal   = jl,
+  year      = 2001,
+  pages     = "12--19",
+}
+
+@Book(sample1987,
+  title     = "The Lamp {"}Old Bertha{"} and Its Oil",
+  author    = "Sample, {\'E}mile",
+  publisher = {Sample Press},
+  year      = "1987"
+)
+
+@inproceedings{trial2015, author={Trial, Tom}, booktitle={Meeting on Fog Horns},
+  title={A Horn {that {Nobody} Heard}}, month = may # "~" # 4, year=2015}
+
+@comment{ @article{old, title = {Not to be found}} }
+
+@misc{untitled1999, author = {Nobody}, note = {It has no title}}

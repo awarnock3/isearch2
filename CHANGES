@@ -26,6 +26,10 @@ Version 2.00
 - Iindex -stem, with the FTS5 engine: a word also finds its other forms in
   English, French, German and Italian, such as "acts" for "act".  Quotes
   find a word as written.
+- BIBTEX understands ordinary BibTeX files, with values in braces, and makes a
+  field of each value.  INDEX SUCH FILES AGAIN.
+- Iindex says what a file is that should be a Word document or a book and is
+  not, and which directory for the database is missing.
 - NEAR has never worked in the old engine and returned an empty list.  It
   is an error there now.
 - The best result always has a score of 100; after ANDNOT it could be more.
