@@ -280,6 +280,12 @@ FIELDDOC::Shortened(std::string Text, const size_t Length) {
 }
 
 
+std::string
+FIELDDOC::GetFull(const RESULT&, const std::string& Text) const {
+  return Text;
+}
+
+
 /// The text for a page in HTML, if Html is true.
 static std::string Shown(const std::string& Text, const bool Html) {
   if (!Html) return Text;
@@ -310,7 +316,7 @@ FIELDDOC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   const std::string Text = Bytes(Record);
   std::string Result;
   if (ElementSet.Equals("F")) {
-    Result = Shown(Text, Html);
+    Result = Shown(GetFull(ResultRecord, Text), Html);
   } else {
     std::vector<VALUE> Values;
     std::string Error;

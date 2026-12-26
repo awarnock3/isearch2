@@ -372,10 +372,13 @@ Some things to know:
 
 - An entry without an end, for lack of a `}`, stops at the next entry. `Iindex`
   says so.
-- Words are indexed as they are in the file. In `{A}ssociation` and `G{\"o}del`,
-  the signs divide the word, so a search for `association` or `godel` does not
-  find them.
-- An abbreviation defined with `@string` is not replaced by what it stands for.
+- Search for names as people write them: `Gödel` finds `G{\"o}del`, and
+  `association` finds `{A}ssociation`. With [`-engine fts5`](#two-search-engines),
+  `godel` finds it too.
+- An abbreviation from `@string` in the same file is found by what it stands
+  for, and so are months: `month/july` finds `month = jul`.
+- The text for this is in the folder with the name of the database and
+  `.unpacked`, as for books. Move or copy that folder with the other files.
 
 ### Books and Word documents
 

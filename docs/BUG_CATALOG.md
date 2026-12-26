@@ -5277,7 +5277,7 @@ per-function doc comments.
 
 **2026-12-26:** Archie Warnock got many errors from real BibTeX files. Seven
 public ones, with 2,497 entries, gave more than 2,000 messages, and a search in
-the title found nothing. `BIBTEX` is now a `FIELDDOC`, as `CSV` and `JSON` are.
+the title found nothing. `BIBTEX` is now a `TEXTDOC`, a kind of `FIELDDOC` as `CSV` and `JSON` are.
 The bugs above are gone with the old code.
 
 6. **Each `}` was the end of a record** -- also the one after a value. An entry
@@ -5294,8 +5294,12 @@ The bugs above are gone with the old code.
 
 Tests: `tests/doctype/test_bibtex.cxx` and `integration_tests.sh`.
 
-Known limit: words are indexed as they are in the file, so `{A}ssociation` is
-"A" and "ssociation".
+8. **Words with TeX in them could not be found** -- they were indexed as they
+   are in the file, so `{A}ssociation` was "a" and "ssociation", and `G{\"o}del`
+   was "g" and "del". The text that the TeX stands for is now made first, in
+   `<database>.unpacked` as for EPUB and DOCX, and abbreviations are replaced by
+   their meaning. The entry as it was follows its text there, outside of the
+   record, for `-p F`. `BUGFIX #8` in source.
 
 ## doctype/cipc.cxx
 

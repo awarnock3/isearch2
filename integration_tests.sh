@@ -628,12 +628,14 @@ assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the bri
 for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
   if echo "$out" | grep -q -i "cannot\|failed\|warning"; then echo "$out"; out="messages"; else out="quiet"; fi
-  for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial; do
+  for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial "title/lamp" "author/Émile" 'journal/"journal of lighthouses"'; do
     out="$out $(hits "$PARTS_DIR/bib" "$word")"
   done
-  assert_contains "$out" "quiet 1 1 1 0 1 1 1 0 1" "BIBTEX: entries and fields ($engine)"
+  assert_contains "$out" "quiet 1 1 1 0 1 1 1 0 1 1 2 1" "BIBTEX: entries and fields ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q storm 2>&1)
   assert_contains "$out" "Three Keepers and One Storm" "BIBTEX: the title is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q -p F storm 2>&1)
+  assert_contains "$out" "Sample, {\\'E}mile},"  "BIBTEX: -p F shows the entry as it is in the file ($engine)"
 done
 
 # What went wrong is said.

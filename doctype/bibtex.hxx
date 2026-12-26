@@ -12,14 +12,17 @@ Author:      Erik Scott, Scott Technologies, Inc.
 #ifndef BIBTEX_HXX
 #define BIBTEX_HXX
 
-#include "fielddoc.hxx"
+#include <map>
+
+#include "zipdoc.hxx"
 
 // Bibliographies for BibTeX and biblatex. Each entry, such as
 // "@article{key, title = {...}, year = 1986}", is a record, and each of its
 // values is a field. ENTRYTYPE is what comes after the "@", and CITEKEY is the
 // name of the entry. The text between entries, @string, @preamble and @comment
-// are not records.
-class BIBTEX : public FIELDDOC {
+// are not records. What is searched is the text that the TeX stands for: "Godel"
+// with its accent for "G{\"o}del", and the meaning of an abbreviation.
+class BIBTEX : public TEXTDOC {
 public:
    /// A document type for BibTeX files.
    BIBTEX(PIDBOBJ DbParent);
@@ -29,10 +32,22 @@ public:
    ~BIBTEX();
 
 protected:
-   void FindValues(const STRING& FileName, const std::string& Text,
-		   std::vector<VALUE>* Values, std::string* Error);
+   /// The value of a field such as TITLE, or else a text of several words.
+   std::string FindTitle(const std::vector<VALUE>& Values) const;
+   /// The entry as it is in the BibTeX file.
+   std::string GetFull(const RESULT& ResultRecord,
+		       const std::string& Text) const;
 
 private:
+   /// What the names defined with @string stand for. The names are in small
+   /// letters.
+   typedef std::map<std::string, std::string> ABBREVIATIONS;
+
+   /// Finds the names and values in an entry, and the first thing that is wrong
+   /// with it, if anything and if Error is empty.
+   static void ReadEntry(const std::string& Text, const ABBREVIATIONS& Known,
+			 std::vector<std::pair<std::string, std::string> >* Values,
+			 std::string* Error);
    /// Reads the "article{" of "@article{", in small letters, and the bracket.
    /// Tells whether both are there.
    static bool ReadStart(FILEREADER* File, std::string* Type, INT* Bracket);

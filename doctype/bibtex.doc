@@ -18,7 +18,8 @@ AUTHOR and YEAR.  ENTRYTYPE is what comes after the "@", such as "book", and
 CITEKEY is the name of the entry, such as "bookid".
 
 @string, @preamble, @comment and the text between the entries are not indexed.
-An abbreviation is not replaced by what it stands for.
+An abbreviation is replaced by what it stands for, if its @string is in the same
+file and before the entry.  The usual abbreviations for months are known.
 
 An entry ends at the bracket that belongs to its first one.  As in BibTeX, a
 quotation mark inside of a value in quotes has to be in braces.  An entry without
@@ -27,8 +28,9 @@ an end stops at the next line that begins an entry, and Iindex says so.
 What the element sets give:
   F       the whole entry, as it is in the file
   B       the title, without its braces
-  S       all the values, with their names
+  S       all the values as text, with their names
   TITLE   the title; the same for the name of any other field
 
-Words are indexed as they are in the file: in "{A}ssociation" and "G{\"o}del" the
-signs divide the word.
+What is searched is the text that the TeX stands for: "{A}ssociation" is found
+by "association".  This knows braces, accents, special letters, and commands for
+the look of a text, but not all of TeX.  The text is in <database>.unpacked.

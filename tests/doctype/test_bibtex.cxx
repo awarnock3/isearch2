@@ -2,15 +2,8 @@
 // Linked against the real implementation via TEST_ENGINE_DOCTYPE_SRCS in
 // the top-level Makefile, not reimplemented here.
 //
-// BIBTEX's constructor just forwards to DOCTYPE(DbParent), so the same
-// minimal TESTIDBOBJ shape used by the other doctype/ tests works here
-// too, extended with a DocTypeAddRecord() override (IDBOBJ's default is
-// a no-op) so ParseRecords()'s record-splitting can actually be
-// observed. ParseFields()/ParseRecords() both read bytes back off disk,
-// so these tests use a temp file the same way test_colondoc.cxx/
-// test_medline.cxx do -- including going through
-// RECORD::SetPathName()/SetFileName() (not a single combined path)
-// since SetFileName() strips any directory component via RemovePath().
+// Each test writes a file, reads its entries, and looks at what Present() shows
+// of them. A database that only collects the records takes the place of IDB.
 
 #include "catch_amalgamated.hpp"
 
@@ -40,94 +33,104 @@
 #include "doctype.hxx"
 #include "bibtex.hxx"
 
-#include <cstdio>
-#include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
-#include <unistd.h>
+#include <stdlib.h>
 
 namespace {
 
 class TESTIDBOBJ : public IDBOBJ {
 public:
-	std::vector<std::pair<GPTYPE, GPTYPE>> Records;
+	std::vector<RECORD> Records;
+	std::string Stem;
 
 	void DfdtAddEntry(const DFD&) override {}
 	INT IsStopWord(CHR*, INT) const override { return 0; }
 	GPTYPE ParseWords(const STRING&, CHR*, INT, INT, GPTYPE*, INT) override { return 0; }
-	void DocTypeAddRecord(const RECORD& NewRecord) override {
-		Records.push_back({NewRecord.GetRecordStart(), NewRecord.GetRecordEnd()});
+	void ComposeDbFn(STRING* Buffer, const CHR* Suffix) const override {
+		*Buffer = (Stem + Suffix).c_str();
 	}
+	void DocTypeAddRecord(const RECORD& Record) override { Records.push_back(Record); }
 };
 
-struct TempFile {
-	STRING Dir;
-	STRING Base;
-
-	explicit TempFile(const char* Contents) {
-		char tmpl[] = "/tmp/isearch2_test_bibtex_XXXXXX";
-		int fd = mkstemp(tmpl);
-		write(fd, Contents, strlen(Contents));
-		close(fd);
-		Dir = "/tmp/";
-		Base = tmpl + strlen("/tmp/");
-	}
-
-	~TempFile() {
-		STRING Path(Dir);
-		Path.Cat(Base);
-		remove(Path);
-	}
-};
-
-std::string ExtractField(const char* FileContents, FC& fc) {
-	return std::string(FileContents + fc.GetFieldStart(),
-			    fc.GetFieldEnd() - fc.GetFieldStart() + 1);
-}
-
-/// The entries of a file: their text, as the records have it.
-std::vector<std::string> Entries(const std::string& Contents) {
-	TempFile file(Contents.c_str());
+/// What an element set shows of each entry of a file.
+std::vector<std::string> Show(const std::string& Contents, const char* Element) {
+	char Folder[] = "/tmp/isearch2_test_bibtex_XXXXXX";
+	REQUIRE(mkdtemp(Folder));
+	const std::string Path = Folder;
+	std::ofstream(Path + "/a.bib", std::ios::binary) << Contents;
 	TESTIDBOBJ db;
+	db.Stem = Path + "/db";
 	BIBTEX bt(&db);
-	RECORD FileRecord;
-	FileRecord.SetPathName(file.Dir);
-	FileRecord.SetFileName(file.Base);
-	bt.ParseRecords(FileRecord);
-	std::vector<std::string> Result;
-	for (const auto& Place : db.Records)
-		Result.push_back(Contents.substr(Place.first, Place.second - Place.first + 1));
-	return Result;
-}
+	RECORD File;
+	File.SetPathName(STRING((Path + "/").c_str()));
+	File.SetFileName(STRING("a.bib"));
+	bt.ParseRecords(File);
+	std::vector<std::string> Shown;
+	for (RECORD& Record : db.Records) {
+		RESULT Result;
+		STRING Name, Text;
+		Record.GetPathName(&Name);
+		Result.SetPathName(Name);
+		Record.GetFileName(&Name);
+		Result.SetFileName(Name);
+		Result.SetRecordStart(Record.GetRecordStart());
+		Result.SetRecordEnd(Record.GetRecordEnd());
+		bt.Present(Result, STRING(Element), &Text);
+		Shown.push_back(std::string((const char*)Text));
 
-/// The fields of an entry, as "NAME=text in the file;".
-std::string Fields(const std::string& Entry) {
-	TempFile file(Entry.c_str());
-	TESTIDBOBJ db;
-	BIBTEX bt(&db);
-	RECORD record;
-	record.SetPathName(file.Dir);
-	record.SetFileName(file.Base);
-	record.SetRecordStart(0);
-	record.SetRecordEnd(0);  // 0: up to the end of the file
-	bt.ParseFields(&record);
-	DFT dft;
-	record.GetDft(&dft);
-	std::string Result;
-	for (INT x = 1; x <= dft.GetTotalEntries(); x++) {
-		DF df;
-		STRING name;
-		FCT fct;
-		FC fc;
-		dft.GetEntry(x, &df);
-		df.GetFieldName(&name);
-		df.GetFct(&fct);
-		for (INT y = 1; y <= fct.GetTotalEntries(); y++) {
-			fct.GetEntry(y, &fc);
-			Result += std::string((const char*)name) + "=" + ExtractField(Entry.c_str(), fc) + ";";
+		// The places of the fields have the same text as Present().
+		bt.ParseFields(&Record);
+		DFT dft;
+		Record.GetDft(&dft);
+		Record.GetFullFileName(&Name);
+		std::ifstream In((const char*)Name, std::ios::binary);
+		const std::string All((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
+		std::string Fields;
+		for (INT x = 1; x <= dft.GetTotalEntries(); x++) {
+			DF df;
+			FCT fct;
+			FC fc;
+			dft.GetEntry(x, &df);
+			df.GetFieldName(&Name);
+			df.GetFct(&fct);
+			fct.GetEntry(1, &fc);
+			Fields += std::string((const char*)Name) + ": " +
+				All.substr(Record.GetRecordStart() + fc.GetFieldStart(),
+					   fc.GetFieldEnd() - fc.GetFieldStart() + 1) + "\n";
 		}
+		bt.Present(Result, STRING("S"), &Text);
+		CHECK(Fields == std::string((const char*)Text));
+	}
+	std::filesystem::remove_all(Path);
+	return Shown;
+}
+
+/// The entries of a file as they are in it.
+std::vector<std::string> Entries(const std::string& Contents) {
+	return Show(Contents, "F");
+}
+
+/// The values of the only entry of a file, as "NAME=value;".
+std::string Fields(const std::string& Contents) {
+	const std::vector<std::string> Shown = Show(Contents, "S");
+	REQUIRE(Shown.size() == 1);
+	std::string Result;
+	for (size_t x = 0; x < Shown[0].size(); x++) {
+		if (Shown[0].compare(x, 2, ": ") == 0) { Result += '='; x++; }
+		else Result += Shown[0][x] == '\n' ? ';' : Shown[0][x];
 	}
 	return Result;
+}
+
+/// The text for a title in TeX.
+std::string Title(const std::string& Tex) {
+	const std::string Found = Fields("@a{k, title = {" + Tex + "}}");
+	const std::string Start = "ENTRYTYPE=a;CITEKEY=k;TITLE=";
+	if (Found.compare(0, Start.size(), Start) != 0) return "";
+	return Found.substr(Start.size(), Found.size() - Start.size() - 1);
 }
 
 }  // namespace
@@ -164,24 +167,24 @@ TEST_CASE("BIBTEX::ParseRecords: an entry without an end does not take the next 
 	REQUIRE(Entries("@a{k") == LIST{"@a{k"});
 }
 
-TEST_CASE("BIBTEX::ParseFields makes a field of each value", "[bibtex]") {
+TEST_CASE("BIBTEX makes a field of each value", "[bibtex]") {
 	// BUGFIX #5: without the quotes. BUGFIX #7: not only the title in quotes.
 	REQUIRE(Fields("@article{key, title = \"A Great Title\"}") ==
 		"ENTRYTYPE=article;CITEKEY=key;TITLE=A Great Title;");
 	REQUIRE(Fields("@Book(k:1, booktitle = { In {B}races }, TITLE={T}, year = 1986 ,)") ==
-		"ENTRYTYPE=Book;CITEKEY=k:1;BOOKTITLE=In {B}races;TITLE=T;YEAR=1986;");
+		"ENTRYTYPE=Book;CITEKEY=k:1;BOOKTITLE=In Braces;TITLE=T;YEAR=1986;");
 	REQUIRE(Fields("@a{k, month = \"1~\" # jan # {, x}, note = \"a {\"}b{\"} c\"}") ==
-		"ENTRYTYPE=a;CITEKEY=k;MONTH=1~\" # jan # {, x;NOTE=a {\"}b{\"} c;");
+		"ENTRYTYPE=a;CITEKEY=k;MONTH=1 January, x;NOTE=a \"b\" c;");
 }
 
-TEST_CASE("BIBTEX::ParseFields adds no field without a value", "[bibtex]") {
+TEST_CASE("BIBTEX adds no field without a value", "[bibtex]") {
 	// BUGFIX #4: an entry without a title had an empty one.
 	REQUIRE(Fields("@article{key, author = \"Someone\"}") ==
 		"ENTRYTYPE=article;CITEKEY=key;AUTHOR=Someone;");
 	REQUIRE(Fields("@a{k, title = {}, note = \"\"}") == "ENTRYTYPE=a;CITEKEY=k;");
 }
 
-TEST_CASE("BIBTEX::ParseFields goes on after a mistake", "[bibtex]") {
+TEST_CASE("BIBTEX goes on after a mistake", "[bibtex]") {
 	REQUIRE(Fields("@a{k, title is not here, year = 1986}") ==
 		"ENTRYTYPE=a;CITEKEY=k;YEAR=1986;");
 	REQUIRE(Fields("@a{k, title = {No comma} year = 1986}") ==
@@ -191,4 +194,38 @@ TEST_CASE("BIBTEX::ParseFields goes on after a mistake", "[bibtex]") {
 	for (const char* Entry : {"@a{k, title = \"Unterminated", "@a{k, title = {", "@a{k, title =",
 				  "@a{k, title", "@a{k,", "@a{", "@a{k, = , \" , { , # }", "@a{k, t = #"})
 		REQUIRE(Fields(Entry).compare(0, 12, "ENTRYTYPE=a;") == 0);
+}
+
+TEST_CASE("BIBTEX turns TeX into text", "[bibtex]") {
+	// BUGFIX #8: "G{\"o}del" was the words "g" and "del".
+	const char* const Texts[][2] = {
+		{ "{A}ssociation for {C}omputational {L}inguistics", "Association for Computational Linguistics" },
+		{ "G{\\\"o}del, G\\\"odel, G\\\"{o}del, G{\\\"{o}}del", "G\u00f6del, G\u00f6del, G\u00f6del, G\u00f6del" },
+		{ "Fran{\\c c}ois, Fran\\c{c}ois, Erd{\\H o}s, Ho\\v{r}ej\\v s", "Fran\u00e7ois, Fran\u00e7ois, Erd\u0151s, Ho\u0159ej\u0161" },
+		{ "na{\\\"\\i}ve, na\\\"{\\i}ve, \\'{\\i}, \\^\\j", "na\u00efve, na\u00efve, \u00ed, \u0135" },
+		{ "Stra{\\ss}e, c{\\oe}ur, \\AE sir, {\\L}\\'od\\'z, \\O re", "Stra\u00dfe, c\u0153ur, \u00c6sir, \u0141\u00f3d\u017a, \u00d8re" },
+		{ "\\'E. Zola, \\`a, \\^{e}, \\~n, \\=o, \\.Z, \\r{u}, \\k a, \\d h", "\u00c9. Zola, \u00e0, \u00ea, \u00f1, \u014d, \u017b, \u016f, \u0105, \u1e25" },
+		{ "\\'q \\'{q} \\~{} \\'", "q q ~ '" },
+		{ "\\emph{One} {\\it two} \\textbf{th}ree \\& 4\\,\\% of~\\TeX{} -- ``five''", "One two three & 4 % of TeX - \"five\"" },
+		{ "$\\alpha$-rays and $O(n^{2})$", "alpha-rays and O(n^2)" },
+		{ "{\\noopsort{1973b}}1973 a\\-b x\\\\y", "1973 ab x y" },
+		{ "d\u00e9j\u00e0 vu", "d\u00e9j\u00e0 vu" },
+		{ "d\xE9j\xE0 {\\\"o}", "d\u00e9j\u00e0 \u00f6" } };	// Latin-1
+	for (const auto& Text : Texts) {
+		INFO(Text[0]);
+		CHECK(Title(Text[0]) == Text[1]);
+	}
+	// An address is no TeX.
+	REQUIRE(Fields("@a{k, url = {http://x.org/~me/a--b\\_c%20d}}") ==
+		"ENTRYTYPE=a;CITEKEY=k;URL=http://x.org/~me/a--b_c%20d;");
+}
+
+TEST_CASE("BIBTEX puts the meaning of an abbreviation in its place", "[bibtex]") {
+	const std::string Strings = "@string{JL = {Journal of {L}ights}}\n@string(both = jl # \", new\")\n";
+	REQUIRE(Fields(Strings + "@a{k, journal = jl, note = both, title = {jl}, month = oct}") ==
+		"ENTRYTYPE=a;CITEKEY=k;JOURNAL=Journal of Lights;NOTE=Journal of Lights, new;TITLE=jl;MONTH=October;");
+	REQUIRE(Fields("@a{k, journal = unknown}") == "ENTRYTYPE=a;CITEKEY=k;JOURNAL=unknown;");
+	REQUIRE(Show("@a{k, title = {T{\\'e}st}}", "B") == LIST{"T\u00e9st"});
+	// CHAPTER is not that of a book in EPUB.
+	REQUIRE(Show("@inbook{k, chapter = 3, title = {T}}", "B") == LIST{"T"});
 }
