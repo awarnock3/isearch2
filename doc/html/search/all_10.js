@@ -45,6 +45,7 @@ var searchData=
   ['optind_42',['optind',['../md5sum_8cxx.html#ad5e1c16213bbee2d5e8cc363309f418c',1,'md5sum.cxx']]],
   ['or_43',['Or',['../classIRSET.html#accfc44da10a9d506397f6d67270a79f2',1,'IRSET::Or()'],['../classOPOBJ.html#ad0aff005ee1205b5c6d163e97fd68d6b',1,'OPOBJ::Or()']]],
   ['originalfile_44',['OriginalFile',['../common_8cxx.html#a838944e7f0345a06d7f8f91851764512',1,'OriginalFile(STRING *PathName, STRING *FileName):&#160;common.cxx'],['../common_8hxx.html#a838944e7f0345a06d7f8f91851764512',1,'OriginalFile(STRING *PathName, STRING *FileName):&#160;common.cxx']]],
-  ['outputline_45',['outputline',['../marc_8cxx.html#a7b2281dec74cca397e0502754bb6c703',1,'marc.cxx']]],
-  ['outputstring_46',['OutputString',['../marc_8cxx.html#a7e2094372c8e9a71db2ac28d27a7f41a',1,'marc.cxx']]]
+  ['outdatedtext_45',['OutdatedText',['../common_8cxx.html#a96672ab6b072779d869e8b2ff500b65c',1,'OutdatedText(const STRING &amp;PathName, const STRING &amp;FileName):&#160;common.cxx'],['../common_8hxx.html#a96672ab6b072779d869e8b2ff500b65c',1,'OutdatedText(const STRING &amp;PathName, const STRING &amp;FileName):&#160;common.cxx']]],
+  ['outputline_46',['outputline',['../marc_8cxx.html#a7b2281dec74cca397e0502754bb6c703',1,'marc.cxx']]],
+  ['outputstring_47',['OutputString',['../marc_8cxx.html#a7e2094372c8e9a71db2ac28d27a7f41a',1,'marc.cxx']]]
 ];

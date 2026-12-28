@@ -6,11 +6,12 @@ var searchData=
   ['beginrsetpresent_3',['BeginRsetPresent',['../classIDB.html#af77dfea7842dce586956d506774ad418',1,'IDB::BeginRsetPresent()'],['../classVIDB.html#a6c0a2ed832ea30b3272291225058856b',1,'VIDB::BeginRsetPresent()']]],
   ['beginsearchresponse_4',['BeginSearchResponse',['../api__response_8cxx.html#a84af1f161d505b4f35e945ce34b56008',1,'BeginSearchResponse(const ApiSearchMeta &amp;meta):&#160;api_response.cxx'],['../api__response_8hxx.html#a84af1f161d505b4f35e945ce34b56008',1,'BeginSearchResponse(const ApiSearchMeta &amp;meta):&#160;api_response.cxx']]],
   ['bitreader_5',['BITREADER',['../classBITREADER.html#ab5aebf9135a60524e3ba1516b12f852d',1,'BITREADER']]],
-  ['boundingrectangle_6',['BoundingRectangle',['../classINDEX.html#a7b404db77ff82f467a2f4d41fc4bc0c9',1,'INDEX']]],
-  ['break_7',['Break',['../classTEXTWRITER.html#a8e73f61fd7f0bcf9db44223ce9399575',1,'TEXTWRITER']]],
-  ['bufferclean_8',['BufferClean',['../index_8cxx.html#a392a42fefe775453484ec7d4c8a45434',1,'index.cxx']]],
-  ['buildcommandline_9',['BuildCommandLine',['../namespaceiindex__prompt.html#a6e0250204689cbafa7c89f3fe3bf2e74',1,'iindex_prompt']]],
-  ['builddft_10',['BuildDft',['../classGB.html#a4c50de120c1e8e67d687aefc9d7abb86',1,'GB']]],
-  ['buildgpheap_11',['buildGpHeap',['../merge_8cxx.html#a4eadec9922d3ed762fe34a8f847395b8',1,'buildGpHeap(GPTYPE *data, size_t heapsize, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx'],['../merge_8hxx.html#a4eadec9922d3ed762fe34a8f847395b8',1,'buildGpHeap(GPTYPE *data, size_t heapsize, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx']]],
-  ['buildheap_12',['buildHeap',['../merge_8cxx.html#ad68df5fac20af27b8094ee0b8fc21cd2',1,'buildHeap(void *data, size_t heapsize, size_t width, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx'],['../merge_8hxx.html#ad1d4eab216f98264a57936345f015e30',1,'buildHeap(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *), int position, int reverse=0):&#160;merge.cxx']]]
+  ['blankmarks_6',['BlankMarks',['../common_8cxx.html#a2f3b2e8debda46b25180cd6bf32bd0a3',1,'BlankMarks(CHR *Text, const size_t Length):&#160;common.cxx'],['../common_8hxx.html#a2f3b2e8debda46b25180cd6bf32bd0a3',1,'BlankMarks(CHR *Text, const size_t Length):&#160;common.cxx']]],
+  ['boundingrectangle_7',['BoundingRectangle',['../classINDEX.html#a7b404db77ff82f467a2f4d41fc4bc0c9',1,'INDEX']]],
+  ['break_8',['Break',['../classTEXTWRITER.html#a8e73f61fd7f0bcf9db44223ce9399575',1,'TEXTWRITER']]],
+  ['bufferclean_9',['BufferClean',['../index_8cxx.html#a90ae9c8a35072e20f01702982ed67337',1,'index.cxx']]],
+  ['buildcommandline_10',['BuildCommandLine',['../namespaceiindex__prompt.html#a6e0250204689cbafa7c89f3fe3bf2e74',1,'iindex_prompt']]],
+  ['builddft_11',['BuildDft',['../classGB.html#a4c50de120c1e8e67d687aefc9d7abb86',1,'GB']]],
+  ['buildgpheap_12',['buildGpHeap',['../merge_8cxx.html#a4eadec9922d3ed762fe34a8f847395b8',1,'buildGpHeap(GPTYPE *data, size_t heapsize, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx'],['../merge_8hxx.html#a4eadec9922d3ed762fe34a8f847395b8',1,'buildGpHeap(GPTYPE *data, size_t heapsize, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx']]],
+  ['buildheap_13',['buildHeap',['../merge_8cxx.html#ad68df5fac20af27b8094ee0b8fc21cd2',1,'buildHeap(void *data, size_t heapsize, size_t width, int(*compar)(const void *, const void *), int position, int reverse):&#160;merge.cxx'],['../merge_8hxx.html#ad1d4eab216f98264a57936345f015e30',1,'buildHeap(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *), int position, int reverse=0):&#160;merge.cxx']]]
 ];

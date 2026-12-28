@@ -1,5 +1,14 @@
 var NAVTREEINDEX10 =
 {
+"merge_8hxx.html#a4eadec9922d3ed762fe34a8f847395b8":[2,0,2,85,1],
+"merge_8hxx.html#a503c7ea916aea545d415dd287180508b":[2,0,2,85,3],
+"merge_8hxx.html#a7baa0c8007425f8c82e735d908799f56":[2,0,2,85,4],
+"merge_8hxx.html#ad1d4eab216f98264a57936345f015e30":[2,0,2,85,2],
+"merge_8hxx_source.html":[2,0,2,85],
+"mergeunit_8cxx.html":[2,0,2,86],
+"mergeunit_8hxx.html":[2,0,2,87],
+"mergeunit_8hxx.html#ab30d6264624cb6d4e2895be3b21af26f":[2,0,2,87,1],
+"mergeunit_8hxx_source.html":[2,0,2,87],
 "multiterm_8cxx.html":[2,0,2,88],
 "namespaceiindex__prompt.html":[0,0,0],
 "namespaceiindex__prompt.html#a0c5d355d745eda6a73dabdb541d99f86":[0,0,0,4],
@@ -204,6 +213,7 @@ var NAVTREEINDEX10 =
 "structApiFetchRequest.html#a72616bc980a20ba8e506a6cd9f9da18d":[1,0,6,1],
 "structApiFetchRequest.html#a88f6e1b994122dd6eed4ab6982072636":[1,0,6,5],
 "structApiFetchResult.html":[1,0,7],
+"structApiFetchResult.html#a117c20d37b3c320e8b6ac05b1e542391":[1,0,7,5],
 "structApiFetchResult.html#a5576ba3d29bc05dde4883050bdd98eeb":[1,0,7,4],
 "structApiFetchResult.html#a65c02e65696bf01a0dd2a9e049ce73c1":[1,0,7,1],
 "structApiFetchResult.html#ab8d86ee749f562aef1e87ff8da5ff162":[1,0,7,3],
@@ -215,6 +225,7 @@ var NAVTREEINDEX10 =
 "structApiHit.html#a76dd3fa1c09ddbbfb0716512992a42e0":[1,0,8,3],
 "structApiHit.html#a8d44e9cbd7ad4f5e82dfd16d5539a98e":[1,0,8,1],
 "structApiHit.html#aac3a1192ee8b5579b75299c54e3446a3":[1,0,8,4],
+"structApiHit.html#ab8473e09ddf888aab061ea594ea22223":[1,0,8,9],
 "structApiHit.html#ac86fbe698fc23cd89de87ff6c9302289":[1,0,8,5],
 "structApiHit.html#ad680fd93dd37b33e2768f4010a589dd3":[1,0,8,7],
 "structApiHit.html#adfcf23bbebf306c9901f07fbe408ed36":[1,0,8,0],
@@ -238,16 +249,5 @@ var NAVTREEINDEX10 =
 "structApiRequest.html#a2e4057ef52832d8a4702d932f2b53bf0":[1,0,10,6],
 "structApiRequest.html#a40843aac4984aa085800a4e8ec5e3b45":[1,0,10,13],
 "structApiRequest.html#a495b8e7816f4945943bd08bd2c6dd351":[1,0,10,8],
-"structApiRequest.html#a4ec84e98026150439d441c91a3b4b324":[1,0,10,1],
-"structApiRequest.html#a4fccac941983e494fc4f083f9f2c3bfa":[1,0,10,21],
-"structApiRequest.html#a65c67e6724f0d6f5cca13855fb5efe70":[1,0,10,17],
-"structApiRequest.html#a71c22b0e71e8525416b51438628f5a59":[1,0,10,5],
-"structApiRequest.html#a76df5f37c437e6e65b8e92d46617f047":[1,0,10,3],
-"structApiRequest.html#a79d05dd4be9f8ca682eea6a918c16ce3":[1,0,10,20],
-"structApiRequest.html#a873ddf4870c49adff123f940d21c6d93":[1,0,10,14],
-"structApiRequest.html#aa4b1ce51e9fe16233cbb8235ed6918b4":[1,0,10,11],
-"structApiRequest.html#aaf8eb61bc7893eb13fb768948a08d4b8":[1,0,10,0],
-"structApiRequest.html#ab10cf21ab16b0c0f048ae676910f498c":[1,0,10,18],
-"structApiRequest.html#ab20f63c7727a2ff7ddb99f61b451fd60":[1,0,10,10],
-"structApiRequest.html#ab39bb091e77de14295f01ce6fe0c138a":[1,0,10,27]
+"structApiRequest.html#a4ec84e98026150439d441c91a3b4b324":[1,0,10,1]
 };

@@ -1,5 +1,16 @@
 var NAVTREEINDEX11 =
 {
+"structApiRequest.html#a4fccac941983e494fc4f083f9f2c3bfa":[1,0,10,21],
+"structApiRequest.html#a65c67e6724f0d6f5cca13855fb5efe70":[1,0,10,17],
+"structApiRequest.html#a71c22b0e71e8525416b51438628f5a59":[1,0,10,5],
+"structApiRequest.html#a76df5f37c437e6e65b8e92d46617f047":[1,0,10,3],
+"structApiRequest.html#a79d05dd4be9f8ca682eea6a918c16ce3":[1,0,10,20],
+"structApiRequest.html#a873ddf4870c49adff123f940d21c6d93":[1,0,10,14],
+"structApiRequest.html#aa4b1ce51e9fe16233cbb8235ed6918b4":[1,0,10,11],
+"structApiRequest.html#aaf8eb61bc7893eb13fb768948a08d4b8":[1,0,10,0],
+"structApiRequest.html#ab10cf21ab16b0c0f048ae676910f498c":[1,0,10,18],
+"structApiRequest.html#ab20f63c7727a2ff7ddb99f61b451fd60":[1,0,10,10],
+"structApiRequest.html#ab39bb091e77de14295f01ce6fe0c138a":[1,0,10,27],
 "structApiRequest.html#ab4c7ce009369515ab102c335c7352afe":[1,0,10,16],
 "structApiRequest.html#ab95d0af40b1e80ae4e4a66789143165b":[1,0,10,4],
 "structApiRequest.html#ac18f7decfa09f97b77a0b26d705c5c9c":[1,0,10,15],
@@ -238,16 +249,5 @@ var NAVTREEINDEX11 =
 "usmarc_8cxx.html#a4ad8044fbb37321090d020a4f16e3c97":[2,0,0,67,5],
 "usmarc_8cxx.html#a4d30b6cf0d56569eefd836bded400c60":[2,0,0,67,7],
 "usmarc_8cxx.html#a4e67e9429d48a2ba8f833ee3b1dceb5d":[2,0,0,67,3],
-"usmarc_8cxx.html#a777a66e9c31e462a1a60be3461abf66c":[2,0,0,67,9],
-"usmarc_8cxx.html#a8ed9ccc34edbeb589ef2424798b372e5":[2,0,0,67,2],
-"usmarc_8cxx.html#a95db7ccaac51bd91e4fabbfd15174530":[2,0,0,67,10],
-"usmarc_8cxx.html#a9c4e35c0495948841645a83ab46e82de":[2,0,0,67,4],
-"usmarc_8cxx.html#ab45ae1a73e05b28e701830b95920d271":[2,0,0,67,6],
-"usmarc_8cxx.html#aef6197a45bd9a9bd1266e74170c96486":[2,0,0,67,12],
-"usmarc_8cxx.html#afeec54d21bc201029e64f16ae2d333b9":[2,0,0,67,11],
-"usmarc_8hxx.html":[2,0,0,68],
-"usmarc_8hxx.html#a2cbc2cf8abb1cf853ad2e07279d49a03":[2,0,0,68,6],
-"usmarc_8hxx.html#a4d30b6cf0d56569eefd836bded400c60":[2,0,0,68,5],
-"usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d":[2,0,0,68,3],
-"usmarc_8hxx.html#a739a8efbe5dda9c0b74c247d55cd9e00":[2,0,0,68,2]
+"usmarc_8cxx.html#a777a66e9c31e462a1a60be3461abf66c":[2,0,0,67,9]
 };
