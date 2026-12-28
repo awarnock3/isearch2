@@ -29,6 +29,7 @@ struct ApiHit {
   STRING headline;
   STRING record_key;
   STRING url;
+  STRING warning;		// that the text is outdated, or ""
   bool has_byte_range;
   LONG record_start;
   LONG record_end;

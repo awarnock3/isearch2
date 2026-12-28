@@ -249,6 +249,48 @@ RemoveUnpacked(const STRING& DbStem) {
 }
 
 
+void
+RemoveUnpackedFile(const STRING& DbStem, const STRING& FullName) {
+  // Not lexically_normal(): the "//" in "D.unpacked//books" is no folder either.
+  const std::string Folder = UnpackedFolder(DbStem);
+  std::string Path = (const CHR*)FullName;
+  if (Path.compare(0, Folder.size(), Folder) != 0 ||
+      std::filesystem::path(Path).extension() != UnpackedExtension)
+    return;
+  std::error_code Problem;
+  std::filesystem::remove(Path, Problem);
+  // Only empty folders can be removed like this.
+  for (size_t Slash; (Slash = Path.rfind('/')) != std::string::npos &&
+	 Slash + 1 >= Folder.size(); ) {
+    Path.resize(Slash);
+    if (Path.back() == '/') continue;
+    if (!std::filesystem::remove(Path, Problem)) break;
+  }
+}
+
+
+STRING
+OutdatedText(const STRING& PathName, const STRING& FileName) {
+  STRING Path = PathName, File = FileName;
+  if (!OriginalFile(&Path, &File)) return "";
+  Path.Cat(File);
+  const std::filesystem::path Original((const CHR*)Path);
+  std::error_code Problem;
+  const std::filesystem::file_status Status =
+    std::filesystem::status(Original, Problem);
+  if (Status.type() == std::filesystem::file_type::not_found)
+    return "The file is not there any more. This is its text as it was indexed.";
+  const auto Changed = std::filesystem::last_write_time(Original, Problem);
+  if (Problem) return "";
+  STRING Copy = PathName;
+  Copy.Cat(FileName);
+  const auto Indexed =
+    std::filesystem::last_write_time((const CHR*)Copy, Problem);
+  if (Problem || Changed <= Indexed) return "";
+  return "The file has changed since it was indexed. This is its old text.";
+}
+
+
 off_t
 GetFileSize(const STRING FileName) 
 {

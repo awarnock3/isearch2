@@ -427,8 +427,10 @@ Some things to know:
   `.docx` with only a text in it.
 - The text is unpacked to a folder with the name of the database and
   `.unpacked`, next to its other files. Move or copy that folder with them.
-  `Iutil -erase` deletes it. The folder has a copy of the text, so take care
-  who can read it.
+  `Iutil -erase` deletes it, and `Iutil -c` deletes the text of documents that
+  you removed. The folder has a copy of the text, so take care who can read it.
+- If the file has changed since, or is gone, `Isearch` still finds its old text
+  and says so. Then [replace it](#removing-documents).
 - In Word documents, foot and end notes are at the end of the text. Page
   headers, comments and deleted text are left out.
 - A book that is locked (DRM), a document with a password and the old `.doc`

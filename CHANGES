@@ -54,6 +54,9 @@ Version 2.00
   of a list or line is a document, and each value a field (TUTORIAL.md).
 - New document types EPUB, for books, and DOCX, for Word documents.  Each
   chapter of a book is a document (TUTORIAL.md).
+- Iutil -c also deletes the unpacked text of the documents that it removes.
+- Isearch, Iget, the web programs and the search API say so if a book, a Word
+  document or a BibTeX file has changed or is gone since it was indexed.
 - Isearch -p with several fields prints " | " between them.
 - Iindex: a file named twice in a row no longer hides the files after it.
 - Iget reports a key that does not exist and goes on with the next.

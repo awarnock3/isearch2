@@ -667,6 +667,43 @@ for engine in isearch fts5; do
   assert_contains "$out" "data/EPUB/lighthouse.epub" "EPUB: results have the name of the book ($engine)"
   assert_contains "$out" "The Keepers of the Light: The Storm | # The Storm" "EPUB: a database that was moved ($engine)"
 done
+
+# The unpacked text of removed documents, and of those that changed since.
+# Deleting one chapter, or a book of two, may not touch the text still in use.
+unpacked() { find "$PARTS_DIR/copies.unpacked" -name '*.txt' 2>/dev/null | wc -l; }
+# The key of each record whose file name ends with $1.
+keys_of() { "$IUTIL" -d "$PARTS_DIR/copies" -v 2>/dev/null | grep "$1\( \*\)*\$" | sed 's/^[^[]*\[\([^]]*\)\].*/\1/'; }
+mkdir -p "$PARTS_DIR/originals"
+for mdt in flat sqlite; do
+  for engine in isearch fts5; do
+    what="$engine, $mdt"
+    cp data/EPUB/lighthouse.epub "$PARTS_DIR/originals/one.epub"
+    cp data/EPUB/lighthouse.epub "$PARTS_DIR/originals/two.epub"
+    ISEARCH_MDT=$mdt "$IINDEX" -d "$PARTS_DIR/copies" -engine $engine -t EPUB "$PARTS_DIR"/originals/*.epub >/dev/null 2>&1
+    out="$(unpacked)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -del $(keys_of one.epub | head -1) >/dev/null 2>&1
+    "$IUTIL" -d "$PARTS_DIR/copies" -c >/dev/null 2>&1
+    out="$out $(unpacked) $(hits "$PARTS_DIR/copies" author/example)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -del $(keys_of one.epub) >/dev/null 2>&1
+    out="$out $(unpacked)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -c >/dev/null 2>&1
+    out="$out $(unpacked) $(hits "$PARTS_DIR/copies" author/example)"
+    assert_contains "$out." "2 2 5 2 1 3." "Iutil -c: removes the text that no document uses ($what)"
+
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -q author/example 2>&1 | grep -c "Warning")
+    assert_contains "$out." "0." "Isearch: no warning if nothing changed ($what)"
+    touch -d "+1 hour" "$PARTS_DIR/originals/two.epub"
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -q author/example 2>&1 >/dev/null | grep -c "two.epub: The file has changed")
+    assert_contains "$out." "1." "Isearch: one warning for a book that changed ($what)"
+    rm "$PARTS_DIR/originals/two.epub"
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -json storm 2>/dev/null)
+    assert_contains "$out" '"warning":"The file is not there any more' "Isearch -json: a book that is gone ($what)"
+    out=$("$IGET" -d "$PARTS_DIR/copies" -id "$(keys_of two.epub | head -1)" 2>&1 >/dev/null)
+    assert_contains "$out" "two.epub: The file is not there any more" "Iget: a book that is gone ($what)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -erase >/dev/null 2>&1
+  done
+done
+
 "$IINDEX" -d "$PARTS_DIR/book" -t EPUB -o records=book data/EPUB/lighthouse.epub >/dev/null 2>&1
 assert_contains "$(hits "$PARTS_DIR/book" author/example)." "1." "EPUB: the whole book as one document"
 "$IUTIL" -d "$PARTS_DIR/book" -erase >/dev/null 2>&1

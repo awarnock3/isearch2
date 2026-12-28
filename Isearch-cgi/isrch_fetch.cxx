@@ -124,9 +124,12 @@ int main(int argc, char **argv)
   STRING Path;
   RsRecord.GetPathName(&Path);
   RsRecord.GetFileName(&File);
+  const STRING Warning = OutdatedText(Path, File);
   OriginalFile(&Path, &File);
 
   cout << "<i>(File: " << File << ")</i><p>" << endl;
+  if (Warning.GetLength() > 0)
+    cout << "<i>" << Warning << "</i><p>" << endl;
 
   PCHR name;
   name=File.NewCString();

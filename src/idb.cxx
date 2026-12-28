@@ -49,6 +49,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include <set>
+#include <string>
+
 #include "ftsindex.hxx"
 #include "idb.hxx"
 
@@ -1608,6 +1611,17 @@ IDB::UndeleteByKey(const STRING& Key) {
 }
 
 
+/// The file with the unpacked text of a record, or "" if it has none.
+static std::string
+UnpackedFile(const STRING& DbStem, const MDTREC& Mdtrec) {
+  STRING Name;
+  Mdtrec.GetPathName(&Name);
+  if (StoredPath(DbStem, Name) == Name) return "";
+  Mdtrec.GetFullFileName(&Name);
+  return (const CHR*)Name;
+}
+
+
 // Reclaims space from records deleted via DeleteByKey(): computes each
 // remaining record's GP offset shift, rewrites the index and every
 // field-data file with deleted records' GPs dropped and survivors'
@@ -1622,6 +1636,11 @@ IDB::CleanupDb() {
   GpList = new GPTYPE[MdtTotalEntries];
   GPTYPE Offset = 0;
   std::vector<GPTYPE> Removed;
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srcidbhxx): the unpacked text of the
+  // documents removed here stayed on the disk.
+  STRING Stem;
+  GetDbFileStem(&Stem);
+  std::set<std::string> Unpacked;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {
@@ -1629,6 +1648,8 @@ IDB::CleanupDb() {
     if (Mdtrec.GetDeleted() == GDT_TRUE) {
       Removed.push_back(Mdtrec.GetGlobalFileStart() +
 			Mdtrec.GetLocalRecordStart());
+      const std::string Name = UnpackedFile(Stem, Mdtrec);
+      if (!Name.empty()) Unpacked.insert(Name);
       if (!MainIndex->KeepsPositions())
 	Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
     } else {
@@ -1721,6 +1742,8 @@ IDB::CleanupDb() {
       Mdtrec.SetGlobalFileStart(Mdtrec.GetGlobalFileStart() - GpList[x-1]);
       Mdtrec.SetGlobalFileEnd(Mdtrec.GetGlobalFileEnd() - GpList[x-1]);
       MainMdt->SetEntry(x, Mdtrec);
+      // The other chapters of a book are in the same file.
+      if (!Unpacked.empty()) Unpacked.erase(UnpackedFile(Stem, Mdtrec));
     }
   }
   /*
@@ -1741,7 +1764,12 @@ IDB::CleanupDb() {
     MainMdt->SetTotalEntries(n - 1);
   */
   delete [] GpList;
-  return (MainMdt->RemoveDeleted());
+  const SIZE_T Count = MainMdt->RemoveDeleted();
+  // The table first: a record without its text would be worse than the reverse.
+  MainMdt->FlushMDTIndexes();
+  for (const std::string& Name : Unpacked)
+    RemoveUnpackedFile(Stem, Name.c_str());
+  return Count;
 }
 
 

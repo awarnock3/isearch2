@@ -128,8 +128,13 @@ GDT_BOOLEAN OriginalFile(STRING* PathName, STRING* FileName);
 STRING      StoredPath(const STRING& DbStem, const STRING& PathName);
 /// The opposite of StoredPath().
 STRING      FullPath(const STRING& DbStem, const STRING& Stored);
+/// If this file has the text of a document, says what is wrong when that
+/// document has changed since or is not there. Otherwise "".
+STRING      OutdatedText(const STRING& PathName, const STRING& FileName);
 /// Deletes the unpacked text of a database.
 void        RemoveUnpacked(const STRING& DbStem);
+/// Deletes the unpacked text in one file, and the folders that are empty then.
+void        RemoveUnpackedFile(const STRING& DbStem, const STRING& FullName);
 
 #ifdef _WIN32
 typedef long off_t;

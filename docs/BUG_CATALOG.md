@@ -4229,6 +4229,21 @@ the new one.
    and operators, and says what is missing. `BUGFIX #6` in source; covered by
    `integration_tests.sh`.
 
+7. **`Iutil -c` left the text of removed documents on the disk** -- books,
+   Word documents and BibTeX files have a copy of their text in
+   `<database>.unpacked`. After `Iutil -del` and `-c` the document was gone
+   from the database, but anybody could still read its text there. Only
+   `-erase` removed it. `CleanupDb()` now deletes each file there that no
+   other record uses; the chapters of a book share one. `BUGFIX #7` in
+   source; covered by `tests/doctype/test_zipdocs.cxx` and
+   `integration_tests.sh`.
+
+   Related: after such a document was changed or deleted, all programs went
+   on showing the old text and said nothing. They now say so, by comparing
+   the times of the two files (`OutdatedText()` in `src/common.cxx`). Other
+   document types have no copy. For those, a changed file still gives wrong
+   or missing results without a warning, as it always did.
+
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
 "rebuilding a database", "index parts" and "read-only databases" sections of

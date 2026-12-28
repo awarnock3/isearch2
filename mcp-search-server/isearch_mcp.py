@@ -345,6 +345,8 @@ class Server:
                   'content': text[start_character:end]}
         if end < len(text):
             record['next_character'] = end
+        if answer.get('warning'):
+            record['warning'] = answer['warning']
         return record
 
     def call_tool(self, params):

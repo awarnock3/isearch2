@@ -61,6 +61,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #include <stdio.h>
 #include <string.h>
+#include <set>
+#include <string>
 #include <locale.h>
 
 #include "isearch.hxx"
@@ -598,6 +600,7 @@ int main(int argc, char** argv) {
       score = prset->GetScaledScore(JsonResult.GetScore(), 100);
       JsonResult.GetPathName(&JsonPath);
       JsonResult.GetFileName(&JsonFile);
+      const STRING JsonWarning = OutdatedText(JsonPath, JsonFile);
       OriginalFile(&JsonPath, &JsonFile);
       JsonResult.GetKey(&JsonKey);
 
@@ -629,9 +632,14 @@ int main(int argc, char** argv) {
       PrintJsonEscaped(JsonKey);
       printf(",\"brief\":");
       PrintJsonEscaped(JsonTotalBrief);
-      printf(",\"record_start\":%ld,\"record_end\":%ld}",
+      printf(",\"record_start\":%ld,\"record_end\":%ld",
 	     (long)JsonResult.GetRecordStart(),
 	     (long)JsonResult.GetRecordEnd());
+      if (JsonWarning.GetLength() > 0) {
+	printf(",\"warning\":");
+	PrintJsonEscaped(JsonWarning);
+      }
+      printf("}");
     }
     printf("]}\n");
     pdb->EndRsetPresent(RecordSyntax);
@@ -653,6 +661,7 @@ int main(int argc, char** argv) {
   STRING ResultKey;
   STRING Delim;
 
+  std::set<std::string> Warned;
   INT MajorCount=0;
   //  INT LoadPos=1;
 
@@ -681,7 +690,16 @@ int main(int argc, char** argv) {
       
       result.GetPathName(&PathName);
       result.GetFileName(&FileName);
+      const STRING Warning = OutdatedText(PathName, FileName);
       OriginalFile(&PathName, &FileName);
+      if (Warning.GetLength() > 0) {
+	// Once for all chapters of a book.
+	STRING Name = PathName;
+	Name.Cat(FileName);
+	if (Warned.insert((const CHR*)Name).second)
+	  fprintf(stderr, "Warning: %s: %s\n", (const CHR*)Name,
+		  (const CHR*)Warning);
+      }
       PathName.Print();
       FileName.Print();
       
