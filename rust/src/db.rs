@@ -91,6 +91,9 @@ pub struct Database {
     /// The index of words, for a database made with `Iindex -engine fts5`.
     pub fts: Option<FtsIndex>,
     pub stop_words: StopWords,
+    /// Whether dashes, curly quotes and so on are between words. Not so in
+    /// databases made before that was possible: their index is in another order.
+    pub blank_marks: bool,
     pub wrong_endian: bool,
 }
 
@@ -288,6 +291,7 @@ impl Database {
             }
             other => return Err(Error::new(format!("The database needs the search engine {other}."))),
         };
+        let blank_marks = setting("BlankMarks").trim() == "1";
         let languages = setting("Language");
         let stop_words = StopWords::new(if languages.is_empty() { "en" } else { &languages });
         match num {
@@ -315,6 +319,7 @@ impl Database {
             chunks,
             fts,
             stop_words,
+            blank_marks,
             wrong_endian,
         })
     }

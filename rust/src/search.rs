@@ -11,6 +11,7 @@
 use crate::db::{map_file, prefetch, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::{self, Op, Operator, Term};
+use crate::text::blank_marks;
 use crate::Error;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
@@ -83,6 +84,9 @@ impl<'a> Searcher<'a> {
         if n == 0 {
             return None;
         }
+        if self.db.blank_marks {
+            blank_marks(&mut buf[..STRING_COMP_LENGTH]);
+        }
         for c in buf.iter_mut().take(STRING_COMP_LENGTH) {
             if !is_alnum(*c) {
                 *c = b' ';
@@ -108,10 +112,20 @@ impl<'a> Searcher<'a> {
         }
         // The words before the first indexed one of a phrase may be the end of
         // another word: "on service" in "information service".
-        if z == 0 && offset < 0 && self.buffer(gp, offset - 1).is_some_and(|b| is_alnum(b[0])) {
+        if z == 0
+            && offset < 0
+            && self.buffer(gp, offset - 1).is_some_and(|b| is_alnum(b[0]))
+            && !(self.db.blank_marks && self.mark_before(gp, offset))
+        {
             z = -1;
         }
         z
+    }
+
+    /// INDEX::MarkBefore: whether a dash, a curly quote or another such mark
+    /// ends there.
+    fn mark_before(&self, gp: u64, offset: i64) -> bool {
+        (2..=4).any(|n| self.buffer(gp, offset - n).is_some_and(|b| b[..n as usize].iter().all(|&c| c == b' ')))
     }
 
     /// INDEX::MultiTermSearch for a text term (`*` already appended for
@@ -119,7 +133,11 @@ impl<'a> Searcher<'a> {
     pub fn term_search(&self, query_term: &[u8], field: Option<&[u8]>) -> IrSet {
         let mut pirset = IrSet::new();
         let db = self.db;
-        let query_term = trim_punctuation(query_term);
+        let mut query_term = query_term.to_vec();
+        if db.blank_marks {
+            blank_marks(&mut query_term);
+        }
+        let query_term = trim_punctuation(&query_term);
         let field_data = match field.filter(|f| !f.is_empty()) {
             None => None,
             Some(f) => match db.field(&String::from_utf8_lossy(f)).and_then(|(_, p)| map_file(&p).ok()) {
@@ -410,6 +428,10 @@ impl<'a> Searcher<'a> {
         let one = std::slice::from_ref(&t.term);
         let parts = t.near.as_ref().map_or(one, |n| &n.parts);
         let common = |text: &Vec<u8>| {
+            let mut text = text.clone();
+            if self.db.blank_marks {
+                blank_marks(&mut text);
+            }
             text.last() != Some(&b'*')
                 && text
                     .split(|&c| !is_alnum(c))

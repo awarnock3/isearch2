@@ -17,6 +17,52 @@ fn windows_1252(byte: u8) -> char {
     }
 }
 
+/// IsMark in src/common.cxx: neither a letter nor a digit, as FTS5 sees it.
+fn is_mark(c: u32) -> bool {
+    matches!(c,
+        0x80..=0xA9 | 0xAB..=0xB1 | 0xB4 | 0xB6..=0xB8 | 0xBB | 0xBF | 0xD7 | 0xF7
+        | 0x2000..=0x206F | 0x20A0..=0x20C0 | 0x2116 | 0x2117 | 0x2120..=0x2123
+        | 0x2190..=0x245F | 0x2500..=0x2775 | 0x2794..=0x2BFF
+        | 0x2E00..=0x2E2E | 0x2E30..=0x2E7F
+        | 0x3000..=0x3003 | 0x3008..=0x3020 | 0x3030 | 0xFEFF | 0xFFFD
+        | 0xFF01..=0xFF0F | 0xFF1A..=0xFF20 | 0xFF3B..=0xFF40 | 0xFF5B..=0xFF65
+        | 0x1F000..=0x1FAFF)
+}
+
+/// BlankMarks in src/common.cxx: puts spaces in place of the UTF-8 characters
+/// that are neither letters nor digits, such as dashes and curly quotes.
+pub fn blank_marks(text: &mut [u8]) {
+    let mut x = 0;
+    while x < text.len() {
+        let first = text[x];
+        let bytes = match first {
+            0xC2 | 0xC3 => 2,
+            0xE2 | 0xE3 | 0xEF => 3,
+            0xF0 => 4,
+            _ => {
+                x += 1;
+                continue;
+            }
+        };
+        let mut c = (first & (0xFF >> (bytes + 1))) as u32;
+        let mut n = 1;
+        while n < bytes && x + n < text.len() && text[x + n] & 0xC0 == 0x80 {
+            c = c << 6 | (text[x + n] & 0x3F) as u32;
+            n += 1;
+        }
+        let mark = if n == bytes {
+            is_mark(c)
+        } else {
+            // The rest may be after the end.
+            x + n == text.len() && first != 0xC3 && first != 0xE3
+        };
+        if mark {
+            text[x..x + n].fill(b' ');
+        }
+        x += n;
+    }
+}
+
 /// The text as UTF-8. If it is not, all of it is taken for Windows-1252.
 pub fn make_utf8(text: &[u8]) -> Cow<'_, str> {
     match std::str::from_utf8(text) {
@@ -69,6 +115,25 @@ pub fn json_quoted(out: &mut Vec<u8>, text: &[u8]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn marks() {
+        for (text, blank) in [
+            ("“yes” l’homme", "   yes    l   homme"),
+            ("war—and\u{a0}5×6", "war   and  5  6"),
+            ("\u{feff}Émile naïve œuvre x²", "   Émile naïve œuvre x²"),
+            ("あ。日 Acme™", "あ   日 Acme   "),
+        ] {
+            let mut t = text.as_bytes().to_vec();
+            blank_marks(&mut t);
+            assert_eq!(t, blank.as_bytes(), "{text}");
+        }
+        for (text, blank) in [(&b"caf\xE9 \xC2ge"[..], &b"caf\xE9 \xC2ge"[..]), (b"yes\xE2\x80", b"yes  "), (b"caf\xC3", b"caf\xC3")] {
+            let mut t = text.to_vec();
+            blank_marks(&mut t);
+            assert_eq!(t, blank);
+        }
+    }
 
     #[test]
     fn character_sets() {
