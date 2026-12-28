@@ -25,6 +25,25 @@ CSV::SkipLineEnds(FILEREADER* File) {
 }
 
 
+/// Whether a value in quotes ends at the quote just before Next(), which gives
+/// one character after the other. Some programs forget to double the quotes
+/// in a value: "the "Hole" of government",2020. The quotes there are not at the
+/// end of a value, and the next quote does not begin one.
+template <class NEXT> static bool
+EndsValue(NEXT Next, const CHR Delimiter) {
+  INT c = Next();
+  while (c == ' ' && Delimiter != ' ') c = Next();
+  if (c == EOF || c == '\n' || c == '\r' || c == (UCHR)Delimiter) return true;
+  INT Before = c;
+  for (; c != '"'; c = Next()) {
+    if (c == EOF || c == '\n' || c == '\r') return true;
+    Before = c;
+  }
+  // As in: "one"x,"two". But not in: "the "Act," as amended",2020.
+  return Before == (UCHR)Delimiter && Next() != ' ';
+}
+
+
 GDT_BOOLEAN
 CSV::SkipRow(FILEREADER* File, const bool LongValues) const {
   bool First = true;		// in a value
@@ -34,8 +53,14 @@ CSV::SkipRow(FILEREADER* File, const bool LongValues) const {
     if (Quoted) {
       if (c == '"') {
 	File->Get();
-	if (File->Peek() != '"') {
+	const INT After = File->Peek();
+	if (After != '"') {
 	  Quoted = false;
+	  if (After != (UCHR)Delimiter && After != '\n' && After != '\r') {
+	    const GPTYPE Place = File->GetPosition();
+	    Quoted = !EndsValue([&]() { return File->Get(); }, Delimiter);
+	    File->SetPosition(Place);
+	  }
 	  continue;
 	}
       } else if (!LongValues && (c == '\n' || c == '\r')) {
@@ -68,8 +93,14 @@ CSV::SplitRow(const std::string& Text, std::vector<VALUE>* Values) const {
       Value.Start = Quote + 1;
       for (x = Quote + 1; x < Text.size(); x++) {
 	if (Text[x] == '"') {
-	  if (x + 1 >= Text.size() || Text[x+1] != '"') break;
-	  x++;			// two quotes stand for one
+	  if (x + 1 < Text.size() && Text[x+1] == '"') {
+	    x++;		// two quotes stand for one
+	  } else {
+	    size_t Next = x + 1;
+	    if (EndsValue([&]() { return Next < Text.size()
+				      ? (INT)(UCHR)Text[Next++] : EOF; }, Delimiter))
+	      break;
+	  }
 	}
 	Value.Text += Text[x];
       }
@@ -99,10 +130,21 @@ CSV::ReadLayout(const STRING& FileName) {
 
   FILEREADER File(FileName);
   if (!File.IsOpen()) return;
+  std::string Option = GetOption("skip");
+  if (!Option.empty()) {
+    if (Option.find_first_not_of("0123456789") != std::string::npos ||
+	Option.size() > 9)
+      cout << "Warning: unknown option skip=" << Option.c_str() << ".\n";
+    else
+      for (long Lines = std::stol(Option); Lines > 0; Lines--) {
+	INT c;
+	while ((c = File.Get()) != EOF && c != '\n') ;
+      }
+  }
   SkipLineEnds(&File);
   FirstRow = File.GetPosition();
 
-  std::string Option = GetOption("delimiter");
+  Option = GetOption("delimiter");
   static const struct { const char* Name; char Character; } Delimiters[] = {
     { "tab", '\t' }, { "\\t", '\t' }, { "semicolon", ';' }, { "pipe", '|' },
     { "comma", ',' }
@@ -147,12 +189,22 @@ CSV::ReadLayout(const STRING& FileName) {
     }
   }
 
+  // The names, if the file does not have them.
+  Option = GetOption("columns");
+  const bool Named = !Option.empty();
+  for (size_t Start = 0; Named && Start <= Option.size(); ) {
+    const size_t End = std::min(Option.find_first_of(",;", Start), Option.size());
+    const std::string Column = Option.substr(Start, End - Start);
+    Names.push_back(Column.empty() ? "" : FieldName(Column));
+    Start = End + 1;
+  }
+
   Option = GetOption("header");
-  if (StrCaseCmp(Option.c_str(), "no") == 0) return;
+  if (StrCaseCmp(Option.c_str(), "no") == 0 || (Named && Option.empty())) return;
   if (!Option.empty() && StrCaseCmp(Option.c_str(), "yes") != 0)
     cout << "Warning: unknown option header=" << Option.c_str() << ".\n";
   std::vector<VALUE> Header;
-  SplitRow(Row, &Header);
+  if (!Named) SplitRow(Row, &Header);
   for (const VALUE& Column : Header)
     Names.push_back(Column.Text.empty() ? "" : FieldName(Column.Text));
   SkipLineEnds(&File);
@@ -172,6 +224,8 @@ CSV::ParseRecords(const RECORD& FileRecord) {
   File.SetPosition(FirstRow);
 
   bool LongValues = true;
+  // Some files begin with a title or other lines that are no table.
+  int ToCheck = (Names.size() == 1) ? 10 : 0;
   for (;;) {
     SkipLineEnds(&File);
     if (File.Peek() == EOF) return;
@@ -184,7 +238,22 @@ CSV::ParseRecords(const RECORD& FileRecord) {
       File.SetPosition(Start);
       SkipRow(&File, LongValues);
     }
-    AddRecord(FileRecord, Start, File.GetPosition());
+    const GPTYPE End = File.GetPosition();
+    AddRecord(FileRecord, Start, End);
+    if (ToCheck > 0 && End - Start < MaxHeader) {
+      ToCheck--;
+      std::string Row;
+      for (File.SetPosition(Start); File.GetPosition() < End; )
+	Row += (char)File.Get();
+      if (std::count(Row.begin(), Row.end(), Delimiter) > 1) {
+	std::vector<VALUE> Values;
+	SplitRow(Row, &Values);
+	cout << "Warning: '" << FileName << "': the first line has the name of "
+	     << "one column, but there is a row with " << Values.size()
+	     << ".\nSee -o skip=, header= and columns= in the user's guide.\n";
+	ToCheck = 0;
+      }
+    }
   }
 }
 

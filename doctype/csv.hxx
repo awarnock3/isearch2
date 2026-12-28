@@ -15,7 +15,9 @@ Description:	Class CSV - tables with commas, semicolons or tabs
 //
 // Options: delimiter=comma, semicolon, tab, pipe or any character;
 // header=no if the first row is a record too. The fields are then COLUMN1,
-// COLUMN2 and so on.
+// COLUMN2 and so on. skip=3 leaves out the first three lines, and
+// columns=TITLE,AUTHOR,YEAR gives the names if the file does not; then the first
+// row is a record, unless there is header=yes too.
 class CSV : public FIELDDOC {
 public:
   /// A document type for tables.

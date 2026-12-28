@@ -267,3 +267,23 @@ TEST_CASE("JSONL makes a record of each line, whatever is on the others", "[json
 	REQUIRE(s.Record(2) == "{\"a\":\"three\"}");
 	REQUIRE(s.Fields(3) == "A=4;");
 }
+
+TEST_CASE("CSV reads quotes that were not doubled", "[csv]") {
+	// As in the tables of the U.S. Government Publishing Office.
+	const char* Rows =
+		"t,n\n"
+		"\"\"Hole\" of government : more /\",1\n"
+		"\"Censor speech \"at scale\" and, then, more\",2\n"
+		"\"Division G, \"Tax credits for leave,\" of H.R. 6201, the \"Act\" /\",3\n"
+		"\"say \"\"hi\"\", or\",4\n"
+		"\"one\" ,5\n"
+		"\"one\"x,\"6\"\n"
+		"\"\",7\n";
+	SAMPLE<CSV> s(Rows);
+	REQUIRE(s.Db.Records.size() == 7);
+	REQUIRE(s.Fields(0) == "T=\"Hole\" of government : more /;N=1;");
+	REQUIRE(s.Fields(1) == "T=Censor speech \"at scale\" and, then, more;N=2;");
+	REQUIRE(s.Fields(2) == "T=Division G, \"Tax credits for leave,\" of H.R. 6201, the \"Act\" /;N=3;");
+	REQUIRE(s.Fields(4) == "T=one;N=5;");
+	REQUIRE(s.Fields(5) == "T=one;N=6;");
+}

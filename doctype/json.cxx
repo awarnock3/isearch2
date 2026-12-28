@@ -137,7 +137,7 @@ static std::string Decoded(const CHR* Text, const size_t Length) {
 }
 
 
-JSON::JSON(PIDBOBJ DbParent) : FIELDDOC(DbParent) {
+JSON::JSON(PIDBOBJ DbParent) : FIELDDOC(DbParent), Suggested(false) {
 }
 
 
@@ -167,33 +167,78 @@ JSON::SkipValue(FILEREADER* File) {
 
 
 GDT_BOOLEAN
+JSON::NextName(FILEREADER* File, std::string* Name) {
+  INT c;
+  while (IsBlank(c = File->Peek()) || c == ',') File->Get();
+  if (c != '"') return GDT_FALSE;
+  File->Get();
+  std::string Found;
+  while ((c = File->Get()) != '"') {
+    if (c == EOF) return GDT_FALSE;
+    Found += (char)c;
+    if (c == '\\') Found += (char)File->Get();
+  }
+  *Name = Decoded(Found.data(), Found.size());
+  while (IsBlank(File->Peek())) File->Get();
+  if (File->Get() != ':') return GDT_FALSE;
+  while (IsBlank(File->Peek())) File->Get();
+  return GDT_TRUE;
+}
+
+
+void
+JSON::SuggestList(FILEREADER* File, const STRING& FileName) {
+  const INT8 Enough = 10;	// fewer may well belong together
+  while (IsBlank(File->Peek())) File->Get();
+  if (Suggested || File->Get() != '{') return;
+  INT8 Most = 0;
+  std::string Name, Best;
+  while (NextName(File, &Name)) {
+    if (File->Peek() != '[') {
+      if (!SkipValue(File)) return;
+      continue;
+    }
+    File->Get();
+    INT8 Count = 0;
+    INT c;
+    for (;;) {
+      while (IsBlank(c = File->Peek()) || c == ',') File->Get();
+      if (c == EOF) return;
+      if (c == ']') break;
+      if (!SkipValue(File)) return;
+      Count++;
+    }
+    File->Get();
+    if (Count > Most) {
+      Most = Count;
+      Best = Name;
+    }
+  }
+  if (Most < Enough) return;
+  Suggested = true;
+  cout << "Note: '" << FileName << "' is one document. With -o \"records="
+       << Best.c_str() << "\", each of the " << Most
+       << " parts of that list is one.\n";
+}
+
+
+GDT_BOOLEAN
 JSON::FindList(FILEREADER* File, const std::string& Path) {
   const size_t Dot = Path.find('.');
   const std::string Name = FieldName(Path.substr(0, Dot));
   while (IsBlank(File->Peek())) File->Get();
   if (File->Peek() != '{') return GDT_FALSE;
   File->Get();
-  for (;;) {
-    INT c;
-    while (IsBlank(c = File->Peek()) || c == ',') File->Get();
-    if (c != '"') return GDT_FALSE;
-    File->Get();
-    std::string Found;
-    while ((c = File->Get()) != '"') {
-      if (c == EOF) return GDT_FALSE;
-      Found += (char)c;
-      if (c == '\\') Found += (char)File->Get();
-    }
-    while (IsBlank(File->Peek())) File->Get();
-    if (File->Get() != ':') return GDT_FALSE;
-    while (IsBlank(File->Peek())) File->Get();
-    if (FieldName(Decoded(Found.data(), Found.size())) == Name) {
+  std::string Found;
+  while (NextName(File, &Found)) {
+    if (FieldName(Found) == Name) {
       if (Dot != std::string::npos)
 	return FindList(File, Path.substr(Dot + 1));
       return File->Peek() == '[' ? GDT_TRUE : GDT_FALSE;
     }
     if (!SkipValue(File)) return GDT_FALSE;
   }
+  return GDT_FALSE;
 }
 
 
@@ -217,6 +262,7 @@ JSON::ParseRecords(const RECORD& FileRecord) {
     }
   }
   const bool OnlyList = InList;
+  INT8 Records = 0;
   if (InList) File.Get();
   INT c;
   for (;;) {
@@ -236,8 +282,14 @@ JSON::ParseRecords(const RECORD& FileRecord) {
     const GPTYPE Start = File.GetPosition();
     // If a bracket is missing, what is left of the file is one record.
     SkipValue(&File);
-    if (File.GetPosition() > Start)
+    if (File.GetPosition() > Start) {
       AddRecord(FileRecord, Start, File.GetPosition());
+      Records++;
+    }
+  }
+  if (Records == 1 && Path.empty()) {
+    File.SetPosition(Begin);
+    SuggestList(&File, FileName);
   }
 }
 
