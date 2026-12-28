@@ -597,6 +597,49 @@ for engine in isearch fts5; do
     "Iindex: a file named twice in a row ($engine)"
 done
 
+# Dashes, curly quotes and the like in UTF-8 are no part of a word.
+printf '\xef\xbb\xbfZanzibar \xe2\x80\x9cwalrus\xe2\x80\x9d said l\xe2\x80\x99homme, war\xe2\x80\x94and peace: deep fried\xc2\xa0pork, caf\xc3\xa9\xe2\x80\xa6 (the \xe2\x80\x9cthe storm of war\xe2\x80\x9d)\n' > "$PARTS_DIR/marks.txt"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/marks" -engine $engine "$PARTS_DIR/marks.txt" >/dev/null 2>&1
+  out=""
+  for word in zanzibar walrus homme war peace fried pork 'caf\xc3\xa9' '\xe2\x80\x9cwalrus\xe2\x80\x9d' '"the storm"' 'hom*' caf; do
+    out="$out$(hits "$PARTS_DIR/marks" "$(printf "$word")")"
+  done
+  assert_contains "$out." "111111111110." "words next to dashes and curly quotes ($engine)"
+done
+# A database from before that could not be in the same order: it stays as it is.
+"$IINDEX" -d "$PARTS_DIR/marks" "$PARTS_DIR/marks.txt" >/dev/null 2>&1
+assert_contains "$(tr -d '\n ' < "$PARTS_DIR/marks.dbi")" "+BlankMarks+1" "a new database says how its words were separated"
+
+# Elements without an end, and names that begin alike.
+printf '<doc><au>Melville <aux>helper</aux> Herman</au><br/><br/><b>bold</body><x>1</doc>' > "$PARTS_DIR/tags.sgml"
+out=$("$IINDEX" -d "$PARTS_DIR/tags" -t SGMLNORM "$PARTS_DIR/tags.sgml" 2>&1)
+assert_contains "$out" "2 tags without an end are no fields, the first one <b> at byte 58" "SGMLNORM: one message for all tags without an end"
+assert_contains "$(hits "$PARTS_DIR/tags" au/herman)$(hits "$PARTS_DIR/tags" aux/helper)." "11." "SGMLNORM: <au> does not end at </aux>"
+
+# Thousands of titles in one document.
+python3 -c 'print("<doc>" + "".join("<title>Title %d of many</title>\n" % n for n in range(20000)) + "</doc>")' > "$PARTS_DIR/titles.sgml"
+"$IINDEX" -d "$PARTS_DIR/titles" -t SGMLNORM "$PARTS_DIR/titles.sgml" >/dev/null 2>&1
+out=$(timeout 20 "$ISEARCH" -d "$PARTS_DIR/titles" -t 19999 2>/dev/null)
+assert_contains "$out" "Title 1 of many" "the brief record has the first titles"
+assert_contains "$((${#out} < 1500))." "1." "the brief record is not longer than that"
+
+# Tables that begin with other lines, and lists inside a JSON file.
+printf -- '----\n| *Title* | *Date*\n|:---|:---\n"A "Hole" of it",10,2020\n"Two, three",11,2021\n' > "$PARTS_DIR/odd.csv"
+out=$("$IINDEX" -d "$PARTS_DIR/odd" -t CSV "$PARTS_DIR/odd.csv" 2>&1)
+assert_contains "$out" "the first line has the name of one column, but there is a row with 3" "CSV: says that the first line has no names"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/odd" -engine $engine -t CSV -o skip=3 -o columns=TITLE,ID,YEAR "$PARTS_DIR/odd.csv" >/dev/null 2>&1
+  out=$("$ISEARCH" -d "$PARTS_DIR/odd" -t -p TITLE,YEAR title/hole 2>/dev/null)
+  assert_contains "$out" 'A "Hole" of it | 2020' "CSV: -o skip= and columns= ($engine)"
+  assert_contains "$(hits "$PARTS_DIR/odd" year/2021)." "1." "CSV: every row is a record then ($engine)"
+done
+python3 -c 'import json; print(json.dumps({"about": "x", "short": [1, 2], "big cats": [{"name": "cat%d" % n} for n in range(12)]}))' > "$PARTS_DIR/cats.json"
+out=$("$IINDEX" -d "$PARTS_DIR/cats" -t JSON "$PARTS_DIR/cats.json" 2>&1)
+assert_contains "$out" 'With -o "records=big cats", each of the 12 parts' "JSON: says how to make a document of each part"
+out=$("$IINDEX" -d "$PARTS_DIR/cats" -t JSON -o "records=big cats" "$PARTS_DIR/cats.json" 2>&1)
+assert_contains "$("$IUTIL" -d "$PARTS_DIR/cats" -v 2>/dev/null | grep -c "cats.json")." "12." "JSON: -o records= with a name of two words"
+
 # Tables and JSON.
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/lakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1

@@ -57,6 +57,16 @@ Version 2.00
 - Iutil -c also deletes the unpacked text of the documents that it removes.
 - Isearch, Iget, the web programs and the search API say so if a book, a Word
   document or a BibTeX file has changed or is gone since it was indexed.
+- Words next to a dash, a curly quote or a typographic apostrophe in UTF-8 are
+  found, also with the old engine.  INDEX AGAIN to have that; databases made
+  before work as they did.
+- CSV: quotes inside a value that were not doubled do no harm.  New options
+  skip= and columns=, for tables that begin with other lines.  Iindex says so
+  if a table needs them, or if a JSON file needs records=.
+- SGMLNORM and HTML: <au> no longer ends at </aux>.  INDEX SUCH FILES AGAIN.
+  Files with many tags without an end, such as <br/>, take seconds to index
+  and not minutes, and there is one message for all of them.
+- The brief record of a document with very many titles has only the first.
 - Isearch -p with several fields prints " | " between them.
 - Iindex: a file named twice in a row no longer hides the files after it.
 - Iget reports a key that does not exist and goes on with the next.

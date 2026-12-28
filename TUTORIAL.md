@@ -322,8 +322,16 @@ at the first row. If it is wrong, say so with `-o delimiter=semicolon`, or
 `comma`, `tab`, `pipe`, or any one character. If the first row is not a row of
 names, add `-o header=no`. The fields are then `COLUMN1`, `COLUMN2` and so on.
 
+Some tables begin with a title or other lines. `-o skip=3` leaves out the first
+three, and `-o columns=` gives the names if the file does not have them:
+
+```bash
+Iindex -d COVID -t CSV -o skip=3 -o columns=TITLE,ID,URL,AUTHOR,YEAR,NUMBER covid.csv
+```
+
 With `JSON`, every part of a list is a document. If the list is inside something
-else, give its name with `-o records=`, such as `books` or `response.docs`:
+else, give its name with `-o records=`, such as `books` or `response.docs`. If
+you forget it, `Iindex` tells you the name of a long list:
 
 ```bash
 Iindex -d BOOKS -engine fts5 -t JSON -o records=books data/JSON/books.json
@@ -655,7 +663,9 @@ Then search them together with `Isearch -d ALL`.
 A database made before version 2.00 with 32-bit positions cannot be opened:
 index the collection again. Do that too if a database made before December
 2026 has more than one file in it, was merged, or was cleaned up with
-`Iutil -c`. It still opens, but misses some phrases.
+`Iutil -c`. It still opens, but misses some phrases. In databases made before
+January 2027 with the engine `isearch`, words next to a dash or a curly quote
+(“ or ’) are not found either.
 
 The list of documents is kept in an SQLite file, `.mdb`. Older databases with
 `.mdt`, `.mdk` and `.mdg` files work as they are, and `Iutil -convert-mdt

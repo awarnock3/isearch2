@@ -2206,6 +2206,14 @@ the normalized `YYYY-MM-DD` digits) is now `snprintf`, bounded by the
    `CHR*` overload) with no indication either relies on a trailing
    empty entry. Matched the `CHR` overload to the `CHR*` overload's
    behavior. See `BUGFIX #3` in source.
+4. **`Join()` took seconds for a few thousand entries** -- it searched for
+   each entry from the start of the list, and copied all of the text before it.
+   The brief record of a document with thousands of titles is made with it: a
+   search for one word in 15 files of XML took 5 seconds and printed 24 MB.
+   Now it takes 0.1 seconds. Together with that, `IDB::GetFieldData()` opens
+   the file of a document once and not for every value, and
+   `DOCTYPE::PresentBriefDefault()` stops after 1,000 bytes. `BUGFIX #4` in
+   source; covered by `integration_tests.sh`.
 
 ### Found but out of scope for this file (deferred, not fixed)
 
@@ -3576,6 +3584,22 @@ different file, out of scope for this turn.
     from the first one in memory, so that a document type can leave text out
     between two records. `BUGFIX #19` in source; test in
     `integration_tests.sh`.
+20. **Words next to a dash or a curly quote in UTF-8 were not found** -- the
+    engine looks at one byte at a time and takes every byte above 127 for a
+    letter. The word after an opening curly quote, a dash, a typographic
+    apostrophe or the mark at the start of a file therefore began with that
+    mark, and the one before it did not end. In books and on web pages that
+    is a large part of all words: `homme` did not find "l’homme", nor `peace`
+    "war—peace". The FTS5 engine finds them. `BlankMarks()` in
+    `src/common.cxx` now puts spaces in place of such characters, when
+    indexing, searching and merging. That changes the order of the index, so
+    a database remembers it, as `BlankMarks` in its `.dbi` file; older ones
+    work as before until they are indexed again. The index of a file without
+    such characters stays the same to the byte (checked with 200 patents).
+    Found with real books and JSON files: of 150 words from
+    `research_reports.jsonl`, 6 had different numbers of hits in the two
+    engines, and now none has. `BUGFIX #20` in source; covered by
+    `tests/src/test_common.cxx` and `integration_tests.sh`.
 
 ## doctype/sgmlnorm.cxx
 
@@ -3622,6 +3646,29 @@ given, so a temp file's full path has to go through `SetPathName()`
 `SetFileName()` alone; and `DF::SetFieldName()` (`src/df.cxx`)
 uppercases internally regardless of what the caller passes in, so
 `<title>` legitimately becomes field name `TITLE`, not `title`.
+
+Found later, with XML files of 2 to 5 MB:
+
+1. **An element ended at the end of another one with a longer name** --
+   `find_end_tag()` compared only as many letters as the start tag has, so
+   `<au>` ended at `</aux>`, and `<b>` at `</body>`. `HTML` uses the same
+   function. Confirmed: in `<au>Melville <aux>helper</aux> Herman</au>`,
+   `au/herman` found nothing. The comparison after the name had been taken out
+   as unsafe, but it is only done if the names are the same so far, and then
+   that character exists. `BUGFIX #1` in source; covered by
+   `tests/doctype/test_sgmlnorm.cxx` and `integration_tests.sh`.
+2. **`<br/>` made indexing take minutes, with a message for each** -- the
+   function looked for its end up to the end of the file, for each one again,
+   and the same for every other tag without an end. 15 files with 47 MB were
+   not finished after two minutes and 167,000 messages; now it takes 5 seconds.
+   An element without content is not looked for, nor is a name for which
+   there was no end before. There is one message for each file, with the
+   number of such tags and the place of the first. `HTML` has the same, but no
+   message, as before. `BUGFIX #2` in source; covered by `integration_tests.sh`.
+
+   Part of that time was for `DFT::Expand()` in `src/dft.cxx`, which made
+   room for 100 more fields at a time and copied all others. It adds half of
+   what there is now.
 
 ## doctype/sgmltag.cxx
 
