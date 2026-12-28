@@ -124,6 +124,8 @@ Copyright:	Basis Systeme netzwerk, Munich
 #include <ctype.h>
 #include <string.h>
 #include <errno.h>
+#include <set>
+#include <string>
 #include "isearch.hxx"
 //#include "common.hxx"
 #include "html.hxx"
@@ -451,6 +453,9 @@ void HTML::ParseFields (PRECORD NewRecord)
       goto error;		// ERROR
     }
 
+  // The names of tags without an end. If there was none for the first one, there
+  // is none for the others.
+  std::set<std::string> NoEnd;
   PDFT pdft = new DFT ();
   for (PCHR * tags_ptr = tags; *tags_ptr; tags_ptr++)
     {
@@ -466,7 +471,15 @@ void HTML::ParseFields (PRECORD NewRecord)
 	continue;
 #endif
 
-      const char *p = find_end_tag (tags_ptr, *tags_ptr);
+      std::string Name;
+      for (const char *c = *tags_ptr; *c && !isspace ((UCHR)*c); c++)
+	Name += (char)tolower ((UCHR)*c);
+      const char *p = NoEnd.count (Name) ? nullptr
+	: find_end_tag (tags_ptr, *tags_ptr);
+      const size_t Length = strlen (*tags_ptr);
+      // One such as <a id="x"/> says nothing about the others.
+      if (p == nullptr && Length > 0 && (*tags_ptr)[Length - 1] != '/')
+	NoEnd.insert (Name);
 
       // Hack to support min tags and most "common" incorrect uses of DD, DT, LI and TL
       if (p == nullptr)

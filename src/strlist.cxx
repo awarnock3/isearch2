@@ -190,16 +190,16 @@ STRLIST::Split(const CHR Separator, const STRING& TheString)
 void 
 STRLIST::Join(const CHR* Separator, STRING* StringBuffer) 
 {
-  STRING NewString;
-  SIZE_T x;
-  SIZE_T y = GetTotalEntries();
-  for (x=1; x<=y; x++) {
-    NewString += ((STRLIST*)(VLIST::GetNodePtr(x)))->String;
-    if (x < y) {
-      NewString += Separator;
-    }
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcstrlistcxx): each entry was searched for
+  // from the start of the list, and added to a new copy of all before it.
+  std::string Text;
+  for (STRLIST* p = (STRLIST*)GetNextNodePtr(); p != this;
+       p = (STRLIST*)p->GetNextNodePtr()) {
+    Text.append((const CHR*)p->String, p->String.GetLength());
+    if (p->GetNextNodePtr() != this)
+      Text += Separator;
   }
-  *StringBuffer = NewString;
+  *StringBuffer = STRING(Text.data(), (STRINGINDEX)Text.size());
 }
 
 
