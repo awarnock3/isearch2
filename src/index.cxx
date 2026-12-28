@@ -114,9 +114,11 @@ static INT MemoryDataLength;
 /// Puts a space in place of everything that is not a letter or a digit, in
 /// a buffer of the length that the index compares.
 void 
-BufferClean(CHR *Buffer)
+BufferClean(CHR *Buffer, const GDT_BOOLEAN MarksAreBlank)
 {
   INT z;
+  if (MarksAreBlank)
+    BlankMarks(Buffer, StringCompLength);
   const CHARTABLE& Chars = CharTable();
   for (z = 0; z<StringCompLength; z++) {
     //    if (!isalnum(Buffer[z]))
@@ -820,6 +822,12 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  CHR After[StringCompLength + 1];
 	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
 	  KeepText(record, MemoryData + MemoryDataLength, (INT)DataFileSize);
+	  // BUGFIX #20 (docs/BUG_CATALOG.md#srcindexcxx): a dash or a curly
+	  // quote in UTF-8 was part of the word next to it.
+	  if (MarksAreBlank) {
+	    BlankMarks(MemoryData + MemoryDataLength, DataFileSize);
+	    BlankMarks(After, AfterLength);
+	  }
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -1120,6 +1128,7 @@ INDEX::MergeParts(const INT First, const INT Last, const STRING& OutName,
   INT i;
   for (i=0; i<Count && Good; i++) {
     Units[i].SetLoadLimit(Limit);
+    Units[i].SetBlankMarks(MarksAreBlank);
     Good = Units[i].Initialize(PartName(First + i), Parent, &Map);
     if (Good && !Units[i].Empty())
       Heap.push_back(i);
@@ -1376,6 +1385,8 @@ INDEX::IsTooCommon(const STRING& Term) const {
   const CHARTABLE& Chars = CharTable();
   CHR *Text = Term.NewCString();
   const INT Length = Term.GetLength();
+  if (MarksAreBlank)
+    BlankMarks(Text, Length);
   GDT_BOOLEAN Common = (Length > 0);
   INT x = 0;
   // FTSINDEX makes one term of "a near/5 b", with the 5 in front.
@@ -2150,6 +2161,23 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
 }
 
 
+// Whether the character that ends Offset bytes after gp is one that
+// BlankMarks() takes out.
+GDT_BOOLEAN
+INDEX::MarkBefore(const GPTYPE gp, const INT4 Offset) {
+  CHR Text[5];
+  for (INT Bytes = 2; Bytes <= 4; Bytes++) {
+    if (GetIndirectBuffer(gp, Text, Offset - Bytes, Bytes) != Bytes)
+      return GDT_FALSE;
+    if (Utf8Length(Text, Bytes) == Bytes) {
+      BlankMarks(Text, Bytes);
+      return Text[0] == ' ' ? GDT_TRUE : GDT_FALSE;
+    }
+  }
+  return GDT_FALSE;
+}
+
+
 INT 
 INDEX::Match(const CHR *QueryTerm, const INT TermLength, 
 	     const GPTYPE gp, const INT4 Offset) {
@@ -2159,7 +2187,7 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
   if (!GetIndirectBuffer(gp, Buffer, Offset))
     return -1;
 
-  BufferClean(Buffer);
+  BufferClean(Buffer, MarksAreBlank);
 
 #ifdef DEBUG
   cout << "Comparing term " << QueryTerm << " with string ["
@@ -2181,6 +2209,7 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
     CHR Before[2], Mark[2];
     // The letter after a \x1f is the code of a subfield, in MARC records.
     if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]) &&
+	!(MarksAreBlank && MarkBefore(gp, Offset)) &&
 	!(GetIndirectBuffer(gp, Mark, Offset - 2, 1) && Mark[0] == '\x1f'))
       z = -1;
   }
@@ -2255,6 +2284,12 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
     FieldType = "TEXT";
   QueryTerm = Query;
   if (FieldType.CaseEquals("TEXT")) {
+    if (MarksAreBlank) {
+      CHR *Text = QueryTerm.NewCString();
+      BlankMarks(Text, strlen(Text));
+      QueryTerm = Text;
+      delete [] Text;
+    }
     TrimPunctuation(&QueryTerm);
     // Say so also if the word is in no document.
     if (FieldName.GetLength() > 0) {
@@ -2695,7 +2730,7 @@ INDEX::DumpIndex(INT DebugSkip) {
 	Buffer[j] = ' ';
       }
     
-      BufferClean(Buffer);
+      BufferClean(Buffer, MarksAreBlank);
 
       //star if the current entry is out of order.
       if( (StrNCaseCmp(Term, Buffer, StringCompLength)) > 0)
@@ -2797,7 +2832,7 @@ INDEX::WriteWords(FILE* fp)
 	}
 	}
       */
-      BufferClean(Buffer);
+      BufferClean(Buffer, MarksAreBlank);
 			
       //star if the current entry is out of order.
       if( (StrNCaseCmp(Term, Buffer, StringCompLength)) > 0) {

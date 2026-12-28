@@ -76,6 +76,9 @@ class MERGEUNIT{
   /// Sets how many words to have in memory at a time.
   void        SetLoadLimit(const SIZE_T NewLimit);
 
+  /// The same as INDEX::SetBlankMarks(). Before Initialize().
+  void        SetBlankMarks(const GDT_BOOLEAN Blank) { MarksAreBlank = Blank; }
+
   /// Starts at the beginning of FileName. This, Next() and CopyRest()
   /// return false if a file could not be read or written; the reason has
   /// been printed then.
@@ -109,6 +112,7 @@ private:
   STRING      FileName;
   SIZE_T      Limit, Position;
   FOFF        Offset;			// of the next block in the file
+  GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
   std::vector<GPTYPE> Gps;
   std::vector<KEY>    Keys;
   std::vector<SIZE_T> Order;

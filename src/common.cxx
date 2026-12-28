@@ -569,6 +569,53 @@ CHARTABLE::CHARTABLE()
   }
 }
 
+/// Whether a character is a mark, as FTS5 sees it: neither a letter nor a
+/// digit. Only for the parts of Unicode where BlankMarks() looks.
+static bool
+IsMark(const UINT4 c) {
+  if (c < 0x100)
+    return c < 0xAA || (c > 0xAA && c < 0xB2) || c == 0xB4 ||
+      (c > 0xB5 && c < 0xB9) || c == 0xBB || c == 0xBF || c == 0xD7 || c == 0xF7;
+  return (c >= 0x2000 && c < 0x2070) ||		// dashes, quotes, spaces
+    (c >= 0x20A0 && c < 0x20C1) ||		// currencies
+    c == 0x2116 || c == 0x2117 || (c >= 0x2120 && c <= 0x2123) ||	// TM
+    (c >= 0x2190 && c < 0x2460) ||		// arrows, formulas
+    (c >= 0x2500 && c < 0x2776) || (c >= 0x2794 && c < 0x2C00) ||	// signs
+    (c >= 0x2E00 && c < 0x2E2F) || (c > 0x2E2F && c < 0x2E80) ||
+    (c >= 0x3000 && c < 0x3004) || (c >= 0x3008 && c < 0x3021) || c == 0x3030 ||
+    c == 0xFEFF || c == 0xFFFD ||		// the start of a file; unreadable
+    (c > 0xFF00 && c < 0xFF10) || (c > 0xFF19 && c < 0xFF21) ||
+    (c > 0xFF3A && c < 0xFF41) || (c > 0xFF5A && c < 0xFF66) ||
+    (c >= 0x1F000 && c < 0x1FB00);		// pictures
+}
+
+
+void
+BlankMarks(CHR* Text, const size_t Length) {
+  UCHR* const p = (UCHR*)Text;
+  for (size_t x = 0; x < Length; ) {
+    const UCHR First = p[x];
+    if (First != 0xC2 && First != 0xC3 && First != 0xE2 && First != 0xE3 &&
+	First != 0xEF && First != 0xF0) {
+      x++;
+      continue;
+    }
+    const size_t Bytes = First < 0xE0 ? 2 : First < 0xF0 ? 3 : 4;
+    UINT4 Character = First & (0xFF >> (Bytes + 1));
+    size_t n;
+    for (n = 1; n < Bytes && x + n < Length && (p[x+n] & 0xC0) == 0x80; n++)
+      Character = (Character << 6) | (p[x+n] & 0x3F);
+    bool Mark;
+    if (n == Bytes)
+      Mark = IsMark(Character);
+    else			// the rest may be after the end
+      Mark = (x + n == Length) && First != 0xC3 && First != 0xE3;
+    if (Mark) memset(p + x, ' ', n);
+    x += n;
+  }
+}
+
+
   /*
     INT 
     IsAlnum(int c)

@@ -183,6 +183,13 @@ IDB::OpenIndex() {
   } else if (Engine == EngineIsearch) {
     ComposeDbFn(&Fn, DbExtIndex);
     MainIndex = new INDEX(this, Fn);
+    STRLIST Position, Value;
+    STRING Entry;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("BlankMarks");
+    MainRegistry->GetData(Position, &Value);
+    Value.GetEntry(1, &Entry);
+    MainIndex->SetBlankMarks((Entry == "1") ? GDT_TRUE : GDT_FALSE);
   } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
@@ -787,7 +794,8 @@ IDB::GetFieldData(const RESULT& ResultRecord,
       + MdtRecord.GetLocalRecordStart();
     GPTYPE GpEnd = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordEnd();
-    PFILE fpd;
+    // Opened once: some documents have thousands of values.
+    PFILE fpd = nullptr;
     CHR *p;
     INT x, y;
     STRING Fn;
@@ -832,9 +840,10 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   
 		   // extract field from document
 			MdtRecord.GetFullFileName(&Fn);
-		   fpd = fopen(Fn, "rb");
+		   if (!fpd) fpd = fopen(Fn, "rb");
 		   if (!fpd) {
 		     perror(Fn);
+		     fclose(fp);
 		     return(GDT_FALSE);
 		   } else {
 		     x = GpPair[1] - GpPair[0] + 1;
@@ -845,7 +854,6 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		     p[y] = '\0';
 		     StrlistBuffer->AddEntry(p);
 		     delete [] p;
-		     fclose(fpd);
 		   }
 		   
 		   Pos--;
@@ -870,9 +878,10 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   && (GpPair[1] <= Fc.GetFieldEnd()) ) { // I know this is ugly
 		   // extract field from document
 		   MdtRecord.GetFullFileName(&Fn);
-		   fpd = fopen(Fn, "rb");
+		   if (!fpd) fpd = fopen(Fn, "rb");
 		   if (!fpd) {
 		     perror(Fn);
+		     fclose(fp);
 		     return(GDT_FALSE);
 		   } else {
 		     x = GpPair[1] - GpPair[0] + 1;
@@ -883,7 +892,6 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		     p[y] = '\0';
 		     StrlistBuffer->AddEntry(p);
 		     delete [] p;
-		     fclose(fpd);
 		   }
 	      }
 	      Pos++;
@@ -892,6 +900,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 	    fclose(fp);
 	    return(GDT_FALSE);
 	  }
+    if (fpd) fclose(fpd);
     fclose(fp);
     return(GDT_TRUE);
   }
@@ -1162,6 +1171,18 @@ void
 IDB::Index() {
   if (!IsDbCompatible()) {
     return;
+  }
+  STRING Engine;
+  GetEngine(&Engine);
+  if (MainMdt->GetTotalEntries() == 0 && Engine == EngineIsearch) {
+    // An older database stays as it is, also if documents are added.
+    STRLIST Position, Value;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("BlankMarks");
+    Value.AddEntry("1");
+    MainRegistry->SetData(Position, Value);
+    DbInfoChanged = GDT_TRUE;
+    MainIndex->SetBlankMarks(GDT_TRUE);
   }
   STRING GlobalDoctype;
   GetGlobalDocType(&GlobalDoctype);

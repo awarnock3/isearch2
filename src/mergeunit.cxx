@@ -166,6 +166,8 @@ MERGEUNIT::Load()
     const INT Length = Map->GetText(Gps[n], Key, StringCompLength);
     if (Length < 0)
       return GDT_FALSE;
+    if (MarksAreBlank)
+      BlankMarks(Key, Length);
     INT k;
     for (k=0; k<Length; k++)
       Key[k] = (CHR)Chars.Clean[(UCHR)Key[k]];

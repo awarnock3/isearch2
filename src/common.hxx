@@ -191,6 +191,11 @@ inline const CHARTABLE& CharTable() {
 inline GDT_BOOLEAN IsAlnum(int c) {
   return CharTable().Alnum[(UCHR)c] ? GDT_TRUE : GDT_FALSE;
 }
+/// Puts spaces in place of the UTF-8 characters that are neither letters nor
+/// digits, such as dashes and curly quotes. IsAlnum() takes each of their bytes
+/// for a letter. The length stays the same. At the end, half of such a
+/// character is enough.
+void        BlankMarks(CHR* Text, const size_t Length);
 /// The number of bytes of the UTF-8 character at Text, which has Length bytes,
 /// or 0 if there is none.
 INT         Utf8Length(const CHR* Text, const size_t Length);

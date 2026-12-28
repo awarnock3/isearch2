@@ -258,3 +258,33 @@ TEST_CASE("CharTable: letters, digits and underscore, and the text cleaned for i
 		}
 	}
 }
+
+TEST_CASE("BlankMarks takes out UTF-8 characters that are no letters", "[common]") {
+	// BUGFIX #20 (docs/BUG_CATALOG.md#srcindexcxx)
+	const std::pair<std::string, std::string> Cases[] = {
+		{ "", "" },
+		{ "plain, text", "plain, text" },
+		{ "\xE2\x80\x9Cyes\xE2\x80\x9D", "   yes   " },		// curly quotes
+		{ "l\xE2\x80\x99homme", "l   homme" },
+		{ "war\xE2\x80\x94" "and", "war   and" },			// a dash
+		{ "deep\xC2\xA0" "fried", "deep  fried" },			// a fixed space
+		{ "\xEF\xBB\xBFword", "   word" },				// the start of a file
+		{ "\xF0\x9F\x98\x80ha", "    ha" },
+		{ "5\xC3\x97" "6", "5  6" },
+		{ "Acme\xE2\x84\xA2", "Acme   " },
+		// Letters and digits stay, also those of other scripts.
+		{ "\xC3\x89mile na\xC3\xAFve \xC5\x93uvre x\xC2\xB2", "\xC3\x89mile na\xC3\xAFve \xC5\x93uvre x\xC2\xB2" },
+		{ "\xE3\x81\x82\xE3\x80\x82\xE6\x97\xA5", "\xE3\x81\x82   \xE6\x97\xA5" },
+		// ISO 8859-1: not UTF-8, so nothing changes.
+		{ "caf\xE9 \xE2ge \xC2ge", "caf\xE9 \xE2ge \xC2ge" },
+		// Cut off at the end. A letter could follow the last one.
+		{ "yes\xE2\x80", "yes  " },
+		{ "yes\xE2", "yes " },
+		{ "caf\xC3", "caf\xC3" } };
+	for (const auto& Case : Cases) {
+		std::string Text = Case.first;
+		CAPTURE(Text);
+		BlankMarks(&Text[0], Text.size());
+		CHECK(Text == Case.second);
+	}
+}

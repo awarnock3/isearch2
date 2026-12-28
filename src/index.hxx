@@ -251,6 +251,9 @@ public:
   /// Relation says.
   PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName, 
 		    INT4 Relation);
+  /// Whether a dash, a curly quote or another such mark ends Offset bytes
+  /// after a global position.
+  GDT_BOOLEAN MarkBefore(const GPTYPE gp, const INT4 Offset);
   /// Compares QueryTerm with the text at position gp plus Offset. 0 if the
   /// word is there. A * at the end of QueryTerm stands for any ending.
   INT    Match(const CHR *QueryTerm, const INT TermLength, const GPTYPE gp, 
@@ -319,6 +322,10 @@ public:
   /// The languages whose common words are ignored. The default is "en".
   /// False if one is unknown.
   GDT_BOOLEAN SetLanguage(const STRING& Languages);
+  /// Whether characters of several bytes that are no letters, such as dashes and
+  /// curly quotes, are between words. Not so in databases made before
+  /// that was possible, since the words there are in another order.
+  void   SetBlankMarks(const GDT_BOOLEAN Blank) { MarksAreBlank = Blank; }
   /// Whether the word that begins here is one of the common words that are
   /// ignored. If so, its length, and otherwise 0.
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
@@ -361,6 +368,7 @@ private:
   /// Closes all of them.
   void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
+  GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
   /// Reads the text that begins at a global position from its file, up to
   /// the length that the index compares.
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);
