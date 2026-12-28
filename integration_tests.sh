@@ -624,6 +624,24 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# Generic XML.
+printf '%s\n' '<r><alpha>sunflower</alpha><beta>moonlight</beta><title lang="en">Ligh&#116;house<br/>keeper</title></r>' > "$PARTS_DIR/generic.xml"
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/xml" -engine "$engine" -t XMLNORM "$PARTS_DIR/generic.xml" 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed'; then
+    echo "$out"
+    out="messages"
+  else
+    out="quiet"
+  fi
+  for word in alpha/sunflower beta/moonlight title/lighthouse title/keeper title@lang/en; do
+    out="$out $(hits "$PARTS_DIR/xml" "$word")"
+  done
+  assert_contains "$out" "quiet 1 1 1 1 1" "XMLNORM: fields and decoded text ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p F sunflower 2>&1)
+  assert_contains "$out" 'Ligh&#116;house<br/>keeper' "XMLNORM: full original XML ($engine)"
+done
+
 # Bibliographies.
 for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
