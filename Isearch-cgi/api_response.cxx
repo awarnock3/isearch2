@@ -117,6 +117,10 @@ void WriteSearchHit(const INT index, const ApiHit& hit, const bool first)
     cout << ",\"record_start\":" << hit.record_start;
     cout << ",\"record_end\":" << hit.record_end;
   }
+  if (hit.warning.GetLength() > 0) {
+    cout << ",\"warning\":";
+    WriteJsonEscaped(hit.warning);
+  }
   cout << "}";
 }
 

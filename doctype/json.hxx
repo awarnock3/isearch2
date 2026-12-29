@@ -36,9 +36,15 @@ protected:
 private:
   /// Goes past one value of any kind. False if the file ends first.
   static GDT_BOOLEAN SkipValue(FILEREADER* File);
+  /// Goes past the next name in an object, to its value. False if there is none.
+  static GDT_BOOLEAN NextName(FILEREADER* File, std::string* Name);
+  /// Tells the user, once, if a file that is one record has a long list in it.
+  void SuggestList(FILEREADER* File, const STRING& FileName);
   /// Goes to the list that the option records=Path asks for. False if there is
   /// none.
   static GDT_BOOLEAN FindList(FILEREADER* File, const std::string& Path);
+
+  bool Suggested;
 };
 
 typedef JSON* PJSON;

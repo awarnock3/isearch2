@@ -118,8 +118,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('common_8cxx.ht
 <code>#include &lt;sys/types.h&gt;</code><br />
 <code>#include &lt;sys/stat.h&gt;</code><br />
 <code>#include &lt;filesystem&gt;</code><br />
+<code>#include &lt;map&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="common_8hxx_source.html">common.hxx</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="fold_8hxx_source.html">fold.hxx</a>&quot;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -135,6 +138,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a694c79447974b7e9f12dc984510a7d41"><td class="mdescLeft">&#160;</td><td class="mdescRight">The opposite of <a class="el" href="common_8hxx.html#aac337c38057494bc39cc40ef59c16e10">StoredPath()</a>.  <br /></td></tr>
 <tr class="memitem:a5374f3b75c63ca5da02aec83be7fce67" id="r_a5374f3b75c63ca5da02aec83be7fce67"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5374f3b75c63ca5da02aec83be7fce67">RemoveUnpacked</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem)</td></tr>
 <tr class="memdesc:a5374f3b75c63ca5da02aec83be7fce67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the unpacked text of a database.  <br /></td></tr>
+<tr class="memitem:a5a60f3183393b2bfff320b3c17fded84" id="r_a5a60f3183393b2bfff320b3c17fded84"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5a60f3183393b2bfff320b3c17fded84">RemoveUnpackedFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;FullName)</td></tr>
+<tr class="memdesc:a5a60f3183393b2bfff320b3c17fded84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the unpacked text in one file, and the folders that are empty then.  <br /></td></tr>
+<tr class="memitem:a96672ab6b072779d869e8b2ff500b65c" id="r_a96672ab6b072779d869e8b2ff500b65c"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a96672ab6b072779d869e8b2ff500b65c">OutdatedText</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;PathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:aa180ee080b4c0977aa811600df4628a8" id="r_aa180ee080b4c0977aa811600df4628a8"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#aa180ee080b4c0977aa811600df4628a8">GetFileSize</a> (const <a class="el" href="classSTRING.html">STRING</a> FileName)</td></tr>
 <tr class="memdesc:aa180ee080b4c0977aa811600df4628a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of a file in bytes, or -1 if there is no such file.  <br /></td></tr>
 <tr class="memitem:a7a963bedbac177cd6edff0b66d42030a" id="r_a7a963bedbac177cd6edff0b66d42030a"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#a7a963bedbac177cd6edff0b66d42030a">GetFileSize</a> (const CHR *FileName)</td></tr>
@@ -151,6 +157,11 @@ Functions</h2></td></tr>
 <tr class="memitem:aca504c24670992dda5041123975087de" id="r_aca504c24670992dda5041123975087de"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aca504c24670992dda5041123975087de">DBExists</a> (const <a class="el" href="classSTRING.html">STRING</a> FileSpec)</td></tr>
 <tr class="memdesc:aca504c24670992dda5041123975087de"><td class="mdescLeft">&#160;</td><td class="mdescRight">GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk.  <br /></td></tr>
 <tr class="memitem:a3f4d7f6f183180b1aa0817ab34763fa3" id="r_a3f4d7f6f183180b1aa0817ab34763fa3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename</a> (const <a class="el" href="classSTRING.html">STRING</a> From, const <a class="el" href="classSTRING.html">STRING</a> To)</td></tr>
+<tr class="memitem:a001c8d263942865fb5adc7be184a0b69" id="r_a001c8d263942865fb5adc7be184a0b69"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a001c8d263942865fb5adc7be184a0b69">AccentedLetter</a> (const char Sign, const char Letter)</td></tr>
+<tr class="memitem:a138316e0793571f49da8c8c05a9f99a4" id="r_a138316e0793571f49da8c8c05a9f99a4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a138316e0793571f49da8c8c05a9f99a4">BlankMarks</a> (CHR *Text, const size_t Length, const GDT_BOOLEAN Ends)</td></tr>
+<tr class="memitem:ac9e63927702884ecf66ab75f6211ebfe" id="r_ac9e63927702884ecf66ab75f6211ebfe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9e63927702884ecf66ab75f6211ebfe">FoldLetters</a> (const CHR *Text, const size_t Length, std::string *Result)</td></tr>
+<tr class="memitem:a15dca664d241c2079f53f549d45d2c63" id="r_a15dca664d241c2079f53f549d45d2c63"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a15dca664d241c2079f53f549d45d2c63">IsAscii</a> (const CHR *Text, const size_t Length)</td></tr>
+<tr class="memdesc:a15dca664d241c2079f53f549d45d2c63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether there is nothing but ASCII in Text.  <br /></td></tr>
 <tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
 <tr class="memdesc:a180523593fb3688756d36ede6f35b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a character to Text in UTF-8.  <br /></td></tr>
@@ -162,6 +173,27 @@ Functions</h2></td></tr>
 <tr class="memitem:a83033d69dac96d5d4e368ff7ccf025d4" id="r_a83033d69dac96d5d4e368ff7ccf025d4"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a83033d69dac96d5d4e368ff7ccf025d4">ParseIsoDate</a> (const <a class="el" href="classSTRING.html">STRING</a> DateString)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a001c8d263942865fb5adc7be184a0b69" name="a001c8d263942865fb5adc7be184a0b69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a001c8d263942865fb5adc7be184a0b69">&#9670;&#160;</a></span>AccentedLetter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">UINT4 AccentedLetter </td>
+          <td>(</td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Sign</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Letter</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac2fa370e560d21ad0412f59f240976a5" name="ac2fa370e560d21ad0412f59f240976a5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac2fa370e560d21ad0412f59f240976a5">&#9670;&#160;</a></span>AddTrailingSlash()</h2>
 
@@ -203,6 +235,33 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a138316e0793571f49da8c8c05a9f99a4" name="a138316e0793571f49da8c8c05a9f99a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a138316e0793571f49da8c8c05a9f99a4">&#9670;&#160;</a></span>BlankMarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void BlankMarks </td>
+          <td>(</td>
+          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Ends</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Puts spaces in place of the UTF-8 characters that are neither letters nor digits, such as dashes and curly quotes. <a class="el" href="common_8hxx.html#a90146c36a86d1b6d5595174da724ab55">IsAlnum()</a> takes each of their bytes for a letter. The length stays the same. At the end, half of such a character is enough. Bytes that are no UTF-8 are taken for Windows-1252. Ends says that nothing follows Text, so that no character can be cut off. </p>
+
+</div>
+</div>
 <a id="aca504c24670992dda5041123975087de" name="aca504c24670992dda5041123975087de"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aca504c24670992dda5041123975087de">&#9670;&#160;</a></span>DBExists()</h2>
 
@@ -237,6 +296,33 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Rewrites a relative FileSpec into an absolute path against the current working directory, resolving "./" and "../" components. A no-op if FileSpec is already absolute. </p>
+
+</div>
+</div>
+<a id="ac9e63927702884ecf66ab75f6211ebfe" name="ac9e63927702884ecf66ab75f6211ebfe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9e63927702884ecf66ab75f6211ebfe">&#9670;&#160;</a></span>FoldLetters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FoldLetters </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Result</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Adds Text to Result with its letters as they are compared: without accents, capitals as small letters unless they are ASCII, and "ss" for a sharp s. The result is UTF-8. Bytes that are none are taken for Windows-1252. </p>
 
 </div>
 </div>
@@ -338,6 +424,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a15dca664d241c2079f53f549d45d2c63" name="a15dca664d241c2079f53f549d45d2c63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15dca664d241c2079f53f549d45d2c63">&#9670;&#160;</a></span>IsAscii()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IsAscii </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether there is nothing but ASCII in Text. </p>
+
+</div>
+</div>
 <a id="a4ebff5d24f4f0e026e137dce74d7f7d4" name="a4ebff5d24f4f0e026e137dce74d7f7d4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4ebff5d24f4f0e026e137dce74d7f7d4">&#9670;&#160;</a></span>IsBigEndian()</h2>
 
@@ -431,6 +540,28 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>If this file has the text of a document, changes PathName and FileName to those of the document. Returns whether it did. </p>
+
+</div>
+</div>
+<a id="a96672ab6b072779d869e8b2ff500b65c" name="a96672ab6b072779d869e8b2ff500b65c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96672ab6b072779d869e8b2ff500b65c">&#9670;&#160;</a></span>OutdatedText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> OutdatedText </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>PathName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>If this file has the text of a document, says what is wrong when that document has changed since or is not there. Otherwise "". </p>
 
 </div>
 </div>
@@ -574,6 +705,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5a60f3183393b2bfff320b3c17fded84" name="a5a60f3183393b2bfff320b3c17fded84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a60f3183393b2bfff320b3c17fded84">&#9670;&#160;</a></span>RemoveUnpackedFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RemoveUnpackedFile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FullName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Deletes the unpacked text in one file, and the folders that are empty then. </p>
+
+</div>
+</div>
 <a id="a3f4d7f6f183180b1aa0817ab34763fa3" name="a3f4d7f6f183180b1aa0817ab34763fa3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3f4d7f6f183180b1aa0817ab34763fa3">&#9670;&#160;</a></span>rename()</h2>
 
@@ -695,7 +849,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
+<p>A letter with an accent, or 0 if there is no such character. Sign is the accent as TeX writes it: one of '`^"~=.uvHrckdb. */ UINT4 <a class="el" href="#a001c8d263942865fb5adc7be184a0b69">AccentedLetter(const char Sign, const char Letter)</a>; /** The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
 
 </div>
 </div>

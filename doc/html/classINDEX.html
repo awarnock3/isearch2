@@ -162,7 +162,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a30c9416601191872ebca00d06ce9bad1" id="r_a30c9416601191872ebca00d06ce9bad1"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#a30c9416601191872ebca00d06ce9bad1">TermSearch</a> (DOUBLE QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
 <tr class="memdesc:a30c9416601191872ebca00d06ce9bad1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds a number in a field.  <br /></td></tr>
 <tr class="memitem:a8122f16c88f352b3daabeb176b2ffab3" id="r_a8122f16c88f352b3daabeb176b2ffab3"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8122f16c88f352b3daabeb176b2ffab3">TermSearch</a> (DOUBLE QueryTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation)</td></tr>
-<tr class="memitem:a9a111ce8f34728197e175f2150019973" id="r_a9a111ce8f34728197e175f2150019973"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a9a111ce8f34728197e175f2150019973">Match</a> (const CHR *QueryTerm, const INT TermLength, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, const INT4 Offset=0)</td></tr>
+<tr class="memitem:a0f1b01821100848e687e07edea4dc7a5" id="r_a0f1b01821100848e687e07edea4dc7a5"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a0f1b01821100848e687e07edea4dc7a5">MarkBefore</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, const INT4 Offset)</td></tr>
+<tr class="memitem:a3723c3c2e8f5b8f070be45300e9c639c" id="r_a3723c3c2e8f5b8f070be45300e9c639c"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3723c3c2e8f5b8f070be45300e9c639c">Match</a> (const CHR *QueryTerm, const INT TermLength, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, const INT4 Offset=0, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Place=nullptr)</td></tr>
 <tr class="memitem:a055d35897c342d04816ed0e2708706c8" id="r_a055d35897c342d04816ed0e2708706c8"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#a055d35897c342d04816ed0e2708706c8">NumericSearch</a> (const DOUBLE fKey, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, INT4 Relation)</td></tr>
 <tr class="memitem:a84d23cb3f3c6b14a7a5860057576f23f" id="r_a84d23cb3f3c6b14a7a5860057576f23f"><td class="memItemLeft"><a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a>&#160;</td><td class="memItemRight"><a class="el" href="#a84d23cb3f3c6b14a7a5860057576f23f">Interval</a> (DOUBLE WestLongitude, DOUBLE EastLongitude, DOUBLE SouthLatitude, DOUBLE NorthLatitude)</td></tr>
 <tr class="memdesc:a84d23cb3f3c6b14a7a5860057576f23f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds records whose indexed [WESTBC,EASTBC] x [SOUTHBC,NORTHBC] range intersects the given interval.  <br /></td></tr>
@@ -176,13 +177,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af26a76093ccdc7244c77409ccbb904a5" id="r_af26a76093ccdc7244c77409ccbb904a5"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#af26a76093ccdc7244c77409ccbb904a5">ScoreTerm</a> (<a class="el" href="irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f">PIRSET</a> Set, const INT TermWeight) const</td></tr>
 <tr class="memdesc:af26a76093ccdc7244c77409ccbb904a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the result of <a class="el" href="#ab339789ea3436f85ee6796c4b373245f" title="Finds a word in a field, or everywhere if FieldName is empty.">TermSearch()</a> its scores.  <br /></td></tr>
 <tr class="memitem:ad7712fecfb7db6d972d0402df48426ba" id="r_ad7712fecfb7db6d972d0402df48426ba"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ad7712fecfb7db6d972d0402df48426ba">MarkForms</a> (<a class="el" href="classSTRING.html">STRING</a> *Term, const <a class="el" href="classATTRLIST.html">ATTRLIST</a> &amp;Attributes) const</td></tr>
-<tr class="memitem:a5ca31c956f482e71fc2c7e34f7740e19" id="r_a5ca31c956f482e71fc2c7e34f7740e19"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5ca31c956f482e71fc2c7e34f7740e19">KeepText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length)</td></tr>
+<tr class="memitem:a5e606d0f338e50b9a602e579b4e3f2e3" id="r_a5e606d0f338e50b9a602e579b4e3f2e3"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a5e606d0f338e50b9a602e579b4e3f2e3">KeepText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length)</td></tr>
 <tr class="memitem:abdc91023aa470652b9a1d132b2cb6359" id="r_abdc91023aa470652b9a1d132b2cb6359"><td class="memItemLeft">virtual INT&#160;</td><td class="memItemRight"><a class="el" href="#abdc91023aa470652b9a1d132b2cb6359">AddText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Start, const CHR *Text, const INT Length, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Words, const INT WordCount, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset)</td></tr>
 <tr class="memitem:a9a3326c16859b1c7535cf6ba7cc3e2f8" id="r_a9a3326c16859b1c7535cf6ba7cc3e2f8"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9a3326c16859b1c7535cf6ba7cc3e2f8">KeepsPositions</a> () const</td></tr>
 <tr class="memdesc:a9a3326c16859b1c7535cf6ba7cc3e2f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if records must keep their global positions when others are removed.  <br /></td></tr>
 <tr class="memitem:ab9d97c735c6c6378be2941190a326c6a" id="r_ab9d97c735c6c6378be2941190a326c6a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ab9d97c735c6c6378be2941190a326c6a">RemoveRecords</a> (const std::vector&lt; <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> &gt; &amp;Starts)</td></tr>
 <tr class="memdesc:ab9d97c735c6c6378be2941190a326c6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes the records that begin at these positions.  <br /></td></tr>
-<tr class="memitem:afa38edfb54d60db6b32f7bb265dabaff" id="r_afa38edfb54d60db6b32f7bb265dabaff"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afa38edfb54d60db6b32f7bb265dabaff">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
+<tr class="memitem:a40dfda5996d96c9f738275ff08d0f7fe" id="r_a40dfda5996d96c9f738275ff08d0f7fe"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a40dfda5996d96c9f738275ff08d0f7fe">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages, const GDT_BOOLEAN FoldAccents=GDT_FALSE)</td></tr>
+<tr class="memitem:a341298718ebeb27f3a1b17439bf808fb" id="r_a341298718ebeb27f3a1b17439bf808fb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a341298718ebeb27f3a1b17439bf808fb">SetBlankMarks</a> (const GDT_BOOLEAN Blank)</td></tr>
+<tr class="memitem:a000d203d0a4e91c79c943a22be441625" id="r_a000d203d0a4e91c79c943a22be441625"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a000d203d0a4e91c79c943a22be441625">SetFoldAccents</a> (const GDT_BOOLEAN Fold)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:a3e735b0c6281c31926131feda7543b16" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
@@ -781,8 +784,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a5ca31c956f482e71fc2c7e34f7740e19" name="a5ca31c956f482e71fc2c7e34f7740e19"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5ca31c956f482e71fc2c7e34f7740e19">&#9670;&#160;</a></span>KeepText()</h2>
+<a id="a5e606d0f338e50b9a602e579b4e3f2e3" name="a5e606d0f338e50b9a602e579b4e3f2e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e606d0f338e50b9a602e579b4e3f2e3">&#9670;&#160;</a></span>KeepText()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -791,7 +794,7 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">virtual void INDEX::KeepText </td>
+          <td class="memname">void INDEX::KeepText </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classRECORD.html">RECORD</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Record</em></span>, </td>
         </tr>
@@ -808,13 +811,35 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 <p><a class="el" href="#abdb40d7c39f4fa0434df98b29d1018a3">AddRecordList()</a> calls this with the text of each record as it is in the file, before <a class="el" href="#abdc91023aa470652b9a1d132b2cb6359">AddText()</a> gets it changed. Only the FTS5 engine needs it. </p>
 
 <p>Reimplemented in <a class="el" href="classFTSINDEX.html#a353bfcd0d0cc58abea20c851f8fa9c4f">FTSINDEX</a>.</p>
+
+</div>
+</div>
+<a id="a0f1b01821100848e687e07edea4dc7a5" name="a0f1b01821100848e687e07edea4dc7a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f1b01821100848e687e07edea4dc7a5">&#9670;&#160;</a></span>MarkBefore()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN INDEX::MarkBefore </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></td>          <td class="paramname"><span class="paramname"><em>gp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const INT4</td>          <td class="paramname"><span class="paramname"><em>Offset</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether a dash, a curly quote or another such mark ends Offset bytes after a global position. </p>
 
 </div>
 </div>
@@ -850,8 +875,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a9a111ce8f34728197e175f2150019973" name="a9a111ce8f34728197e175f2150019973"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a111ce8f34728197e175f2150019973">&#9670;&#160;</a></span>Match()</h2>
+<a id="a3723c3c2e8f5b8f070be45300e9c639c" name="a3723c3c2e8f5b8f070be45300e9c639c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3723c3c2e8f5b8f070be45300e9c639c">&#9670;&#160;</a></span>Match()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -874,11 +899,16 @@ Friends</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const INT4</td>          <td class="paramname"><span class="paramname"><em>Offset</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">const INT4</td>          <td class="paramname"><span class="paramname"><em>Offset</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>Place</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Compares QueryTerm with the text at position gp plus Offset. 0 if the word is there. A * at the end of QueryTerm stands for any ending. </p>
+<p>Compares QueryTerm with the text at position gp plus Offset. 0 if the word is there. A * at the end of QueryTerm stands for any ending. Place, if there is one, gets the global position of the text. </p>
 
 </div>
 </div>
@@ -1104,6 +1134,32 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a341298718ebeb27f3a1b17439bf808fb" name="a341298718ebeb27f3a1b17439bf808fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a341298718ebeb27f3a1b17439bf808fb">&#9670;&#160;</a></span>SetBlankMarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void INDEX::SetBlankMarks </td>
+          <td>(</td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Blank</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether characters of several bytes that are no letters, such as dashes and curly quotes, are between words. Not so in databases made before that was possible, since the words there are in another order. </p>
+
+</div>
+</div>
 <a id="a3e735b0c6281c31926131feda7543b16" name="a3e735b0c6281c31926131feda7543b16"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3e735b0c6281c31926131feda7543b16">&#9670;&#160;</a></span>SetDocTypePtr()</h2>
 
@@ -1131,8 +1187,26 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="afa38edfb54d60db6b32f7bb265dabaff" name="afa38edfb54d60db6b32f7bb265dabaff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa38edfb54d60db6b32f7bb265dabaff">&#9670;&#160;</a></span>SetLanguage()</h2>
+<a id="a000d203d0a4e91c79c943a22be441625" name="a000d203d0a4e91c79c943a22be441625"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a000d203d0a4e91c79c943a22be441625">&#9670;&#160;</a></span>SetFoldAccents()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void INDEX::SetFoldAccents </td>
+          <td>(</td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Fold</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether words are found with or without their accents. Not so in databases made before that was possible, or with -diacritics. </p>
+
+</div>
+</div>
+<a id="a40dfda5996d96c9f738275ff08d0f7fe" name="a40dfda5996d96c9f738275ff08d0f7fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40dfda5996d96c9f738275ff08d0f7fe">&#9670;&#160;</a></span>SetLanguage()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1140,12 +1214,16 @@ Friends</h2></td></tr>
         <tr>
           <td class="memname">GDT_BOOLEAN INDEX::SetLanguage </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Languages</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>FoldAccents</em></span><span class="paramdefsep"> = </span><span class="paramdefval">GDT_FALSE</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The languages whose common words are ignored. The default is "en". False if one is unknown. </p>
+<p>The languages whose common words are ignored. The default is "en". False if one is unknown. With FoldAccents, a common word is also ignored without its accents. </p>
 
 </div>
 </div>

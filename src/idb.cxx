@@ -49,6 +49,9 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include <set>
+#include <string>
+
 #include "ftsindex.hxx"
 #include "idb.hxx"
 
@@ -180,6 +183,14 @@ IDB::OpenIndex() {
   } else if (Engine == EngineIsearch) {
     ComposeDbFn(&Fn, DbExtIndex);
     MainIndex = new INDEX(this, Fn);
+    STRLIST Position, Value;
+    STRING Entry;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("BlankMarks");
+    MainRegistry->GetData(Position, &Value);
+    Value.GetEntry(1, &Entry);
+    MainIndex->SetBlankMarks((Entry == "1") ? GDT_TRUE : GDT_FALSE);
+    MainIndex->SetFoldAccents(GetDiacritics() ? GDT_FALSE : GDT_TRUE);
   } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
@@ -190,7 +201,8 @@ IDB::OpenIndex() {
   }
   STRING Languages;
   GetLanguage(&Languages);
-  if (!MainIndex->SetLanguage(Languages)) {
+  if (!MainIndex->SetLanguage(Languages,
+			      GetDiacritics() ? GDT_FALSE : GDT_TRUE)) {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
     fprintf(stderr, " was made for the language ");
@@ -217,7 +229,8 @@ IDB::GetLanguage(STRING *StringBuffer) const {
 GDT_BOOLEAN
 IDB::SetLanguage(const STRING& Languages) {
   if (MainMdt->GetTotalEntries() > 0 || GetStemming() ||
-      !MainIndex->SetLanguage(Languages))
+      !MainIndex->SetLanguage(Languages,
+			      GetDiacritics() ? GDT_FALSE : GDT_TRUE))
     return GDT_FALSE;
   STRLIST Position, Value;
   Position.AddEntry("DbInfo");
@@ -246,13 +259,14 @@ GDT_BOOLEAN
 IDB::GetDiacritics() const {
   STRING Engine, Entry;
   GetEngine(&Engine);
-  if (Engine == EngineIsearch)
-    return GDT_TRUE;
   STRLIST Position, Value;
   Position.AddEntry("DbInfo");
   Position.AddEntry("Diacritics");
   MainRegistry->GetData(Position, &Value);
   Value.GetEntry(1, &Entry);
+  // Databases of the original engine that do not say it are older.
+  if (Entry == "")
+    return (Engine == EngineIsearch) ? GDT_TRUE : GDT_FALSE;
   return (Entry == "1") ? GDT_TRUE : GDT_FALSE;
 }
 
@@ -290,15 +304,13 @@ IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics,
   Position.AddEntry("Engine");
   Value.AddEntry(Name);
   MainRegistry->SetData(Position, Value);
-  if (Name.Equals(EngineFts5)) {
-    Position.SetEntry(2, "Diacritics");
-    Value.SetEntry(1, Diacritics ? "1" : "0");
+  Position.SetEntry(2, "Diacritics");
+  Value.SetEntry(1, Diacritics ? "1" : "0");
+  MainRegistry->SetData(Position, Value);
+  if (Stemming && Name.Equals(EngineFts5)) {
+    Position.SetEntry(2, "Stemming");
+    Value.SetEntry(1, StemRules);
     MainRegistry->SetData(Position, Value);
-    if (Stemming) {
-      Position.SetEntry(2, "Stemming");
-      Value.SetEntry(1, StemRules);
-      MainRegistry->SetData(Position, Value);
-    }
   }
   DbInfoChanged = GDT_TRUE;
   delete MainIndex;
@@ -784,7 +796,8 @@ IDB::GetFieldData(const RESULT& ResultRecord,
       + MdtRecord.GetLocalRecordStart();
     GPTYPE GpEnd = MdtRecord.GetGlobalFileStart() 
       + MdtRecord.GetLocalRecordEnd();
-    PFILE fpd;
+    // Opened once: some documents have thousands of values.
+    PFILE fpd = nullptr;
     CHR *p;
     INT x, y;
     STRING Fn;
@@ -829,9 +842,10 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   
 		   // extract field from document
 			MdtRecord.GetFullFileName(&Fn);
-		   fpd = fopen(Fn, "rb");
+		   if (!fpd) fpd = fopen(Fn, "rb");
 		   if (!fpd) {
 		     perror(Fn);
+		     fclose(fp);
 		     return(GDT_FALSE);
 		   } else {
 		     x = GpPair[1] - GpPair[0] + 1;
@@ -842,7 +856,6 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		     p[y] = '\0';
 		     StrlistBuffer->AddEntry(p);
 		     delete [] p;
-		     fclose(fpd);
 		   }
 		   
 		   Pos--;
@@ -867,9 +880,10 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		   && (GpPair[1] <= Fc.GetFieldEnd()) ) { // I know this is ugly
 		   // extract field from document
 		   MdtRecord.GetFullFileName(&Fn);
-		   fpd = fopen(Fn, "rb");
+		   if (!fpd) fpd = fopen(Fn, "rb");
 		   if (!fpd) {
 		     perror(Fn);
+		     fclose(fp);
 		     return(GDT_FALSE);
 		   } else {
 		     x = GpPair[1] - GpPair[0] + 1;
@@ -880,7 +894,6 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		     p[y] = '\0';
 		     StrlistBuffer->AddEntry(p);
 		     delete [] p;
-		     fclose(fpd);
 		   }
 	      }
 	      Pos++;
@@ -889,6 +902,7 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 	    fclose(fp);
 	    return(GDT_FALSE);
 	  }
+    if (fpd) fclose(fpd);
     fclose(fp);
     return(GDT_TRUE);
   }
@@ -1159,6 +1173,32 @@ void
 IDB::Index() {
   if (!IsDbCompatible()) {
     return;
+  }
+  STRING Engine;
+  GetEngine(&Engine);
+  if (MainMdt->GetTotalEntries() == 0 && Engine == EngineIsearch) {
+    // An older database stays as it is, also if documents are added.
+    STRLIST Position, Value;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("BlankMarks");
+    Value.AddEntry("1");
+    MainRegistry->SetData(Position, Value);
+    MainIndex->SetBlankMarks(GDT_TRUE);
+    // The same with accents, unless SetEngine() has said something else.
+    Position.SetEntry(2, "Diacritics");
+    STRLIST Old;
+    STRING Entry;
+    MainRegistry->GetData(Position, &Old);
+    Old.GetEntry(1, &Entry);
+    if (Entry == "") {
+      Value.SetEntry(1, "0");
+      MainRegistry->SetData(Position, Value);
+      STRING Languages;
+      GetLanguage(&Languages);
+      MainIndex->SetFoldAccents(GDT_TRUE);
+      MainIndex->SetLanguage(Languages, GDT_TRUE);
+    }
+    DbInfoChanged = GDT_TRUE;
   }
   STRING GlobalDoctype;
   GetGlobalDocType(&GlobalDoctype);
@@ -1608,6 +1648,17 @@ IDB::UndeleteByKey(const STRING& Key) {
 }
 
 
+/// The file with the unpacked text of a record, or "" if it has none.
+static std::string
+UnpackedFile(const STRING& DbStem, const MDTREC& Mdtrec) {
+  STRING Name;
+  Mdtrec.GetPathName(&Name);
+  if (StoredPath(DbStem, Name) == Name) return "";
+  Mdtrec.GetFullFileName(&Name);
+  return (const CHR*)Name;
+}
+
+
 // Reclaims space from records deleted via DeleteByKey(): computes each
 // remaining record's GP offset shift, rewrites the index and every
 // field-data file with deleted records' GPs dropped and survivors'
@@ -1622,6 +1673,11 @@ IDB::CleanupDb() {
   GpList = new GPTYPE[MdtTotalEntries];
   GPTYPE Offset = 0;
   std::vector<GPTYPE> Removed;
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srcidbhxx): the unpacked text of the
+  // documents removed here stayed on the disk.
+  STRING Stem;
+  GetDbFileStem(&Stem);
+  std::set<std::string> Unpacked;
   INT x;
   MDTREC Mdtrec;
   for (x=1; x<=MdtTotalEntries; x++) {
@@ -1629,6 +1685,8 @@ IDB::CleanupDb() {
     if (Mdtrec.GetDeleted() == GDT_TRUE) {
       Removed.push_back(Mdtrec.GetGlobalFileStart() +
 			Mdtrec.GetLocalRecordStart());
+      const std::string Name = UnpackedFile(Stem, Mdtrec);
+      if (!Name.empty()) Unpacked.insert(Name);
       if (!MainIndex->KeepsPositions())
 	Offset += Mdtrec.GetLocalRecordEnd() - Mdtrec.GetLocalRecordStart() + 1;
     } else {
@@ -1721,6 +1779,8 @@ IDB::CleanupDb() {
       Mdtrec.SetGlobalFileStart(Mdtrec.GetGlobalFileStart() - GpList[x-1]);
       Mdtrec.SetGlobalFileEnd(Mdtrec.GetGlobalFileEnd() - GpList[x-1]);
       MainMdt->SetEntry(x, Mdtrec);
+      // The other chapters of a book are in the same file.
+      if (!Unpacked.empty()) Unpacked.erase(UnpackedFile(Stem, Mdtrec));
     }
   }
   /*
@@ -1741,7 +1801,12 @@ IDB::CleanupDb() {
     MainMdt->SetTotalEntries(n - 1);
   */
   delete [] GpList;
-  return (MainMdt->RemoveDeleted());
+  const SIZE_T Count = MainMdt->RemoveDeleted();
+  // The table first: a record without its text would be worse than the reverse.
+  MainMdt->FlushMDTIndexes();
+  for (const std::string& Name : Unpacked)
+    RemoveUnpackedFile(Stem, Name.c_str());
+  return Count;
 }
 
 

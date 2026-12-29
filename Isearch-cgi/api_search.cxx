@@ -328,6 +328,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     pdb->Present(rs_record, req.element_set, req.record_syntax, &headline);
     rs_record.GetPathName(&full_name);
     rs_record.GetFileName(&file);
+    const STRING warning = OutdatedText(full_name, file);
     OriginalFile(&full_name, &file);
     full_name.Cat(file);
     rs_record.GetKey(&record_key);
@@ -343,6 +344,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
       hit.record_end = (LONG)rs_record.GetRecordEnd();
     }
     hit.filename = file;
+    hit.warning = warning;
     hits.push_back(hit);
   }
 

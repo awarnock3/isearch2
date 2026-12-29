@@ -255,6 +255,17 @@ DOCTYPE::PresentBriefDefault(const RESULT& ResultRecord,
     STRING Value;
     if (Db->GetFieldData(ResultRecord, STRING(Name), &Value) &&
 	Value.GetLength() > 0) {
+      // A file with many documents in it can have thousands of titles.
+      const STRINGINDEX Most = 1000;
+      if (Value.GetLength() > Most) {
+	// Not in the middle of a word, nor of a letter in UTF-8.
+	STRINGINDEX End = Most;
+	while (End > 1 && ((UCHR)Value.GetChr(End + 1) & 0xC0) == 0x80) End--;
+	Value.EraseAfter(End);
+	const STRINGINDEX Blank = Value.SearchReverse(' ');
+	if (Blank > 1) Value.EraseAfter(Blank - 1);
+	Value.Cat("...");
+      }
       *StringBufferPtr = Value;
       return;
     }

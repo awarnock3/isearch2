@@ -15,7 +15,11 @@ Description:	Class CSV - tables with commas, semicolons or tabs
 //
 // Options: delimiter=comma, semicolon, tab, pipe or any character;
 // header=no if the first row is a record too. The fields are then COLUMN1,
-// COLUMN2 and so on.
+// COLUMN2 and so on. skip=3 leaves out the first three lines, and
+// columns=TITLE,AUTHOR,YEAR gives the names if the file does not; then the first
+// row is a record, unless there is header=yes too. Without these options, lines
+// before the table are left out if they have none of its delimiters, and a first
+// row with the address of a web page in it is a record.
 class CSV : public FIELDDOC {
 public:
   /// A document type for tables.
@@ -43,6 +47,8 @@ private:
   STRING LayoutFile;		// the file that the rest is about
   CHR    Delimiter;
   GPTYPE FirstRow;		// where the first record is
+  size_t Preamble;		// lines before the table
+  bool   Unnamed;		// the first row is a record, not names
   std::vector<std::string> Names;	// of the columns
 };
 

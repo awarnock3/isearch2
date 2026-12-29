@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index_8cxx.htm
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;map&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;sstream&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -176,7 +177,7 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a392a42fefe775453484ec7d4c8a45434" id="r_a392a42fefe775453484ec7d4c8a45434"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a392a42fefe775453484ec7d4c8a45434">BufferClean</a> (CHR *Buffer)</td></tr>
+<tr class="memitem:a90ae9c8a35072e20f01702982ed67337" id="r_a90ae9c8a35072e20f01702982ed67337"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a90ae9c8a35072e20f01702982ed67337">BufferClean</a> (CHR *Buffer, const GDT_BOOLEAN MarksAreBlank)</td></tr>
 <tr class="memitem:af5fe9f9771eb40371055f3c5836077ec" id="r_af5fe9f9771eb40371055f3c5836077ec"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af5fe9f9771eb40371055f3c5836077ec">SortWordIndex</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Index, const INT Count, const CHR *Data)</td></tr>
 <tr class="memitem:aca773df2633ee493a2fc04d61e6732ea" id="r_aca773df2633ee493a2fc04d61e6732ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aca773df2633ee493a2fc04d61e6732ea">SortWordIndex</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Index, const INT Count, const CHR *Data, const std::vector&lt; <a class="el" href="structTEXTBREAK.html">TEXTBREAK</a> &gt; &amp;Breaks)</td></tr>
 <tr class="memitem:a7c6aac66a820ccb7c6584bb1695fe4e6" id="r_a7c6aac66a820ccb7c6584bb1695fe4e6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7c6aac66a820ccb7c6584bb1695fe4e6">SortGps</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *List, const SIZE_T Count)</td></tr>
@@ -201,8 +202,8 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a392a42fefe775453484ec7d4c8a45434" name="a392a42fefe775453484ec7d4c8a45434"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a392a42fefe775453484ec7d4c8a45434">&#9670;&#160;</a></span>BufferClean()</h2>
+<a id="a90ae9c8a35072e20f01702982ed67337" name="a90ae9c8a35072e20f01702982ed67337"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90ae9c8a35072e20f01702982ed67337">&#9670;&#160;</a></span>BufferClean()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -210,8 +211,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">void BufferClean </td>
           <td>(</td>
-          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Buffer</em></span></td><td>)</td>
+          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Buffer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>MarksAreBlank</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

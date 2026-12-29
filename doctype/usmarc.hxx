@@ -56,6 +56,9 @@ public:
   /// Takes the leader, the directory, the indicators and the codes of the
   /// subfields out of the text to be indexed.
   void   ReplaceWithSpace(PCHR data, INT length);
+  /// Finds the letters with accents in a record that is in MARC-8.
+  void   FindEscapes(const CHR* Text, const INT Length,
+		     std::vector<TEXTESCAPE>* Escapes);
   /// Makes a field of each field of the record, by its number, and those
   /// with names in ParseData[].
   void   ParseFields(PRECORD NewRecord);

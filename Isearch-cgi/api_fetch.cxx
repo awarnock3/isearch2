@@ -232,6 +232,7 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
   STRING path, filename;
   rs_record.GetPathName(&path);
   rs_record.GetFileName(&filename);
+  const STRING warning = OutdatedText(path, filename);
   OriginalFile(&path, &filename);
   if (filename.GetLength() == 0) {
     error_detail = "Record not found for the supplied record_key.";
@@ -253,6 +254,7 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
   result.database   = req.database;
   result.filename   = filename;
   result.content    = content;
+  result.warning    = warning;
 
   delete pdb;
   return 200;

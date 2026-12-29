@@ -352,8 +352,19 @@ at the first row. If it is wrong, say so with `-o delimiter=semicolon`, or
 `comma`, `tab`, `pipe`, or any one character. If the first row is not a row of
 names, add `-o header=no`. The fields are then `COLUMN1`, `COLUMN2` and so on.
 
+Some tables begin with a title or other lines. `Iindex` leaves them out and says
+how many. If a table has no names for its columns, give them with `-o columns=`:
+
+```bash
+Iindex -d COVID -t CSV -o columns=TITLE,ID,URL,AUTHOR,YEAR,NUMBER covid.csv
+```
+
+`Iindex` cannot always tell. If it is wrong, `-o skip=3` leaves out exactly the
+first three lines, and `-o skip=0` none.
+
 With `JSON`, every part of a list is a document. If the list is inside something
-else, give its name with `-o records=`, such as `books` or `response.docs`:
+else, give its name with `-o records=`, such as `books` or `response.docs`. If
+you forget it, `Iindex` tells you the name of a long list:
 
 ```bash
 Iindex -d BOOKS -engine fts5 -t JSON -o records=books data/JSON/books.json
@@ -402,13 +413,13 @@ Some things to know:
 
 - An entry without an end, for lack of a `}`, stops at the next entry. `Iindex`
   says so.
-- Search for names as people write them: `Gödel` finds `G{\"o}del`, and
-  `association` finds `{A}ssociation`. With [`-engine fts5`](#two-search-engines),
-  `godel` finds it too.
-- An abbreviation from `@string` in the same file is found by what it stands
-  for, and so are months: `month/july` finds `month = jul`.
-- The text for this is in the folder with the name of the database and
-  `.unpacked`, as for books. Move or copy that folder with the other files.
+- Use [`-engine fts5`](#two-search-engines) if the file has accents written the
+  TeX way. `godel` and `Gödel` then find `Gödel`, `G{\"o}del` and `Godel`, and
+  `association` finds `{A}ssociation`. The other engine reads the file as it is.
+  There, `G{\"o}del` is the words "g", "o" and "del". `Iindex` tells you if a
+  file has such letters.
+- An abbreviation from `@string` is found by its own name: `journal/jl`, not
+  `journal/lighthouses`. The same goes for months: `month/jul`.
 
 ### Books and Word documents
 
@@ -457,8 +468,10 @@ Some things to know:
   `.docx` with only a text in it.
 - The text is unpacked to a folder with the name of the database and
   `.unpacked`, next to its other files. Move or copy that folder with them.
-  `Iutil -erase` deletes it. The folder has a copy of the text, so take care
-  who can read it.
+  `Iutil -erase` deletes it, and `Iutil -c` deletes the text of documents that
+  you removed. The folder has a copy of the text, so take care who can read it.
+- If the file has changed since, or is gone, `Isearch` still finds its old text
+  and says so. Then [replace it](#removing-documents).
 - In Word documents, foot and end notes are at the end of the text. Page
   headers, comments and deleted text are left out.
 - A book that is locked (DRM), a document with a password and the old `.doc`
@@ -541,7 +554,8 @@ Iindex -d MAIL -engine fts5 letters/*.txt
 |---|---|---|
 | The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
 | `near` | no | yes |
-| Accents | `café` and `cafe` are different words | they are the same word, unless you [choose otherwise](#french-german-italian-and-other-languages) |
+| Accents written as codes, such as `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
+| `-stem`: other forms of a word | no | [yes](#french-german-italian-and-other-languages) |
 | Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
 | `the*` | finds "theory" but not "the" | finds both |
 | Order of the results | by how often the words are in the document | the same, but also by the length of the document (BM25) |
@@ -557,10 +571,10 @@ documents again. Databases with different engines can be searched
 
 ### French, German, Italian and other languages
 
-Use the `fts5` engine and say which language the documents are in:
+Say which language the documents are in:
 
 ```bash
-Iindex -d LOIS -engine fts5 -language fr lois/*.txt
+Iindex -d LOIS -language fr lois/*.txt
 ```
 
 **Accents.** You can type them or leave them out, in small letters or capitals:
@@ -573,8 +587,12 @@ If accents matter, add `-diacritics` when you index. Then `cafe` and `café` are
 different words, and so are "Strasse" and "Straße":
 
 ```bash
-Iindex -d LOIS -engine fts5 -diacritics -language fr lois/*.txt
+Iindex -d LOIS -diacritics -language fr lois/*.txt
 ```
+
+Some files write accents as codes: BibTeX files, JSON files, and library records
+(`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
+reads those. With the other engine, `Iindex` warns you when it meets one.
 
 **Common words.** Searches normally ignore the most common English words, and
 "or" and "but" are among them. A French user may well be looking for gold or for
@@ -583,6 +601,10 @@ a goal. `-language` chooses the list of the language instead. The languages are
 `rm` (Romansh). For documents in several languages, give all of them:
 `-language de,fr,it,rm`. The lists are in `src/language.hxx`.
 
+A common word is ignored without its accent, too: `meme` like `même`. The
+reverse does not hold. `sûr` is looked for, although `sur` is not. With `fts5`
+it also finds the documents that only have "sur".
+
 In an `-infix` query, `and`, `or`, `andnot` and `near` are operators in every
 language. Put them in double quotes to search for the word: `lingot and "or"`.
 
@@ -590,7 +612,8 @@ language. Put them in double quotes to search for the word: `lingot and "or"`.
 either kind of apostrophe.
 
 **Endings.** Normally `loi` does not find "lois", and `loi*` finds both but also
-"loin". Add `-stem` when you index, and a word also finds its other forms:
+"loin". Add `-engine fts5 -stem` when you index, and a word also finds its other
+forms:
 
 ```bash
 Iindex -d LOIS -engine fts5 -stem -language fr lois/*.txt
@@ -617,9 +640,12 @@ With `-stem` the index of words is about a quarter larger, and indexing takes
 about half as long again. Searches take about the same time.
 
 Documents can be in UTF-8 or in the older ISO 8859-1 and Windows-1252. `Iindex`
-recognizes which, for each document. Accents are always different letters for the
-default engine, `isearch`, and it does not see that "É" and "é" are the same, so
-it is not a good choice for these languages.
+recognizes which. With `-diacritics`, use `-engine fts5`: the default engine then
+compares the bytes in the file, so it does not see that "É" and "é" are the same
+letter, nor that two files write "é" differently.
+
+Databases made before December 2026 with the default engine do not ignore
+accents. They work as before. Index the documents again to change that.
 
 `-diacritics`, `-stem` and `-language` are chosen when the database is made. To
 change them, index the documents again. `Iutil -vi` shows them.
@@ -683,7 +709,9 @@ Then search them together with `Isearch -d ALL`.
 A database made before version 2.00 with 32-bit positions cannot be opened:
 index the collection again. Do that too if a database made before December
 2026 has more than one file in it, was merged, or was cleaned up with
-`Iutil -c`. It still opens, but misses some phrases.
+`Iutil -c`. It still opens, but misses some phrases. In databases made before
+January 2027 with the engine `isearch`, words next to a dash or a curly quote
+(“ or ’) are not found either.
 
 The list of documents is kept in an SQLite file, `.mdb`. Older databases with
 `.mdt`, `.mdk` and `.mdg` files work as they are, and `Iutil -convert-mdt
@@ -740,7 +768,7 @@ The ones used most:
 | `-s TEXT` | separator between documents |
 | `-m N` | load N megabytes at a time |
 | `-engine fts5` | use the search engine that has `near` |
-| `-diacritics` | with `-engine fts5`: letters with and without accents are different |
+| `-diacritics` | letters with and without accents are different |
 | `-stem` | with `-engine fts5`: a word also finds its other forms, such as "act" and "acts" |
 | `-language fr` | the language of the documents: `de`, `en`, `fr`, `it`, `rm`, or several, as in `de,fr` |
 | `-merge` | join the parts of the index |

@@ -182,13 +182,14 @@ public:
     /// while the database is empty.
     void        GetEngine(STRING *StringBuffer) const;
     /// Sets the search engine, and whether accented letters are letters of
-    /// their own, which only EngineFts5 can choose. False if there is no
-    /// such engine, or if the database has documents already.
+    /// their own. False if there is no such engine, or if the database has
+    /// documents already.
     GDT_BOOLEAN SetEngine(const STRING& Name,
 			  const GDT_BOOLEAN Diacritics = GDT_FALSE,
 			  const GDT_BOOLEAN Stemming = GDT_FALSE);
     /// TRUE if accented letters are letters of their own, so that a word
-    /// without its accents is not found. EngineFts5 has the choice; EngineIsearch is always so.
+    /// without its accents is not found. Also TRUE for older databases of
+    /// EngineIsearch, which had no choice.
     GDT_BOOLEAN GetDiacritics() const;
     /// TRUE if a word also finds its other forms, such as "act" and "acts", by
     /// the rules of the database's languages. Only EngineFts5 can. The

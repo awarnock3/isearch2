@@ -448,8 +448,8 @@ PrintUsage() {
     fprintf(stderr,"        # (default=32). More is used if a single record needs it.\n");
     fprintf(stderr,"-engine (X)  # Make the database for search engine (X):\n");
     fprintf(stderr,"        # isearch (default) or fts5, which has NEAR.\n");
-    fprintf(stderr,"-diacritics  # With -engine fts5: letters with and without accents are\n");
-    fprintf(stderr,"        # different. By default a word is found with or without them.\n");
+    fprintf(stderr,"-diacritics  # Letters with and without accents are different. By\n");
+    fprintf(stderr,"        # default a word is found with or without them.\n");
     fprintf(stderr,"-stem   # With -engine fts5: a word also finds its other forms, such as act\n");
     fprintf(stderr,"        # and acts, by the rules of -language. Not for rm.\n");
     fprintf(stderr,"-language (X)  # The language of the documents: de, en (default), fr,\n");
@@ -865,11 +865,6 @@ main(int argc, char** argv) {
   }
 	
   // The database is still untouched here.
-  if (Diacritics && !AppendDb && !Engine.Equals(EngineFts5)) {
-    fprintf(stderr,"ERROR: -diacritics needs -engine %s. With -engine %s, letters with and\n"
-	    "without accents are always different.\n", EngineFts5, EngineIsearch);
-    RETURN_ERROR;
-  }
   if (Stemming && !AppendDb && !Engine.Equals(EngineFts5)) {
     fprintf(stderr,"ERROR: -stem needs -engine %s. With -engine %s, a word never finds its\n"
 	    "other forms.\n", EngineFts5, EngineIsearch);
@@ -981,8 +976,9 @@ main(int argc, char** argv) {
     // The language first, because -stem depends on it
     if (Language.GetLength() > 0)
       pdb->SetLanguage(Language);
-    if (Engine.GetLength() > 0)
-      pdb->SetEngine(Engine, Diacritics, Stemming);
+    if (Engine.GetLength() > 0 || Diacritics)
+      pdb->SetEngine(Engine.GetLength() > 0 ? Engine : STRING(EngineIsearch),
+		     Diacritics, Stemming);
   } else {
     STRING OldEngine;
     pdb->GetEngine(&OldEngine);

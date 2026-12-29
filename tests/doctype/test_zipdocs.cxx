@@ -13,6 +13,7 @@
 #include "docx.hxx"
 #include "epub.hxx"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -44,7 +45,7 @@ void Write(const std::string& Name, const std::string& Data) {
 
 std::string Number(const UINT4 Value, const int Bytes) {
 	std::string Result;
-	for (int x = 0; x < Bytes; x++) Result += (char)(Value >> (8 * x));
+	for (int x = 0; x < Bytes; x++) Result += (char)((unsigned long long)Value >> (8 * x));
 	return Result;
 }
 
@@ -447,4 +448,53 @@ TEST_CASE("RemoveUnpacked deletes only what was unpacked", "[common]") {
 	RemoveUnpacked(Stem.c_str());
 	CHECK_FALSE(std::filesystem::exists(Stem + ".unpacked"));
 	RemoveUnpacked(Stem.c_str());	// nothing there
+}
+
+TEST_CASE("RemoveUnpackedFile deletes one file and the folders empty then", "[common]") {
+	FOLDER Folder;
+	const std::string Stem = Folder.Path + "/D", Top = Stem + ".unpacked/";
+	// As UnpackedPath() makes it, with two "/".
+	std::filesystem::create_directories(Top + "/a/b");
+	std::filesystem::create_directories(Top + "/a/c");
+	Write(Top + "/a/b/m.epub.txt", "x");
+	Write(Top + "/a/c/n.epub.txt", "x");
+	Write(Folder.Path + "/other.txt", "x");
+	Write(Top + "/a/mine.doc", "x");
+
+	RemoveUnpackedFile(Stem.c_str(), (Folder.Path + "/other.txt").c_str());
+	CHECK(std::filesystem::exists(Folder.Path + "/other.txt"));
+	RemoveUnpackedFile(Stem.c_str(), (Top + "/a/mine.doc").c_str());
+	CHECK(std::filesystem::exists(Top + "/a/mine.doc"));
+
+	RemoveUnpackedFile(Stem.c_str(), (Top + "/a/b/m.epub.txt").c_str());
+	CHECK_FALSE(std::filesystem::exists(Top + "/a/b"));
+	CHECK(std::filesystem::exists(Top + "/a/c/n.epub.txt"));
+	std::filesystem::remove(Top + "/a/mine.doc");
+	RemoveUnpackedFile(Stem.c_str(), (Top + "/a/c/n.epub.txt").c_str());
+	CHECK_FALSE(std::filesystem::exists(Stem + ".unpacked"));
+	CHECK(std::filesystem::exists(Folder.Path));
+	RemoveUnpackedFile(Stem.c_str(), (Top + "/a/c/n.epub.txt").c_str());	// nothing there
+}
+
+TEST_CASE("OutdatedText tells of files that changed or are gone", "[common]") {
+	FOLDER Folder;
+	const std::string File = Folder.Path + "/m.epub";
+	const STRING Place = UnpackedPath((Folder.Path + "/D").c_str(), (Folder.Path + "/").c_str());
+	const std::string Copy = std::string((const CHR*)Place) + "m.epub.txt";
+	std::filesystem::create_directories((const CHR*)Place);
+	Write(File, "x");
+	Write(Copy, "x");
+	const auto Problem = [&]() { return std::string((const CHR*)OutdatedText(Place, "m.epub.txt")); };
+	const auto Time = std::filesystem::last_write_time(Copy);
+
+	std::filesystem::last_write_time(File, Time - std::chrono::hours(1));
+	CHECK(Problem() == "");
+	std::filesystem::last_write_time(File, Time);
+	CHECK(Problem() == "");
+	std::filesystem::last_write_time(File, Time + std::chrono::seconds(1));
+	CHECK(Problem().find("has changed") != std::string::npos);
+	std::filesystem::remove(File);
+	CHECK(Problem().find("not there any more") != std::string::npos);
+	// Other documents are searched as they are.
+	CHECK(OutdatedText((Folder.Path + "/").c_str(), "gone.txt") == "");
 }

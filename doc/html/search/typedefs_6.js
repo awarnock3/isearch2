@@ -87,5 +87,6 @@ var searchData=
   ['pthesaurus_84',['PTHESAURUS',['../thesaurus_8hxx.html#a651f21862b298a3d2a9fbd7a080a3a3b',1,'thesaurus.hxx']]],
   ['pusmarc_85',['PUSMARC',['../usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d',1,'usmarc.hxx']]],
   ['puspat_86',['PUSPAT',['../uspat_8hxx.html#afe61c47bedd065c30a88206924cecd2f',1,'uspat.hxx']]],
-  ['pvidb_87',['PVIDB',['../vidb_8hxx.html#a1eb994040d1d99b076136c66f82dfb18',1,'vidb.hxx']]]
+  ['pvidb_87',['PVIDB',['../vidb_8hxx.html#a1eb994040d1d99b076136c66f82dfb18',1,'vidb.hxx']]],
+  ['pxmlnorm_88',['PXMLNORM',['../xmlnorm_8hxx.html#abf70092b661b6ffc0d063bdeab0a4ee8',1,'xmlnorm.hxx']]]
 ];

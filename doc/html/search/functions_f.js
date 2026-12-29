@@ -19,6 +19,7 @@ var searchData=
   ['opstack_16',['OPSTACK',['../classOPSTACK.html#a7decbd069d2183145b8b601293446db0',1,'OPSTACK::OPSTACK()'],['../classOPSTACK.html#a34a2f97cc096293798fa3453cb0935a8',1,'OPSTACK::OPSTACK(const OPSTACK &amp;OtherOpstack)']]],
   ['or_17',['Or',['../classIRSET.html#accfc44da10a9d506397f6d67270a79f2',1,'IRSET::Or()'],['../classOPOBJ.html#ad0aff005ee1205b5c6d163e97fd68d6b',1,'OPOBJ::Or()']]],
   ['originalfile_18',['OriginalFile',['../common_8cxx.html#a838944e7f0345a06d7f8f91851764512',1,'OriginalFile(STRING *PathName, STRING *FileName):&#160;common.cxx'],['../common_8hxx.html#a838944e7f0345a06d7f8f91851764512',1,'OriginalFile(STRING *PathName, STRING *FileName):&#160;common.cxx']]],
-  ['outputline_19',['outputline',['../marc_8cxx.html#a7b2281dec74cca397e0502754bb6c703',1,'marc.cxx']]],
-  ['outputstring_20',['OutputString',['../marc_8cxx.html#a7e2094372c8e9a71db2ac28d27a7f41a',1,'marc.cxx']]]
+  ['outdatedtext_19',['OutdatedText',['../common_8cxx.html#a96672ab6b072779d869e8b2ff500b65c',1,'OutdatedText(const STRING &amp;PathName, const STRING &amp;FileName):&#160;common.cxx'],['../common_8hxx.html#a96672ab6b072779d869e8b2ff500b65c',1,'OutdatedText(const STRING &amp;PathName, const STRING &amp;FileName):&#160;common.cxx']]],
+  ['outputline_20',['outputline',['../marc_8cxx.html#a7b2281dec74cca397e0502754bb6c703',1,'marc.cxx']]],
+  ['outputstring_21',['OutputString',['../marc_8cxx.html#a7e2094372c8e9a71db2ac28d27a7f41a',1,'marc.cxx']]]
 ];

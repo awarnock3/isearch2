@@ -411,3 +411,42 @@ TEST_CASE("USMARC makes fields of the later subfields too", "[usmarc]") {
 	REQUIRE(titles == "Birds :|house and garden /|");
 	REQUIRE(authors == "Doe, Jane|");
 }
+
+namespace {
+/// A record's text after FindEscapes(), as the FTS5 engine gets it. Leader9 is
+/// what the record says about its characters.
+std::string Letters(const char Leader9, const std::string& Text) {
+	TESTIDBOBJ db;
+	USMARC um(&db);
+	const std::string Whole = std::string("000000000") + Leader9 + "00000000000000" + Text;
+	std::vector<TEXTESCAPE> Escapes;
+	um.FindEscapes(Whole.data(), (INT)Whole.size(), &Escapes);
+	std::string Result;
+	size_t Next = 24;
+	for (const TEXTESCAPE& Escape : Escapes) {
+		Result.append(Whole, Next, (size_t)Escape.Start - Next);
+		Result += Escape.Text;
+		Next = (size_t)(Escape.Start + Escape.Length);
+	}
+	return Result + Whole.substr(Next);
+}
+}  // namespace
+
+TEST_CASE("USMARC::FindEscapes reads MARC-8, where the accent comes first", "[usmarc]") {
+	// BUGFIX #14: "Biblioth\xE1eque" was taken for ISO 8859-1.
+	CHECK(Letters(' ', "Biblioth\xE1" "eque du Mus\xE2" "eon") == "Biblioth\xC3\xA8que du Mus\xC3\xA9on");
+	CHECK(Letters(' ', "G\xE8" "odel, \xA1\xE2" "od\xE2z, fa\xF0" "cade") ==
+	      "G\xC3\xB6" "del, \xC5\x81\xC3\xB3" "d\xC5\xBA, fa\xC3\xA7" "ade");
+	// Signs that nobody types, and accents that Unicode has no letter for.
+	CHECK(Letters(' ', "Gogol\xA7, \xEBi\xEC" "a, Qur\xAE\xE5" "an") == "Gogol, ia, Qur\xC4\x81n");
+	CHECK(Letters(' ', "\xE1") == "\xE1");
+	CHECK(Letters(' ', "") == "");
+	CHECK(Letters(' ', "Plain") == "Plain");
+}
+
+TEST_CASE("USMARC::FindEscapes leaves UTF-8 and ISO 8859-1 alone", "[usmarc]") {
+	CHECK(Letters('a', "Biblioth\xE1" "eque") == "Biblioth\xE1" "eque");
+	CHECK(Letters(' ', "Biblioth\xC3\xA8que") == "Biblioth\xC3\xA8que");
+	const std::string Latin = "\xC9" "t\xE9 pr\xE9" "par\xE9, bient\xF4t \xE0 No\xEBl";
+	CHECK(Letters(' ', Latin) == Latin);
+}

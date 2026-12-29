@@ -26,6 +26,9 @@ SHELL=/bin/sh
 CC=c++
 
 DTCC=c++
+
+# What configure was told about places of libraries.
+-include config.mk
 #CC=/sw/CenterLine/bin/CC
 
 #
@@ -45,7 +48,7 @@ DTCC=c++
 #
 # for Linux
 #
-CFLAGS=-O2 -std=c++17 -DUNIX -D_FILE_OFFSET_BITS=64
+CFLAGS=-O2 -std=c++17 -DUNIX -D_FILE_OFFSET_BITS=64 $(CONF_CPPFLAGS)
 #CFLAGS=-g -fwritable-strings -Wall -Wno-unused -DUNIX # -DVERBOSE -DDEBUG
 
 #
@@ -128,7 +131,7 @@ HAVE_TUI=$(wildcard $(TUI_DIR)/Makefile)
 #
 
 RM = rm -f
-LDFLAGS=
+LDFLAGS=$(CONF_LDFLAGS)
 VER=2.00
 #DIST=Isearch-$(VER)
 DIST=Isearch
@@ -376,7 +379,7 @@ tests/%.o.asan: tests/%.cxx
 
 tests: $(TEST_OBJS)
 	@mkdir -p tests/reports
-	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) $(DOCLIB) -o tests/run_tests
+	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) $(LDFLAGS) $(DOCLIB) -o tests/run_tests
 	@REPORT=tests/reports/report-$$(date +%Y%m%d-%H%M%S).txt; \
 	tests/run_tests >$$REPORT; STATUS=$$?; cat $$REPORT; \
 	echo "Report saved to $$REPORT"; \
@@ -384,7 +387,7 @@ tests: $(TEST_OBJS)
 
 tests-asan: $(TEST_OBJS_ASAN)
 	@mkdir -p tests/reports
-	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) $(DOCLIB) -o tests/run_tests-asan
+	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) $(LDFLAGS) $(DOCLIB) -o tests/run_tests-asan
 	@REPORT=tests/reports/report-asan-$$(date +%Y%m%d-%H%M%S).txt; \
 	tests/run_tests-asan >$$REPORT; STATUS=$$?; cat $$REPORT; \
 	echo "Report saved to $$REPORT"; \

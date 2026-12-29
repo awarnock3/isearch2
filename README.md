@@ -34,7 +34,12 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - shell tools used by the build system
 
 SQLite and Snowball are bundled in `vendor/`; no system installations are
-needed. `./configure` checks for their source files, Expat, and `libm`.
+needed. `./configure` checks for their source files, Expat, `libm` and a
+C++17 compiler. If Expat is not in one of the usual places, say where:
+
+```bash
+./configure CPPFLAGS=-I/opt/expat/include LDFLAGS=-L/opt/expat/lib
+```
 
 ## Build and clean
 

@@ -61,9 +61,12 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #endif
 
 #include <filesystem>
+#include <map>
 #include <string>
+#include <vector>
 
 #include "common.hxx"
+#include "fold.hxx"
 
 #ifdef HAS__FUNC__
 void
@@ -246,6 +249,48 @@ RemoveUnpacked(const STRING& DbStem) {
   std::string Folder = UnpackedFolder(DbStem);
   Folder.pop_back();
   RemoveUnpackedFolder(Folder);
+}
+
+
+void
+RemoveUnpackedFile(const STRING& DbStem, const STRING& FullName) {
+  // Not lexically_normal(): the "//" in "D.unpacked//books" is no folder either.
+  const std::string Folder = UnpackedFolder(DbStem);
+  std::string Path = (const CHR*)FullName;
+  if (Path.compare(0, Folder.size(), Folder) != 0 ||
+      std::filesystem::path(Path).extension() != UnpackedExtension)
+    return;
+  std::error_code Problem;
+  std::filesystem::remove(Path, Problem);
+  // Only empty folders can be removed like this.
+  for (size_t Slash; (Slash = Path.rfind('/')) != std::string::npos &&
+	 Slash + 1 >= Folder.size(); ) {
+    Path.resize(Slash);
+    if (Path.back() == '/') continue;
+    if (!std::filesystem::remove(Path, Problem)) break;
+  }
+}
+
+
+STRING
+OutdatedText(const STRING& PathName, const STRING& FileName) {
+  STRING Path = PathName, File = FileName;
+  if (!OriginalFile(&Path, &File)) return "";
+  Path.Cat(File);
+  const std::filesystem::path Original((const CHR*)Path);
+  std::error_code Problem;
+  const std::filesystem::file_status Status =
+    std::filesystem::status(Original, Problem);
+  if (Status.type() == std::filesystem::file_type::not_found)
+    return "The file is not there any more. This is its text as it was indexed.";
+  const auto Changed = std::filesystem::last_write_time(Original, Problem);
+  if (Problem) return "";
+  STRING Copy = PathName;
+  Copy.Cat(FileName);
+  const auto Indexed =
+    std::filesystem::last_write_time((const CHR*)Copy, Problem);
+  if (Problem || Changed <= Indexed) return "";
+  return "The file has changed since it was indexed. This is its old text.";
 }
 
 
@@ -526,6 +571,196 @@ CHARTABLE::CHARTABLE()
     Clean[c] = (SlowIsAlnum(Lower) == GDT_TRUE) ? (UCHR)Lower : ' ';
   }
 }
+
+/// The letters with an accent: the sign for it in TeX, and for each letter that
+/// can have it, the character for both.
+static const std::map<char, std::map<char, UINT4> > Accents = {
+  { '\'', { {'A',0xC1}, {'E',0xC9}, {'I',0xCD}, {'O',0xD3}, {'U',0xDA},
+      {'Y',0xDD}, {'C',0x106}, {'G',0x1F4}, {'K',0x1E30}, {'L',0x139},
+      {'M',0x1E3E}, {'N',0x143}, {'P',0x1E54}, {'R',0x154}, {'S',0x15A},
+      {'W',0x1E82}, {'Z',0x179}, {'a',0xE1}, {'e',0xE9}, {'i',0xED},
+      {'o',0xF3}, {'u',0xFA}, {'y',0xFD}, {'c',0x107}, {'g',0x1F5},
+      {'k',0x1E31}, {'l',0x13A}, {'m',0x1E3F}, {'n',0x144}, {'p',0x1E55},
+      {'r',0x155}, {'s',0x15B}, {'w',0x1E83}, {'z',0x17A} } },
+  { '`', { {'A',0xC0}, {'E',0xC8}, {'I',0xCC}, {'O',0xD2}, {'U',0xD9},
+      {'Y',0x1EF2}, {'N',0x1F8}, {'W',0x1E80}, {'a',0xE0}, {'e',0xE8},
+      {'i',0xEC}, {'o',0xF2}, {'u',0xF9}, {'y',0x1EF3}, {'n',0x1F9},
+      {'w',0x1E81} } },
+  { '^', { {'A',0xC2}, {'E',0xCA}, {'I',0xCE}, {'O',0xD4}, {'U',0xDB},
+      {'Y',0x176}, {'C',0x108}, {'G',0x11C}, {'H',0x124}, {'J',0x134},
+      {'S',0x15C}, {'W',0x174}, {'Z',0x1E90}, {'a',0xE2}, {'e',0xEA},
+      {'i',0xEE}, {'o',0xF4}, {'u',0xFB}, {'y',0x177}, {'c',0x109},
+      {'g',0x11D}, {'h',0x125}, {'j',0x135}, {'s',0x15D}, {'w',0x175},
+      {'z',0x1E91} } },
+  { '"', { {'A',0xC4}, {'E',0xCB}, {'I',0xCF}, {'O',0xD6}, {'U',0xDC},
+      {'Y',0x178}, {'H',0x1E26}, {'W',0x1E84}, {'X',0x1E8C}, {'a',0xE4},
+      {'e',0xEB}, {'i',0xEF}, {'o',0xF6}, {'u',0xFC}, {'y',0xFF},
+      {'h',0x1E27}, {'t',0x1E97}, {'w',0x1E85}, {'x',0x1E8D} } },
+  { '~', { {'A',0xC3}, {'E',0x1EBC}, {'I',0x128}, {'O',0xD5}, {'U',0x168},
+      {'Y',0x1EF8}, {'N',0xD1}, {'V',0x1E7C}, {'a',0xE3}, {'e',0x1EBD},
+      {'i',0x129}, {'o',0xF5}, {'u',0x169}, {'y',0x1EF9}, {'n',0xF1},
+      {'v',0x1E7D} } },
+  { '=', { {'A',0x100}, {'E',0x112}, {'I',0x12A}, {'O',0x14C}, {'U',0x16A},
+      {'Y',0x232}, {'G',0x1E20}, {'a',0x101}, {'e',0x113}, {'i',0x12B},
+      {'o',0x14D}, {'u',0x16B}, {'y',0x233}, {'g',0x1E21} } },
+  { '.', { {'A',0x226}, {'E',0x116}, {'I',0x130}, {'O',0x22E}, {'Y',0x1E8E},
+      {'B',0x1E02}, {'C',0x10A}, {'D',0x1E0A}, {'G',0x120}, {'H',0x1E22},
+      {'M',0x1E40}, {'N',0x1E44}, {'P',0x1E56}, {'R',0x1E58}, {'S',0x1E60},
+      {'T',0x1E6A}, {'W',0x1E86}, {'X',0x1E8A}, {'Z',0x17B}, {'a',0x227},
+      {'e',0x117}, {'o',0x22F}, {'y',0x1E8F}, {'b',0x1E03}, {'c',0x10B},
+      {'d',0x1E0B}, {'g',0x121}, {'h',0x1E23}, {'m',0x1E41}, {'n',0x1E45},
+      {'p',0x1E57}, {'r',0x1E59}, {'s',0x1E61}, {'t',0x1E6B}, {'w',0x1E87},
+      {'x',0x1E8B}, {'z',0x17C} } },
+  { 'u', { {'A',0x102}, {'E',0x114}, {'I',0x12C}, {'O',0x14E}, {'U',0x16C},
+      {'G',0x11E}, {'a',0x103}, {'e',0x115}, {'i',0x12D}, {'o',0x14F},
+      {'u',0x16D}, {'g',0x11F} } },
+  { 'v', { {'A',0x1CD}, {'E',0x11A}, {'I',0x1CF}, {'O',0x1D1}, {'U',0x1D3},
+      {'C',0x10C}, {'D',0x10E}, {'G',0x1E6}, {'H',0x21E}, {'K',0x1E8},
+      {'L',0x13D}, {'N',0x147}, {'R',0x158}, {'S',0x160}, {'T',0x164},
+      {'Z',0x17D}, {'a',0x1CE}, {'e',0x11B}, {'i',0x1D0}, {'o',0x1D2},
+      {'u',0x1D4}, {'c',0x10D}, {'d',0x10F}, {'g',0x1E7}, {'h',0x21F},
+      {'j',0x1F0}, {'k',0x1E9}, {'l',0x13E}, {'n',0x148}, {'r',0x159},
+      {'s',0x161}, {'t',0x165}, {'z',0x17E} } },
+  { 'H', { {'O',0x150}, {'U',0x170}, {'o',0x151}, {'u',0x171} } },
+  { 'r', { {'A',0xC5}, {'U',0x16E}, {'a',0xE5}, {'u',0x16F}, {'y',0x1E99},
+      {'w',0x1E98} } },
+  { 'c', { {'E',0x228}, {'C',0xC7}, {'D',0x1E10}, {'G',0x122}, {'H',0x1E28},
+      {'K',0x136}, {'L',0x13B}, {'N',0x145}, {'R',0x156}, {'S',0x15E},
+      {'T',0x162}, {'e',0x229}, {'c',0xE7}, {'d',0x1E11}, {'g',0x123},
+      {'h',0x1E29}, {'k',0x137}, {'l',0x13C}, {'n',0x146}, {'r',0x157},
+      {'s',0x15F}, {'t',0x163} } },
+  { 'k', { {'A',0x104}, {'E',0x118}, {'I',0x12E}, {'O',0x1EA}, {'U',0x172},
+      {'a',0x105}, {'e',0x119}, {'i',0x12F}, {'o',0x1EB}, {'u',0x173} } },
+  { 'd', { {'A',0x1EA0}, {'E',0x1EB8}, {'I',0x1ECA}, {'O',0x1ECC},
+      {'U',0x1EE4}, {'Y',0x1EF4}, {'B',0x1E04}, {'D',0x1E0C}, {'H',0x1E24},
+      {'K',0x1E32}, {'L',0x1E36}, {'M',0x1E42}, {'N',0x1E46}, {'R',0x1E5A},
+      {'S',0x1E62}, {'T',0x1E6C}, {'V',0x1E7E}, {'W',0x1E88}, {'Z',0x1E92},
+      {'a',0x1EA1}, {'e',0x1EB9}, {'i',0x1ECB}, {'o',0x1ECD}, {'u',0x1EE5},
+      {'y',0x1EF5}, {'b',0x1E05}, {'d',0x1E0D}, {'h',0x1E25}, {'k',0x1E33},
+      {'l',0x1E37}, {'m',0x1E43}, {'n',0x1E47}, {'r',0x1E5B}, {'s',0x1E63},
+      {'t',0x1E6D}, {'v',0x1E7F}, {'w',0x1E89}, {'z',0x1E93} } },
+  { 'b', { {'B',0x1E06}, {'D',0x1E0E}, {'K',0x1E34}, {'L',0x1E3A},
+      {'N',0x1E48}, {'R',0x1E5E}, {'T',0x1E6E}, {'Z',0x1E94}, {'b',0x1E07},
+      {'d',0x1E0F}, {'h',0x1E96}, {'k',0x1E35}, {'l',0x1E3B}, {'n',0x1E49},
+      {'r',0x1E5F}, {'t',0x1E6F}, {'z',0x1E95} } }
+};
+
+
+UINT4
+AccentedLetter(const char Sign, const char Letter) {
+  const auto Accent = Accents.find(Sign);
+  if (Accent == Accents.end()) return 0;
+  const auto Both = Accent->second.find(Letter);
+  return (Both == Accent->second.end()) ? 0 : Both->second;
+}
+
+
+/// Whether a character is a mark, as FTS5 sees it: neither a letter nor a
+/// digit. Only for the parts of Unicode where BlankMarks() looks.
+static bool
+IsMark(const UINT4 c) {
+  if (c < 0x100)
+    return c < 0xAA || (c > 0xAA && c < 0xB2) || c == 0xB4 ||
+      (c > 0xB5 && c < 0xB9) || c == 0xBB || c == 0xBF || c == 0xD7 || c == 0xF7;
+  return (c >= 0x2000 && c < 0x2070) ||		// dashes, quotes, spaces
+    (c >= 0x20A0 && c < 0x20C1) ||		// currencies
+    c == 0x2116 || c == 0x2117 || (c >= 0x2120 && c <= 0x2123) ||	// TM
+    (c >= 0x2190 && c < 0x2460) ||		// arrows, formulas
+    (c >= 0x2500 && c < 0x2776) || (c >= 0x2794 && c < 0x2C00) ||	// signs
+    (c >= 0x2E00 && c < 0x2E2F) || (c > 0x2E2F && c < 0x2E80) ||
+    (c >= 0x3000 && c < 0x3004) || (c >= 0x3008 && c < 0x3021) || c == 0x3030 ||
+    c == 0xFEFF || c == 0xFFFD ||		// the start of a file; unreadable
+    (c > 0xFF00 && c < 0xFF10) || (c > 0xFF19 && c < 0xFF21) ||
+    (c > 0xFF3A && c < 0xFF41) || (c > 0xFF5A && c < 0xFF66) ||
+    (c >= 0x1F000 && c < 0x1FB00);		// pictures
+}
+
+
+void
+BlankMarks(CHR* Text, const size_t Length, const GDT_BOOLEAN Ends) {
+  UCHR* const p = (UCHR*)Text;
+  for (size_t x = 0; x < Length; ) {
+    const UCHR First = p[x];
+    if (First < 0x80) {
+      x++;
+      continue;
+    }
+    const size_t Bytes = First < 0xC2 || First > 0xF4 ? 1 :
+      First < 0xE0 ? 2 : First < 0xF0 ? 3 : 4;
+    UINT4 Character = First & (0xFF >> (Bytes + 1));
+    size_t n;
+    for (n = 1; n < Bytes && x + n < Length && (p[x+n] & 0xC0) == 0x80; n++)
+      Character = (Character << 6) | (p[x+n] & 0x3F);
+    bool Mark;
+    if (n < Bytes && x + n == Length && !Ends)	// the rest may follow
+      Mark = First == 0xC2 || First == 0xE2 || First == 0xEF || First == 0xF0;
+    else if (Bytes > 1 && n == Bytes)
+      Mark = IsMark(Character);
+    else {
+      // No UTF-8. Older files have such quotes and dashes in Windows-1252.
+      n = 1;
+      Mark = IsMark(Windows1252(First));
+    }
+    if (Mark) memset(p + x, ' ', n);
+    x += n;
+  }
+}
+
+
+/// What each character up to U+FFFF is compared as: a table for all of them
+/// made from the short one in fold.hxx.
+static const std::vector<UINT2>&
+Folded() {
+  static const std::vector<UINT2> Table = []() {
+    std::vector<UINT2> Result(0x10000);
+    for (size_t x = 0; x < Result.size(); x++) Result[x] = (UINT2)x;
+    for (const auto& Entry : FoldTable) Result[Entry.From] = Entry.To;
+    return Result;
+  }();
+  return Table;
+}
+
+
+void
+FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
+  const std::vector<UINT2>& Table = Folded();
+  for (size_t x = 0; x < Length; ) {
+    const UCHR First = (UCHR)Text[x];
+    if (First < 0x80) {
+      *Result += (char)First;
+      x++;
+      continue;
+    }
+    size_t Bytes = (size_t)Utf8Length(Text + x, Length - x);
+    UINT4 Character;
+    if (Bytes == 0) {
+      Bytes = 1;
+      Character = Windows1252(First);
+    } else {
+      Character = First & (0xFF >> (Bytes + 1));
+      for (size_t n = 1; n < Bytes; n++)
+	Character = (Character << 6) | ((UCHR)Text[x+n] & 0x3F);
+    }
+    switch (Character) {
+      case 0x152: case 0x153: *Result += "oe"; break;
+      case 0xC6: case 0xE6: *Result += "ae"; break;
+      case 0xDF: case 0x1E9E: *Result += "ss"; break;
+      default:
+	if (Character < Table.size()) Character = Table[Character];
+	if (Character != 0) AppendUtf8(Character, Result);
+    }
+    x += Bytes;
+  }
+}
+
+
+GDT_BOOLEAN
+IsAscii(const CHR* Text, const size_t Length) {
+  for (size_t x = 0; x < Length; x++)
+    if ((UCHR)Text[x] >= 0x80) return GDT_FALSE;
+  return GDT_TRUE;
+}
+
 
   /*
     INT 

@@ -163,9 +163,19 @@ MERGEUNIT::Load()
 	    [this](const SIZE_T a, const SIZE_T b) { return Gps[a] < Gps[b]; });
   for (const SIZE_T n : Order) {
     CHR *Key = Keys[n].Text;
-    const INT Length = Map->GetText(Gps[n], Key, StringCompLength);
+    INT Length = Map->GetText(Gps[n], Key, StringCompLength);
     if (Length < 0)
       return GDT_FALSE;
+    if (AccentsAreFolded && !IsAscii(Key, Length)) {
+      // More bytes may be needed for as much text.
+      const std::string Folded =
+	FoldedKey([&](CHR* Text, const INT Bytes) {
+	  return Map->GetText(Gps[n], Text, Bytes); });
+      Length = (INT)Folded.size();
+      memcpy(Key, Folded.data(), Length);
+    } else if (MarksAreBlank) {
+      BlankMarks(Key, Length);
+    }
     INT k;
     for (k=0; k<Length; k++)
       Key[k] = (CHR)Chars.Clean[(UCHR)Key[k]];

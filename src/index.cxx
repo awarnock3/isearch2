@@ -47,6 +47,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -114,9 +115,11 @@ static INT MemoryDataLength;
 /// Puts a space in place of everything that is not a letter or a digit, in
 /// a buffer of the length that the index compares.
 void 
-BufferClean(CHR *Buffer)
+BufferClean(CHR *Buffer, const GDT_BOOLEAN MarksAreBlank)
 {
   INT z;
+  if (MarksAreBlank)
+    BlankMarks(Buffer, StringCompLength);
   const CHARTABLE& Chars = CharTable();
   for (z = 0; z<StringCompLength; z++) {
     //    if (!isalnum(Buffer[z]))
@@ -394,14 +397,26 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
   Record.GetDocumentType(&DocType);
   DocTypePtr = GetDocTypePtr();
  
+  // BUGFIX #23 (docs/BUG_CATALOG.md#srcindexcxx): a search looks for a place
+  // with a binary search, so they have to be in order. The document type can
+  // find them in another one, such as subfield i before a in a MARC title, and
+  // can make an entry of each.
+  std::map<std::string, std::vector<FC>> Fields;
   for (x=1; x<=total; x++) {
-    const STRING& FieldName = dft.EntryRef(x).FieldNameRef();
+    dft.EntryRef(x).FctRef().GetAll(&Fcs);
+    std::vector<FC>& All = Fields[(const char*)dft.EntryRef(x).FieldNameRef()];
+    All.insert(All.end(), Fcs.begin(), Fcs.end());
+  }
+
+  for (auto& Entry : Fields) {
+    const STRING FieldName = Entry.first.c_str();
     const FIELDFILE& Field = GetFieldFile(FieldName);
     const STRING& FieldType = Field.Type;
     fp = Field.Fp;
     
-    dft.EntryRef(x).FctRef().GetAll(&Fcs);
-    for (FC& fc : Fcs) {
+    std::stable_sort(Entry.second.begin(), Entry.second.end(), [](FC a, FC b) {
+      return a.GetFieldStart() < b.GetFieldStart(); });
+    for (FC& fc : Entry.second) {
       
       if (FieldType.CaseEquals("text")) {
 	gp = fc.GetFieldStart() + GpOffset;
@@ -643,6 +658,64 @@ INDEX::CloseFieldFiles()
   }
 */
 
+void
+INDEX::KeepText(const RECORD& Record, const CHR* Text, const INT Length) {
+  if (!AccentsAreFolded || CodesSeen)
+    return;
+  std::vector<TEXTESCAPE> Escapes;
+  Parent->FindEscapes(Record, Text, Length, &Escapes);
+  for (const TEXTESCAPE& Escape : Escapes) {
+    if (!IsAscii(Escape.Text.data(), Escape.Text.size())) {
+      CodesSeen = true;
+      STRING FileName;
+      Record.GetFullFileName(&FileName);
+      fprintf(stderr, "WARNING: ");
+      FileName.Print(stderr);
+      fprintf(stderr, " has accented letters that are written as codes.\n"
+	      "Words with such letters are only found if you index with -engine %s.\n",
+	      EngineFts5);
+      return;
+    }
+  }
+}
+
+
+// Puts the text of the record at the end of MemoryData in the form in which it
+// is compared. The letters without their accents take fewer bytes, or more, so
+// Words, the positions of its words, move. Places gets where they were. Returns
+// the new length.
+static INT
+FoldRecord(const INT Length, GPTYPE* Words, const INT WordCount,
+	   UINT4* MemorySize, std::vector<TEXTPLACE>* Places) {
+  const CHR* const Text = MemoryData + MemoryDataLength;
+  const GPTYPE Base = (GPTYPE)MemoryDataLength;
+  const GPTYPE FirstShift = Places->back().Shift;
+  std::string Result;
+  Result.reserve((size_t)Length + 1);
+  size_t Next = 0;
+  for (INT x = 0; x < WordCount; x++) {
+    const size_t Word = (size_t)(Words[x] - Base);
+    FoldLetters(Text + Next, Word - Next, &Result);
+    Next = Word;
+    Words[x] = Base + Result.size();
+    // A position in the file is FirstShift more than one in the text as it was.
+    const GPTYPE Shift = FirstShift + Word - Result.size();
+    if (Shift != Places->back().Shift)
+      Places->push_back({ Words[x], Shift });
+  }
+  FoldLetters(Text + Next, (size_t)Length - Next, &Result);
+  if (Result.size() + MemoryDataLength >= *MemorySize) {
+    *MemorySize = (UINT4)(Result.size() + MemoryDataLength + 1);
+    CHR* const Larger = new CHR[*MemorySize];
+    memcpy(Larger, MemoryData, (size_t)MemoryDataLength);
+    delete [] MemoryData;
+    MemoryData = Larger;
+  }
+  memcpy(MemoryData + MemoryDataLength, Result.data(), Result.size());
+  return (INT)Result.size();
+}
+
+
 // Core indexing loop: reads the record list (one source-document
 // path/offset per line) from RecordListFp, loads each document's text
 // into the shared MemoryData buffer up to the configured indexing
@@ -698,6 +771,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   // Where the text in MemoryData goes on at another global position than the
   // one after the text before it.
   std::vector<TEXTPLACE> Places;
+  std::string InFile;	// the text of a record as it is in the file
 
   Break = GDT_FALSE;
   do {
@@ -818,8 +892,24 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    EXIT_ERROR;
 	  }
 	  CHR After[StringCompLength + 1];
-	  const INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
+	  INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
+	  if (AccentsAreFolded && !IsAscii(After, AfterLength)) {
+	    const FOFF Behind = (FOFF)(record.GetRecordStart() + DataFileSize);
+	    const std::string Key = FoldedKey([&](CHR* Text, const INT Bytes) {
+	      Fseek64(DataFp, Behind, SEEK_SET);
+	      return (INT)fread(Text, 1, Bytes, DataFp); });
+	    AfterLength = (INT)Key.size();
+	    memcpy(After, Key.data(), Key.size());
+	  }
 	  KeepText(record, MemoryData + MemoryDataLength, (INT)DataFileSize);
+	  // BUGFIX #20 (docs/BUG_CATALOG.md#srcindexcxx): a dash or a curly
+	  // quote in UTF-8 was part of the word next to it.
+	  if (MarksAreBlank) {
+	    BlankMarks(MemoryData + MemoryDataLength, DataFileSize,
+		       AccentsAreFolded);
+	    BlankMarks(After, AfterLength);
+	  }
+	  InFile.assign(MemoryData + MemoryDataLength, DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -951,9 +1041,26 @@ INDEX::AddRecordList(PFILE RecordListFp)
 			       MemoryIndex + MemoryIndexLength, GpListSize,
 			       MemoryDataLength);
 
+	  // BUGFIX #24 (docs/BUG_CATALOG.md#srcindexcxx): the words were sorted by
+	  // the text without what the document type takes out, such as the codes
+	  // of subfields. A search reads the file, where that still is. So sort
+	  // by the text in the file.
+	  if (GpListSize > 0) {
+	    const CHARTABLE& Chars = CharTable();
+	    for (size_t c = 0; c < InFile.size(); c++)
+	      MemoryData[(size_t)MemoryDataLength + c] =
+		(CHR)Chars.Clean[(UCHR)InFile[c]];
+	  }
+
 	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
 	    Breaks.push_back(LastEnd);
-	  MemoryDataLength += DataFileSize;
+	  if (AccentsAreFolded &&
+	      !IsAscii(MemoryData + MemoryDataLength, DataFileSize))
+	    MemoryDataLength += FoldRecord((INT)DataFileSize,
+					   MemoryIndex + MemoryIndexLength,
+					   GpListSize, &DataMemorySize, &Places);
+	  else
+	    MemoryDataLength += DataFileSize;
 	  NextInFile = (FOFF)(record.GetRecordStart() + DataFileSize);
 	  LastEnd.End = MemoryDataLength;
 	  LastEnd.SetAfter(After, AfterLength);
@@ -1120,6 +1227,8 @@ INDEX::MergeParts(const INT First, const INT Last, const STRING& OutName,
   INT i;
   for (i=0; i<Count && Good; i++) {
     Units[i].SetLoadLimit(Limit);
+    Units[i].SetBlankMarks(MarksAreBlank);
+    Units[i].SetFoldAccents(AccentsAreFolded);
     Good = Units[i].Initialize(PartName(First + i), Parent, &Map);
     if (Good && !Units[i].Empty())
       Heap.push_back(i);
@@ -1268,8 +1377,10 @@ struct STOPHASH {
     return (INT)((a*37 + b*101 + c*7 + (UINT4)Len*211) % Size);
   }
 
-  /// Languages is as INDEX::SetLanguage() wants it.
-  explicit STOPHASH(const std::string& Languages) : MaxLength(0) {
+  /// Languages is as INDEX::SetLanguage() wants it. With FoldAccents, the
+  /// words without their accents are common too.
+  explicit STOPHASH(const std::string& Languages,
+		    const GDT_BOOLEAN FoldAccents) : MaxLength(0) {
     std::istringstream Codes(Languages);
     std::string Code, Word;
     for (char c = '0'; c <= '9'; c++) Words.push_back(std::string(1, c));
@@ -1279,8 +1390,14 @@ struct STOPHASH {
 	Words.insert(Words.end(), stoplist, stoplist + StopWordSize);
       for (const auto& Language : LanguageWords) {
 	std::istringstream List(Code == Language.Code ? Language.Words : "");
-	while (List >> Word)
+	while (List >> Word) {
 	  Words.push_back(Word);
+	  if (FoldAccents && !IsAscii(Word.data(), Word.size())) {
+	    std::string Folded;
+	    FoldLetters(Word.data(), Word.size(), &Folded);
+	    Words.push_back(Folded);
+	  }
+	}
       }
     }
     std::fill(First, First + Size, -1);
@@ -1298,7 +1415,7 @@ struct STOPHASH {
 
 /// The table with the common words of English, which is made once.
 static const STOPHASH& EnglishStopWords() {
-  static const STOPHASH Stop("en");
+  static const STOPHASH Stop("en", GDT_FALSE);
   return Stop;
 }
 
@@ -1323,11 +1440,34 @@ INDEX::IsLanguage(const STRING& Languages) {
 
 
 GDT_BOOLEAN
-INDEX::SetLanguage(const STRING& Languages) {
+INDEX::SetLanguage(const STRING& Languages, const GDT_BOOLEAN FoldAccents) {
   if (!IsLanguage(Languages))
     return GDT_FALSE;
-  StopWords = std::make_shared<const STOPHASH>((const char*)Languages);
+  StopWords = std::make_shared<const STOPHASH>((const char*)Languages,
+					       FoldAccents);
   return GDT_TRUE;
+}
+
+
+// The word in UTF-8, with the capitals of ISO 8859-1 as small letters.
+static std::string
+SmallLetters(const CHR* Word, const INT Length) {
+  std::string Result;
+  for (INT x = 0; x < Length; ) {
+    const INT Bytes = Utf8Length(Word + x, (size_t)(Length - x));
+    UINT4 Character = (UCHR)Word[x];
+    if (Bytes == 0)
+      Character = Windows1252((UCHR)Word[x]);
+    else if (Bytes == 2)
+      Character = ((Character & 0x1F) << 6) | ((UCHR)Word[x+1] & 0x3F);
+    if (Bytes > 2)
+      Result.append(Word + x, (size_t)Bytes);
+    else
+      AppendUtf8(Character >= 0xC0 && Character <= 0xDE && Character != 0xD7
+		 ? Character + 0x20 : Character, &Result);
+    x += std::max(Bytes, 1);
+  }
+  return Result;
 }
 
 
@@ -1358,6 +1498,15 @@ INDEX::IsStopWord(CHR *WordStart, INT WordMaximum) const {
   }
   if (WordLength == 0)
     return 0;
+  // BUGFIX #22 (docs/BUG_CATALOG.md#srcindexcxx): the lists are UTF-8 with
+  // small letters, so that accented words in capitals or in ISO 8859-1 were
+  // not found there.
+  std::string Small;
+  if (!IsAscii(WordStart, WordLength)) {
+    Small = SmallLetters(WordStart, WordLength);
+    WordStart = &Small[0];
+    WordLength = (INT)Small.size();
+  }
   INT x;
   for (x = Stop.First[STOPHASH::Hash(WordStart, WordLength)]; x >= 0;
        x = Stop.Next[x]) {
@@ -1376,6 +1525,8 @@ INDEX::IsTooCommon(const STRING& Term) const {
   const CHARTABLE& Chars = CharTable();
   CHR *Text = Term.NewCString();
   const INT Length = Term.GetLength();
+  if (MarksAreBlank)
+    BlankMarks(Text, Length);
   GDT_BOOLEAN Common = (Length > 0);
   INT x = 0;
   // FTSINDEX makes one term of "a near/5 b", with the 5 in front.
@@ -2150,16 +2301,130 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
 }
 
 
+void
+INDEX::SetFoldAccents(const GDT_BOOLEAN Fold) {
+  AccentsAreFolded = Fold;
+  if (Fold) MarksAreBlank = GDT_TRUE;
+}
+
+
+std::string
+INDEX::Comparable(std::string Text) const {
+  if (MarksAreBlank)
+    BlankMarks(&Text[0], Text.size(), AccentsAreFolded);
+  if (!AccentsAreFolded || IsAscii(Text.data(), Text.size()))
+    return Text;
+  std::string Result;
+  FoldLetters(Text.data(), Text.size(), &Result);
+  return Result;
+}
+
+
+GDT_BOOLEAN
+INDEX::GetKey(const GPTYPE Gp, const INT Offset, CHR* Buffer, bool* InWord,
+	      GPTYPE* Place) {
+  *InWord = false;
+  *Place = Gp + Offset;
+  if (!AccentsAreFolded) {
+    if (!GetIndirectBuffer(Gp, Buffer, Offset))
+      return GDT_FALSE;
+    BufferClean(Buffer, MarksAreBlank);
+    if (Offset < 0) {
+      CHR Before[2], Mark[2];
+      // The letter after a \x1f is the code of a subfield, in MARC records.
+      *InWord = GetIndirectBuffer(Gp, Before, Offset - 1, 1) &&
+	IsAlnum(Before[0]) && !(MarksAreBlank && MarkBefore(Gp, Offset)) &&
+	!(GetIndirectBuffer(Gp, Mark, Offset - 2, 1) && Mark[0] == '\x1f');
+    }
+    return GDT_TRUE;
+  }
+
+  std::string Text;
+  if (Offset < 0) {
+    // How many bytes in the file are as many in Text is not known before.
+    MDTSPAN Span;
+    if (Parent->GetMainMdt()->GetSpan(Gp, &Span) == 0)
+      return GDT_FALSE;
+    const GPTYPE There = Gp - Span.GlobalFileStart - Span.LocalRecordStart;
+    const size_t Wanted = (size_t)-Offset;
+    std::string Raw;
+    size_t RawLength;
+    for (GPTYPE Bytes = 2 * Wanted + 16; ; Bytes *= 2) {
+      Bytes = std::min(Bytes, There);
+      if (Bytes == 0)
+	return GDT_FALSE;
+      Raw.resize((size_t)Bytes + 1);
+      RawLength = (size_t)
+	std::max(GetIndirectBuffer(Gp, &Raw[0], -(INT)Bytes, (INT)Bytes), 0);
+      Text = Comparable(Raw.substr(0, RawLength));
+      // The first character may be only the end of one.
+      if (Text.size() >= Wanted + 6 || Bytes == There || Bytes > 1000000)
+	break;
+    }
+    if (Text.size() < Wanted)
+      return GDT_FALSE;
+    const size_t Start = Text.size() - Wanted;
+    *InWord = Start > 0 && IsAlnum(Text[Start-1]) &&
+      !(Start > 1 && Text[Start-2] == '\x1f');
+    Text.erase(0, Start);
+    // Accents take bytes in the file that are not in Text, so go through it
+    // from the start for the last character with Start bytes of Text before it.
+    if (!IsAscii(Raw.data(), RawLength)) {
+      size_t Before = 0;
+      for (size_t Byte = 0; Byte < RawLength && Before <= Start; ) {
+	if (Before == Start) *Place = Gp - (GPTYPE)(RawLength - Byte);
+	const size_t Bytes = (size_t)
+	  std::max(Utf8Length(Raw.data() + Byte, RawLength - Byte), 1);
+	Before += Comparable(Raw.substr(Byte, Bytes)).size();
+	Byte += Bytes;
+      }
+    }
+  }
+  if (Text.size() < (size_t)StringCompLength) {
+    const INT Length = GetIndirectBuffer(Gp, Buffer, 0, StringCompLength);
+    if (Length <= 0 && Offset == 0)
+      return GDT_FALSE;
+    if (IsAscii(Buffer, Length))
+      Text.append(Buffer, Length);
+    else
+      Text += FoldedKey([&](CHR* Raw, const INT Bytes) {
+	return GetIndirectBuffer(Gp, Raw, 0, Bytes); });
+  }
+  Text.resize(StringCompLength + 1);
+  memcpy(Buffer, Text.data(), StringCompLength + 1);
+  BufferClean(Buffer, GDT_FALSE);
+  Buffer[StringCompLength] = '\0';
+  return GDT_TRUE;
+}
+
+
+// Whether the character that ends Offset bytes after gp is one that
+// BlankMarks() takes out.
+GDT_BOOLEAN
+INDEX::MarkBefore(const GPTYPE gp, const INT4 Offset) {
+  CHR Text[5];
+  for (INT Bytes = 2; Bytes <= 4; Bytes++) {
+    if (GetIndirectBuffer(gp, Text, Offset - Bytes, Bytes) != Bytes)
+      return GDT_FALSE;
+    if (Utf8Length(Text, Bytes) == Bytes) {
+      BlankMarks(Text, Bytes);
+      return Text[0] == ' ' ? GDT_TRUE : GDT_FALSE;
+    }
+  }
+  return GDT_FALSE;
+}
+
+
 INT 
 INDEX::Match(const CHR *QueryTerm, const INT TermLength, 
-	     const GPTYPE gp, const INT4 Offset) {
+	     const GPTYPE gp, const INT4 Offset, GPTYPE* Place) {
   CHR Buffer[StringCompLength+1];
   INT z;
+  bool InWord;
+  GPTYPE Start;
   
-  if (!GetIndirectBuffer(gp, Buffer, Offset))
+  if (!GetKey(gp, Offset, Buffer, &InWord, Place ? Place : &Start))
     return -1;
-
-  BufferClean(Buffer);
 
 #ifdef DEBUG
   cout << "Comparing term " << QueryTerm << " with string ["
@@ -2177,13 +2442,8 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
   // BUGFIX #16 (docs/BUG_CATALOG.md#srcindexcxx): the words before the first
   // indexed one of a phrase are found only here, and may be the end of another
   // word: "on service" was found in "information service".
-  if (z == 0 && Offset < 0) {
-    CHR Before[2], Mark[2];
-    // The letter after a \x1f is the code of a subfield, in MARC records.
-    if (GetIndirectBuffer(gp, Before, Offset - 1, 1) && IsAlnum(Before[0]) &&
-	!(GetIndirectBuffer(gp, Mark, Offset - 2, 1) && Mark[0] == '\x1f'))
-      z = -1;
-  }
+  if (z == 0 && InWord)
+    z = -1;
 
   //  cout << " returning " << z << endl;
   return z;
@@ -2239,6 +2499,61 @@ TrimPunctuation(STRING *Term) {
 }
 
 
+// Because of sorting unpleasantness, what is not a letter or a digit in a
+// phrase becomes a space. The search starts at the first word that is indexed,
+// so the common words before it are only counted here and compared later. A word
+// that is common without its accent, such as French "the" for tea, is indexed
+// only where it has one. So the search starts there only if all words are so.
+INDEX::SEARCHTERM
+INDEX::PrepareTerm(const STRING& Query) const {
+  std::string Raw = (const char*)Query;
+  const bool Star = !Raw.empty() && Raw.back() == '*';
+  const size_t End = Raw.size() - Star, None = Raw.size();
+  size_t Begin = None, First = None;
+  for (size_t n = 0; n < End && Begin == None; ) {
+    size_t Next = n;
+    while (Next < End && IsAlnum(Raw[Next]))
+      Next++;
+    std::string Word = Raw.substr(n, Next - n);
+    const bool Part = Star && Next == End;	// "the*" is not common
+    if (Part || (Next > n && !IsStopWord(&Word[0], (INT)Word.size()))) {
+      if (First == None) First = n;
+      Word = Comparable(Word);
+      if (Part || !IsStopWord(&Word[0], (INT)Word.size())) Begin = n;
+    }
+    n = Next + 1;
+  }
+  if (Begin == None) Begin = First;
+  for (size_t n = 0; n < End; n++)
+    if (!IsAlnum(Raw[n])) Raw[n] = ' ';
+  SEARCHTERM Term;
+  Term.Text = Comparable(Raw.substr(0, Begin));
+  Term.Begin = (INT)Term.Text.size();
+  Term.Text += Comparable(Raw.substr(Begin));
+  Term.FullLength = (INT)(Term.Text.size() - (Raw.size() - End));
+  // BUGFIX #21 (docs/BUG_CATALOG.md#srcindexcxx): the rest of a longer phrase
+  // is not compared, but it was written behind the end of the buffer.
+  if (Term.Text.size() > (size_t)StringCompLength)
+    Term.Text.resize(StringCompLength);
+  return Term;
+}
+
+
+GDT_BOOLEAN
+INDEX::EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd, const INT Length) {
+  if (RecordEnd < Gp)
+    return GDT_FALSE;
+  const GPTYPE Bytes = RecordEnd - Gp + 1;
+  // Few letters have more than 5 bytes for each one that is compared.
+  if (!AccentsAreFolded || Bytes >= (GPTYPE)5 * Length)
+    return Bytes >= (GPTYPE)Length ? GDT_TRUE : GDT_FALSE;
+  std::string Raw((size_t)Bytes + 1, '\0');
+  const INT Got = GetIndirectBuffer(Gp, &Raw[0], 0, (INT)Bytes);
+  Raw.resize((size_t)std::max(Got, 0));
+  return Comparable(Raw).size() >= (size_t)Length ? GDT_TRUE : GDT_FALSE;
+}
+
+
 PIRSET 
 INDEX::TermSearch(const STRING& Query, const STRING& FieldName, 
 		  INT4 Relation) 
@@ -2255,6 +2570,11 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
     FieldType = "TEXT";
   QueryTerm = Query;
   if (FieldType.CaseEquals("TEXT")) {
+    if (MarksAreBlank) {
+      std::string Text = (const char*)QueryTerm;
+      BlankMarks(&Text[0], Text.size(), GDT_TRUE);
+      QueryTerm = Text.c_str();
+    }
     TrimPunctuation(&QueryTerm);
     // Say so also if the word is in no document.
     if (FieldName.GetLength() > 0) {
@@ -2294,7 +2614,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   GPTYPE gp;
   GPSIGNED ip, oip, maxip, low, high;
   INT x, z, TermLength, OrigTermLength;
-  CHR OrigTerm[StringCompLength+1], *Term;
+  const CHR *OrigTerm, *Term;
   //  INT x, z;
   //  CHR Buffer[StringCompLength+1];
   //  CHR Term[StringCompLength+1];
@@ -2308,36 +2628,17 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   INT hit;
   z = 0;
   
-  QueryTerm.GetCString(OrigTerm, sizeof(OrigTerm));
-  OrigTermLength = QueryTerm.GetLength();
-  
-  //because of sorting unpleasantness, 
-  //we must convert non alnums in phrases to spaces
-  //for phrase searches we need to look past 
-  //all stop words, and start with the first
-  //indexed word. later we will check backwords in the data.
-  INT PhraseEnd = OrigTermLength;
-  INT n, PhraseBeg = 0, FoundBeg=0;
-  if (OrigTermLength > 0 && OrigTerm[OrigTermLength - 1] == '*')
-    PhraseEnd--;
-  for (n=0; n < PhraseEnd; n++) {
-    if (!IsAlnum(OrigTerm[n])) {
-      //    if (!isalnum(OrigTerm[n])) {
-      OrigTerm[n] = ' ';
-      if (!FoundBeg && IsStopWord(OrigTerm+PhraseBeg, n - PhraseBeg)) 
-	PhraseBeg = n + 1;
-      else
-	FoundBeg = 1;
-    }
-  }
-  
-  if (PhraseBeg >= OrigTermLength) {
+  const SEARCHTERM Prepared = PrepareTerm(QueryTerm);
+  OrigTerm = Prepared.Text.c_str();
+  OrigTermLength = (INT)Prepared.Text.size();
+  if (Prepared.Begin >= OrigTermLength) {
     //its all stop words. return an empty IRSET.
+    fclose(fpi);
     PIRSET pirset = new IRSET(Parent);
     return pirset;
   }
-  Term = OrigTerm + PhraseBeg; 
-  TermLength = OrigTermLength - PhraseBeg;
+  Term = OrigTerm + Prepared.Begin;
+  TermLength = OrigTermLength - Prepared.Begin;
   
   do {
     hit = 0;
@@ -2495,14 +2796,6 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   pirset->Reserve(ExpectedResults(x)); // resize to ahead of time
   INT Offset = TermLength - OrigTermLength;
   
-  INT TermLenNoStar;
-  
-  if (QueryTerm.GetChr(OrigTermLength) == '*') {
-    TermLenNoStar = OrigTermLength - 1; // ignore "*" at end
-  } else {
-    TermLenNoStar = OrigTermLength;
-  }
-  
   Pfct = new FCT();
   INT CheckField=1;
   GPSIGNED Total=0;
@@ -2554,9 +2847,8 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
     for (ip=0; ip<x; ip++) {
       OK = 0;
       if (TermLength != OrigTermLength) {
-	if ( (Match(OrigTerm, OrigTermLength, gplist[ip], Offset)) == 0)  
-	  gplist[ip] += Offset;
-	else
+	if (Match(OrigTerm, OrigTermLength, gplist[ip], Offset,
+		  &gplist[ip]) != 0)
 	  continue;
       }
       
@@ -2579,7 +2871,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
 	MDTSPAN span;
 	w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
 	GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
-	if  ( !((GlobalRecEnd - gplist[ip]) >= (TermLenNoStar - 1)) )
+	if (!EndsBefore(gplist[ip], GlobalRecEnd, Prepared.FullLength))
 	  continue;
 	// Skip deleted records
 	if (span.Deleted == GDT_TRUE)
@@ -2689,13 +2981,18 @@ INDEX::DumpIndex(INT DebugSkip) {
       Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
       x = fread(Buffer, 1, StringCompLength, fpd);
       fclose(fpd);
+      if (AccentsAreFolded) {
+	bool InWord;
+	GPTYPE Place;
+	GetKey(gp, 0, Buffer, &InWord, &Place);
+      }
     
       // Wipe the rest of the buffer clean
       for (j=x; j<StringCompLength; j++) {
 	Buffer[j] = ' ';
       }
     
-      BufferClean(Buffer);
+      BufferClean(Buffer, MarksAreBlank);
 
       //star if the current entry is out of order.
       if( (StrNCaseCmp(Term, Buffer, StringCompLength)) > 0)
@@ -2782,6 +3079,11 @@ INDEX::WriteWords(FILE* fp)
       Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
       x = fread(Buffer, 1, StringCompLength, fpd);
       fclose(fpd);
+      if (AccentsAreFolded) {
+	bool InWord;
+	GPTYPE Place;
+	GetKey(gp, 0, Buffer, &InWord, &Place);
+      }
 			
       // Wipe the rest of the buffer clean
       for (j=x; j<StringCompLength; j++) {
@@ -2797,7 +3099,7 @@ INDEX::WriteWords(FILE* fp)
 	}
 	}
       */
-      BufferClean(Buffer);
+      BufferClean(Buffer, MarksAreBlank);
 			
       //star if the current entry is out of order.
       if( (StrNCaseCmp(Term, Buffer, StringCompLength)) > 0) {

@@ -118,7 +118,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
   INT x, z, TermLength, OrigTermLength;
   GPSIGNED first, last;
   GPSIGNED match, nomatch;
-  CHR OrigTerm[StringCompLength+1], *Term;
+  const CHR *OrigTerm, *Term;
   INT done;
   PIRSET pirset = new IRSET(Parent);
   
@@ -207,41 +207,18 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     GDT_BOOLEAN hit;
     z = 0;
     
-    QueryTerm.GetCString(OrigTerm, sizeof(OrigTerm));
-    //    OrigTermLength = QueryTerm.GetLength();
-    // Fixed overflow of string length.  Ultimately, this has to be
-    // modified to handle strings of arbitrary length, rather than the
-    // sistring length.
-    OrigTermLength = strlen(OrigTerm);
+    const SEARCHTERM Prepared = PrepareTerm(QueryTerm);
+    OrigTerm = Prepared.Text.c_str();
+    OrigTermLength = (INT)Prepared.Text.size();
     
-    // Because of sorting unpleasantness, we must convert non alnums 
-    // in phrases to spaces.  For phrase searches, we need to look past 
-    // all stop words, and start with the first indexed word. 
-    // Later we check backwards in the data.
-    INT PhraseEnd = OrigTermLength;
-    INT n, PhraseBeg = 0, FoundBeg=0;
-
-    if (OrigTermLength > 0 && OrigTerm[OrigTermLength - 1] == '*')
-      PhraseEnd--;
-
-    for (n=0; n < PhraseEnd; n++) {
-      if (!IsAlnum(OrigTerm[n])) {
-	OrigTerm[n] = ' ';
-	if (!FoundBeg && IsStopWord(OrigTerm+PhraseBeg, n - PhraseBeg)) 
-	  PhraseBeg = n + 1;
-	else
-	  FoundBeg = 1;
-      }
-    }
-    
-    if (PhraseBeg >= OrigTermLength) {
+    if (Prepared.Begin >= OrigTermLength) {
       // only stop words. return an empty IRSET.
       fclose(fpi);
       // BUGFIX #4 (docs/BUG_CATALOG.md#srcmultitermcxx): this
       // re-declared "PIRSET pirset" here, shadowing the outer
       // `pirset` allocated at function entry -- which, since nothing
       // else in the loop touches it before this branch can be
-      // reached (PhraseBeg/OrigTermLength are recomputed fresh from
+      // reached (Prepared is computed afresh from
       // the same QueryTerm every iteration, so this branch either
       // fires on the first chunk, before any results are added, or
       // never fires at all), was still a freshly-allocated empty
@@ -259,8 +236,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
       return pirset;
     }
 
-    Term = OrigTerm + PhraseBeg; 
-    TermLength = OrigTermLength - PhraseBeg;
+    Term = OrigTerm + Prepared.Begin;
+    TermLength = OrigTermLength - Prepared.Begin;
     
     // Now, do the binary search on the pointers
     do {
@@ -419,13 +396,6 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 #endif
 
       INT Offset = TermLength - OrigTermLength;
-      INT TermLenNoStar;
-    
-      if (QueryTerm.GetChr(OrigTermLength) == '*') {
-	TermLenNoStar = OrigTermLength - 1; // ignore "*" at end
-      } else {
-	TermLenNoStar = OrigTermLength;
-      }
     
       Pfct = new FCT();
       INT CheckField;
@@ -485,9 +455,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	
 	// Here is new code with rcache from Jim
 	if (TermLength != OrigTermLength) {
-	  if ( (Match(OrigTerm, OrigTermLength, gplist[ip], Offset)) == 0)  
-	    gplist[ip] += Offset;
-	  else
+	  if (Match(OrigTerm, OrigTermLength, gplist[ip], Offset,
+		    &gplist[ip]) != 0)
 	    continue;
 	}
 	  
@@ -510,7 +479,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
           w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
 	  GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
 
-	  if  ( !((GlobalRecEnd - gplist[ip]) >= (TermLenNoStar - 1)) )
+	  if (!EndsBefore(gplist[ip], GlobalRecEnd, Prepared.FullLength))
 	    continue;
 
 	  // Skip deleted records

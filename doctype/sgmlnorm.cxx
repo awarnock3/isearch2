@@ -162,6 +162,8 @@ Copyright:	BSn/CNIDR
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include <set>
+#include <string>
 #include "isearch.hxx"
 //#include "common.hxx"
 //#include "doctype.hxx"
@@ -188,6 +190,29 @@ void SGMLNORM::ParseRecords (const RECORD& FileRecord)
 const CHR *SGMLNORM::UnifiedName (const CHR *tag) const
 {
   return tag;
+}
+
+
+/// The name in a tag, without its attributes, in small letters.
+static std::string tag_name (const char *tag)
+{
+  std::string Name;
+  for (; *tag && !isspace ((UCHR)*tag); tag++)
+    Name += (char)tolower ((UCHR)*tag);
+  return Name;
+}
+
+
+/// Whether a tag is an element without content, as <br/> is in XML. The slash
+/// in <a href=http://example.org/> belongs to the address.
+static bool is_empty_element (const char *tag)
+{
+  const size_t Length = strlen (tag);
+  if (Length < 2 || tag[Length - 1] != '/')
+    return false;
+  const char Before = tag[Length - 2];
+  return strchr (tag, '=') == nullptr || isspace ((UCHR)Before) ||
+    Before == '"' || Before == '\'';
 }
 
 
@@ -245,13 +270,24 @@ void SGMLNORM::ParseFields (PRECORD NewRecord)
     }
 
 
+  std::set<std::string> NoEnd;
+  size_t Unclosed = 0;
+  GPTYPE FirstPlace = 0;
+  STRING First;
+
   PDFT pdft = new DFT ();
   for (PCHR *tags_ptr = tags; *tags_ptr; tags_ptr++)
     {
       if ((*tags_ptr)[0] == '/')
 	continue;
 
-      const CHR *p = find_end_tag (tags_ptr, *tags_ptr);
+      // If there was no end for the first one, there is none for the others.
+      const std::string Name = tag_name (*tags_ptr);
+      const CHR *p = NoEnd.count (Name) ? nullptr
+	: find_end_tag (tags_ptr, *tags_ptr);
+      const bool Missing = (p == nullptr) && !is_empty_element (*tags_ptr);
+      if (Missing)
+	NoEnd.insert (Name);
       size_t tag_len = strlen (*tags_ptr);
       int have_attribute_val = (nullptr != strchr (*tags_ptr, '='));
 
@@ -324,16 +360,18 @@ void SGMLNORM::ParseFields (PRECORD NewRecord)
 	{
 	  store_attributes (pdft, RecBuffer, *tags_ptr);
 	}
-      else if (p == nullptr)
+      else if (Missing && Unclosed++ == 0)
 	{
-#if 1
-	  // Give some information
-	  cout << doctype << " Warning: \""
-	    << fn << "\" offset " << (*tags_ptr - RecBuffer) << ": "
-	    << "No end tag for <" << *tags_ptr << "> found, skipping field.\n";
-#endif
+	  First = *tags_ptr;
+	  FirstPlace = RecStart + (*tags_ptr - RecBuffer);
 	}
     }
+  // BUGFIX #2 (docs/BUG_CATALOG.md#doctypesgmlnormcxx): there was a line for
+  // each of them, also for those that need no end, such as <br/>.
+  if (Unclosed > 0)
+    cout << doctype << " Warning: \"" << fn << "\": " << Unclosed
+      << " tags without an end are no fields, the first one <" << First
+      << "> at byte " << FirstPlace << ".\n";
 
   NewRecord->SetDft (*pdft);
 
@@ -666,6 +704,9 @@ const CHR* SGMLNORM::find_end_tag (char *const *t, const char *tag) const
   if (*t[0] == '/')
     return nullptr;		// I'am confused!
 
+  if (is_empty_element (tag))
+    return nullptr;
+
   // Look for "real" tag name
   for (len = 0; tag[len]; len++)
     if (isspace (tag[len]))
@@ -682,13 +723,12 @@ const CHR* SGMLNORM::find_end_tag (char *const *t, const char *tag) const
 	  if (tt[1] == '\0' || tag[0] == '\0')
 	    return (const CHR*) tt;
 #endif
-	  // This optimization is unsafe. 1+len may exceed the bounds of t
-	  // -- dave@delta.demon.co.uk
-	  //	  if (tt[1 + len] != '\0' && !isspace (tt[1 + len]))
-	  //	    continue;		// Nope
-
 	  // SGML tags are case INDEPENDENT
-	  if (0 == StrNCaseCmp (&tt[1], tag, len))
+	  // BUGFIX #1 (docs/BUG_CATALOG.md#doctypesgmlnormcxx): only the start
+	  // of the name was compared, so <AU> ended at </AUX>. If it is the same,
+	  // tt[1 + len] is still in the string.
+	  if (0 == StrNCaseCmp (&tt[1], tag, len) &&
+	      (tt[1 + len] == '\0' || isspace ((UCHR)tt[1 + len])))
 	    return (const CHR*) tt;	// Found it
 
 	}

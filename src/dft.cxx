@@ -86,7 +86,8 @@ void DFT::GetEntry(const INT Index, PDF DfRecord) const {
 }
 
 void DFT::Expand() {
-	Resize(TotalEntries+100);
+	// In steps of 100, a document with 60,000 fields was copied 600 times.
+	Resize(TotalEntries+TotalEntries/2+100);
 }
 
 void DFT::CleanUp() {

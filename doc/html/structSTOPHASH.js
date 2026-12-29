@@ -1,6 +1,6 @@
 var structSTOPHASH =
 [
-    [ "STOPHASH", "structSTOPHASH.html#aa3421fb86f7dc6afdf9f1c8743512ddc", null ],
+    [ "STOPHASH", "structSTOPHASH.html#aea40334c6337822c9b4879d6c599ee1f", null ],
     [ "First", "structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce", null ],
     [ "MaxLength", "structSTOPHASH.html#ab4180c1ba9fba5534bed2d53985c9720", null ],
     [ "Next", "structSTOPHASH.html#ac2b2e9925e1ab068ae6624ef62fd02fe", null ],

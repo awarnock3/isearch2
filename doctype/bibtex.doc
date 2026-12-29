@@ -18,8 +18,7 @@ AUTHOR and YEAR.  ENTRYTYPE is what comes after the "@", such as "book", and
 CITEKEY is the name of the entry, such as "bookid".
 
 @string, @preamble, @comment and the text between the entries are not indexed.
-An abbreviation is replaced by what it stands for, if its @string is in the same
-file and before the entry.  The usual abbreviations for months are known.
+An abbreviation stays as it is.
 
 An entry ends at the bracket that belongs to its first one.  As in BibTeX, a
 quotation mark inside of a value in quotes has to be in braces.  An entry without
@@ -31,6 +30,8 @@ What the element sets give:
   S       all the values as text, with their names
   TITLE   the title; the same for the name of any other field
 
-What is searched is the text that the TeX stands for: "{A}ssociation" is found
-by "association".  This knows braces, accents, special letters, and commands for
-the look of a text, but not all of TeX.  The text is in <database>.unpacked.
+The files are searched as they are; there is no copy of the text.  With the FTS5
+engine (Iindex -engine fts5), words are found as the TeX stands for them:
+"association" finds "{A}ssociation", and "godel" finds "G{\"o}del".  This knows
+braces, accents, special letters, and commands for the look of a text, but not
+all of TeX.  For the other engine, "{A}ssociation" is "a" and "ssociation".

@@ -2206,6 +2206,14 @@ the normalized `YYYY-MM-DD` digits) is now `snprintf`, bounded by the
    `CHR*` overload) with no indication either relies on a trailing
    empty entry. Matched the `CHR` overload to the `CHR*` overload's
    behavior. See `BUGFIX #3` in source.
+4. **`Join()` took seconds for a few thousand entries** -- it searched for
+   each entry from the start of the list, and copied all of the text before it.
+   The brief record of a document with thousands of titles is made with it: a
+   search for one word in 15 files of XML took 5 seconds and printed 24 MB.
+   Now it takes 0.1 seconds. Together with that, `IDB::GetFieldData()` opens
+   the file of a document once and not for every value, and
+   `DOCTYPE::PresentBriefDefault()` stops after 1,000 bytes. `BUGFIX #4` in
+   source; covered by `integration_tests.sh`.
 
 ### Found but out of scope for this file (deferred, not fixed)
 
@@ -3576,6 +3584,81 @@ different file, out of scope for this turn.
     from the first one in memory, so that a document type can leave text out
     between two records. `BUGFIX #19` in source; test in
     `integration_tests.sh`.
+20. **Words next to a dash or a curly quote in UTF-8 were not found** -- the
+    engine looks at one byte at a time and takes every byte above 127 for a
+    letter. The word after an opening curly quote, a dash, a typographic
+    apostrophe or the mark at the start of a file therefore began with that
+    mark, and the one before it did not end. In books and on web pages that
+    is a large part of all words: `homme` did not find "l’homme", nor `peace`
+    "war—peace". The FTS5 engine finds them. `BlankMarks()` in
+    `src/common.cxx` now puts spaces in place of such characters, when
+    indexing, searching and merging. That changes the order of the index, so
+    a database remembers it, as `BlankMarks` in its `.dbi` file; older ones
+    work as before until they are indexed again. The index of a file without
+    such characters stays the same to the byte (checked with 200 patents).
+    Found with real books and JSON files: of 150 words from
+    `research_reports.jsonl`, 6 had different numbers of hits in the two
+    engines, and now none has. `BUGFIX #20` in source; covered by
+    `tests/src/test_common.cxx` and `integration_tests.sh`.
+
+**Added 2026-12-29, while teaching the engine to ignore accents:**
+
+21. **A long phrase was written behind the end of its buffer** -- the engine
+    compares 32 characters, and `TermSearch()` kept that many of a phrase, but
+    then put spaces into it up to the length of the whole phrase. This only
+    happened in databases without a `.num` file, which older versions made;
+    `MultiTermSearch()` had been corrected. There, `"alpha bravo charlie delta
+    echoes foxtrot golfing hotels"` found nothing, and now finds its document.
+    Both functions now use `PrepareTerm()`. `BUGFIX #21` in source; test in
+    `integration_tests.sh`.
+22. **Common words with accents were not recognized in capitals or in
+    ISO 8859-1** -- the lists in `src/language.hxx` are UTF-8 with small
+    letters, and were compared byte by byte. So with `-language fr`, "MÊME" was
+    indexed, and a phrase that begins with it was not found. `BUGFIX #22` in
+    source; covered by `tests/src/test_index.cxx` and `integration_tests.sh`.
+23. **Words in a field were missed if the document type had found its places
+    out of order** -- a search checks with a binary search whether a word is in
+    a field, but `WriteFieldData()` wrote the places as they came. In `USMARC`,
+    a title is made of several subfields, and those in another order than the
+    one in the doctype's table, such as `$i` before `$a`, came out wrong. That
+    also hid the places near them. In 56,609 Smithsonian records, 55 of the
+    100,585 title places were out of order, and `title/basin` found 58 records
+    instead of 59. The places of each field are now
+    sorted for each record. `BUGFIX #23` in source; test in
+    `integration_tests.sh`.
+24. **The index was sorted by another text than the one that searches read** --
+    some document types take out letters that are no words of the text: the
+    codes of subfields in `USMARC`, commands in `BIBTEX`, names in `JSON`. The
+    words were sorted by what was left, but a search compares its word with the
+    file, where those letters still are. Where the order differed, the binary
+    search took the wrong turn and missed records, with no message. It takes one
+    character and then a letter that was taken out, as in `$aRiver$bBasin`, to
+    change the order for a phrase. So this was seen with `USMARC` only: 400
+    random records in `JSON` and in `BIBTEX` gave the right numbers before, too.
+    In 400 random `USMARC` records, 26 of 48 searches were wrong. In 56,609
+    Smithsonian records, `"river basin"` found 3 records, and the FTS5 engine 9.
+    Now `AddRecordList()` sorts by the text as it is in the file, as merging
+    already did. The index of 200 patents stays the same to the byte.
+    `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`
+    files again.
+
+**Accents (2026-12-29).** The engine now finds words with or without their
+accents, as the FTS5 engine does, unless the database was made with
+`-diacritics`. `FoldLetters()` in `src/common.cxx` changes the text before it is
+sorted, merged and compared. The table in `src/fold.hxx` was made with FTS5's own
+tokenizer, so that both engines agree about each of its 1,230 letters. The index
+of a file without accents stays the same to the byte. Text that is not valid
+UTF-8 is read as Windows-1252. Older databases do not have `Diacritics` in their
+`.dbi` file and work as before.
+
+Checked with random documents in UTF-8, in UTF-8 with separate accents, and in
+Windows-1252, against a model written for the purpose. Both engines gave the
+expected number of documents, with two differences that stay:
+
+- Only one character may stand between the words of a phrase, as always in this
+  engine.
+- A word that is common only without its accent, such as French "sûr", finds
+  itself here. In the FTS5 engine it also finds "sur".
 
 ## doctype/sgmlnorm.cxx
 
@@ -3622,6 +3705,29 @@ given, so a temp file's full path has to go through `SetPathName()`
 `SetFileName()` alone; and `DF::SetFieldName()` (`src/df.cxx`)
 uppercases internally regardless of what the caller passes in, so
 `<title>` legitimately becomes field name `TITLE`, not `title`.
+
+Found later, with XML files of 2 to 5 MB:
+
+1. **An element ended at the end of another one with a longer name** --
+   `find_end_tag()` compared only as many letters as the start tag has, so
+   `<au>` ended at `</aux>`, and `<b>` at `</body>`. `HTML` uses the same
+   function. Confirmed: in `<au>Melville <aux>helper</aux> Herman</au>`,
+   `au/herman` found nothing. The comparison after the name had been taken out
+   as unsafe, but it is only done if the names are the same so far, and then
+   that character exists. `BUGFIX #1` in source; covered by
+   `tests/doctype/test_sgmlnorm.cxx` and `integration_tests.sh`.
+2. **`<br/>` made indexing take minutes, with a message for each** -- the
+   function looked for its end up to the end of the file, for each one again,
+   and the same for every other tag without an end. 15 files with 47 MB were
+   not finished after two minutes and 167,000 messages; now it takes 5 seconds.
+   An element without content is not looked for, nor is a name for which
+   there was no end before. There is one message for each file, with the
+   number of such tags and the place of the first. `HTML` has the same, but no
+   message, as before. `BUGFIX #2` in source; covered by `integration_tests.sh`.
+
+   Part of that time was for `DFT::Expand()` in `src/dft.cxx`, which made
+   room for 100 more fields at a time and copied all others. It adds half of
+   what there is now.
 
 ## doctype/sgmltag.cxx
 
@@ -4228,6 +4334,21 @@ the new one.
    error; the search API with `rpn` too. `CheckQuery()` now counts the words
    and operators, and says what is missing. `BUGFIX #6` in source; covered by
    `integration_tests.sh`.
+
+7. **`Iutil -c` left the text of removed documents on the disk** -- books,
+   Word documents and (then) BibTeX files have a copy of their text in
+   `<database>.unpacked`. After `Iutil -del` and `-c` the document was gone
+   from the database, but anybody could still read its text there. Only
+   `-erase` removed it. `CleanupDb()` now deletes each file there that no
+   other record uses; the chapters of a book share one. `BUGFIX #7` in
+   source; covered by `tests/doctype/test_zipdocs.cxx` and
+   `integration_tests.sh`.
+
+   Related: after such a document was changed or deleted, all programs went
+   on showing the old text and said nothing. They now say so, by comparing
+   the times of the two files (`OutdatedText()` in `src/common.cxx`). Other
+   document types have no copy. For those, a changed file still gives wrong
+   or missing results without a warning, as it always did.
 
 Covered by `tests/src/test_mdt_backends.cxx` (`MDT::Exists()` and
 `MDT::DeleteFiles()`, reading without writing, sharing a table) and by the
@@ -4931,6 +5052,9 @@ real index built through `IDB`.
    unintentional. Fixed by removing the stray `""`; the comment was
    corrected to `399 words`. `BUGFIX #1` in source.
 
+**2026-12-29:** 26 words that only have a use in grammar were added, such as
+"am", "having", "shall" and "whilst": 425 words.
+
 Also documented (not changed): `stoplist` is a plain, non-`static`,
 non-`inline` array *definition* sitting in a header, so it has external
 linkage — `#include`-ing `sw.hxx` from a second `.cxx` file linked into
@@ -5277,7 +5401,7 @@ per-function doc comments.
 
 **2026-12-26:** Archie Warnock got many errors from real BibTeX files. Seven
 public ones, with 2,497 entries, gave more than 2,000 messages, and a search in
-the title found nothing. `BIBTEX` is now a `TEXTDOC`, a kind of `FIELDDOC` as `CSV` and `JSON` are.
+the title found nothing. `BIBTEX` is now a `FIELDDOC`, as `CSV` and `JSON` are.
 The bugs above are gone with the old code.
 
 6. **Each `}` was the end of a record** -- also the one after a value. An entry
@@ -5296,10 +5420,14 @@ Tests: `tests/doctype/test_bibtex.cxx` and `integration_tests.sh`.
 
 8. **Words with TeX in them could not be found** -- they were indexed as they
    are in the file, so `{A}ssociation` was "a" and "ssociation", and `G{\"o}del`
-   was "g" and "del". The text that the TeX stands for is now made first, in
-   `<database>.unpacked` as for EPUB and DOCX, and abbreviations are replaced by
-   their meaning. The entry as it was follows its text there, outside of the
-   record, for `-p F`. `BUGFIX #8` in source.
+   was "g", "o" and "del". For two days the text that the TeX stands for was
+   written to `<database>.unpacked`, as for EPUB and DOCX. Archie Warnock
+   decided against such copies of text files. Now the entries are indexed in
+   place, and `FindEscapes()` gives that text to the FTS5 engine. In
+   three real bibliographies with 7,665 entries, 120 words with accents have the
+   same results as with the copy. The other engine compares words with the
+   bytes of the file and still cannot find them. Abbreviations from `@string`
+   are no longer replaced by their meaning. `BUGFIX #8` in source.
 
 ## doctype/cipc.cxx
 
@@ -7806,10 +7934,19 @@ AddressSanitizer, and by looking for the words of a sound record one by one:
 13. **`title/` only found words of `$a`** -- the search for the subfields that
     make up a field stopped at the first one with another code, so the
     subtitle in `$b` was never a part of the title. `BUGFIX #13` in source.
+14. **Letters with accents in MARC-8 were taken for others** -- records that are
+    not in UTF-8 have the accent before its letter, as in `Biblioth\xE1eque`.
+    This was read as ISO 8859-1, so neither `bibliotheque` nor `bibliothèque`
+    found it, but "bibliothaeque" did. Of 56,609 records of the Smithsonian
+    Libraries, 7,414 have such letters. `FindEscapes()` now gives the right
+    letters to the FTS5 engine: `bibliotheque` finds 83 records and not 3,
+    `musee` 172 and not 2. Records in ISO 8859-1 are left as they are. The
+    other engine, and the text that is shown, are as before. `BUGFIX #14` in
+    source. **Index such files again after this fix.**
 
 Also added: `author` for records with a blank second indicator, as they have
 today, and `subject` for the fields 600, 610, 650 and 651. The table had only
-fields of the Icelandic library that it was made for. Tests for items 10 to 13
+fields of the Icelandic library that it was made for. Tests for items 10 to 14
 in `tests/doctype/test_usmarc.cxx` and `integration_tests.sh`.
 
 ## doctype/uspat.cxx

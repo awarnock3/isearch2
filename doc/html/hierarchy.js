@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", null ],
+    [ "[struct].FoldTable", "struct_0fstruct_0e_8FoldTable.html", null ],
     [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", null ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
@@ -35,6 +36,7 @@ var hierarchy =
           [ "JSONL", "classJSONL.html", null ]
         ] ],
         [ "TEXTDOC", "classTEXTDOC.html", [
+          [ "XMLNORM", "classXMLNORM.html", null ],
           [ "ZIPDOC", "classZIPDOC.html", [
             [ "DOCX", "classDOCX.html", null ],
             [ "EPUB", "classEPUB.html", null ]
@@ -116,6 +118,7 @@ var hierarchy =
     [ "MemBlock", "structMemBlock.html", null ],
     [ "MERGE", "classMERGE.html", null ],
     [ "MERGEUNIT", "classMERGEUNIT.html", null ],
+    [ "XMLNORM::NAME", "structXMLNORM_1_1NAME.html", null ],
     [ "NUMERICFLD", "classNUMERICFLD.html", [
       [ "INTERVALFLD", "classINTERVALFLD.html", null ]
     ] ],
