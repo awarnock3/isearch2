@@ -47,6 +47,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -396,14 +397,26 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
   Record.GetDocumentType(&DocType);
   DocTypePtr = GetDocTypePtr();
  
+  // BUGFIX #23 (docs/BUG_CATALOG.md#srcindexcxx): a search looks for a place
+  // with a binary search, so they have to be in order. The document type can
+  // find them in another one, such as subfield i before a in a MARC title, and
+  // can make an entry of each.
+  std::map<std::string, std::vector<FC>> Fields;
   for (x=1; x<=total; x++) {
-    const STRING& FieldName = dft.EntryRef(x).FieldNameRef();
+    dft.EntryRef(x).FctRef().GetAll(&Fcs);
+    std::vector<FC>& All = Fields[(const char*)dft.EntryRef(x).FieldNameRef()];
+    All.insert(All.end(), Fcs.begin(), Fcs.end());
+  }
+
+  for (auto& Entry : Fields) {
+    const STRING FieldName = Entry.first.c_str();
     const FIELDFILE& Field = GetFieldFile(FieldName);
     const STRING& FieldType = Field.Type;
     fp = Field.Fp;
     
-    dft.EntryRef(x).FctRef().GetAll(&Fcs);
-    for (FC& fc : Fcs) {
+    std::stable_sort(Entry.second.begin(), Entry.second.end(), [](FC a, FC b) {
+      return a.GetFieldStart() < b.GetFieldStart(); });
+    for (FC& fc : Entry.second) {
       
       if (FieldType.CaseEquals("text")) {
 	gp = fc.GetFieldStart() + GpOffset;
@@ -758,6 +771,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
   // Where the text in MemoryData goes on at another global position than the
   // one after the text before it.
   std::vector<TEXTPLACE> Places;
+  std::string InFile;	// the text of a record as it is in the file
 
   Break = GDT_FALSE;
   do {
@@ -895,6 +909,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 		       AccentsAreFolded);
 	    BlankMarks(After, AfterLength);
 	  }
+	  InFile.assign(MemoryData + MemoryDataLength, DataFileSize);
 #if 0   
 	  for (p = MemoryData + MemoryDataLength;
 	       p < (MemoryData + MemoryDataLength + DataFileSize); p++) {
@@ -1025,6 +1040,17 @@ INDEX::AddRecordList(PFILE RecordListFp)
 			       (INT)DataFileSize,
 			       MemoryIndex + MemoryIndexLength, GpListSize,
 			       MemoryDataLength);
+
+	  // BUGFIX #24 (docs/BUG_CATALOG.md#srcindexcxx): the words were sorted by
+	  // the text without what the document type takes out, such as the codes
+	  // of subfields. A search reads the file, where that still is. So sort
+	  // by the text in the file.
+	  if (GpListSize > 0) {
+	    const CHARTABLE& Chars = CharTable();
+	    for (size_t c = 0; c < InFile.size(); c++)
+	      MemoryData[(size_t)MemoryDataLength + c] =
+		(CHR)Chars.Clean[(UCHR)InFile[c]];
+	  }
 
 	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
 	    Breaks.push_back(LastEnd);

@@ -3616,6 +3616,27 @@ different file, out of scope for this turn.
     letters, and were compared byte by byte. So with `-language fr`, "MÊME" was
     indexed, and a phrase that begins with it was not found. `BUGFIX #22` in
     source; covered by `tests/src/test_index.cxx` and `integration_tests.sh`.
+23. **Words in a field were missed if the document type had found its places
+    out of order** -- a search checks with a binary search whether a word is in
+    a field, but `WriteFieldData()` wrote the places as they came. In `USMARC`,
+    a title is made of several subfields, and those in another order than the
+    one in the doctype's table, such as `$i` before `$a`, came out wrong. That
+    also hid the places near them. In 56,609 Smithsonian records, 55 of the
+    100,585 title places were out of order. The places of each field are now
+    sorted for each record. `BUGFIX #23` in source; test in
+    `integration_tests.sh`.
+24. **The index was sorted by another text than the one that searches read** --
+    some document types take out letters that are no words of the text: the
+    codes of subfields in `USMARC`, commands in `BIBTEX`, names in `JSON`. The
+    words were sorted by what was left, but a search compares its word with the
+    file, where those letters still are. Where the order differed, the binary
+    search took the wrong turn and missed records, with no message. In 56,609
+    Smithsonian records, `"river basin"` found 3 records or none, depending on
+    the version, and the FTS5 engine 9; `title/basin` found 58 instead of 59.
+    Now `AddRecordList()` sorts by the text as it is in the file, as merging
+    already did. The index of 200 patents stays the same to the byte.
+    `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`,
+    `BIBTEX` and `JSON` files again.
 
 **Accents (2026-12-29).** The engine now finds words with or without their
 accents, as the FTS5 engine does, unless the database was made with

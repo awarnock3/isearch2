@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['xmltext_0',['XMLTEXT',['../classXMLTEXT.html',1,'']]]
+  ['xmlnorm_0',['XMLNORM',['../classXMLNORM.html',1,'']]],
+  ['xmltext_1',['XMLTEXT',['../classXMLTEXT.html',1,'']]]
 ];

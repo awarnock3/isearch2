@@ -71,6 +71,8 @@ var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
     [ "usmarc.hxx", "usmarc_8hxx.html", "usmarc_8hxx" ],
     [ "uspat.cxx", "uspat_8cxx.html", "uspat_8cxx" ],
     [ "uspat.hxx", "uspat_8hxx.html", "uspat_8hxx" ],
+    [ "xmlnorm.cxx", "xmlnorm_8cxx.html", null ],
+    [ "xmlnorm.hxx", "xmlnorm_8hxx.html", "xmlnorm_8hxx" ],
     [ "xmltext.cxx", "xmltext_8cxx.html", "xmltext_8cxx" ],
     [ "xmltext.hxx", "xmltext_8hxx.html", "xmltext_8hxx" ],
     [ "zipdoc.cxx", "zipdoc_8cxx.html", null ],

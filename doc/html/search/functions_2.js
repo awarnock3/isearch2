@@ -6,7 +6,7 @@ var searchData=
   ['beginrsetpresent_3',['BeginRsetPresent',['../classIDB.html#af77dfea7842dce586956d506774ad418',1,'IDB::BeginRsetPresent()'],['../classVIDB.html#a6c0a2ed832ea30b3272291225058856b',1,'VIDB::BeginRsetPresent()']]],
   ['beginsearchresponse_4',['BeginSearchResponse',['../api__response_8cxx.html#a84af1f161d505b4f35e945ce34b56008',1,'BeginSearchResponse(const ApiSearchMeta &amp;meta):&#160;api_response.cxx'],['../api__response_8hxx.html#a84af1f161d505b4f35e945ce34b56008',1,'BeginSearchResponse(const ApiSearchMeta &amp;meta):&#160;api_response.cxx']]],
   ['bitreader_5',['BITREADER',['../classBITREADER.html#ab5aebf9135a60524e3ba1516b12f852d',1,'BITREADER']]],
-  ['blankmarks_6',['BlankMarks',['../common_8cxx.html#a2f3b2e8debda46b25180cd6bf32bd0a3',1,'BlankMarks(CHR *Text, const size_t Length):&#160;common.cxx'],['../common_8hxx.html#a2f3b2e8debda46b25180cd6bf32bd0a3',1,'BlankMarks(CHR *Text, const size_t Length):&#160;common.cxx']]],
+  ['blankmarks_6',['BlankMarks',['../common_8cxx.html#a138316e0793571f49da8c8c05a9f99a4',1,'BlankMarks(CHR *Text, const size_t Length, const GDT_BOOLEAN Ends):&#160;common.cxx'],['../common_8hxx.html#a3a9c465115115f0b19a5771186773e3c',1,'BlankMarks(CHR *Text, const size_t Length, const GDT_BOOLEAN Ends=GDT_FALSE):&#160;common.cxx']]],
   ['boundingrectangle_7',['BoundingRectangle',['../classINDEX.html#a7b404db77ff82f467a2f4d41fc4bc0c9',1,'INDEX']]],
   ['break_8',['Break',['../classTEXTWRITER.html#a8e73f61fd7f0bcf9db44223ce9399575',1,'TEXTWRITER']]],
   ['bufferclean_9',['BufferClean',['../index_8cxx.html#a90ae9c8a35072e20f01702982ed67337',1,'index.cxx']]],
