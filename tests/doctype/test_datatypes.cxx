@@ -267,3 +267,46 @@ TEST_CASE("JSONL makes a record of each line, whatever is on the others", "[json
 	REQUIRE(s.Record(2) == "{\"a\":\"three\"}");
 	REQUIRE(s.Fields(3) == "A=4;");
 }
+
+TEST_CASE("CSV reads quotes that were not doubled", "[csv]") {
+	// As in the tables of the U.S. Government Publishing Office.
+	const char* Rows =
+		"t,n\n"
+		"\"\"Hole\" of government : more /\",1\n"
+		"\"Censor speech \"at scale\" and, then, more\",2\n"
+		"\"Division G, \"Tax credits for leave,\" of H.R. 6201, the \"Act\" /\",3\n"
+		"\"say \"\"hi\"\", or\",4\n"
+		"\"one\" ,5\n"
+		"\"one\"x,\"6\"\n"
+		"\"\",7\n";
+	SAMPLE<CSV> s(Rows);
+	REQUIRE(s.Db.Records.size() == 7);
+	REQUIRE(s.Fields(0) == "T=\"Hole\" of government : more /;N=1;");
+	REQUIRE(s.Fields(1) == "T=Censor speech \"at scale\" and, then, more;N=2;");
+	REQUIRE(s.Fields(2) == "T=Division G, \"Tax credits for leave,\" of H.R. 6201, the \"Act\" /;N=3;");
+	REQUIRE(s.Fields(4) == "T=one;N=5;");
+	REQUIRE(s.Fields(5) == "T=one;N=6;");
+}
+
+TEST_CASE("CSV leaves out lines before the table", "[csv]") {
+	const std::string Table = "1,2\n3,4\n5,6\n7,8\n";
+	SAMPLE<CSV> s("My table\n\na,b\n" + Table);
+	REQUIRE(s.Count() == 4);
+	REQUIRE(s.Fields(0) == "A=1;B=2;");
+	// The delimiter is that of most lines.
+	REQUIRE(SAMPLE<CSV>("----\n| *a* | *b*\n|:---|:---\na,b\n" + Table).Fields(0) == "A=1;B=2;");
+	REQUIRE(SAMPLE<CSV>("My table\n1;2\n3;4\n5;6\n", "columns=x,y").Fields(0) == "X=1;Y=2;");
+	// Not if skip= is there, or if the table has one column.
+	REQUIRE(SAMPLE<CSV>("My table\na,b\n" + Table, "skip=0").Fields(0) == "MY_TABLE=a;COLUMN2=b;");
+	REQUIRE(SAMPLE<CSV>("word\none\ntwo\nthree, four\n").Count() == 3);
+	REQUIRE(SAMPLE<CSV>("My table\n").Count() == 0);
+}
+
+TEST_CASE("CSV does not take a row with an address for names", "[csv]") {
+	const std::string Rows = "One,http://x.org/1\nTwo,http://x.org/2\n";
+	SAMPLE<CSV> s(Rows);
+	REQUIRE(s.Count() == 2);
+	REQUIRE(s.Fields(1) == "COLUMN1=Two;COLUMN2=http://x.org/2;");
+	REQUIRE(SAMPLE<CSV>(Rows, "header=yes").Count() == 1);
+	REQUIRE(SAMPLE<CSV>(Rows, "columns=NAME,URL").Fields(0) == "NAME=One;URL=http://x.org/1;");
+}

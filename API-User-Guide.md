@@ -302,6 +302,7 @@ curl -s -X POST http://localhost/api/v1/XMLtest/fetch \
 | `database`   | string | The database that was queried.                          |
 | `filename`   | string | Source file name for the record.                        |
 | `content`    | string | Full rendered content in the requested `record_syntax`. |
+| `warning`    | string | Only there if the content is outdated: the book, Word document or BibTeX file has changed since it was indexed, or is gone. |
 
 > **Tip:** Take the key from a search result as it is. In a GET request,
 > URL-encode it.
@@ -599,6 +600,7 @@ A successful `200 OK` search response has the following structure:
 | `headline`     | string       | The brief record: the title, or else the file name. Empty if `include_headline=false`.         |
 | `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. Empty if `include_record_key=false`. |
 | `url`          | string (URI) | Path of the document on this web server, or `null` if it is not below the document root or `include_url=false`. |
+| `warning`      | string       | Only there if the text is outdated, as for [fetch](#7-endpoint-fetch-record). |
 
 ---
 

@@ -718,6 +718,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     // Get the name of the file
     RsRecord.GetPathName(&Fullname);
     RsRecord.GetFileName(&File);
+    const STRING Warning = OutdatedText(Fullname, File);
     OriginalFile(&Fullname, &File);
     Fullname.Cat(File);
     name=Fullname.NewCString();
@@ -772,6 +773,8 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     }
 
       //    }
+    if (Warning.GetLength() > 0)
+      cout << "<br><i>" << Warning << "</i>" << endl;
     if ((i + 1) <= HitCount)
       cout << "<HR>";
   }

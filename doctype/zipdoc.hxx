@@ -55,17 +55,14 @@ private:
 };
 
 
-// The base of the document types whose files are ZIP files with XML in them:
-// EPUB and DOCX. The engines need text that they can read at any place, so it
-// is unpacked to a file next to the database, in the folder <database>.unpacked.
-// Each record there has lines such as "Title: Moby Dick", an empty line, and
-// then its text. A type of its own only has to find the text.
-class ZIPDOC : public FIELDDOC {
+// The base of the document types that do not search their files as they are, but
+// a text made from them. It is in a file next to the database, in the folder
+// <database>.unpacked. Each record there has lines such as "Title: Moby Dick",
+// an empty line, and then its text.
+class TEXTDOC : public FIELDDOC {
 public:
   /// A document type for the database DbParent.
-  ZIPDOC(PIDBOBJ DbParent);
-  /// Unpacks the text of a file and adds its records.
-  void ParseRecords(const RECORD& FileRecord);
+  TEXTDOC(PIDBOBJ DbParent);
   /// Takes out the names of the lines at the start, so that they are not found
   /// as words.
   void ReplaceWithSpace(PCHR data, INT length);
@@ -77,19 +74,40 @@ protected:
     std::string Text;
   };
 
-  /// Finds the records of a file, and what is wrong with it, if anything.
-  virtual void Unpack(ZIPFILE* Zip, std::vector<PART>* Parts,
-		      std::string* Error) = 0;
+  /// Makes the file for the text of a document. TextRecord is then a record in
+  /// it. Returns null, and says why, if that is not possible.
+  PFILE CreateText(const RECORD& FileRecord, RECORD* TextRecord) const;
+  /// A record as it is in that file.
+  static std::string Written(const PART& Part);
 
   /// The fields are the lines at the start, HEADING for each heading, and TEXT
   /// for all of the text.
   void FindValues(const STRING& FileName, const std::string& Text,
 		  std::vector<VALUE>* Values, std::string* Error);
+
+  /// Adds a line to the start of a record, unless Value is empty.
+  static void AddLine(PART* Part, const std::string& Name,
+		      const std::string& Value);
+};
+
+
+// The base of the document types whose files are ZIP files with XML in them. A
+// type of its own only has to find the text.
+class ZIPDOC : public TEXTDOC {
+public:
+  /// A document type for the database DbParent.
+  ZIPDOC(PIDBOBJ DbParent);
+  /// Unpacks the text of a file and adds its records.
+  void ParseRecords(const RECORD& FileRecord);
+
+protected:
+  /// Finds the records of a file, and what is wrong with it, if anything.
+  virtual void Unpack(ZIPFILE* Zip, std::vector<PART>* Parts,
+		      std::string* Error) = 0;
+
   /// The title and that of the chapter, or else the first heading or line.
   std::string FindTitle(const std::vector<VALUE>& Values) const;
 
-  /// Adds a line to the start of a record, unless Value is empty.
-  static void AddLine(PART* Part, const char* Name, const std::string& Value);
   /// The text of the element at which Xml is, and goes past its end.
   static std::string ReadElement(XMLTEXT* Xml);
   /// A date and time without the time.

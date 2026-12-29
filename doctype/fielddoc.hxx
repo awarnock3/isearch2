@@ -82,6 +82,9 @@ protected:
   /// The title of a record: the value of a field such as TITLE or NAME, or
   /// else what Untitled() gives.
   virtual std::string FindTitle(const std::vector<VALUE>& Values) const;
+  /// What the element set F shows of a record whose text is Text: that text.
+  virtual std::string GetFull(const RESULT& ResultRecord,
+			      const std::string& Text) const;
   /// Text on one line, and no longer than Length bytes and "...".
   static std::string Shortened(std::string Text, const size_t Length);
 

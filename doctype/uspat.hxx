@@ -151,10 +151,10 @@ private:
 	/// one. Nothing calls it.
 	void CleanTextString(PSTRING StringBuffer)const ;
 	/// The first group with this name, such as "INVT", or null.
-	PATO_GROUP* pato_FindGroup(PATO_PATENT* Patent, char* Group)const ;
+	PATO_GROUP* pato_FindGroup(PATO_PATENT* Patent, const CHR* Group)const ;
 	/// The first field with this name in a group, such as "NAM", or
 	/// null.
-	PATO_FIELD* pato_FindField(PATO_GROUP* Group, PCHR Field)const ;
+	PATO_FIELD* pato_FindField(PATO_GROUP* Group, const CHR* Field)const ;
 	/// Copies the number of the patent to S, with its letters first and
 	/// without leading zeros.
 	PCHR pato_Get_PN(PATO_PATENT* Patent, PCHR S, INT SSize)const ;
@@ -168,12 +168,12 @@ private:
 	void pato_FreeBuffer(PATO_BUFFER* Buffer) const;
 	/// Copies the text of a field to S, which has room for SSize
 	/// characters. It is empty if the group has no such field.
-	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, PCHR S, size_t SSize) const;
+	PCHR pato_GetField(PATO_GROUP* Group, const CHR* Field, PCHR S, size_t SSize) const;
 	// Takes the destination's size from its array type, so a call cannot
 	// copy past the end of it.
 	/// The same for an array, whose size it knows by itself.
 	template <size_t N>
-	PCHR pato_GetField(PATO_GROUP* Group, PCHR Field, CHR (&S)[N]) const {
+	PCHR pato_GetField(PATO_GROUP* Group, const CHR* Field, CHR (&S)[N]) const {
 	  return pato_GetField(Group, Field, S, N);
 	}
 	//void InsertField(PDFT pdft,PCHR Field, INT Start, INT End) const;

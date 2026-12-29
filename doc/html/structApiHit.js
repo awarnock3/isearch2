@@ -8,5 +8,6 @@ var structApiHit =
     [ "record_key", "structApiHit.html#ac86fbe698fc23cd89de87ff6c9302289", null ],
     [ "record_start", "structApiHit.html#afb2fde96a64eea367cbb4d46da85d11e", null ],
     [ "score", "structApiHit.html#ad680fd93dd37b33e2768f4010a589dd3", null ],
-    [ "url", "structApiHit.html#a2d082c8f83079d92604090dbfcdd6043", null ]
+    [ "url", "structApiHit.html#a2d082c8f83079d92604090dbfcdd6043", null ],
+    [ "warning", "structApiHit.html#ab8473e09ddf888aab061ea594ea22223", null ]
 ];

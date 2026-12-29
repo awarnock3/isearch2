@@ -18,14 +18,22 @@ Version 2.00
   nothing), also with spaces in names.
 - New search engine that keeps the index of words in SQLite FTS5 and has
   NEAR: Iindex -engine fts5.  The old one stays the default (TUTORIAL.md).
-- With that engine, words are found with or without their accents: "cafe"
-  finds "café", and "strasse" also finds it written with a sharp s.  Iindex
-  -diacritics makes them different.
+- Words are found with or without their accents: "cafe" finds "café", and
+  "strasse" also finds it written with a sharp s.  Iindex -diacritics makes
+  them different.  Older databases stay as they are.  INDEX AGAIN to use it.
+- Iindex warns if a file has accented letters written as codes, which only the
+  FTS5 engine reads.
 - Iindex -language chooses which common words searches ignore: those of
   German, English (the default), French, Italian or Romansh, or several.
 - Iindex -stem, with the FTS5 engine: a word also finds its other forms in
   English, French, German and Italian, such as "acts" for "act".  Quotes
   find a word as written.
+- BIBTEX understands ordinary BibTeX files, with values in braces, and makes a
+  field of each value.  With the FTS5 engine, letters written in TeX, such as
+  {\"o}, are found as letters.  INDEX SUCH FILES AGAIN, also those indexed
+  with the versions of December 2026 that copied their text to .unpacked.
+- Iindex says what a file is that should be a Word document or a book and is
+  not, and which directory for the database is missing.
 - NEAR has never worked in the old engine and returned an empty list.  It
   is an error there now.
 - The best result always has a score of 100; after ANDNOT it could be more.
@@ -49,6 +57,24 @@ Version 2.00
   of a list or line is a document, and each value a field (TUTORIAL.md).
 - New document types EPUB, for books, and DOCX, for Word documents.  Each
   chapter of a book is a document (TUTORIAL.md).
+- Iutil -c also deletes the unpacked text of the documents that it removes.
+- Isearch, Iget, the web programs and the search API say so if a book or a
+  Word document has changed or is gone since it was indexed.
+- Words next to a dash, a curly quote or a typographic apostrophe in UTF-8 are
+  found, also with the old engine.  INDEX AGAIN to have that; databases made
+  before work as they did.
+- CSV: quotes inside a value that were not doubled do no harm.  New options
+  skip= and columns=.  Lines before the table are left out, and Iindex says so
+  if the columns have no names, or if a JSON file needs records=.
+- USMARC: letters with accents in MARC-8, the older code of library records,
+  are found with the FTS5 engine.  INDEX SUCH FILES AGAIN.
+- Searches ignore 26 more common English words, such as "am", "having",
+  "shall" and "whilst".
+- configure checks for C++17, and passes CPPFLAGS and LDFLAGS on to make.
+- SGMLNORM and HTML: <au> no longer ends at </aux>.  INDEX SUCH FILES AGAIN.
+  Files with many tags without an end, such as <br/>, take seconds to index
+  and not minutes, and there is one message for all of them.
+- The brief record of a document with very many titles has only the first.
 - Isearch -p with several fields prints " | " between them.
 - Iindex: a file named twice in a row no longer hides the files after it.
 - Iget reports a key that does not exist and goes on with the next.

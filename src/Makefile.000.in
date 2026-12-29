@@ -37,7 +37,7 @@ BIN_DIR=../bin
 # Where are document type sources located?
 #
 DOCTYPE_DIR=../doctype
-DOCLIB=
+DOCLIB=-lexpat
 
 # 
 # That should be all you need to configure

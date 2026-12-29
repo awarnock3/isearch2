@@ -209,5 +209,9 @@ void HandleFetch(const ApiConfig& cfg, const CHR* method, const CHR* body)
   WriteJsonEscaped(result.filename);
   cout << ",\"content\":";
   WriteJsonEscaped(result.content);
+  if (result.warning.GetLength() > 0) {
+    cout << ",\"warning\":";
+    WriteJsonEscaped(result.warning);
+  }
   cout << "}" << endl;
 }

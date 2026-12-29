@@ -210,4 +210,26 @@ if d["results"]:
     assert int(d["results"][0]["match_number"]) == 2, d
 '
 
+# 13) A book that has changed since it was indexed: "warning"
+cp "$ROOT_DIR/data/EPUB/lighthouse.epub" "$DB_PATH/book.epub"
+"$ROOT_DIR/bin/Iindex" -d "$DB_PATH/BOOKtest" -t EPUB "$DB_PATH/book.epub" >/dev/null
+for changed in no yes; do
+  [ "$changed" = no ] || touch -d "+1 hour" "$DB_PATH/book.epub"
+  run_get "/v1/api/BOOKtest/search" "q=mackerel"
+  assert_status "200" "$RESPONSE_STATUS" "GET /search changed book"
+  key=$(printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+hit = json.load(sys.stdin)["results"][0]
+assert ("has changed" in hit.get("warning", "")) == (sys.argv[1] == "yes"), hit
+print(hit["record_key"])
+' "$changed")
+  run_get "/v1/api/BOOKtest/fetch" "record_key=$key"
+  assert_status "200" "$RESPONSE_STATUS" "GET /fetch changed book"
+  printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert ("has changed" in d.get("warning", "")) == (sys.argv[1] == "yes"), d
+' "$changed"
+done
+
 echo "PASS: API smoke tests completed successfully."

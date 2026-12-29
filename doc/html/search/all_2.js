@@ -10,7 +10,7 @@ var searchData=
   ['addfile_7',['AddFile',['../Iindex_8cxx.html#afab403d25e81cbaadabbeefd96b35b2c',1,'Iindex.cxx']]],
   ['addfromfile_8',['AddFromFile',['../classREGISTRY.html#a5d395e1833e0f448b550e37931bb10a0',1,'REGISTRY']]],
   ['addhit_9',['AddHit',['../classIRSET.html#a24778d76cf8401443dd54ffd3b5990bf',1,'IRSET']]],
-  ['addline_10',['AddLine',['../classZIPDOC.html#aa4757592f5d24ae26a72abc6c7f22516',1,'ZIPDOC']]],
+  ['addline_10',['AddLine',['../classTEXTDOC.html#a29ad14911f7770f9cb1c4dc36cacf821',1,'TEXTDOC']]],
   ['addnode_11',['AddNode',['../classVLIST.html#ab40d2ac539e5273bc16abb3cc7c9d4d0',1,'VLIST']]],
   ['addrecord_12',['AddRecord',['../classFIELDDOC.html#ac4ad5c962e2b79d732be00cc347dd76b',1,'FIELDDOC::AddRecord()'],['../classIDB.html#a20caff17dad9c5501125a2a0f0774882',1,'IDB::AddRecord()']]],
   ['addrecordlist_13',['AddRecordList',['../classINDEX.html#abdb40d7c39f4fa0434df98b29d1018a3',1,'INDEX']]],

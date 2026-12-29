@@ -29,5 +29,6 @@ var searchData=
   ['contains_26',['Contains',['../classDATERANGE.html#a50ac5c3ce6a3bda2a8319bc55de681be',1,'DATERANGE']]],
   ['copy_27',['Copy',['../classBITREADER.html#a462921fb33a934a3a776850ff80e0911',1,'BITREADER::Copy()'],['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT::Copy()']]],
   ['copyrest_28',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
-  ['csv_29',['CSV',['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV']]]
+  ['createtext_29',['CreateText',['../classTEXTDOC.html#a019e7ca7e02088024dc0ece2a16d1280',1,'TEXTDOC']]],
+  ['csv_30',['CSV',['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV']]]
 ];

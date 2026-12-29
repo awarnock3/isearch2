@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-21T15:42:08.927629+00:00",
+  "nodes": {
+    "doctype_dif_dif_atom": {
+      "code_fingerprint": "3e9bb4829f1776334ff75bd820f18862740c3659e835c98e941f34f0cb3c9505",
+      "label": "DIF::atom()",
+      "last": "2026-11-17T19:29:44.017296+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T19:29:44.017296+00:00",
+          "outcome": "useful",
+          "q": "Why does ParseEntry connect USMARC Record Parsing to DIF Field Normalization?"
+        }
+      ],
+      "score": 0.457528917,
+      "source_file": "doctype/dif.cxx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "doctype_doctype_doctype_parsewords": {
+      "code_fingerprint": "b8d7083b3f0cbea18388e5b4622a6ae402a5e1c6af72c303094eb00f77cf2791",
+      "label": "DOCTYPE::ParseWords()",
+      "last": "2026-11-17T20:55:36.777218+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T20:55:36.777218+00:00",
+          "outcome": "useful",
+          "q": "Why does INT connect Result Attribute Lists to so many communities?"
+        }
+      ],
+      "score": 0.458159799,
+      "source_file": "doctype/doctype.cxx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "doctype_usmarc_parseentry": {
+      "code_fingerprint": "7b152753b3df8b53e47574b81967963c5a0ba5b3e12acd9ad5362555b7f80b31",
+      "label": "ParseEntry",
+      "last": "2026-11-17T19:29:44.017296+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T19:29:44.017296+00:00",
+          "outcome": "useful",
+          "q": "Why does ParseEntry connect USMARC Record Parsing to DIF Field Normalization?"
+        }
+      ],
+      "score": 0.457528917,
+      "source_file": "doctype/usmarc.cxx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "doctype_usmarc_parseentry_field": {
+      "code_fingerprint": "7b152753b3df8b53e47574b81967963c5a0ba5b3e12acd9ad5362555b7f80b31",
+      "label": "field",
+      "last": "2026-11-17T19:29:44.017296+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T19:29:44.017296+00:00",
+          "outcome": "useful",
+          "q": "Why does ParseEntry connect USMARC Record Parsing to DIF Field Normalization?"
+        }
+      ],
+      "score": 0.457528917,
+      "source_file": "doctype/usmarc.cxx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "isearch_cgi_api_response_writehttpheader": {
+      "code_fingerprint": "4aef6705885194e2cc6fb7b2549f7e9f24960456ff85635afd958311d56f63ac",
+      "label": "WriteHttpHeader()",
+      "last": "2026-11-17T20:55:36.777218+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T20:55:36.777218+00:00",
+          "outcome": "useful",
+          "q": "Why does INT connect Result Attribute Lists to so many communities?"
+        }
+      ],
+      "score": 0.458159799,
+      "source_file": "Isearch-cgi/api_response.cxx",
+      "status": "tentative",
+      "uses": 1
+    },
+    "src_gdt_int": {
+      "code_fingerprint": "2c93f452bf9a03407e25b4018ddce10f3e71b7fa02cbe77836ea33efd07689be",
+      "label": "INT",
+      "last": "2026-11-17T20:55:36.777218+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T20:55:36.777218+00:00",
+          "outcome": "useful",
+          "q": "Why does INT connect Result Attribute Lists to so many communities?"
+        }
+      ],
+      "score": 0.458159799,
+      "source_file": "src/gdt.h",
+      "status": "tentative",
+      "uses": 1
+    },
+    "src_string_strcasecmp": {
+      "code_fingerprint": "ac9f0567bd43051ded373d76ceced14f996583f3cbb4c05cd1bfd322550c726c",
+      "label": "StrCaseCmp()",
+      "last": "2026-11-17T20:55:36.777218+00:00",
+      "provenance": [
+        {
+          "date": "2026-11-17T20:55:36.777218+00:00",
+          "outcome": "useful",
+          "q": "Why does INT connect Result Attribute Lists to so many communities?"
+        }
+      ],
+      "score": 0.458159799,
+      "source_file": "src/string.cxx",
+      "status": "tentative",
+      "uses": 1
+    }
+  },
+  "version": 1
+}

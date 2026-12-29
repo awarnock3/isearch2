@@ -1,0 +1,5 @@
+# Made by configure from config.mk.in, and read by the Makefile: where the
+# compiler finds libraries that are not in one of its usual places, as in
+#   ./configure CPPFLAGS=-I/opt/expat/include LDFLAGS=-L/opt/expat/lib
+CONF_CPPFLAGS=@CPPFLAGS@
+CONF_LDFLAGS=@LDFLAGS@

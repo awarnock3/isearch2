@@ -238,3 +238,17 @@ TEST_CASE("USPAT::Present names a defensive publication as one", "[uspat]") {
 	REQUIRE(shown.find("defensive publication") != std::string::npos);
 	REQUIRE(shown.find("eissue of") == std::string::npos);
 }
+
+TEST_CASE("USPAT::Present shows a short number of a class without what was there before", "[uspat]") {
+	// BUGFIX #8: "362/42" was shown as "362/42mery".
+	const std::string record = "PATN\nWKU  058639503\nTTL  Mower\nCLAS\nOCL  36242\nXCL  D26\n"
+		"UREF\nPNO  1234567\nNAM  Montgomery\nOCL  36242\n"
+		"FREF\nPNO  7654321\nCNT  Montgomery\nOCL  36242\nCLMS\nSTM  I claim:\n";
+	for (const char* syntax : {"HTML", "TEXTHTML"}) {
+		const std::string shown = Show(record, "F", syntax);
+		INFO(shown);
+		REQUIRE(shown.find("Montgomery") != std::string::npos);
+		REQUIRE(shown.find("42mery") == std::string::npos);
+		REQUIRE(shown.find("362/42") != std::string::npos);
+	}
+}

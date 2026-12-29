@@ -41,6 +41,7 @@ CGIBIN_PATH=/usr/local/etc/httpd/cgi-bin
 LDFLAGS=
 INC=-I$(ISEARCH_DIR)/src -I$(ISEARCH_DIR)/doctype -MMD -MP
 LIB=-lIsearch -lm
+DOCLIB=-lexpat
 OBJ=cgi-util.o config.o
 H=config.hxx
 DIST=Isearch-cgi-$(VER)
@@ -91,23 +92,23 @@ api_endpoints.o: api_endpoints.cxx api_endpoints.hxx
 
 isrch_srch:isrch_srch.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_srch.o $(OBJ) \
-		-L$(LIB_DIR) $(LIB)
+		-L$(LIB_DIR) $(LIB) $(DOCLIB)
 
 isrch_fetch:isrch_fetch.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_fetch.o $(OBJ) \
-		-L$(LIB_DIR) $(LIB)
+		-L$(LIB_DIR) $(LIB) $(DOCLIB)
 
 isrch_html:isrch_html.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_html.o $(OBJ) \
-		-L$(LIB_DIR) $(LIB)
+		-L$(LIB_DIR) $(LIB) $(DOCLIB)
 
 isrch_api:isrch_api.o api_config.o api_response.o api_request.o api_search.o api_fetch.o api_endpoints.o cgi-util.o config.o $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ isrch_api.o api_config.o api_response.o api_request.o api_search.o api_fetch.o api_endpoints.o cgi-util.o config.o \
-		-L$(LIB_DIR) $(LIB)
+		-L$(LIB_DIR) $(LIB) $(DOCLIB)
 
 search_form:search_form.o $(H) $(OBJ) $(LIB_DIR)/$(ISEARCH_LIB)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ search_form.o $(OBJ) \
-		-L$(LIB_DIR) $(LIB)
+		-L$(LIB_DIR) $(LIB) $(DOCLIB)
 
 $(ISEARCH_LIB):$(LIB_DIR)/$(ISEARCH_LIB)
 	@echo ""

@@ -869,6 +869,9 @@ components:
         record_end:
           type: integer
           description: Byte offset where record ends in source file. Present when byte_range=true.
+        warning:
+          type: string
+          description: Present when the text of the record is outdated, because its file has changed or is gone.
     PaginationLinks:
       type: object
       additionalProperties: false
@@ -1047,3 +1050,6 @@ components:
         content:
           type: string
           description: Full rendered content of the record in the requested record_syntax.
+        warning:
+          type: string
+          description: Present when the content is outdated, because the file of the record has changed or is gone.

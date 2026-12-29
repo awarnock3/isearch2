@@ -135,6 +135,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a694c79447974b7e9f12dc984510a7d41"><td class="mdescLeft">&#160;</td><td class="mdescRight">The opposite of <a class="el" href="common_8hxx.html#aac337c38057494bc39cc40ef59c16e10">StoredPath()</a>.  <br /></td></tr>
 <tr class="memitem:a5374f3b75c63ca5da02aec83be7fce67" id="r_a5374f3b75c63ca5da02aec83be7fce67"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5374f3b75c63ca5da02aec83be7fce67">RemoveUnpacked</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem)</td></tr>
 <tr class="memdesc:a5374f3b75c63ca5da02aec83be7fce67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the unpacked text of a database.  <br /></td></tr>
+<tr class="memitem:a5a60f3183393b2bfff320b3c17fded84" id="r_a5a60f3183393b2bfff320b3c17fded84"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5a60f3183393b2bfff320b3c17fded84">RemoveUnpackedFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;FullName)</td></tr>
+<tr class="memdesc:a5a60f3183393b2bfff320b3c17fded84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the unpacked text in one file, and the folders that are empty then.  <br /></td></tr>
+<tr class="memitem:a96672ab6b072779d869e8b2ff500b65c" id="r_a96672ab6b072779d869e8b2ff500b65c"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a96672ab6b072779d869e8b2ff500b65c">OutdatedText</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;PathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:aa180ee080b4c0977aa811600df4628a8" id="r_aa180ee080b4c0977aa811600df4628a8"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#aa180ee080b4c0977aa811600df4628a8">GetFileSize</a> (const <a class="el" href="classSTRING.html">STRING</a> FileName)</td></tr>
 <tr class="memdesc:aa180ee080b4c0977aa811600df4628a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The size of a file in bytes, or -1 if there is no such file.  <br /></td></tr>
 <tr class="memitem:a7a963bedbac177cd6edff0b66d42030a" id="r_a7a963bedbac177cd6edff0b66d42030a"><td class="memItemLeft">off_t&#160;</td><td class="memItemRight"><a class="el" href="#a7a963bedbac177cd6edff0b66d42030a">GetFileSize</a> (const CHR *FileName)</td></tr>
@@ -151,6 +154,7 @@ Functions</h2></td></tr>
 <tr class="memitem:aca504c24670992dda5041123975087de" id="r_aca504c24670992dda5041123975087de"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aca504c24670992dda5041123975087de">DBExists</a> (const <a class="el" href="classSTRING.html">STRING</a> FileSpec)</td></tr>
 <tr class="memdesc:aca504c24670992dda5041123975087de"><td class="mdescLeft">&#160;</td><td class="mdescRight">GDT_TRUE iff FileSpec has a matching ".dbi" or ".vdb" file on disk.  <br /></td></tr>
 <tr class="memitem:a3f4d7f6f183180b1aa0817ab34763fa3" id="r_a3f4d7f6f183180b1aa0817ab34763fa3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename</a> (const <a class="el" href="classSTRING.html">STRING</a> From, const <a class="el" href="classSTRING.html">STRING</a> To)</td></tr>
+<tr class="memitem:a2f3b2e8debda46b25180cd6bf32bd0a3" id="r_a2f3b2e8debda46b25180cd6bf32bd0a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2f3b2e8debda46b25180cd6bf32bd0a3">BlankMarks</a> (CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
 <tr class="memdesc:a180523593fb3688756d36ede6f35b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a character to Text in UTF-8.  <br /></td></tr>
@@ -200,6 +204,28 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Adds a character to Text in UTF-8. </p>
+
+</div>
+</div>
+<a id="a2f3b2e8debda46b25180cd6bf32bd0a3" name="a2f3b2e8debda46b25180cd6bf32bd0a3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f3b2e8debda46b25180cd6bf32bd0a3">&#9670;&#160;</a></span>BlankMarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void BlankMarks </td>
+          <td>(</td>
+          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Puts spaces in place of the UTF-8 characters that are neither letters nor digits, such as dashes and curly quotes. <a class="el" href="common_8hxx.html#a90146c36a86d1b6d5595174da724ab55">IsAlnum()</a> takes each of their bytes for a letter. The length stays the same. At the end, half of such a character is enough. </p>
 
 </div>
 </div>
@@ -434,6 +460,28 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a96672ab6b072779d869e8b2ff500b65c" name="a96672ab6b072779d869e8b2ff500b65c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96672ab6b072779d869e8b2ff500b65c">&#9670;&#160;</a></span>OutdatedText()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> OutdatedText </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>PathName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>If this file has the text of a document, says what is wrong when that document has changed since or is not there. Otherwise "". </p>
+
+</div>
+</div>
 <a id="a12002f4d9ca859030c32e2928ef532cb" name="a12002f4d9ca859030c32e2928ef532cb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a12002f4d9ca859030c32e2928ef532cb">&#9670;&#160;</a></span>panic()</h2>
 
@@ -571,6 +619,29 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Deletes the unpacked text of a database. </p>
+
+</div>
+</div>
+<a id="a5a60f3183393b2bfff320b3c17fded84" name="a5a60f3183393b2bfff320b3c17fded84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a60f3183393b2bfff320b3c17fded84">&#9670;&#160;</a></span>RemoveUnpackedFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RemoveUnpackedFile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FullName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Deletes the unpacked text in one file, and the folders that are empty then. </p>
 
 </div>
 </div>

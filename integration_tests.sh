@@ -597,6 +597,59 @@ for engine in isearch fts5; do
     "Iindex: a file named twice in a row ($engine)"
 done
 
+# Dashes, curly quotes and the like in UTF-8 are no part of a word.
+printf '\xef\xbb\xbfZanzibar \xe2\x80\x9cwalrus\xe2\x80\x9d said l\xe2\x80\x99homme, war\xe2\x80\x94and peace: deep fried\xc2\xa0pork, caf\xc3\xa9\xe2\x80\xa6 (the \xe2\x80\x9cthe storm of war\xe2\x80\x9d)\n' > "$PARTS_DIR/marks.txt"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/marks" -engine $engine "$PARTS_DIR/marks.txt" >/dev/null 2>&1
+  out=""
+  for word in zanzibar walrus homme war peace fried pork 'caf\xc3\xa9' '\xe2\x80\x9cwalrus\xe2\x80\x9d' '"the storm"' 'hom*' caf; do
+    out="$out$(hits "$PARTS_DIR/marks" "$(printf "$word")")"
+  done
+  assert_contains "$out." "111111111110." "words next to dashes and curly quotes ($engine)"
+done
+# A database from before that could not be in the same order: it stays as it is.
+"$IINDEX" -d "$PARTS_DIR/marks" "$PARTS_DIR/marks.txt" >/dev/null 2>&1
+assert_contains "$(tr -d '\n ' < "$PARTS_DIR/marks.dbi")" "+BlankMarks+1" "a new database says how its words were separated"
+
+# Elements without an end, and names that begin alike.
+printf '<doc><au>Melville <aux>helper</aux> Herman</au><br/><br/><b>bold</body><x>1</doc>' > "$PARTS_DIR/tags.sgml"
+out=$("$IINDEX" -d "$PARTS_DIR/tags" -t SGMLNORM "$PARTS_DIR/tags.sgml" 2>&1)
+assert_contains "$out" "2 tags without an end are no fields, the first one <b> at byte 58" "SGMLNORM: one message for all tags without an end"
+assert_contains "$(hits "$PARTS_DIR/tags" au/herman)$(hits "$PARTS_DIR/tags" aux/helper)." "11." "SGMLNORM: <au> does not end at </aux>"
+
+# Thousands of titles in one document.
+python3 -c 'print("<doc>" + "".join("<title>Title %d of many</title>\n" % n for n in range(20000)) + "</doc>")' > "$PARTS_DIR/titles.sgml"
+"$IINDEX" -d "$PARTS_DIR/titles" -t SGMLNORM "$PARTS_DIR/titles.sgml" >/dev/null 2>&1
+out=$(timeout 20 "$ISEARCH" -d "$PARTS_DIR/titles" -t 19999 2>/dev/null)
+assert_contains "$out" "Title 1 of many" "the brief record has the first titles"
+assert_contains "$((${#out} < 1500))." "1." "the brief record is not longer than that"
+
+# Tables that begin with other lines, and lists inside a JSON file.
+printf -- '----\n| *Title* | *Date*\n|:---|:---\n"A "Hole" of it",10,2020\n"Two, three",11,2021\n' > "$PARTS_DIR/odd.csv"
+out=$("$IINDEX" -d "$PARTS_DIR/odd" -t CSV "$PARTS_DIR/odd.csv" 2>&1)
+assert_contains "$out" "the first line has the name of one column, but there is a row with 3" "CSV: says that the first line has no names"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/odd" -engine $engine -t CSV -o skip=3 -o columns=TITLE,ID,YEAR "$PARTS_DIR/odd.csv" >/dev/null 2>&1
+  out=$("$ISEARCH" -d "$PARTS_DIR/odd" -t -p TITLE,YEAR title/hole 2>/dev/null)
+  assert_contains "$out" 'A "Hole" of it | 2020' "CSV: -o skip= and columns= ($engine)"
+  assert_contains "$(hits "$PARTS_DIR/odd" year/2021)." "1." "CSV: every row is a record then ($engine)"
+done
+# Without options, Iindex leaves out such lines and says what to do about the names.
+{ printf -- '----\n| *Title* | *Date*\n|:---|:---\n'
+  for n in 1 2 3 4 5 6 7; do echo "\"Report $n\",http://example.org/$n,202$n"; done; } > "$PARTS_DIR/odd2.csv"
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/odd2" -engine $engine -t CSV "$PARTS_DIR/odd2.csv" 2>&1)
+  assert_contains "$out" "the first 3 lines are no part of the table" "CSV: lines before the table ($engine)"
+  assert_contains "$out" "-o columns=NAME" "CSV: a table without names ($engine)"
+  out="$(hits "$PARTS_DIR/odd2" column3/2021) $(hits "$PARTS_DIR/odd2" report) $(hits "$PARTS_DIR/odd2" title)"
+  assert_contains "$out." "1 7 0." "CSV: its rows are records ($engine)"
+done
+python3 -c 'import json; print(json.dumps({"about": "x", "short": [1, 2], "big cats": [{"name": "cat%d" % n} for n in range(12)]}))' > "$PARTS_DIR/cats.json"
+out=$("$IINDEX" -d "$PARTS_DIR/cats" -t JSON "$PARTS_DIR/cats.json" 2>&1)
+assert_contains "$out" 'With -o "records=big cats", each of the 12 parts' "JSON: says how to make a document of each part"
+out=$("$IINDEX" -d "$PARTS_DIR/cats" -t JSON -o "records=big cats" "$PARTS_DIR/cats.json" 2>&1)
+assert_contains "$("$IUTIL" -d "$PARTS_DIR/cats" -v 2>/dev/null | grep -c "cats.json")." "12." "JSON: -o records= with a name of two words"
+
 # Tables and JSON.
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/lakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1
@@ -624,6 +677,65 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# Generic XML.
+printf '%s\n' '<r><alpha>sunflower</alpha><beta>moonlight</beta><title lang="en">Ligh&#116;house<br/>keeper</title></r>' > "$PARTS_DIR/generic.xml"
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/xml" -engine "$engine" -t XMLNORM "$PARTS_DIR/generic.xml" 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed'; then
+    echo "$out"
+    out="messages"
+  else
+    out="quiet"
+  fi
+  for word in alpha/sunflower beta/moonlight title/lighthouse title/keeper title@lang/en; do
+    out="$out $(hits "$PARTS_DIR/xml" "$word")"
+  done
+  assert_contains "$out" "quiet 1 1 1 1 1" "XMLNORM: fields and decoded text ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p F sunflower 2>&1)
+  assert_contains "$out" 'Ligh&#116;house<br/>keeper' "XMLNORM: full original XML ($engine)"
+done
+
+# Bibliographies.
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
+  coded=$(echo "$out" | grep -c "written as codes")
+  if echo "$out" | grep -v "written as codes" | grep -q -i "cannot\|failed\|warning"; then echo "$out"; out="messages"; else out="quiet"; fi
+  if [ $engine = isearch ]; then expected=1; else expected=0; fi
+  assert_contains "$coded." "$expected." "BIBTEX: a warning about letters written in TeX only from the engine that cannot read them ($engine)"
+  for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial "title/lamp" journal/jl author; do
+    out="$out $(hits "$PARTS_DIR/bib" "$word")"
+  done
+  assert_contains "$out." "quiet 1 1 1 0 1 1 1 0 1 1 1 0." "BIBTEX: entries and fields ($engine)"
+  assert_contains "$(ls -d "$PARTS_DIR"/bib.unpacked 2>&1)" "No such file" "BIBTEX: makes no copy of the text ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q storm 2>&1)
+  assert_contains "$out" "Three Keepers and One Storm" "BIBTEX: the title is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q -p F storm 2>&1)
+  assert_contains "$out" "Sample, {\\'E}mile},"  "BIBTEX: -p F shows the entry as it is in the file ($engine)"
+done
+# The FTS5 database is the last one.
+out="$(hits "$PARTS_DIR/bib" author/Émile) $(hits "$PARTS_DIR/bib" emile) $(hits "$PARTS_DIR/bib" '"old bertha"')"
+assert_contains "$out." "2 2 1." "BIBTEX: letters written in TeX (fts5)"
+
+# Library records in MARC-8, with the accent before its letter.
+python3 - "$PARTS_DIR/marc8.mrc" <<'EOF'
+import sys
+text = b"10\x1faBiblioth\xe1eque du Mus\xe2eon\x1e"
+body = b"245%04d00000\x1e" % len(text) + text + b"\x1d"
+base = 24 + 13
+open(sys.argv[1], "wb").write(b"%05dnam  22%05d   4500" % (24 + len(body), base) + body)
+EOF
+"$IINDEX" -d "$PARTS_DIR/marc8" -engine fts5 -t USMARC "$PARTS_DIR/marc8.mrc" >/dev/null 2>&1
+out="$(hits "$PARTS_DIR/marc8" bibliotheque) $(hits "$PARTS_DIR/marc8" title/bibliothèque) $(hits "$PARTS_DIR/marc8" museon)"
+assert_contains "$out." "1 1 1." "USMARC: letters in MARC-8 (fts5)"
+
+
+# What went wrong is said.
+echo "Downloads are limited to 100 a day." > "$PARTS_DIR/limit.docx"
+out=$("$IINDEX" -d "$PARTS_DIR/limit" -t DOCX "$PARTS_DIR/limit.docx" 2>&1)
+assert_contains "$out" 'a text that begins with "Downloads are limited' "DOCX: a message in place of a file"
+out=$("$IINDEX" -d "$PARTS_DIR/no-such-place/db" "$PARTS_DIR/limit.docx" 2>&1)
+assert_contains "$out" "no-such-place does not exist" "Iindex: a directory that is not there"
+
 # Books and Word documents.
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/book" -engine $engine -t EPUB data/EPUB/lighthouse.epub >/dev/null 2>&1
@@ -646,6 +758,43 @@ for engine in isearch fts5; do
   assert_contains "$out" "data/EPUB/lighthouse.epub" "EPUB: results have the name of the book ($engine)"
   assert_contains "$out" "The Keepers of the Light: The Storm | # The Storm" "EPUB: a database that was moved ($engine)"
 done
+
+# The unpacked text of removed documents, and of those that changed since.
+# Deleting one chapter, or a book of two, may not touch the text still in use.
+unpacked() { find "$PARTS_DIR/copies.unpacked" -name '*.txt' 2>/dev/null | wc -l; }
+# The key of each record whose file name ends with $1.
+keys_of() { "$IUTIL" -d "$PARTS_DIR/copies" -v 2>/dev/null | grep "$1\( \*\)*\$" | sed 's/^[^[]*\[\([^]]*\)\].*/\1/'; }
+mkdir -p "$PARTS_DIR/originals"
+for mdt in flat sqlite; do
+  for engine in isearch fts5; do
+    what="$engine, $mdt"
+    cp data/EPUB/lighthouse.epub "$PARTS_DIR/originals/one.epub"
+    cp data/EPUB/lighthouse.epub "$PARTS_DIR/originals/two.epub"
+    ISEARCH_MDT=$mdt "$IINDEX" -d "$PARTS_DIR/copies" -engine $engine -t EPUB "$PARTS_DIR"/originals/*.epub >/dev/null 2>&1
+    out="$(unpacked)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -del $(keys_of one.epub | head -1) >/dev/null 2>&1
+    "$IUTIL" -d "$PARTS_DIR/copies" -c >/dev/null 2>&1
+    out="$out $(unpacked) $(hits "$PARTS_DIR/copies" author/example)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -del $(keys_of one.epub) >/dev/null 2>&1
+    out="$out $(unpacked)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -c >/dev/null 2>&1
+    out="$out $(unpacked) $(hits "$PARTS_DIR/copies" author/example)"
+    assert_contains "$out." "2 2 5 2 1 3." "Iutil -c: removes the text that no document uses ($what)"
+
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -q author/example 2>&1 | grep -c "Warning")
+    assert_contains "$out." "0." "Isearch: no warning if nothing changed ($what)"
+    touch -d "+1 hour" "$PARTS_DIR/originals/two.epub"
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -q author/example 2>&1 >/dev/null | grep -c "two.epub: The file has changed")
+    assert_contains "$out." "1." "Isearch: one warning for a book that changed ($what)"
+    rm "$PARTS_DIR/originals/two.epub"
+    out=$("$ISEARCH" -d "$PARTS_DIR/copies" -json storm 2>/dev/null)
+    assert_contains "$out" '"warning":"The file is not there any more' "Isearch -json: a book that is gone ($what)"
+    out=$("$IGET" -d "$PARTS_DIR/copies" -id "$(keys_of two.epub | head -1)" 2>&1 >/dev/null)
+    assert_contains "$out" "two.epub: The file is not there any more" "Iget: a book that is gone ($what)"
+    "$IUTIL" -d "$PARTS_DIR/copies" -erase >/dev/null 2>&1
+  done
+done
+
 "$IINDEX" -d "$PARTS_DIR/book" -t EPUB -o records=book data/EPUB/lighthouse.epub >/dev/null 2>&1
 assert_contains "$(hits "$PARTS_DIR/book" author/example)." "1." "EPUB: the whole book as one document"
 "$IUTIL" -d "$PARTS_DIR/book" -erase >/dev/null 2>&1
@@ -791,6 +940,7 @@ printf 'Le c\234ur, le caf\351, la stra\337e.\n' > "$L/4.sgml"
 "$IINDEX" -d "$L/exact" -engine fts5 -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
 "$IINDEX" -d "$L/english" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
 "$IINDEX" -d "$L/old" -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/oldexact" -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
 lang() {
   got=$(found "$L/$1" "$2")
   if [ "$got" = "$3" ]; then pass "Isearch, languages ($1): $2"; else fail "Isearch, languages ($1): $2 (found: $got, not: $3)"; fi
@@ -818,23 +968,78 @@ lang exact coeur ''
 lang exact "$(printf 'c\305\223ur')" '1 4 '
 lang exact strasse ''
 lang english but ''
+# The original engine finds the same without the option, and with it the bytes
+# of the query, so not the words of 4, which is not in UTF-8.
 lang old but '1 '
 lang old 'le and arte' '3 '
+lang old coeur '1 4 '
+lang old "$(printf 'C\305\222UR')" '1 4 '
+lang old strasse '2 4 '
+lang old "$(printf 'stra\303\237e')" '2 4 '
+lang old 'stras*' '2 4 '
+lang old munchen '2 '
+lang old hotel '1 '
+lang old "$(printf 'e\314\201te')" '1 3 '
+lang old cafe '3 4 '
+lang old '"or, un but"' '1 '
+lang oldexact cafe '3 '
+lang oldexact "$(printf 'c\305\223ur')" '1 '
+lang oldexact coeur ''
+lang oldexact strasse ''
 out=$("$IUTIL" -d "$L/exact" -vi 2>&1)
 assert_contains "$out" "Language: fr" "Iutil -vi shows the language"
 assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics"
+out=$("$IUTIL" -d "$L/oldexact" -vi 2>&1)
+assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics, original engine"
+out=$("$IUTIL" -d "$L/old" -vi 2>&1)
+assert_contains "$out" "Accented letters: the same" "Iutil -vi shows that accents do not matter"
 refused() {
   what=$1; shift
   if "$IINDEX" "$@" "$L/3.sgml" >/dev/null 2>&1; then fail "Iindex refuses $what"; else pass "Iindex refuses $what"; fi
 }
-refused "-diacritics with the other engine" -d "$L/old" -diacritics
 refused "an unknown language" -d "$L/fold" -language de,xx
 refused "-a with another language" -d "$L/fold" -a -language fr
 refused "-a -diacritics when the database has none" -d "$L/fold" -a -diacritics
+refused "-a -diacritics when the other engine has none" -d "$L/old" -a -diacritics
 lang fold arte '3 '
 "$IINDEX" -d "$L/exact" -a "$L/3.sgml" >/dev/null 2>&1
 lang exact strasse ''
 lang exact but '1 '
+# Common words with and without their accents, at the start of a phrase, too.
+printf 'Il est s\303\273r de Paul.\n' > "$L/5.sgml"
+printf 'Sur la table, la m\303\252me chose.\n' > "$L/6.sgml"
+printf 'M\312ME chose, \253 Zo\353\224' > "$L/7.sgml"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$L/common$engine" -engine $engine -language fr "$L"/[5-6].sgml >/dev/null 2>&1
+  "$IINDEX" -d "$L/common$engine" -a "$L"/7.sgml >/dev/null 2>&1
+  lang common$engine '"meme chose"' '6 7 '
+  lang common$engine "$(printf '"m\303\252me chose"')" '6 7 '
+  lang common$engine '"sur de paul"' '5 '
+  lang common$engine "$(printf '"s\303\273r de Paul"')" '5 '
+  lang common$engine '"sur la table"' '6 '
+  lang common$engine "$(printf '"s\303\273r la table"')" '6 '
+  lang common$engine sur ''
+  lang common$engine meme ''
+  lang common$engine zoe '7 '
+done
+lang commonisearch "$(printf 's\303\273r')" '5 '
+lang commonfts5 "$(printf 's\303\273r')" '5 6 '
+
+# Databases of the original engine that were made before accents were ignored,
+# and before there were several index files, stay as they were.
+printf 'alpha bravo charlie delta echoes foxtrot golfing hotels caf\303\251\n' > "$L/8.sgml"
+"$IINDEX" -d "$L/before" "$L/8.sgml" >/dev/null 2>&1
+lang before cafe '8 '
+awk '/^ [+]Diacritics/ {getline; next} {print}' "$L/before.dbi" > "$L/before.tmp"
+mv "$L/before.tmp" "$L/before.dbi"
+rm "$L/before.num"
+lang before '"alpha bravo charlie delta echoes foxtrot golfing hotels"' '8 '
+lang before cafe ''
+lang before "$(printf 'caf\303\251')" '8 '
+"$IINDEX" -d "$L/before" -a "$L/7.sgml" >/dev/null 2>&1
+lang before cafe ''
+lang before "$(printf 'caf\303\251')" '8 '
+
 "$IINDEX" -d "$L/exact" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
 lang exact strasse '2 4 '
 lang exact but ''

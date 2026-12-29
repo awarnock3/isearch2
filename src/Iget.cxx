@@ -273,6 +273,15 @@ main(int argc, char** argv) {
     STRING FoundKey;
     RsRecord.GetKey(&FoundKey);
     if (FoundKey.GetLength() > 0) {
+      RsRecord.GetPathName(&PathName);
+      RsRecord.GetFileName(&FileName);
+      const STRING Warning = OutdatedText(PathName, FileName);
+      if (Warning.GetLength() > 0) {
+	OriginalFile(&PathName, &FileName);
+	PathName.Cat(FileName);
+	fprintf(stderr, "Warning: %s: %s\n", (const CHR*)PathName,
+		(const CHR*)Warning);
+      }
       pdb->Present(RsRecord, ESet, RecordSyntax, &Record);
       Record.Print();
     } else {

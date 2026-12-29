@@ -175,3 +175,20 @@ TEST_CASE("SGMLNORM::ParseFields builds one DF per tag pair, trimming whitespace
 			    fc1.GetFieldEnd() - fc1.GetFieldStart() + 1);
 	REQUIRE(value1 == "Hello World");
 }
+
+TEST_CASE("SGMLNORM::find_end_tag compares the whole name", "[sgmlnorm]") {
+	// BUGFIX #1 (docs/BUG_CATALOG.md#doctypesgmlnormcxx)
+	TESTIDBOBJ db;
+	SGMLNORM dt(&db);
+	char Text[] = "<AU>a<AUX>b</AUX>c</au ><br/><br>x</br><a b=http://c/>y</a>";
+	PCHR* Tags = dt.parse_tags(Text, strlen(Text));
+	REQUIRE(Tags != nullptr);
+	// AU, AUX, /AUX, /au, br/, br, /br, a, /a
+	CHECK(dt.find_end_tag(Tags, Tags[0]) == Tags[3]);
+	CHECK(dt.find_end_tag(Tags + 1, Tags[1]) == Tags[2]);
+	// One without content does not need an end, and takes no other's.
+	CHECK(dt.find_end_tag(Tags + 4, Tags[4]) == nullptr);
+	CHECK(dt.find_end_tag(Tags + 5, Tags[5]) == Tags[6]);
+	CHECK(dt.find_end_tag(Tags + 7, Tags[7]) == Tags[8]);
+	delete [] Tags;
+}

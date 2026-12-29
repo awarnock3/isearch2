@@ -28,7 +28,7 @@ and the front ends did not have to change, except for one new question,
 | Scores | BM25 with FTS5's constants for each word, except that a word in more than half of the records still counts for something; then combined by the same `IRSET` code as in the other engine |
 | Common words | They are in the table, so that phrases are exact, but a search ignores them, as in the other engine. `Iindex -language` chooses the list, for both engines; `Language` in `.dbi` records it |
 | Character sets | UTF-8. Text that is not valid UTF-8 is taken as Windows-1252, which has all the letters of ISO 8859-1 |
-| Accents | Folded: `cafe` finds `café`. FTS5 does not fold œ, æ and ß, so `FTSINDEX` writes them as two letters first. `Iindex -diacritics` turns both off; `Diacritics` in `.dbi` records it |
+| Accents | Folded: `cafe` finds `café`. FTS5 does not fold œ, æ and ß, so `FTSINDEX` writes them as two letters first. `Iindex -diacritics` turns both off; `Diacritics` in `.dbi` records it. The other engine does the same since December 2026, with a table made from FTS5's (`src/fold.hxx`). A database of that engine without the entry is an older one, in which accents matter |
 | Other forms of a word | `Iindex -stem`; `Stemming` in `.dbi` records the version of the rules. A tokenizer around FTS5's `unicode61` adds the stem of each word at the same position, as `=fr:loi`, unless the word is its own stem. A search for a word asks for the stems; one in quotes or with `*` for the word itself. So stemming can only add results. The stems are those of Snowball, with corrections for French in `src/stem.cxx` |
 | Removing | `Iutil -c` deletes the rows and leaves the positions of the others as they are |
 | `Iutil -optimize` | FTS5's own `optimize` |
@@ -151,7 +151,7 @@ Each plugin fills those. The rules:
   presentation reads text from the collection file as Isearch does today.
 
 Known difference to document, not hide: FTS5 `unicode61` folds diacritics
-(`Möwen` matches `mow*`); Isearch does not. On the 967,435-patent set this
+(`Möwen` matches `mow*`); Isearch did not at the time. On the 967,435-patent set this
 gave 77,555 against 77,552 for `transmission*`. A `remove_diacritics=0`
 tokenizer option makes FTS5 match Isearch more closely and should be a
 configuration choice.

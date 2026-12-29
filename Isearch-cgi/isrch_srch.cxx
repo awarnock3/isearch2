@@ -867,6 +867,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     // Get the name of the file
     RsRecord.GetPathName(&Fullname);
     RsRecord.GetFileName(&File);
+    const STRING Warning = OutdatedText(Fullname, File);
     OriginalFile(&Fullname, &File);
     Fullname.Cat(File);
     name=Fullname.NewCString();
@@ -917,6 +918,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       } else {
 	cout << "null";
       }
+      if (Warning.GetLength() > 0) {
+	cout << ",\"warning\":";
+	PrintJsonEscaped(Warning);
+      }
       cout << "}";
     } else {
       // Construct the URL
@@ -930,6 +935,8 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       cout << "<b>Match Number:</b> " << i << " of " << HitCount 
 	   << "<br>" << endl;
       cout << "<b>Score:</b> " << Score << "<br>";
+      if (Warning.GetLength() > 0)
+	cout << "<i>" << Warning << "</i><br>" << endl;
       if (!ESName.Equals("F")) {
 	cout << "<b>Headline Field [";
 	cout << ESName;

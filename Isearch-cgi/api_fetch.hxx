@@ -24,6 +24,7 @@ struct ApiFetchResult {
   STRING database;
   STRING filename;
   STRING content;
+  STRING warning;		// that the text is outdated, or ""
 
   /// An empty result.
   ApiFetchResult();

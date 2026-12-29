@@ -25,7 +25,6 @@ var hierarchy =
     [ "DFT", "classDFT.html", null ],
     [ "DISP_FORMAT", "structDISP__FORMAT.html", null ],
     [ "DOCTYPE", "classDOCTYPE.html", [
-      [ "BIBTEX", "classBIBTEX.html", null ],
       [ "COLONDOC", "classCOLONDOC.html", [
         [ "IAFADOC", "classIAFADOC.html", null ]
       ] ],
@@ -35,9 +34,11 @@ var hierarchy =
         [ "JSON", "classJSON.html", [
           [ "JSONL", "classJSONL.html", null ]
         ] ],
-        [ "ZIPDOC", "classZIPDOC.html", [
-          [ "DOCX", "classDOCX.html", null ],
-          [ "EPUB", "classEPUB.html", null ]
+        [ "TEXTDOC", "classTEXTDOC.html", [
+          [ "ZIPDOC", "classZIPDOC.html", [
+            [ "DOCX", "classDOCX.html", null ],
+            [ "EPUB", "classEPUB.html", null ]
+          ] ]
         ] ]
       ] ],
       [ "FILENAME", "classFILENAME.html", null ],
@@ -133,7 +134,7 @@ var hierarchy =
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
-    [ "ZIPDOC::PART", "structZIPDOC_1_1PART.html", null ],
+    [ "TEXTDOC::PART", "structTEXTDOC_1_1PART.html", null ],
     [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],

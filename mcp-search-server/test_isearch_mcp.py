@@ -6,6 +6,7 @@ Isearch-cgi/isrch_api. Usage: python3 mcp-search-server/test_isearch_mcp.py
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -184,6 +185,26 @@ class Tests(unittest.TestCase):
         title = self.ok(self.client.tool('fetch_record', database='LETTERS', record_key=key,
                                          element_set='TITLE'))
         self.assertEqual(title['content'].strip(), 'Latin')
+
+    def test_changed_book(self):
+        book = os.path.join(self.folder.name, 'book.epub')
+        shutil.copy(os.path.join(ROOT, 'data', 'EPUB', 'lighthouse.epub'), book)
+        path = os.path.join(self.folder.name, 'books')
+        os.mkdir(path)
+        subprocess.run([os.path.join(ROOT, 'bin', 'Iindex'), '-d',
+                        os.path.join(path, 'BOOKS'), '-t', 'EPUB', book],
+                       check=True, stdout=subprocess.DEVNULL)
+        client = Client(ISEARCH_DB_PATH=path)
+        for gone in (False, True):
+            if gone:
+                os.remove(book)
+            page = self.ok(client.tool('search_records', database='BOOKS', query='mackerel'))
+            hit = page['results'][0]
+            self.assertEqual('warning' in hit, gone)
+            record = self.ok(client.tool('fetch_record', database='BOOKS',
+                                         record_key=hit['record_key']))
+            self.assertEqual('warning' in record, gone)
+        self.assertEqual(client.close(), 0)
 
     def test_tool_errors(self):
         for part, name, arguments in (

@@ -14,6 +14,7 @@ Modified by Bjorn L. Thordarson
 
 #include <ctype.h>
 #include "isearch.hxx"
+#include "common.hxx"
 #include "marc.hxx"
 #include "usmarc.hxx"
 #include "defs.hxx"  // to get record syntaxes
@@ -814,4 +815,85 @@ USMARC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 } 
 
 USMARC::~USMARC() {
+}
+
+
+/// The accent of a MARC-8 byte, as AccentedLetter() wants it, or 0 if it has
+/// another one.
+static char
+MarcAccent(const UCHR c) {
+  static const char Signs[] = "`'^~=u.\"vr";		// from 0xE1
+  if (c >= 0xE1 && c <= 0xEA) return Signs[c - 0xE1];
+  switch (c) {
+    case 0xEE: return 'H';
+    case 0xF0: return 'c';
+    case 0xF1: return 'k';
+    case 0xF2: return 'd';
+    case 0xF6: return 'b';
+  }
+  return '\0';
+}
+
+
+/// The text for a MARC-8 byte that is a letter or a sign of its own. The signs
+/// that stand for letters of other alphabets, such as the Russian soft sign,
+/// are left out: nobody types them. The others are no part of a word.
+static std::string
+MarcLetter(const UCHR c) {
+  static const UINT4 Letters[] = {			// from 0xA1
+    0x141, 0xD8, 0x110, 0xDE, 0xC6, 0x152, 0, ' ', ' ', ' ', ' ', 0x1A0, 0x1AF,
+    0, ' ', 0, 0x142, 0xF8, 0x111, 0xFE, 0xE6, 0x153, 0, 0x131, ' ', 0xF0, ' ',
+    0x1A1, 0x1B0 };
+  std::string Result;
+  UINT4 Letter = ' ';
+  if (c == 0xC7) Letter = 0xDF;
+  else if (c >= 0xA1 && c < 0xA1 + sizeof(Letters) / sizeof(Letters[0]))
+    Letter = Letters[c - 0xA1];
+  if (Letter != 0) AppendUtf8(Letter, &Result);
+  return Result;
+}
+
+
+// BUGFIX #14 (docs/BUG_CATALOG.md#doctypeusmarccxx): library records that are
+// not in UTF-8 are in MARC-8, where the accent comes before its letter. These
+// were taken for ISO 8859-1, so neither "bibliotheque" nor the word with its
+// accent found "Biblioth\xE1eque".
+void
+USMARC::FindEscapes(const CHR* Text, const INT Length,
+		    std::vector<TEXTESCAPE>* Escapes) {
+  // An "a" here says that the record is in UTF-8.
+  if (Length < MARC_LEADER_LENGTH || Text[9] == 'a') return;
+  const UCHR* const p = (const UCHR*)Text;
+  std::vector<TEXTESCAPE> Found;
+  // Some records are in ISO 8859-1 all the same. The bytes for its letters with
+  // accents are then before a blank as well, or before a letter that does not
+  // have the accent that they stand for here.
+  size_t Right = 0, Wrong = 0;
+  for (INT x = 0; x < Length; x++) {
+    if (p[x] < 0x80) continue;
+    const INT Bytes = Utf8Length(Text + x, (size_t)(Length - x));
+    if (Bytes > 0) return;	// this is UTF-8
+    if (p[x] < 0xE0) {
+      if (p[x] < 0xA1 || p[x] > 0xC8) Wrong++;
+      else Found.push_back({ x, 1, MarcLetter(p[x]) });
+      continue;
+    }
+    // The first of several accents counts.
+    const INT Start = x;
+    const char Accent = MarcAccent(p[x]);
+    while (x < Length && p[x] >= 0xE0) x++;
+    if (x >= Length || !isalpha(p[x]) || p[x] >= 0x80) {
+      Wrong++;
+      x--;
+      continue;
+    }
+    const UINT4 Letter = AccentedLetter(Accent, (char)p[x]);
+    if (Accent != '\0' && Letter == 0) Wrong++;
+    else Right++;
+    std::string Meaning;
+    AppendUtf8(Letter != 0 ? Letter : p[x], &Meaning);
+    Found.push_back({ Start, x + 1 - Start, Meaning });
+  }
+  if (Wrong * 4 <= Right || (Wrong == 0 && !Found.empty()))
+    Escapes->insert(Escapes->end(), Found.begin(), Found.end());
 }

@@ -28,7 +28,18 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - Linux/Unix-like environment
 - `make`
 - C/C++ toolchain with C++17 (`gcc`/`g++` or compatible)
+- system math library (`libm`)
+- Expat development headers and library (`libexpat1-dev` on Debian/Ubuntu,
+  `expat` from Homebrew)
 - shell tools used by the build system
+
+SQLite and Snowball are bundled in `vendor/`; no system installations are
+needed. `./configure` checks for their source files, Expat, `libm` and a
+C++17 compiler. If Expat is not in one of the usual places, say where:
+
+```bash
+./configure CPPFLAGS=-I/opt/expat/include LDFLAGS=-L/opt/expat/lib
+```
 
 ## Build and clean
 
@@ -165,9 +176,11 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
-| `.unpacked` | a folder with the text of books in EPUB and Word documents, if there are any |
+| `.unpacked` | a folder with extracted EPUB, Word, or normalized XML text, if there is any |
 
-The text of all other documents stays in the original files.
+The text of all other documents stays in the original files. XMLNORM's
+normalized copies can be much larger than the original XML; see the
+[XML guide](TUTORIAL.md#xml).
 
 ## Historical credits
 

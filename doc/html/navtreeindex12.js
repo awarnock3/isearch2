@@ -1,5 +1,11 @@
 var NAVTREEINDEX12 =
 {
+"usmarc_8cxx.html#a8ed9ccc34edbeb589ef2424798b372e5":[2,0,0,67,2],
+"usmarc_8cxx.html#a95db7ccaac51bd91e4fabbfd15174530":[2,0,0,67,10],
+"usmarc_8cxx.html#a9c4e35c0495948841645a83ab46e82de":[2,0,0,67,4],
+"usmarc_8cxx.html#ab45ae1a73e05b28e701830b95920d271":[2,0,0,67,6],
+"usmarc_8cxx.html#aef6197a45bd9a9bd1266e74170c96486":[2,0,0,67,12],
+"usmarc_8cxx.html#afeec54d21bc201029e64f16ae2d333b9":[2,0,0,67,11],
 "usmarc_8hxx.html":[2,0,0,68],
 "usmarc_8hxx.html#a2cbc2cf8abb1cf853ad2e07279d49a03":[2,0,0,68,6],
 "usmarc_8hxx.html#a4d30b6cf0d56569eefd836bded400c60":[2,0,0,68,5],
@@ -10,9 +16,8 @@ var NAVTREEINDEX12 =
 "usmarc_8hxx.html#aef6197a45bd9a9bd1266e74170c96486":[2,0,0,68,8],
 "usmarc_8hxx_source.html":[2,0,0,68],
 "uspat_8cxx.html":[2,0,0,69],
-"uspat_8cxx.html#a1a1d2ef2e222a14aa3a2efecb427561d":[2,0,0,69,1],
-"uspat_8cxx.html#a8c54b10b84183429bcbcbc82c92fcca9":[2,0,0,69,0],
-"uspat_8cxx.html#a8df6f2a346726e28a50f3aa5dbafbd3d":[2,0,0,69,2],
+"uspat_8cxx.html#a1a1d2ef2e222a14aa3a2efecb427561d":[2,0,0,69,0],
+"uspat_8cxx.html#a8df6f2a346726e28a50f3aa5dbafbd3d":[2,0,0,69,1],
 "uspat_8hxx.html":[2,0,0,70],
 "uspat_8hxx.html#a22ca7489e80509f9766090308201974e":[2,0,0,70,8],
 "uspat_8hxx.html#a28cd679047171ebc119a6eaa4fdc380e":[2,0,0,70,13],

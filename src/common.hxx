@@ -128,8 +128,13 @@ GDT_BOOLEAN OriginalFile(STRING* PathName, STRING* FileName);
 STRING      StoredPath(const STRING& DbStem, const STRING& PathName);
 /// The opposite of StoredPath().
 STRING      FullPath(const STRING& DbStem, const STRING& Stored);
+/// If this file has the text of a document, says what is wrong when that
+/// document has changed since or is not there. Otherwise "".
+STRING      OutdatedText(const STRING& PathName, const STRING& FileName);
 /// Deletes the unpacked text of a database.
 void        RemoveUnpacked(const STRING& DbStem);
+/// Deletes the unpacked text in one file, and the folders that are empty then.
+void        RemoveUnpackedFile(const STRING& DbStem, const STRING& FullName);
 
 #ifdef _WIN32
 typedef long off_t;
@@ -186,11 +191,51 @@ inline const CHARTABLE& CharTable() {
 inline GDT_BOOLEAN IsAlnum(int c) {
   return CharTable().Alnum[(UCHR)c] ? GDT_TRUE : GDT_FALSE;
 }
+/// Puts spaces in place of the UTF-8 characters that are neither letters nor
+/// digits, such as dashes and curly quotes. IsAlnum() takes each of their bytes
+/// for a letter. The length stays the same. At the end, half of such a
+/// character is enough. Bytes that are no UTF-8 are taken for Windows-1252.
+/// Ends says that nothing follows Text, so that no character can be cut off.
+void        BlankMarks(CHR* Text, const size_t Length,
+		       const GDT_BOOLEAN Ends = GDT_FALSE);
+/// Adds Text to Result with its letters as they are compared: without accents,
+/// capitals as small letters unless they are ASCII, and "ss" for a sharp s. The
+/// result is UTF-8. Bytes that are none are taken for Windows-1252.
+void        FoldLetters(const CHR* Text, const size_t Length,
+			std::string* Result);
+/// The first StringCompLength bytes of a text after BlankMarks() and
+/// FoldLetters(), or fewer at the end of its file. Read(Buffer, Bytes) reads the
+/// text from its start, as many bytes as Bytes says, and returns how many there
+/// were.
+template <class READ> std::string
+FoldedKey(READ Read) {
+  std::string Text, Result;
+  // An accent can take bytes of its own, so this may need any number of them.
+  // What is cut off at the end is not in the part that counts.
+  for (INT Bytes = 4 * StringCompLength; ; Bytes *= 2) {
+    Text.resize((size_t)Bytes + 1);
+    const INT Length = Read(&Text[0], Bytes);
+    if (Length <= 0) return "";
+    BlankMarks(&Text[0], (size_t)Length, GDT_TRUE);
+    Result.clear();
+    FoldLetters(Text.data(), (size_t)Length, &Result);
+    if (Length < Bytes || Result.size() >= (size_t)StringCompLength + 4 ||
+	Bytes > 1000000)
+      break;
+  }
+  Result.resize(std::min(Result.size(), (size_t)StringCompLength));
+  return Result;
+}
+/// Whether there is nothing but ASCII in Text.
+GDT_BOOLEAN IsAscii(const CHR* Text, const size_t Length);
 /// The number of bytes of the UTF-8 character at Text, which has Length bytes,
 /// or 0 if there is none.
 INT         Utf8Length(const CHR* Text, const size_t Length);
 /// Adds a character to Text in UTF-8.
 void        AppendUtf8(const UINT4 Character, std::string* Text);
+/// A letter with an accent, or 0 if there is no such character. Sign is the
+/// accent as TeX writes it: one of '`^"~=.uvHrckdb.
+UINT4       AccentedLetter(const char Sign, const char Letter);
 /// The character that a byte stands for in Windows-1252, which has all the
 /// letters of ISO 8859-1 and a few more, such as the French oe.
 UINT4       Windows1252(const UCHR Byte);
