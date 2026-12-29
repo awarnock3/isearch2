@@ -144,6 +144,31 @@ OS=$(OSNAME)_$(OSVER)
 # all: isearch isearch-cgi isearch-tui done
 all: isearch isearch-cgi done
 
+.PHONY: help
+help:
+	@echo "Usage: make [target] [VARIABLE=value]"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all          Build the engine and CGI tools (default)"
+	@echo "  isearch      Build the engine and command-line tools"
+	@echo "  isearch-cgi  Build the engine and CGI tools"
+	@echo "  isearch-tui  Build the optional terminal UI"
+	@echo "  build        Clean the configured build and rebuild all"
+	@echo "  install      Install executables (override with INSTALL=path)"
+	@echo "  clean        Remove build artifacts"
+	@echo "  realclean    Remove build artifacts and configuration outputs"
+	@echo "  distclean    Remove build artifacts and configuration outputs"
+	@echo "  binclean     Remove binaries and the engine library"
+	@echo "  tests        Build and run the unit tests"
+	@echo "  tests-asan   Build and run unit tests with sanitizers"
+	@echo "  smoke-test   Build and check indexing and search"
+	@echo "  mcp-test     Build and run MCP server tests"
+	@echo "  docs         Generate source HTML documentation"
+	@echo "  dist         Clean and create a source distribution"
+	@echo "  srcdist      Clean and archive the source tree"
+	@echo "  bindist      Strip and archive built binaries"
+	@echo "  help         Show this help"
+
 isearch::
 	`if [ ! -f src/conf.h ] ; \
 		then echo ./configure ; \
@@ -183,7 +208,8 @@ clean:
 
 realclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
-		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
+		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core \
+		config.mk config.log config.status config.cache \
 		$(BIN_DIR)/Iget Makefile.all
 	-cd $(SRC_DIR) && $(MAKE) -i realclean
 	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
@@ -192,7 +218,8 @@ realclean:
 
 distclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
-		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
+		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core \
+		config.mk config.log config.status config.cache \
 		$(BIN_DIR)/Iget Makefile.all
 	-cd $(SRC_DIR) && $(MAKE) -i distclean
 	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
