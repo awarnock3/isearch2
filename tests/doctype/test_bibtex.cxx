@@ -81,28 +81,24 @@ std::vector<std::string> Show(const std::string& Contents, const char* Element) 
 		bt.Present(Result, STRING(Element), &Text);
 		Shown.push_back(std::string((const char*)Text));
 
-		// The places of the fields have the same text as Present().
+		// Nothing is written: the record is in the BibTeX file itself.
+		Record.GetFullFileName(&Name);
+		CHECK(std::string((const char*)Name) == Path + "/a.bib");
+		// The place of each field begins and ends inside of its brackets.
 		bt.ParseFields(&Record);
 		DFT dft;
 		Record.GetDft(&dft);
-		Record.GetFullFileName(&Name);
-		std::ifstream In((const char*)Name, std::ios::binary);
-		const std::string All((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
-		std::string Fields;
+		const GPTYPE Length = Record.GetRecordEnd() - Record.GetRecordStart() + 1;
 		for (INT x = 1; x <= dft.GetTotalEntries(); x++) {
 			DF df;
 			FCT fct;
 			FC fc;
 			dft.GetEntry(x, &df);
-			df.GetFieldName(&Name);
 			df.GetFct(&fct);
 			fct.GetEntry(1, &fc);
-			Fields += std::string((const char*)Name) + ": " +
-				All.substr(Record.GetRecordStart() + fc.GetFieldStart(),
-					   fc.GetFieldEnd() - fc.GetFieldStart() + 1) + "\n";
+			CHECK(fc.GetFieldStart() <= fc.GetFieldEnd());
+			CHECK(fc.GetFieldEnd() < Length);
 		}
-		bt.Present(Result, STRING("S"), &Text);
-		CHECK(Fields == std::string((const char*)Text));
 	}
 	std::filesystem::remove_all(Path);
 	return Shown;
@@ -122,6 +118,33 @@ std::string Fields(const std::string& Contents) {
 		if (Shown[0].compare(x, 2, ": ") == 0) { Result += '='; x++; }
 		else Result += Shown[0][x] == '\n' ? ';' : Shown[0][x];
 	}
+	return Result;
+}
+
+/// The words that the FTS5 engine gets for an entry: what ReplaceWithSpace()
+/// leaves, with the text of FindEscapes() in its place.
+std::string Indexed(std::string Entry) {
+	TESTIDBOBJ db;
+	BIBTEX bt(&db);
+	std::vector<TEXTESCAPE> Escapes;
+	bt.FindEscapes(Entry.data(), (INT)Entry.size(), &Escapes);
+	std::vector<char> Buffer(Entry.begin(), Entry.end());
+	Buffer.push_back('\0');
+	bt.ReplaceWithSpace(Buffer.data(), (INT)Entry.size());
+	std::string Text, Result;
+	size_t Next = 0;
+	for (const TEXTESCAPE& Escape : Escapes) {
+		CHECK((size_t)Escape.Start >= Next);
+		CHECK(Escape.Text.size() <= (size_t)Escape.Length);
+		Text.append(Buffer.data() + Next, (size_t)Escape.Start - Next);
+		Text += Escape.Text;
+		Next = (size_t)(Escape.Start + Escape.Length);
+	}
+	CHECK(Next <= Entry.size());
+	Text.append(Buffer.data() + Next, Entry.size() - Next);
+	for (const char c : Text)
+		if (c != ' ' || (!Result.empty() && Result.back() != ' ')) Result += c;
+	while (!Result.empty() && Result.back() == ' ') Result.pop_back();
 	return Result;
 }
 
@@ -174,7 +197,7 @@ TEST_CASE("BIBTEX makes a field of each value", "[bibtex]") {
 	REQUIRE(Fields("@Book(k:1, booktitle = { In {B}races }, TITLE={T}, year = 1986 ,)") ==
 		"ENTRYTYPE=Book;CITEKEY=k:1;BOOKTITLE=In Braces;TITLE=T;YEAR=1986;");
 	REQUIRE(Fields("@a{k, month = \"1~\" # jan # {, x}, note = \"a {\"}b{\"} c\"}") ==
-		"ENTRYTYPE=a;CITEKEY=k;MONTH=1 January, x;NOTE=a \"b\" c;");
+		"ENTRYTYPE=a;CITEKEY=k;MONTH=1 jan, x;NOTE=a \"b\" c;");
 }
 
 TEST_CASE("BIBTEX adds no field without a value", "[bibtex]") {
@@ -220,12 +243,25 @@ TEST_CASE("BIBTEX turns TeX into text", "[bibtex]") {
 		"ENTRYTYPE=a;CITEKEY=k;URL=http://x.org/~me/a--b_c%20d;");
 }
 
-TEST_CASE("BIBTEX puts the meaning of an abbreviation in its place", "[bibtex]") {
-	const std::string Strings = "@string{JL = {Journal of {L}ights}}\n@string(both = jl # \", new\")\n";
-	REQUIRE(Fields(Strings + "@a{k, journal = jl, note = both, title = {jl}, month = oct}") ==
-		"ENTRYTYPE=a;CITEKEY=k;JOURNAL=Journal of Lights;NOTE=Journal of Lights, new;TITLE=jl;MONTH=October;");
-	REQUIRE(Fields("@a{k, journal = unknown}") == "ENTRYTYPE=a;CITEKEY=k;JOURNAL=unknown;");
+TEST_CASE("BIBTEX leaves abbreviations as they are", "[bibtex]") {
+	REQUIRE(Fields("@string{jl = {Journal}}\n@a{k, journal = jl, month = oct}") ==
+		"ENTRYTYPE=a;CITEKEY=k;JOURNAL=jl;MONTH=oct;");
 	REQUIRE(Show("@a{k, title = {T{\\'e}st}}", "B") == LIST{"T\u00e9st"});
 	// CHAPTER is not that of a book in EPUB.
 	REQUIRE(Show("@inbook{k, chapter = 3, title = {T}}", "B") == LIST{"T"});
+}
+
+TEST_CASE("BIBTEX gives the text for the TeX to the FTS5 engine", "[bibtex]") {
+	// The names of the fields and of commands are no words.
+	CHECK(Indexed("@book{k1, title = {The {\\it Big} \\emph{Lamp}}, year = 1986}") ==
+	      "book k1 the big lamp 1986");
+	CHECK(Indexed("@a{k, author = \"G{\\\"o}del\" # { G\\\"odel, {A}ss}, t = {x} # y}") ==
+	      "a k g\u00f6del g\u00f6del ass x y");
+	CHECK(Indexed("@a{k, t = {Stra{\\ss}e Fran{\\c c}ois {\\L}\\'od\\'z}}") ==
+	      "a k stra\u00dfe fran\u00e7ois \u0141\u00f3d\u017a");
+	CHECK(Indexed("@a{k, url = {http://x.org/a\\_b}}") == "a k http x org a_b");
+	// What is no field can still be found.
+	CHECK(Indexed("@a{k, title is lost, year = 1}") == "a k title is lost 1");
+	for (const char* Entry : { "@a{k, t = {\\", "@a{k, t = {\\'", "@a{k, t = {\\c{", "@a{k, t = \"\\", "@a{", "@", "" })
+		Indexed(Entry);
 }

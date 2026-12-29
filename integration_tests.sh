@@ -634,6 +634,16 @@ for engine in isearch fts5; do
   assert_contains "$out" 'A "Hole" of it | 2020' "CSV: -o skip= and columns= ($engine)"
   assert_contains "$(hits "$PARTS_DIR/odd" year/2021)." "1." "CSV: every row is a record then ($engine)"
 done
+# Without options, Iindex leaves out such lines and says what to do about the names.
+{ printf -- '----\n| *Title* | *Date*\n|:---|:---\n'
+  for n in 1 2 3 4 5 6 7; do echo "\"Report $n\",http://example.org/$n,202$n"; done; } > "$PARTS_DIR/odd2.csv"
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/odd2" -engine $engine -t CSV "$PARTS_DIR/odd2.csv" 2>&1)
+  assert_contains "$out" "the first 3 lines are no part of the table" "CSV: lines before the table ($engine)"
+  assert_contains "$out" "-o columns=NAME" "CSV: a table without names ($engine)"
+  out="$(hits "$PARTS_DIR/odd2" column3/2021) $(hits "$PARTS_DIR/odd2" report) $(hits "$PARTS_DIR/odd2" title)"
+  assert_contains "$out." "1 7 0." "CSV: its rows are records ($engine)"
+done
 python3 -c 'import json; print(json.dumps({"about": "x", "short": [1, 2], "big cats": [{"name": "cat%d" % n} for n in range(12)]}))' > "$PARTS_DIR/cats.json"
 out=$("$IINDEX" -d "$PARTS_DIR/cats" -t JSON "$PARTS_DIR/cats.json" 2>&1)
 assert_contains "$out" 'With -o "records=big cats", each of the 12 parts' "JSON: says how to make a document of each part"
@@ -689,15 +699,32 @@ done
 for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
   if echo "$out" | grep -q -i "cannot\|failed\|warning"; then echo "$out"; out="messages"; else out="quiet"; fi
-  for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial "title/lamp" "author/Émile" 'journal/"journal of lighthouses"'; do
+  for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial "title/lamp" journal/jl author; do
     out="$out $(hits "$PARTS_DIR/bib" "$word")"
   done
-  assert_contains "$out" "quiet 1 1 1 0 1 1 1 0 1 1 2 1" "BIBTEX: entries and fields ($engine)"
+  assert_contains "$out." "quiet 1 1 1 0 1 1 1 0 1 1 1 0." "BIBTEX: entries and fields ($engine)"
+  assert_contains "$(ls -d "$PARTS_DIR"/bib.unpacked 2>&1)" "No such file" "BIBTEX: makes no copy of the text ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q storm 2>&1)
   assert_contains "$out" "Three Keepers and One Storm" "BIBTEX: the title is the brief record ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/bib" -q -p F storm 2>&1)
   assert_contains "$out" "Sample, {\\'E}mile},"  "BIBTEX: -p F shows the entry as it is in the file ($engine)"
 done
+# The FTS5 database is the last one.
+out="$(hits "$PARTS_DIR/bib" author/Émile) $(hits "$PARTS_DIR/bib" emile) $(hits "$PARTS_DIR/bib" '"old bertha"')"
+assert_contains "$out." "2 2 1." "BIBTEX: letters written in TeX (fts5)"
+
+# Library records in MARC-8, with the accent before its letter.
+python3 - "$PARTS_DIR/marc8.mrc" <<'EOF'
+import sys
+text = b"10\x1faBiblioth\xe1eque du Mus\xe2eon\x1e"
+body = b"245%04d00000\x1e" % len(text) + text + b"\x1d"
+base = 24 + 13
+open(sys.argv[1], "wb").write(b"%05dnam  22%05d   4500" % (24 + len(body), base) + body)
+EOF
+"$IINDEX" -d "$PARTS_DIR/marc8" -engine fts5 -t USMARC "$PARTS_DIR/marc8.mrc" >/dev/null 2>&1
+out="$(hits "$PARTS_DIR/marc8" bibliotheque) $(hits "$PARTS_DIR/marc8" title/bibliothèque) $(hits "$PARTS_DIR/marc8" museon)"
+assert_contains "$out." "1 1 1." "USMARC: letters in MARC-8 (fts5)"
+
 
 # What went wrong is said.
 echo "Downloads are limited to 100 a day." > "$PARTS_DIR/limit.docx"

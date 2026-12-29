@@ -287,3 +287,26 @@ TEST_CASE("CSV reads quotes that were not doubled", "[csv]") {
 	REQUIRE(s.Fields(4) == "T=one;N=5;");
 	REQUIRE(s.Fields(5) == "T=one;N=6;");
 }
+
+TEST_CASE("CSV leaves out lines before the table", "[csv]") {
+	const std::string Table = "1,2\n3,4\n5,6\n7,8\n";
+	SAMPLE<CSV> s("My table\n\na,b\n" + Table);
+	REQUIRE(s.Count() == 4);
+	REQUIRE(s.Fields(0) == "A=1;B=2;");
+	// The delimiter is that of most lines.
+	REQUIRE(SAMPLE<CSV>("----\n| *a* | *b*\n|:---|:---\na,b\n" + Table).Fields(0) == "A=1;B=2;");
+	REQUIRE(SAMPLE<CSV>("My table\n1;2\n3;4\n5;6\n", "columns=x,y").Fields(0) == "X=1;Y=2;");
+	// Not if skip= is there, or if the table has one column.
+	REQUIRE(SAMPLE<CSV>("My table\na,b\n" + Table, "skip=0").Fields(0) == "MY_TABLE=a;COLUMN2=b;");
+	REQUIRE(SAMPLE<CSV>("word\none\ntwo\nthree, four\n").Count() == 3);
+	REQUIRE(SAMPLE<CSV>("My table\n").Count() == 0);
+}
+
+TEST_CASE("CSV does not take a row with an address for names", "[csv]") {
+	const std::string Rows = "One,http://x.org/1\nTwo,http://x.org/2\n";
+	SAMPLE<CSV> s(Rows);
+	REQUIRE(s.Count() == 2);
+	REQUIRE(s.Fields(1) == "COLUMN1=Two;COLUMN2=http://x.org/2;");
+	REQUIRE(SAMPLE<CSV>(Rows, "header=yes").Count() == 1);
+	REQUIRE(SAMPLE<CSV>(Rows, "columns=NAME,URL").Fields(0) == "NAME=One;URL=http://x.org/1;");
+}

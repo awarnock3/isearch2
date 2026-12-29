@@ -64,7 +64,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 /// A piece of a document that stands for other text, such as "\u00e9" in JSON
 /// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
-/// Text is never longer than the piece.
+/// Text is never longer than the piece, in which a byte that is no UTF-8 counts
+/// as two.
 struct TEXTESCAPE {
   INT         Start, Length;
   std::string Text;

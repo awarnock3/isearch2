@@ -4277,7 +4277,7 @@ the new one.
    `integration_tests.sh`.
 
 7. **`Iutil -c` left the text of removed documents on the disk** -- books,
-   Word documents and BibTeX files have a copy of their text in
+   Word documents and (then) BibTeX files have a copy of their text in
    `<database>.unpacked`. After `Iutil -del` and `-c` the document was gone
    from the database, but anybody could still read its text there. Only
    `-erase` removed it. `CleanupDb()` now deletes each file there that no
@@ -4993,6 +4993,9 @@ real index built through `IDB`.
    unintentional. Fixed by removing the stray `""`; the comment was
    corrected to `399 words`. `BUGFIX #1` in source.
 
+**2026-12-29:** 26 words that only have a use in grammar were added, such as
+"am", "having", "shall" and "whilst": 425 words.
+
 Also documented (not changed): `stoplist` is a plain, non-`static`,
 non-`inline` array *definition* sitting in a header, so it has external
 linkage — `#include`-ing `sw.hxx` from a second `.cxx` file linked into
@@ -5339,7 +5342,7 @@ per-function doc comments.
 
 **2026-12-26:** Archie Warnock got many errors from real BibTeX files. Seven
 public ones, with 2,497 entries, gave more than 2,000 messages, and a search in
-the title found nothing. `BIBTEX` is now a `TEXTDOC`, a kind of `FIELDDOC` as `CSV` and `JSON` are.
+the title found nothing. `BIBTEX` is now a `FIELDDOC`, as `CSV` and `JSON` are.
 The bugs above are gone with the old code.
 
 6. **Each `}` was the end of a record** -- also the one after a value. An entry
@@ -5358,10 +5361,14 @@ Tests: `tests/doctype/test_bibtex.cxx` and `integration_tests.sh`.
 
 8. **Words with TeX in them could not be found** -- they were indexed as they
    are in the file, so `{A}ssociation` was "a" and "ssociation", and `G{\"o}del`
-   was "g" and "del". The text that the TeX stands for is now made first, in
-   `<database>.unpacked` as for EPUB and DOCX, and abbreviations are replaced by
-   their meaning. The entry as it was follows its text there, outside of the
-   record, for `-p F`. `BUGFIX #8` in source.
+   was "g", "o" and "del". For two days the text that the TeX stands for was
+   written to `<database>.unpacked`, as for EPUB and DOCX. Archie Warnock
+   decided against such copies of text files. Now the entries are indexed in
+   place, and `FindEscapes()` gives that text to the FTS5 engine. In
+   three real bibliographies with 7,665 entries, 120 words with accents have the
+   same results as with the copy. The other engine compares words with the
+   bytes of the file and still cannot find them. Abbreviations from `@string`
+   are no longer replaced by their meaning. `BUGFIX #8` in source.
 
 ## doctype/cipc.cxx
 
@@ -7868,10 +7875,19 @@ AddressSanitizer, and by looking for the words of a sound record one by one:
 13. **`title/` only found words of `$a`** -- the search for the subfields that
     make up a field stopped at the first one with another code, so the
     subtitle in `$b` was never a part of the title. `BUGFIX #13` in source.
+14. **Letters with accents in MARC-8 were taken for others** -- records that are
+    not in UTF-8 have the accent before its letter, as in `Biblioth\xE1eque`.
+    This was read as ISO 8859-1, so neither `bibliotheque` nor `bibliothèque`
+    found it, but "bibliothaeque" did. Of 56,609 records of the Smithsonian
+    Libraries, 7,414 have such letters. `FindEscapes()` now gives the right
+    letters to the FTS5 engine: `bibliotheque` finds 83 records and not 3,
+    `musee` 172 and not 2. Records in ISO 8859-1 are left as they are. The
+    other engine, and the text that is shown, are as before. `BUGFIX #14` in
+    source. **Index such files again after this fix.**
 
 Also added: `author` for records with a blank second indicator, as they have
 today, and `subject` for the fields 600, 610, 650 and 651. The table had only
-fields of the Icelandic library that it was made for. Tests for items 10 to 13
+fields of the Icelandic library that it was made for. Tests for items 10 to 14
 in `tests/doctype/test_usmarc.cxx` and `integration_tests.sh`.
 
 ## doctype/uspat.cxx

@@ -352,12 +352,15 @@ at the first row. If it is wrong, say so with `-o delimiter=semicolon`, or
 `comma`, `tab`, `pipe`, or any one character. If the first row is not a row of
 names, add `-o header=no`. The fields are then `COLUMN1`, `COLUMN2` and so on.
 
-Some tables begin with a title or other lines. `-o skip=3` leaves out the first
-three, and `-o columns=` gives the names if the file does not have them:
+Some tables begin with a title or other lines. `Iindex` leaves them out and says
+how many. If a table has no names for its columns, give them with `-o columns=`:
 
 ```bash
-Iindex -d COVID -t CSV -o skip=3 -o columns=TITLE,ID,URL,AUTHOR,YEAR,NUMBER covid.csv
+Iindex -d COVID -t CSV -o columns=TITLE,ID,URL,AUTHOR,YEAR,NUMBER covid.csv
 ```
+
+`Iindex` cannot always tell. If it is wrong, `-o skip=3` leaves out exactly the
+first three lines, and `-o skip=0` none.
 
 With `JSON`, every part of a list is a document. If the list is inside something
 else, give its name with `-o records=`, such as `books` or `response.docs`. If
@@ -410,13 +413,12 @@ Some things to know:
 
 - An entry without an end, for lack of a `}`, stops at the next entry. `Iindex`
   says so.
-- Search for names as people write them: `Gödel` finds `G{\"o}del`, and
-  `association` finds `{A}ssociation`. With [`-engine fts5`](#two-search-engines),
-  `godel` finds it too.
-- An abbreviation from `@string` in the same file is found by what it stands
-  for, and so are months: `month/july` finds `month = jul`.
-- The text for this is in the folder with the name of the database and
-  `.unpacked`, as for books. Move or copy that folder with the other files.
+- Use [`-engine fts5`](#two-search-engines) if names have accents. `godel` and
+  `Gödel` then find `Gödel`, `G{\"o}del` and `Godel`, and `association` finds
+  `{A}ssociation`. The other engine reads the file as it is. There,
+  `G{\"o}del` is the words "g", "o" and "del".
+- An abbreviation from `@string` is found by its own name: `journal/jl`, not
+  `journal/lighthouses`. The same goes for months: `month/jul`.
 
 ### Books and Word documents
 
@@ -585,6 +587,9 @@ different words, and so are "Strasse" and "Straße":
 ```bash
 Iindex -d LOIS -engine fts5 -diacritics -language fr lois/*.txt
 ```
+
+Library records (`USMARC`) that are not in UTF-8 write the accent before its
+letter. The `fts5` engine reads that too.
 
 **Common words.** Searches normally ignore the most common English words, and
 "or" and "but" are among them. A French user may well be looking for gold or for
