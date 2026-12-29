@@ -1,0 +1,45 @@
+# Queries for comparing Isearch and isearch-rs on a USPAT index.
+# One query per line; shell quoting applies ('"a b"' is a phrase).
+# A line may start with -and or -rpn.
+basket
+agricultural
+semiconductor
+battery
+the
+of
+zzyzzyqx
+neural network
+semiconductor battery vehicle
+semi*
+batter*
+a*
+xyl*
+'"rolling basket"'
+'"neural network"'
+'"the rolling basket"'
+'"method of making"'
+'"a method for"'
+TTL/battery
+TTL/neural
+ABST/semiconductor
+ABST/batter*
+ICL/A01B29
+ICL/H01L*
+ICL/G06N3
+ICL/B60L*
+IN/smith
+AN/samsung
+AN/corporation
+NOSUCHFIELD/battery
+-and neural network
+-and semiconductor battery vehicle
+-and TTL/battery ABST/lithium
+-rpn neural network and
+-rpn battery lithium andnot
+-rpn lithium battery andnot
+-rpn battery lithium or vehicle and
+-rpn semiconductor device and memory cell and or
+battery:3 lithium
+battery lithium:5
+10881042
+2021
