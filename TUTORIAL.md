@@ -269,6 +269,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `HTML` | web pages |
 | `HTMLTAG` | web pages, with only a title field |
 | `MARKDOWN` | Markdown; the first heading is the brief record |
+| `XMLNORM` | [XML files](#xml); elements and attributes become fields |
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
@@ -291,6 +292,35 @@ Without `-t`, each file is one document of plain text, without fields.
 | `DOCX` | [Word documents](#books-and-word-documents) |
 
 The files `doctype/*.doc` say more about some of them.
+
+### XML
+
+`XMLNORM` indexes each well-formed XML file as one document. For example:
+
+```bash
+Iindex -d CATALOG -t XMLNORM catalogue/*.xml
+Isearch -d CATALOG title/lighthouse
+Isearch -d CATALOG 'catalog.book.title@lang/en'
+```
+
+Elements have both a short field name such as `TITLE` and a path such as
+`CATALOG.BOOK.TITLE`. Attributes use the element's name and `@`, for example
+`TITLE@LANG` or `CATALOG.BOOK.TITLE@LANG`. Element fields include descendant
+text. Character references and XML entities are decoded; external entities
+are not fetched. Malformed files are not indexed. Use `-p F` to show the
+original XML, rather than the normalized text.
+
+Field names use local names, not namespace URIs, and the engine treats them
+case-insensitively. Thus different namespaces or XML names differing only in
+case can share a field. Names are normalized in the same way as JSON fields.
+There is a limit of 999 distinct fields per database; additional fields remain
+searchable without a field name.
+
+The database's `.unpacked` directory stores normalized copies for searching.
+They can be several times larger than the source, especially for deeply nested
+XML. Keep the original files in place and reindex after changing them. Result
+metadata may pair an original XML path with byte offsets into its normalized
+copy; those offsets cannot be used to address the original file.
 
 ### Tables and JSON
 

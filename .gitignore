@@ -39,6 +39,10 @@
 *.out
 *.app
 
+# Avoid Graphify cache files
+graphify-out/cache
+*/graphify-out/cache/
+
 # Build directories
 build/
 Build/
@@ -127,3 +131,4 @@ src/conf.h
 src/dtreg.cxx
 src/dtreg.hxx
 
+.aider*

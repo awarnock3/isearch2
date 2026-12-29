@@ -95,7 +95,7 @@ DOCTYPE_DIR=doctype
 
 #
 # Doctype dependent libraries (-lgdbm, etc)
-DOCLIB=
+DOCLIB=-lexpat
 
 #
 # Source Directory
@@ -299,7 +299,7 @@ TEST_ENGINE_CGI_OBJS_ASAN := $(patsubst Isearch-cgi/%.cxx,tests/obj-asan/cgi-%.o
 # 53, is the first file in that directory to reach TEST_ENGINE_SRCS --
 # every later doctype/*.cxx turn should add itself to
 # TEST_ENGINE_DOCTYPE_SRCS below rather than inventing a new list).
-TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/fielddoc.cxx doctype/csv.cxx doctype/json.cxx doctype/jsonl.cxx doctype/zipfile.cxx doctype/xmltext.cxx doctype/zipdoc.cxx doctype/epub.cxx doctype/docx.cxx doctype/sgmlnorm.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
+TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/fielddoc.cxx doctype/csv.cxx doctype/json.cxx doctype/jsonl.cxx doctype/zipfile.cxx doctype/xmltext.cxx doctype/zipdoc.cxx doctype/epub.cxx doctype/docx.cxx doctype/sgmlnorm.cxx doctype/xmlnorm.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
 TEST_ENGINE_DOCTYPE_OBJS      := $(patsubst doctype/%.cxx,tests/obj/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 TEST_ENGINE_DOCTYPE_OBJS_ASAN := $(patsubst doctype/%.cxx,tests/obj-asan/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 
@@ -376,7 +376,7 @@ tests/%.o.asan: tests/%.cxx
 
 tests: $(TEST_OBJS)
 	@mkdir -p tests/reports
-	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) -o tests/run_tests
+	$(CXX) $(TEST_CXXFLAGS) $(TEST_OBJS) $(DOCLIB) -o tests/run_tests
 	@REPORT=tests/reports/report-$$(date +%Y%m%d-%H%M%S).txt; \
 	tests/run_tests >$$REPORT; STATUS=$$?; cat $$REPORT; \
 	echo "Report saved to $$REPORT"; \
@@ -384,7 +384,7 @@ tests: $(TEST_OBJS)
 
 tests-asan: $(TEST_OBJS_ASAN)
 	@mkdir -p tests/reports
-	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) -o tests/run_tests-asan
+	$(CXX) $(TEST_CXXFLAGS_ASAN) $(TEST_OBJS_ASAN) $(DOCLIB) -o tests/run_tests-asan
 	@REPORT=tests/reports/report-asan-$$(date +%Y%m%d-%H%M%S).txt; \
 	tests/run_tests-asan >$$REPORT; STATUS=$$?; cat $$REPORT; \
 	echo "Report saved to $$REPORT"; \
