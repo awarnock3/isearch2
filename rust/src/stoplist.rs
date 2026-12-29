@@ -3,6 +3,7 @@
 //! this program is compiled, so there is one copy of them.
 
 use crate::search::is_alnum;
+use crate::text::{fold_letters, small_letters};
 use std::collections::HashSet;
 
 const ENGLISH: &[u8] = include_bytes!("../../src/sw.hxx");
@@ -41,12 +42,18 @@ pub struct StopWords {
 }
 
 impl StopWords {
-    /// `languages` is as `Iindex -language` takes it: "en", or "de,fr".
-    pub fn new(languages: &str) -> StopWords {
+    /// `languages` is as `Iindex -language` takes it: "en", or "de,fr". With
+    /// `fold_accents`, the words without their accents are common too.
+    pub fn new(languages: &str, fold_accents: bool) -> StopWords {
         let mut words: HashSet<Vec<u8>> = (b'0'..=b'9').chain(b'a'..=b'z').map(|c| vec![c]).collect();
         let mut add = |w: &[u8]| {
             if !w.is_empty() {
                 words.insert(w.to_ascii_lowercase());
+                if fold_accents && !w.is_ascii() {
+                    let mut folded = Vec::new();
+                    fold_letters(w, &mut folded);
+                    words.insert(folded);
+                }
             }
         };
         for code in languages.split(',') {
@@ -72,7 +79,7 @@ impl StopWords {
     pub fn contains(&self, text: &[u8], max: usize) -> bool {
         let text = &text[..max.min(text.len())];
         let len = text.iter().take(self.longest + 1).take_while(|&&c| is_alnum(c)).count();
-        len > 0 && len <= self.longest && self.words.contains(&text[..len].to_ascii_lowercase())
+        len > 0 && len <= self.longest && self.words.contains(&small_letters(&text[..len]))
     }
 }
 
@@ -82,7 +89,7 @@ mod tests {
 
     #[test]
     fn english() {
-        let s = StopWords::new("en");
+        let s = StopWords::new("en", true);
         assert!(s.words.len() > 390);
         assert!(s.contains(b"the", 3));
         assert!(s.contains(b"The quick", 9));
@@ -94,12 +101,16 @@ mod tests {
 
     #[test]
     fn others() {
-        let s = StopWords::new("de,fr,it,rm");
+        let s = StopWords::new("de,fr,it,rm", false);
         for w in ["die", "für", "zur", "été", "à", "à", "ad", "è", "vus", "x", "7"] {
             assert_eq!(s.contains(w.as_bytes(), w.len()), w != "été", "{w}");
         }
         assert!(!s.contains(b"the", 3));
         assert!(!s.contains(b"or", 2));
-        assert!(!StopWords::new("fr").contains(b"die", 3));
+        assert!(!StopWords::new("fr", false).contains(b"die", 3));
+        assert!(s.contains("MÊME".as_bytes(), 5) && s.contains(b"M\xCAME", 4));
+        assert!(!s.contains(b"meme", 4));
+        let s = StopWords::new("fr", true);
+        assert!(s.contains(b"meme", 4) && s.contains(b"sur", 3) && !s.contains("sûr".as_bytes(), 4));
     }
 }

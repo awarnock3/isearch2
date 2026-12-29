@@ -94,6 +94,9 @@ pub struct Database {
     /// Whether dashes, curly quotes and so on are between words. Not so in
     /// databases made before that was possible: their index is in another order.
     pub blank_marks: bool,
+    /// Whether the index of words is sorted without accents (INDEX::
+    /// SetFoldAccents). Not so with FTS5, which does that itself.
+    pub fold_accents: bool,
     pub wrong_endian: bool,
 }
 
@@ -291,9 +294,16 @@ impl Database {
             }
             other => return Err(Error::new(format!("The database needs the search engine {other}."))),
         };
-        let blank_marks = setting("BlankMarks").trim() == "1";
+        // IDB::GetDiacritics: databases of the first engine that do not say it are
+        // older ones, in which accents matter.
+        let diacritics = match setting("Diacritics").trim() {
+            "" => fts.is_none(),
+            other => other == "1",
+        };
+        let fold_accents = fts.is_none() && !diacritics;
+        let blank_marks = fold_accents || setting("BlankMarks").trim() == "1";
         let languages = setting("Language");
-        let stop_words = StopWords::new(if languages.is_empty() { "en" } else { &languages });
+        let stop_words = StopWords::new(if languages.is_empty() { "en" } else { &languages }, !diacritics);
         match num {
             _ if fts.is_some() => {}
             Some(n) if n > 1 => {
@@ -320,6 +330,7 @@ impl Database {
             fts,
             stop_words,
             blank_marks,
+            fold_accents,
             wrong_endian,
         })
     }

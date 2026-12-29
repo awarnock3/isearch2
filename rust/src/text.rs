@@ -2,6 +2,9 @@
 //! src/common.cxx, MakeUtf8 and SplitLetters in src/ftsindex.cxx.
 
 use std::borrow::Cow;
+use std::sync::OnceLock;
+
+const FOLD: &str = include_str!("../../src/fold.hxx");
 
 /// What a byte stands for in Windows-1252. The five that mean nothing stay
 /// as they are.
@@ -29,20 +32,23 @@ fn is_mark(c: u32) -> bool {
         | 0x1F000..=0x1FAFF)
 }
 
-/// BlankMarks in src/common.cxx: puts spaces in place of the UTF-8 characters
-/// that are neither letters nor digits, such as dashes and curly quotes.
-pub fn blank_marks(text: &mut [u8]) {
+/// BlankMarks in src/common.cxx: puts spaces in place of the characters that
+/// are neither letters nor digits, such as dashes and curly quotes. Bytes that
+/// are no UTF-8 are taken for Windows-1252. `ends` says that nothing follows, so
+/// that no character can be cut off.
+pub fn blank_marks(text: &mut [u8], ends: bool) {
     let mut x = 0;
     while x < text.len() {
         let first = text[x];
         let bytes = match first {
-            0xC2 | 0xC3 => 2,
-            0xE2 | 0xE3 | 0xEF => 3,
-            0xF0 => 4,
-            _ => {
+            0..=0x7F => {
                 x += 1;
                 continue;
             }
+            0xC2..=0xDF => 2,
+            0xE0..=0xEF => 3,
+            0xF0..=0xF4 => 4,
+            _ => 1,
         };
         let mut c = (first & (0xFF >> (bytes + 1))) as u32;
         let mut n = 1;
@@ -50,17 +56,90 @@ pub fn blank_marks(text: &mut [u8]) {
             c = c << 6 | (text[x + n] & 0x3F) as u32;
             n += 1;
         }
-        let mark = if n == bytes {
+        let mark = if n < bytes && x + n == text.len() && !ends {
+            matches!(first, 0xC2 | 0xE2 | 0xEF | 0xF0)
+        } else if bytes > 1 && n == bytes {
             is_mark(c)
         } else {
-            // The rest may be after the end.
-            x + n == text.len() && first != 0xC3 && first != 0xE3
+            n = 1;
+            is_mark(windows_1252(first) as u32)
         };
         if mark {
             text[x..x + n].fill(b' ');
         }
         x += n;
     }
+}
+
+/// What each character up to U+FFFF is compared as; 0 for an accent of its own.
+/// The table is read from src/fold.hxx.
+fn folded() -> &'static [u16] {
+    static TABLE: OnceLock<Vec<u16>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        let mut table: Vec<u16> = (0..=0xFFFF).collect();
+        let code = FOLD.split("FoldTable[] = {").nth(1).expect("src/fold.hxx has changed");
+        for entry in code.split('{').skip(1) {
+            let pair = entry.split('}').next().unwrap_or("");
+            let mut numbers =
+                pair.split(',').map(|n| u16::from_str_radix(n.trim().trim_start_matches("0x"), 16).expect("src/fold.hxx has changed"));
+            let (from, to) = (numbers.next().unwrap(), numbers.next().unwrap());
+            table[from as usize] = to;
+        }
+        table
+    })
+}
+
+/// FoldLetters in src/common.cxx: adds the text to `out` with its letters as
+/// they are compared, without accents and in UTF-8. ASCII stays as it is.
+pub fn fold_letters(text: &[u8], out: &mut Vec<u8>) {
+    let table = folded();
+    let mut put = |c: char| match c {
+        '\0'..='\x7F' => out.push(c as u8),
+        'œ' | 'Œ' => out.extend(b"oe"),
+        'æ' | 'Æ' => out.extend(b"ae"),
+        'ß' | 'ẞ' => out.extend(b"ss"),
+        _ => match table.get(c as usize) {
+            Some(0) => {}
+            Some(&to) => {
+                let to = char::from_u32(to as u32).unwrap_or(c);
+                out.extend(to.encode_utf8(&mut [0; 4]).as_bytes());
+            }
+            None => out.extend(c.encode_utf8(&mut [0; 4]).as_bytes()),
+        },
+    };
+    for chunk in text.utf8_chunks() {
+        chunk.valid().chars().for_each(&mut put);
+        chunk.invalid().iter().map(|&b| windows_1252(b)).for_each(&mut put);
+    }
+}
+
+/// Text from a file, up to a place where it ends, as it is compared.
+pub fn comparable(text: &[u8]) -> Vec<u8> {
+    let mut text = text.to_vec();
+    if text.is_ascii() {
+        return text;
+    }
+    blank_marks(&mut text, true);
+    let mut out = Vec::with_capacity(text.len() + 8);
+    fold_letters(&text, &mut out);
+    out
+}
+
+/// SmallLetters in src/index.cxx: the word in UTF-8, with the capitals of ASCII
+/// and of ISO 8859-1 as small letters.
+pub fn small_letters(word: &[u8]) -> Vec<u8> {
+    let mut out = String::new();
+    let mut put = |c: char| {
+        out.push(match c {
+            'À'..='Þ' if c != '×' => char::from_u32(c as u32 + 0x20).unwrap(),
+            _ => c.to_ascii_lowercase(),
+        })
+    };
+    for chunk in word.utf8_chunks() {
+        chunk.valid().chars().for_each(&mut put);
+        chunk.invalid().iter().map(|&b| windows_1252(b)).for_each(&mut put);
+    }
+    out.into_bytes()
 }
 
 /// The text as UTF-8. If it is not, all of it is taken for Windows-1252.
@@ -125,14 +204,40 @@ mod tests {
             ("あ。日 Acme™", "あ   日 Acme   "),
         ] {
             let mut t = text.as_bytes().to_vec();
-            blank_marks(&mut t);
+            blank_marks(&mut t, false);
             assert_eq!(t, blank.as_bytes(), "{text}");
         }
         for (text, blank) in [(&b"caf\xE9 \xC2ge"[..], &b"caf\xE9 \xC2ge"[..]), (b"yes\xE2\x80", b"yes  "), (b"caf\xC3", b"caf\xC3")] {
             let mut t = text.to_vec();
-            blank_marks(&mut t);
+            blank_marks(&mut t, false);
             assert_eq!(t, blank);
         }
+        for (text, blank) in [(&b"\x93yes\x94"[..], &b" yes "[..]), (b"war\x97and\xA0", b"war and "), (b"Zo\xEB\x94", b"Zo\xEB ")] {
+            let mut t = text.to_vec();
+            blank_marks(&mut t, true);
+            assert_eq!(t, blank);
+        }
+    }
+
+    #[test]
+    fn accents() {
+        for (text, plain) in [
+            ("Plain, TEXT", "Plain, TEXT"),
+            ("café CAFÉ", "cafe CAFe"),
+            ("cafe\u{301}", "cafe"),
+            ("Straße STRAẞE", "Strasse STRAssE"),
+            ("œuvre ŒUVRE æon Æ", "oeuvre oeUVRE aeon ae"),
+            ("Tiếng Việt", "Tieng Viet"),
+            ("Łódź", "łodz"),
+            ("МО 日😀", "мо 日😀"),
+        ] {
+            let mut out = Vec::new();
+            fold_letters(text.as_bytes(), &mut out);
+            assert_eq!(String::from_utf8(out).unwrap(), plain);
+        }
+        assert_eq!(comparable(b"caf\xE9\x94 \xD6l stra\xDFe"), b"cafe  ol strasse");
+        assert_eq!(small_letters(b"M\xCAME"), "même".as_bytes());
+        assert_eq!(small_letters("MÊME×".as_bytes()), "même×".as_bytes());
     }
 
     #[test]

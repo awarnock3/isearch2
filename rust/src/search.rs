@@ -11,7 +11,7 @@
 use crate::db::{map_file, prefetch, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::{self, Op, Operator, Term};
-use crate::text::blank_marks;
+use crate::text::{blank_marks, comparable};
 use crate::Error;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
@@ -85,7 +85,7 @@ impl<'a> Searcher<'a> {
             return None;
         }
         if self.db.blank_marks {
-            blank_marks(&mut buf[..STRING_COMP_LENGTH]);
+            blank_marks(&mut buf[..STRING_COMP_LENGTH], false);
         }
         for c in buf.iter_mut().take(STRING_COMP_LENGTH) {
             if !is_alnum(*c) {
@@ -95,11 +95,115 @@ impl<'a> Searcher<'a> {
         Some(buf)
     }
 
+    /// The bytes of the file from `from` to `to`, counted from `gp`, up to the
+    /// end of the file. None if `gp` is in no record.
+    fn bytes(&self, gp: u64, from: i64, to: i64) -> Option<Vec<u8>> {
+        let rec = self.db.lookup_gp(gp)?;
+        let at = |offset: i64, len: usize| (gp as i64 - rec.gfs as i64 + offset).clamp(0, len as i64) as usize;
+        self.db.with_file(rec.file_id, |data| data[at(from, data.len())..at(to, data.len())].to_vec())
+    }
+
+    /// FoldedKey in src/common.hxx: the text at `gp` as it is compared, at most
+    /// 32 bytes of it.
+    fn folded_key(&self, gp: u64) -> Vec<u8> {
+        let mut bytes = 4 * STRING_COMP_LENGTH as i64;
+        loop {
+            // An accent can take bytes of its own, so this may need any number.
+            let raw = self.bytes(gp, 0, bytes).unwrap_or_default();
+            let mut key = comparable(&raw);
+            if (raw.len() as i64) < bytes || key.len() >= STRING_COMP_LENGTH + 4 || bytes > 1_000_000 {
+                key.truncate(STRING_COMP_LENGTH);
+                return key;
+            }
+            bytes *= 2;
+        }
+    }
+
+    /// INDEX::GetKey for a database without accents: the text at `gp`, or
+    /// `-offset` bytes of comparable text before it. Also the place in the file
+    /// where it begins, and whether a word goes on from before that.
+    fn key(&self, gp: u64, offset: i64) -> Option<([u8; STRING_COMP_LENGTH + 1], u64, bool)> {
+        if offset == 0 {
+            // Most text has no accents.
+            let buf = self.buffer(gp, 0)?;
+            if buf.is_ascii() {
+                return Some((buf, gp, false));
+            }
+        }
+        let (mut text, mut place, mut in_word) = (Vec::new(), gp, false);
+        if offset < 0 {
+            let rec = self.db.lookup_gp(gp)?;
+            let there = gp as i64 - rec.gfs as i64 - rec.lrs as i64;
+            let wanted = -offset as usize;
+            let mut count = (2 * wanted as i64 + 16).min(there);
+            let mut raw;
+            loop {
+                if count <= 0 {
+                    return None;
+                }
+                raw = self.bytes(gp, -count, 0)?;
+                text = comparable(&raw);
+                if text.len() >= wanted + 6 || count == there || count > 1_000_000 {
+                    break;
+                }
+                count = (2 * count).min(there);
+            }
+            let start = text.len().checked_sub(wanted)?;
+            in_word = start > 0 && is_alnum(text[start - 1]) && !(start > 1 && text[start - 2] == b'\x1f');
+            text.drain(..start);
+            place = (gp as i64 + offset) as u64;
+            if !raw.is_ascii() {
+                // The last character with `start` bytes of text before it.
+                let (mut byte, mut before) = (0, 0);
+                while byte < raw.len() && before <= start {
+                    if before == start {
+                        place = gp - (raw.len() - byte) as u64;
+                    }
+                    let rest = &raw[byte..];
+                    let one = rest.utf8_chunks().next().and_then(|c| c.valid().chars().next());
+                    let bytes = one.map_or(1, char::len_utf8);
+                    before += comparable(&rest[..bytes]).len();
+                    byte += bytes;
+                }
+            }
+        }
+        if text.len() < STRING_COMP_LENGTH {
+            text.extend(self.folded_key(gp));
+        }
+        let mut buf = [0u8; STRING_COMP_LENGTH + 1];
+        for (to, &from) in buf.iter_mut().zip(text.iter().take(STRING_COMP_LENGTH)) {
+            *to = if is_alnum(from) { from } else { b' ' };
+        }
+        for to in buf.iter_mut().take(STRING_COMP_LENGTH).skip(text.len()) {
+            *to = b' ';
+        }
+        Some((buf, place, in_word))
+    }
+
+    /// INDEX::EndsBefore: whether at least `len` bytes of comparable text begin
+    /// at `gp` before the record ends.
+    fn ends_before(&self, gp: u64, rec_end: u64, len: usize) -> bool {
+        if rec_end < gp {
+            return false;
+        }
+        let bytes = rec_end - gp + 1;
+        if !self.db.fold_accents || bytes >= 5 * len as u64 {
+            return bytes >= len as u64;
+        }
+        self.bytes(gp, 0, bytes as i64).is_some_and(|raw| comparable(&raw).len() >= len)
+    }
+
     /// INDEX::Match: compares the term with the text at `gp`. A trailing
     /// `*` makes it a prefix match; otherwise the text must not continue
-    /// with a letter or digit. -1 when there is no text.
-    fn compare(&self, term: &[u8], gp: u64, offset: i64) -> i32 {
-        let Some(buf) = self.buffer(gp, offset) else { return -1 };
+    /// with a letter or digit. -1 when there is no text. Also where the text is.
+    fn compare_at(&self, term: &[u8], gp: u64, offset: i64) -> (i32, u64) {
+        let place = (gp as i64 + offset) as u64;
+        let found = if self.db.fold_accents {
+            self.key(gp, offset)
+        } else {
+            self.buffer(gp, offset).map(|b| (b, place, false))
+        };
+        let Some((buf, place, mut in_word)) = found else { return (-1, place) };
         let len = term.len();
         let mut z;
         if len > 0 && term[len - 1] == b'*' {
@@ -112,14 +216,56 @@ impl<'a> Searcher<'a> {
         }
         // The words before the first indexed one of a phrase may be the end of
         // another word: "on service" in "information service".
-        if z == 0
-            && offset < 0
-            && self.buffer(gp, offset - 1).is_some_and(|b| is_alnum(b[0]))
-            && !(self.db.blank_marks && self.mark_before(gp, offset))
-        {
+        if z == 0 && offset < 0 && !self.db.fold_accents {
+            in_word = self.buffer(gp, offset - 1).is_some_and(|b| is_alnum(b[0]))
+                && !(self.db.blank_marks && self.mark_before(gp, offset));
+        }
+        if z == 0 && in_word {
             z = -1;
         }
-        z
+        (z, place)
+    }
+
+    /// Match() at `gp` itself.
+    fn compare(&self, term: &[u8], gp: u64) -> i32 {
+        self.compare_at(term, gp, 0).0
+    }
+
+    /// INDEX::PrepareTerm: the term as it is compared, at most 32 bytes; where
+    /// its first indexed word is; and its length before it was cut, without `*`.
+    fn prepare_term(&self, query: &[u8]) -> (Vec<u8>, usize, usize) {
+        let db = self.db;
+        let compared = |text: &[u8]| if db.fold_accents { comparable(text) } else { text.to_vec() };
+        let common = |word: &[u8]| word.is_empty() || db.stop_words.contains(word, word.len());
+        let mut raw = query.to_vec();
+        let star = raw.last() == Some(&b'*');
+        let end = raw.len() - star as usize;
+        let (mut begin, mut first) = (None, None);
+        let mut n = 0;
+        while n < end && begin.is_none() {
+            let next = n + raw[n..end].iter().take_while(|&&c| is_alnum(c)).count();
+            let word = &raw[n..next];
+            let part = star && next == end;
+            if part || !common(word) {
+                first = first.or(Some(n));
+                if part || !common(&compared(word)) {
+                    begin = Some(n);
+                }
+            }
+            n = next + 1;
+        }
+        let begin = begin.or(first).unwrap_or(raw.len());
+        for c in &mut raw[..end] {
+            if !is_alnum(*c) {
+                *c = b' ';
+            }
+        }
+        let mut text = compared(&raw[..begin]);
+        let begin_in_text = text.len();
+        text.extend(compared(&raw[begin..]));
+        let full = text.len() - star as usize;
+        text.truncate(STRING_COMP_LENGTH);
+        (text, begin_in_text, full)
     }
 
     /// INDEX::MarkBefore: whether a dash, a curly quote or another such mark
@@ -135,7 +281,10 @@ impl<'a> Searcher<'a> {
         let db = self.db;
         let mut query_term = query_term.to_vec();
         if db.blank_marks {
-            blank_marks(&mut query_term);
+            blank_marks(&mut query_term, true);
+        }
+        if let Some(p) = query_term.iter().position(|&c| c == 0) {
+            query_term.truncate(p);
         }
         let query_term = trim_punctuation(&query_term);
         let field_data = match field.filter(|f| !f.is_empty()) {
@@ -148,6 +297,12 @@ impl<'a> Searcher<'a> {
                 }
             },
         };
+        let (orig, phrase_beg, full_len) = self.prepare_term(query_term);
+        let orig_len = orig.len();
+        if phrase_beg >= orig_len {
+            return pirset; // only common words
+        }
+        let term = &orig[phrase_beg..];
         let nchunks = db.chunks.len();
         for (kk, chunk) in db.chunks.iter().enumerate() {
             let last_chunk = kk + 1 == nchunks;
@@ -156,38 +311,6 @@ impl<'a> Searcher<'a> {
             let read = |ip: i64| -> Option<u64> {
                 (ip >= 0 && ip < entries).then(|| db.read_gp(chunk, ip as usize))
             };
-
-            // QueryTerm.GetCString(OrigTerm, StringCompLength + 1).
-            let mut orig: Vec<u8> = query_term.iter().copied().take(STRING_COMP_LENGTH).collect();
-            if let Some(p) = orig.iter().position(|&c| c == 0) {
-                orig.truncate(p);
-            }
-            let orig_len = orig.len();
-            if orig_len == 0 {
-                return pirset;
-            }
-            // Non-alphanumerics become spaces; leading stop words are
-            // skipped and checked again against the text afterwards.
-            let mut phrase_end = orig_len;
-            if orig[orig_len - 1] == b'*' {
-                phrase_end -= 1;
-            }
-            let (mut phrase_beg, mut found_beg) = (0usize, false);
-            for n in 0..phrase_end {
-                if !is_alnum(orig[n]) {
-                    orig[n] = b' ';
-                    if !found_beg && db.stop_words.contains(&orig[phrase_beg..], n - phrase_beg) {
-                        phrase_beg = n + 1;
-                    } else {
-                        found_beg = true;
-                    }
-                }
-            }
-            if phrase_beg >= orig_len {
-                return pirset;
-            }
-            let term = &orig[phrase_beg..];
-            let term_len = term.len();
 
             // Binary search for any match.
             let (mut low, mut high) = (0i64, maxip);
@@ -199,7 +322,7 @@ impl<'a> Searcher<'a> {
                 let mut done = false;
                 match read(ip) {
                     Some(gp) => {
-                        z = self.compare(term, gp, 0);
+                        z = self.compare(term, gp);
                         if z == 0 {
                             done = true;
                             hit = true;
@@ -233,7 +356,7 @@ impl<'a> Searcher<'a> {
             z = 0;
             loop {
                 if let Some(gp) = read(first) {
-                    z = self.compare(term, gp, 0);
+                    z = self.compare(term, gp);
                 }
                 if z == 0 {
                     matched = first;
@@ -258,7 +381,7 @@ impl<'a> Searcher<'a> {
                     first -= 1;
                 }
                 if let Some(gp) = read(first) {
-                    z = self.compare(term, gp, 0);
+                    z = self.compare(term, gp);
                 }
                 if !(z == 0 && first > 0) {
                     break;
@@ -274,7 +397,7 @@ impl<'a> Searcher<'a> {
             let (mut matched, mut nomatch) = (ip, maxip);
             loop {
                 if let Some(gp) = read(last) {
-                    z = self.compare(term, gp, 0);
+                    z = self.compare(term, gp);
                 }
                 if z == 0 {
                     matched = last;
@@ -299,7 +422,7 @@ impl<'a> Searcher<'a> {
                     last += 1;
                 }
                 if let Some(gp) = read(last) {
-                    z = self.compare(term, gp, 0);
+                    z = self.compare(term, gp);
                 }
                 if !(z == 0 && last < maxip) {
                     break;
@@ -316,18 +439,13 @@ impl<'a> Searcher<'a> {
             let mut gplist: Vec<u64> = (first..=last).filter_map(read).collect();
             gplist.sort_unstable();
             db.expect_lookups(gplist.len());
-            let offset = term_len as i64 - orig_len as i64;
-            // QueryTerm.GetChr(OrigTermLength) is 1-based: the last
-            // character of the (untruncated) term.
-            let term_len_no_star = if query_term.get(orig_len - 1) == Some(&b'*') { orig_len - 1 } else { orig_len };
-
             for mut gp in gplist {
-                if term_len != orig_len {
-                    if self.compare(&orig, gp, offset) == 0 {
-                        gp = (gp as i64 + offset) as u64;
-                    } else {
+                if phrase_beg > 0 {
+                    let (z, place) = self.compare_at(&orig, gp, -(phrase_beg as i64));
+                    if z != 0 {
                         continue;
                     }
+                    gp = place;
                 }
                 if let Some(m) = &field_data {
                     if !self.in_field(gp, m) {
@@ -338,9 +456,8 @@ impl<'a> Searcher<'a> {
                     Some(d) => (d.id, d.gfs + d.lre, d.deleted),
                     None => (0, 0, false),
                 };
-                // Phrases must not run past the end of the record (the
-                // C++ does this in unsigned arithmetic).
-                if global_rec_end.wrapping_sub(gp) < (term_len_no_star as i64 - 1) as u64 {
+                // Phrases must not run past the end of the record.
+                if !self.ends_before(gp, global_rec_end, full_len) {
                     continue;
                 }
                 if deleted {
@@ -430,7 +547,7 @@ impl<'a> Searcher<'a> {
         let common = |text: &Vec<u8>| {
             let mut text = text.clone();
             if self.db.blank_marks {
-                blank_marks(&mut text);
+                blank_marks(&mut text, false);
             }
             text.last() != Some(&b'*')
                 && text

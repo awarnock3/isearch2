@@ -22,7 +22,8 @@ replacement for the C++ programs.
 - Very common words are left out, in the languages of the database
   (`Iindex -language`). The lists are read from `../src/sw.hxx` and
   `../src/language.hxx` when the program is compiled.
-- With `fts5`: words with or without their accents, `-diacritics`, and
+- With both engines: words with or without their accents, and `-diacritics`.
+- With `fts5`:
   documents in Windows-1252.
 - Other forms of a word (`Iindex -stem`). The rules are those of the C++:
   `build.rs` compiles `../src/stem.cxx`, `../src/stemfts.cxx` and the Snowball
