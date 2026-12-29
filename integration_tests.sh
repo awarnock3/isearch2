@@ -698,7 +698,10 @@ done
 # Bibliographies.
 for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
-  if echo "$out" | grep -q -i "cannot\|failed\|warning"; then echo "$out"; out="messages"; else out="quiet"; fi
+  coded=$(echo "$out" | grep -c "written as codes")
+  if echo "$out" | grep -v "written as codes" | grep -q -i "cannot\|failed\|warning"; then echo "$out"; out="messages"; else out="quiet"; fi
+  if [ $engine = isearch ]; then expected=1; else expected=0; fi
+  assert_contains "$coded." "$expected." "BIBTEX: a warning about letters written in TeX only from the engine that cannot read them ($engine)"
   for word in title/storm author/anne booktitle/fog title/fog year/1987 entrytype/book citekey/example2001 found trial "title/lamp" journal/jl author; do
     out="$out $(hits "$PARTS_DIR/bib" "$word")"
   done
@@ -937,6 +940,7 @@ printf 'Le c\234ur, le caf\351, la stra\337e.\n' > "$L/4.sgml"
 "$IINDEX" -d "$L/exact" -engine fts5 -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
 "$IINDEX" -d "$L/english" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
 "$IINDEX" -d "$L/old" -language fr "$L"/[1-4].sgml >/dev/null 2>&1
+"$IINDEX" -d "$L/oldexact" -diacritics -language fr "$L"/[1-4].sgml >/dev/null 2>&1
 lang() {
   got=$(found "$L/$1" "$2")
   if [ "$got" = "$3" ]; then pass "Isearch, languages ($1): $2"; else fail "Isearch, languages ($1): $2 (found: $got, not: $3)"; fi
@@ -964,23 +968,78 @@ lang exact coeur ''
 lang exact "$(printf 'c\305\223ur')" '1 4 '
 lang exact strasse ''
 lang english but ''
+# The original engine finds the same without the option, and with it the bytes
+# of the query, so not the words of 4, which is not in UTF-8.
 lang old but '1 '
 lang old 'le and arte' '3 '
+lang old coeur '1 4 '
+lang old "$(printf 'C\305\222UR')" '1 4 '
+lang old strasse '2 4 '
+lang old "$(printf 'stra\303\237e')" '2 4 '
+lang old 'stras*' '2 4 '
+lang old munchen '2 '
+lang old hotel '1 '
+lang old "$(printf 'e\314\201te')" '1 3 '
+lang old cafe '3 4 '
+lang old '"or, un but"' '1 '
+lang oldexact cafe '3 '
+lang oldexact "$(printf 'c\305\223ur')" '1 '
+lang oldexact coeur ''
+lang oldexact strasse ''
 out=$("$IUTIL" -d "$L/exact" -vi 2>&1)
 assert_contains "$out" "Language: fr" "Iutil -vi shows the language"
 assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics"
+out=$("$IUTIL" -d "$L/oldexact" -vi 2>&1)
+assert_contains "$out" "Accented letters: different" "Iutil -vi shows -diacritics, original engine"
+out=$("$IUTIL" -d "$L/old" -vi 2>&1)
+assert_contains "$out" "Accented letters: the same" "Iutil -vi shows that accents do not matter"
 refused() {
   what=$1; shift
   if "$IINDEX" "$@" "$L/3.sgml" >/dev/null 2>&1; then fail "Iindex refuses $what"; else pass "Iindex refuses $what"; fi
 }
-refused "-diacritics with the other engine" -d "$L/old" -diacritics
 refused "an unknown language" -d "$L/fold" -language de,xx
 refused "-a with another language" -d "$L/fold" -a -language fr
 refused "-a -diacritics when the database has none" -d "$L/fold" -a -diacritics
+refused "-a -diacritics when the other engine has none" -d "$L/old" -a -diacritics
 lang fold arte '3 '
 "$IINDEX" -d "$L/exact" -a "$L/3.sgml" >/dev/null 2>&1
 lang exact strasse ''
 lang exact but '1 '
+# Common words with and without their accents, at the start of a phrase, too.
+printf 'Il est s\303\273r de Paul.\n' > "$L/5.sgml"
+printf 'Sur la table, la m\303\252me chose.\n' > "$L/6.sgml"
+printf 'M\312ME chose, \253 Zo\353\224' > "$L/7.sgml"
+for engine in isearch fts5; do
+  "$IINDEX" -d "$L/common$engine" -engine $engine -language fr "$L"/[5-6].sgml >/dev/null 2>&1
+  "$IINDEX" -d "$L/common$engine" -a "$L"/7.sgml >/dev/null 2>&1
+  lang common$engine '"meme chose"' '6 7 '
+  lang common$engine "$(printf '"m\303\252me chose"')" '6 7 '
+  lang common$engine '"sur de paul"' '5 '
+  lang common$engine "$(printf '"s\303\273r de Paul"')" '5 '
+  lang common$engine '"sur la table"' '6 '
+  lang common$engine "$(printf '"s\303\273r la table"')" '6 '
+  lang common$engine sur ''
+  lang common$engine meme ''
+  lang common$engine zoe '7 '
+done
+lang commonisearch "$(printf 's\303\273r')" '5 '
+lang commonfts5 "$(printf 's\303\273r')" '5 6 '
+
+# Databases of the original engine that were made before accents were ignored,
+# and before there were several index files, stay as they were.
+printf 'alpha bravo charlie delta echoes foxtrot golfing hotels caf\303\251\n' > "$L/8.sgml"
+"$IINDEX" -d "$L/before" "$L/8.sgml" >/dev/null 2>&1
+lang before cafe '8 '
+awk '/^ [+]Diacritics/ {getline; next} {print}' "$L/before.dbi" > "$L/before.tmp"
+mv "$L/before.tmp" "$L/before.dbi"
+rm "$L/before.num"
+lang before '"alpha bravo charlie delta echoes foxtrot golfing hotels"' '8 '
+lang before cafe ''
+lang before "$(printf 'caf\303\251')" '8 '
+"$IINDEX" -d "$L/before" -a "$L/7.sgml" >/dev/null 2>&1
+lang before cafe ''
+lang before "$(printf 'caf\303\251')" '8 '
+
 "$IINDEX" -d "$L/exact" -engine fts5 "$L"/[1-4].sgml >/dev/null 2>&1
 lang exact strasse '2 4 '
 lang exact but ''

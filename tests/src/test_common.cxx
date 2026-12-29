@@ -288,3 +288,65 @@ TEST_CASE("BlankMarks takes out UTF-8 characters that are no letters", "[common]
 		CHECK(Text == Case.second);
 	}
 }
+
+TEST_CASE("BlankMarks takes bytes that are no UTF-8 for Windows-1252", "[common]") {
+	const std::pair<std::string, std::string> Cases[] = {
+		{ "\x93yes\x94", " yes " },
+		{ "l\x92homme", "l homme" },
+		{ "war\x97" "and", "war and" },
+		{ "deep\xA0" "fried\xAE", "deep fried " },
+		{ "c\x9Cur na\xEFve", "c\x9Cur na\xEFve" },
+		// Not the start of a character with three bytes
+		{ "Zo\xEB\x94", "Zo\xEB " } };
+	for (const auto& Case : Cases) {
+		std::string Text = Case.first;
+		CAPTURE(Text);
+		BlankMarks(&Text[0], Text.size(), GDT_TRUE);
+		CHECK(Text == Case.second);
+	}
+	std::string Text = "Zo\xEB\x94";
+	BlankMarks(&Text[0], Text.size());
+	CHECK(Text == "Zo\xEB\x94");		// more could follow
+}
+
+TEST_CASE("FoldLetters leaves out accents and makes small letters", "[common]") {
+	const std::pair<std::string, std::string> Cases[] = {
+		{ "", "" },
+		{ "Plain, TEXT", "Plain, TEXT" },	// ASCII is left to others
+		{ "caf\xC3\xA9 CAF\xC3\x89", "cafe CAFe" },
+		{ "cafe\xCC\x81", "cafe" },		// an accent of its own
+		{ "caf\xE9 \xD6l", "cafe ol" },		// ISO 8859-1
+		{ "stra\xC3\x9F" "e STRA\xE1\xBA\x9E" "E stra\xDF" "e", "strasse STRAssE strasse" },
+		{ "\xC5\x93uvre \xC5\x92UVRE \x9Cuvre", "oeuvre oeUVRE oeuvre" },
+		{ "\xC3\xA6on \xC3\x86ON", "aeon aeON" },
+		{ "Ti\xE1\xBA\xBFng Vi\xE1\xBB\x87t", "Tieng Viet" },
+		{ "\xC5\x81\xC3\xB3" "d\xC5\xBA", "\xC5\x82" "odz" },	// l with a stroke is a letter
+		{ "\xD0\x9C\xD0\x9E", "\xD0\xBC\xD0\xBE" },	// Cyrillic capitals
+		{ "\xE6\x97\xA5\xF0\x9F\x98\x80", "\xE6\x97\xA5\xF0\x9F\x98\x80" } };
+	for (const auto& Case : Cases) {
+		std::string Result = "x";
+		CAPTURE(Case.first);
+		FoldLetters(Case.first.data(), Case.first.size(), &Result);
+		CHECK(Result == "x" + Case.second);
+	}
+	CHECK(IsAscii("caf", 3));
+	CHECK(!IsAscii("caf\xE9", 4));
+}
+
+TEST_CASE("FoldedKey reads as much of a file as it needs", "[common]") {
+	const auto Key = [](const std::string& Text) {
+		return FoldedKey([&](CHR* Buffer, const INT Bytes) {
+			const size_t Length = std::min(Text.size(), (size_t)Bytes);
+			memcpy(Buffer, Text.data(), Length);
+			return (INT)Length;
+		});
+	};
+	CHECK(Key("") == "");
+	CHECK(Key("caf\xC3\xA9\xE2\x80\x9D") == "cafe   ");
+	// 500 accents on the first letter
+	std::string Text = "a", Accents;
+	for (int x = 0; x < 500; x++) Accents += "\xCC\x81";
+	CHECK(Key("a" + Accents + "bcdefghijklmnopqrstuvwxyz0123456789") ==
+	      "abcdefghijklmnopqrstuvwxyz012345");
+	CHECK(Key("a" + Accents) == "a");
+}

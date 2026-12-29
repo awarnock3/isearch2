@@ -256,8 +256,9 @@ public:
   GDT_BOOLEAN MarkBefore(const GPTYPE gp, const INT4 Offset);
   /// Compares QueryTerm with the text at position gp plus Offset. 0 if the
   /// word is there. A * at the end of QueryTerm stands for any ending.
+  /// Place, if there is one, gets the global position of the text.
   INT    Match(const CHR *QueryTerm, const INT TermLength, const GPTYPE gp, 
-	       const INT4 Offset=0);
+	       const INT4 Offset=0, GPTYPE* Place=nullptr);
 
   // Numeric Searching
   // This searches indexes of single numeric values
@@ -303,7 +304,7 @@ public:
   /// the file, before AddText() gets it changed. Only the FTS5 engine needs
   /// it.
   virtual void KeepText(const RECORD& Record, const CHR* Text,
-			const INT Length) { }
+			const INT Length);
   /// AddRecordList() calls this with the text of a record as it is to be
   /// indexed. Start is the record's first global position, and Words has
   /// the positions, plus Offset, of the words to index. Returns how many of
@@ -321,11 +322,16 @@ public:
   static GDT_BOOLEAN IsLanguage(const STRING& Languages);
   /// The languages whose common words are ignored. The default is "en".
   /// False if one is unknown.
-  GDT_BOOLEAN SetLanguage(const STRING& Languages);
+  /// With FoldAccents, a common word is also ignored without its accents.
+  GDT_BOOLEAN SetLanguage(const STRING& Languages,
+			  const GDT_BOOLEAN FoldAccents = GDT_FALSE);
   /// Whether characters of several bytes that are no letters, such as dashes and
   /// curly quotes, are between words. Not so in databases made before
   /// that was possible, since the words there are in another order.
   void   SetBlankMarks(const GDT_BOOLEAN Blank) { MarksAreBlank = Blank; }
+  /// Whether words are found with or without their accents. Not so in
+  /// databases made before that was possible, or with -diacritics.
+  void   SetFoldAccents(const GDT_BOOLEAN Fold);
   /// Whether the word that begins here is one of the common words that are
   /// ignored. If so, its length, and otherwise 0.
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
@@ -369,6 +375,29 @@ private:
   void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
   GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
+  GDT_BOOLEAN AccentsAreFolded = GDT_FALSE;
+  bool CodesSeen = false;	// KeepText() has given its message
+  /// A word or phrase as TermSearch() looks for it.
+  struct SEARCHTERM {
+    std::string Text;		// at most StringCompLength bytes
+    INT Begin;			// where its first indexed word is
+    INT FullLength;		// before it was cut, without a * at the end
+  };
+  /// Takes a word or phrase after BlankMarks() and without other signs around.
+  SEARCHTERM PrepareTerm(const STRING& Query) const;
+  /// Whether at least Length bytes of comparable text begin at Gp before the
+  /// record ends.
+  GDT_BOOLEAN EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd,
+			 const INT Length);
+  /// Text from a file as it is compared, before the signs in it are cleaned.
+  std::string Comparable(std::string Text) const;
+  /// The text at a global position plus Offset as it is compared:
+  /// StringCompLength bytes, with zeros after the end of the file. If Offset is
+  /// negative, it counts the bytes of the comparable text, and InWord tells
+  /// whether a word goes on from before that. Place gets the global position
+  /// of the text. False if there is no such text.
+  GDT_BOOLEAN GetKey(const GPTYPE Gp, const INT Offset, CHR* Buffer,
+		     bool* InWord, GPTYPE* Place);
   /// Reads the text that begins at a global position from its file, up to
   /// the length that the index compares.
   GDT_BOOLEAN GetIndirectBuffer(const GPTYPE Gp, CHR *Buffer);

@@ -18,9 +18,11 @@ Version 2.00
   nothing), also with spaces in names.
 - New search engine that keeps the index of words in SQLite FTS5 and has
   NEAR: Iindex -engine fts5.  The old one stays the default (TUTORIAL.md).
-- With that engine, words are found with or without their accents: "cafe"
-  finds "café", and "strasse" also finds it written with a sharp s.  Iindex
-  -diacritics makes them different.
+- Words are found with or without their accents: "cafe" finds "café", and
+  "strasse" also finds it written with a sharp s.  Iindex -diacritics makes
+  them different.  Older databases stay as they are.  INDEX AGAIN to use it.
+- Iindex warns if a file has accented letters written as codes, which only the
+  FTS5 engine reads.
 - Iindex -language chooses which common words searches ignore: those of
   German, English (the default), French, Italian or Romansh, or several.
 - Iindex -stem, with the FTS5 engine: a word also finds its other forms in

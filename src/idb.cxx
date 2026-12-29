@@ -190,6 +190,7 @@ IDB::OpenIndex() {
     MainRegistry->GetData(Position, &Value);
     Value.GetEntry(1, &Entry);
     MainIndex->SetBlankMarks((Entry == "1") ? GDT_TRUE : GDT_FALSE);
+    MainIndex->SetFoldAccents(GetDiacritics() ? GDT_FALSE : GDT_TRUE);
   } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
@@ -200,7 +201,8 @@ IDB::OpenIndex() {
   }
   STRING Languages;
   GetLanguage(&Languages);
-  if (!MainIndex->SetLanguage(Languages)) {
+  if (!MainIndex->SetLanguage(Languages,
+			      GetDiacritics() ? GDT_FALSE : GDT_TRUE)) {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
     fprintf(stderr, " was made for the language ");
@@ -227,7 +229,8 @@ IDB::GetLanguage(STRING *StringBuffer) const {
 GDT_BOOLEAN
 IDB::SetLanguage(const STRING& Languages) {
   if (MainMdt->GetTotalEntries() > 0 || GetStemming() ||
-      !MainIndex->SetLanguage(Languages))
+      !MainIndex->SetLanguage(Languages,
+			      GetDiacritics() ? GDT_FALSE : GDT_TRUE))
     return GDT_FALSE;
   STRLIST Position, Value;
   Position.AddEntry("DbInfo");
@@ -256,13 +259,14 @@ GDT_BOOLEAN
 IDB::GetDiacritics() const {
   STRING Engine, Entry;
   GetEngine(&Engine);
-  if (Engine == EngineIsearch)
-    return GDT_TRUE;
   STRLIST Position, Value;
   Position.AddEntry("DbInfo");
   Position.AddEntry("Diacritics");
   MainRegistry->GetData(Position, &Value);
   Value.GetEntry(1, &Entry);
+  // Databases of the original engine that do not say it are older.
+  if (Entry == "")
+    return (Engine == EngineIsearch) ? GDT_TRUE : GDT_FALSE;
   return (Entry == "1") ? GDT_TRUE : GDT_FALSE;
 }
 
@@ -300,15 +304,13 @@ IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics,
   Position.AddEntry("Engine");
   Value.AddEntry(Name);
   MainRegistry->SetData(Position, Value);
-  if (Name.Equals(EngineFts5)) {
-    Position.SetEntry(2, "Diacritics");
-    Value.SetEntry(1, Diacritics ? "1" : "0");
+  Position.SetEntry(2, "Diacritics");
+  Value.SetEntry(1, Diacritics ? "1" : "0");
+  MainRegistry->SetData(Position, Value);
+  if (Stemming && Name.Equals(EngineFts5)) {
+    Position.SetEntry(2, "Stemming");
+    Value.SetEntry(1, StemRules);
     MainRegistry->SetData(Position, Value);
-    if (Stemming) {
-      Position.SetEntry(2, "Stemming");
-      Value.SetEntry(1, StemRules);
-      MainRegistry->SetData(Position, Value);
-    }
   }
   DbInfoChanged = GDT_TRUE;
   delete MainIndex;
@@ -1181,8 +1183,22 @@ IDB::Index() {
     Position.AddEntry("BlankMarks");
     Value.AddEntry("1");
     MainRegistry->SetData(Position, Value);
-    DbInfoChanged = GDT_TRUE;
     MainIndex->SetBlankMarks(GDT_TRUE);
+    // The same with accents, unless SetEngine() has said something else.
+    Position.SetEntry(2, "Diacritics");
+    STRLIST Old;
+    STRING Entry;
+    MainRegistry->GetData(Position, &Old);
+    Old.GetEntry(1, &Entry);
+    if (Entry == "") {
+      Value.SetEntry(1, "0");
+      MainRegistry->SetData(Position, Value);
+      STRING Languages;
+      GetLanguage(&Languages);
+      MainIndex->SetFoldAccents(GDT_TRUE);
+      MainIndex->SetLanguage(Languages, GDT_TRUE);
+    }
+    DbInfoChanged = GDT_TRUE;
   }
   STRING GlobalDoctype;
   GetGlobalDocType(&GlobalDoctype);

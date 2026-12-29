@@ -111,6 +111,28 @@ TEST_CASE("INDEX::IsStopWord finds every word of the list and nothing that only 
 	REQUIRE(index.IsStopWord(none, 4) == 0);
 }
 
+TEST_CASE("INDEX::IsStopWord knows accented words in capitals and in ISO 8859-1", "[index]") {
+	// BUGFIX #22 (docs/BUG_CATALOG.md#srcindexcxx)
+	TESTIDBOBJ db;
+	INDEX index(&db, STRING("/tmp/isearch2_test_index_accents"));
+	const auto Common = [&](std::string Word) {
+		return index.IsStopWord(&Word[0], (INT)Word.size()) == 1;
+	};
+	for (const GDT_BOOLEAN Fold : {GDT_FALSE, GDT_TRUE}) {
+		CAPTURE(Fold);
+		REQUIRE(index.SetLanguage("fr", Fold));
+		CHECK(Common("m\xC3\xAAme"));
+		CHECK(Common("M\xC3\x8AME"));
+		CHECK(Common("m\xEAme"));
+		CHECK(Common("M\xCAME"));
+		CHECK(Common("sur"));
+		CHECK(!Common("s\xC3\xBBr"));		// "sure", not "on"
+		CHECK(!Common("m\xC3\xA8me"));		// another accent
+		// Without its accent only if accents do not matter
+		CHECK(Common("meme") == (Fold == GDT_TRUE));
+	}
+}
+
 TEST_CASE("SortGps sorts like std::sort, for short and long lists", "[index]") {
 	srand(12345);
 	for (const size_t Count : {0, 1, 2, 100, 5000, 200000}) {

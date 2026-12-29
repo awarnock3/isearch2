@@ -63,8 +63,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <filesystem>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "common.hxx"
+#include "fold.hxx"
 
 #ifdef HAS__FUNC__
 void
@@ -675,28 +677,88 @@ IsMark(const UINT4 c) {
 
 
 void
-BlankMarks(CHR* Text, const size_t Length) {
+BlankMarks(CHR* Text, const size_t Length, const GDT_BOOLEAN Ends) {
   UCHR* const p = (UCHR*)Text;
   for (size_t x = 0; x < Length; ) {
     const UCHR First = p[x];
-    if (First != 0xC2 && First != 0xC3 && First != 0xE2 && First != 0xE3 &&
-	First != 0xEF && First != 0xF0) {
+    if (First < 0x80) {
       x++;
       continue;
     }
-    const size_t Bytes = First < 0xE0 ? 2 : First < 0xF0 ? 3 : 4;
+    const size_t Bytes = First < 0xC2 || First > 0xF4 ? 1 :
+      First < 0xE0 ? 2 : First < 0xF0 ? 3 : 4;
     UINT4 Character = First & (0xFF >> (Bytes + 1));
     size_t n;
     for (n = 1; n < Bytes && x + n < Length && (p[x+n] & 0xC0) == 0x80; n++)
       Character = (Character << 6) | (p[x+n] & 0x3F);
     bool Mark;
-    if (n == Bytes)
+    if (n < Bytes && x + n == Length && !Ends)	// the rest may follow
+      Mark = First == 0xC2 || First == 0xE2 || First == 0xEF || First == 0xF0;
+    else if (Bytes > 1 && n == Bytes)
       Mark = IsMark(Character);
-    else			// the rest may be after the end
-      Mark = (x + n == Length) && First != 0xC3 && First != 0xE3;
+    else {
+      // No UTF-8. Older files have such quotes and dashes in Windows-1252.
+      n = 1;
+      Mark = IsMark(Windows1252(First));
+    }
     if (Mark) memset(p + x, ' ', n);
     x += n;
   }
+}
+
+
+/// What each character up to U+FFFF is compared as: a table for all of them
+/// made from the short one in fold.hxx.
+static const std::vector<UINT2>&
+Folded() {
+  static const std::vector<UINT2> Table = []() {
+    std::vector<UINT2> Result(0x10000);
+    for (size_t x = 0; x < Result.size(); x++) Result[x] = (UINT2)x;
+    for (const auto& Entry : FoldTable) Result[Entry.From] = Entry.To;
+    return Result;
+  }();
+  return Table;
+}
+
+
+void
+FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
+  const std::vector<UINT2>& Table = Folded();
+  for (size_t x = 0; x < Length; ) {
+    const UCHR First = (UCHR)Text[x];
+    if (First < 0x80) {
+      *Result += (char)First;
+      x++;
+      continue;
+    }
+    size_t Bytes = (size_t)Utf8Length(Text + x, Length - x);
+    UINT4 Character;
+    if (Bytes == 0) {
+      Bytes = 1;
+      Character = Windows1252(First);
+    } else {
+      Character = First & (0xFF >> (Bytes + 1));
+      for (size_t n = 1; n < Bytes; n++)
+	Character = (Character << 6) | ((UCHR)Text[x+n] & 0x3F);
+    }
+    switch (Character) {
+      case 0x152: case 0x153: *Result += "oe"; break;
+      case 0xC6: case 0xE6: *Result += "ae"; break;
+      case 0xDF: case 0x1E9E: *Result += "ss"; break;
+      default:
+	if (Character < Table.size()) Character = Table[Character];
+	if (Character != 0) AppendUtf8(Character, Result);
+    }
+    x += Bytes;
+  }
+}
+
+
+GDT_BOOLEAN
+IsAscii(const CHR* Text, const size_t Length) {
+  for (size_t x = 0; x < Length; x++)
+    if ((UCHR)Text[x] >= 0x80) return GDT_FALSE;
+  return GDT_TRUE;
 }
 
 

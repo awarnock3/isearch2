@@ -3601,6 +3601,40 @@ different file, out of scope for this turn.
     engines, and now none has. `BUGFIX #20` in source; covered by
     `tests/src/test_common.cxx` and `integration_tests.sh`.
 
+**Added 2026-12-29, while teaching the engine to ignore accents:**
+
+21. **A long phrase was written behind the end of its buffer** -- the engine
+    compares 32 characters, and `TermSearch()` kept that many of a phrase, but
+    then put spaces into it up to the length of the whole phrase. This only
+    happened in databases without a `.num` file, which older versions made;
+    `MultiTermSearch()` had been corrected. There, `"alpha bravo charlie delta
+    echoes foxtrot golfing hotels"` found nothing, and now finds its document.
+    Both functions now use `PrepareTerm()`. `BUGFIX #21` in source; test in
+    `integration_tests.sh`.
+22. **Common words with accents were not recognized in capitals or in
+    ISO 8859-1** -- the lists in `src/language.hxx` are UTF-8 with small
+    letters, and were compared byte by byte. So with `-language fr`, "MÊME" was
+    indexed, and a phrase that begins with it was not found. `BUGFIX #22` in
+    source; covered by `tests/src/test_index.cxx` and `integration_tests.sh`.
+
+**Accents (2026-12-29).** The engine now finds words with or without their
+accents, as the FTS5 engine does, unless the database was made with
+`-diacritics`. `FoldLetters()` in `src/common.cxx` changes the text before it is
+sorted, merged and compared. The table in `src/fold.hxx` was made with FTS5's own
+tokenizer, so that both engines agree about each of its 1,230 letters. The index
+of a file without accents stays the same to the byte. Text that is not valid
+UTF-8 is read as Windows-1252. Older databases do not have `Diacritics` in their
+`.dbi` file and work as before.
+
+Checked with random documents in UTF-8, in UTF-8 with separate accents, and in
+Windows-1252, against a model written for the purpose. Both engines gave the
+expected number of documents, with two differences that stay:
+
+- Only one character may stand between the words of a phrase, as always in this
+  engine.
+- A word that is common only without its accent, such as French "sûr", finds
+  itself here. In the FTS5 engine it also finds "sur".
+
 ## doctype/sgmlnorm.cxx
 
 `class SGMLNORM` (base for the tag-parsing `DOCTYPE`s, e.g. `SGMLTAG`/
