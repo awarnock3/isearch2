@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['numericfld_0',['NUMERICFLD',['../classNUMERICFLD.html',1,'']]],
-  ['numericfldmgr_1',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'']]],
-  ['numericlist_2',['NUMERICLIST',['../classNUMERICLIST.html',1,'']]]
+  ['name_0',['NAME',['../structXMLNORM_1_1NAME.html',1,'XMLNORM']]],
+  ['numericfld_1',['NUMERICFLD',['../classNUMERICFLD.html',1,'']]],
+  ['numericfldmgr_2',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'']]],
+  ['numericlist_3',['NUMERICLIST',['../classNUMERICLIST.html',1,'']]]
 ];

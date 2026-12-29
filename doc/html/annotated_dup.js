@@ -1,6 +1,7 @@
 var annotated_dup =
 [
     [ "[struct].Entities", "struct_0fstruct_0e_8Entities.html", "struct_0fstruct_0e_8Entities" ],
+    [ "[struct].FoldTable", "struct_0fstruct_0e_8FoldTable.html", "struct_0fstruct_0e_8FoldTable" ],
     [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", "struct_0fstruct_0e_8FrenchForms" ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", "struct_0fstruct_0e_8LanguageWords" ],
     [ "_gcell", "struct__gcell.html", "struct__gcell" ],
@@ -145,6 +146,7 @@ var annotated_dup =
     [ "USPAT", "classUSPAT.html", "classUSPAT" ],
     [ "VIDB", "classVIDB.html", "classVIDB" ],
     [ "VLIST", "classVLIST.html", "classVLIST" ],
+    [ "XMLNORM", "classXMLNORM.html", "classXMLNORM" ],
     [ "XMLTEXT", "classXMLTEXT.html", "classXMLTEXT" ],
     [ "ZIPDOC", "classZIPDOC.html", "classZIPDOC" ],
     [ "ZIPFILE", "classZIPFILE.html", "classZIPFILE" ]

@@ -10,5 +10,6 @@ var classMERGEUNIT =
     [ "Next", "classMERGEUNIT.html#a5e3e91b7ed8e5778d448164f023a825d", null ],
     [ "operator=", "classMERGEUNIT.html#aef064034155f3c7a21781f1f3cf295ba", null ],
     [ "SetBlankMarks", "classMERGEUNIT.html#a7afeed5ef758d54be14c434c93c57afa", null ],
+    [ "SetFoldAccents", "classMERGEUNIT.html#a18422d0c3210c4791111f53ebc6c8424", null ],
     [ "SetLoadLimit", "classMERGEUNIT.html#a0bf24b1b816f8f78faccb17163d69c3d", null ]
 ];
