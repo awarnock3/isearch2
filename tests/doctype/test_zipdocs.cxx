@@ -45,7 +45,7 @@ void Write(const std::string& Name, const std::string& Data) {
 
 std::string Number(const UINT4 Value, const int Bytes) {
 	std::string Result;
-	for (int x = 0; x < Bytes; x++) Result += (char)(Value >> (8 * x));
+	for (int x = 0; x < Bytes; x++) Result += (char)((unsigned long long)Value >> (8 * x));
 	return Result;
 }
 

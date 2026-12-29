@@ -728,6 +728,42 @@ EOF
 out="$(hits "$PARTS_DIR/marc8" bibliotheque) $(hits "$PARTS_DIR/marc8" title/bibliothèque) $(hits "$PARTS_DIR/marc8" museon)"
 assert_contains "$out." "1 1 1." "USMARC: letters in MARC-8 (fts5)"
 
+# Codes of subfields between the words, and subfields of a title in any order.
+python3 - "$PARTS_DIR/order.mrc" "$PARTS_DIR/order.txt" <<'EOF'
+import random, sys
+random.seed(5)
+words = "river rivera basin basins survey surveys paper papers".split()
+records, text = [], []
+for _ in range(400):
+    parts = [(random.choice("abhipnc"), " ".join(random.choices(words, k=random.randint(1, 3))))
+             for _ in range(random.randint(1, 5))]
+    text.append(parts)
+    field = b"10" + b"".join(b"\x1f" + c.encode() + t.encode() for c, t in parts) + b"\x1e"
+    body = b"245%04d00000\x1e" % len(field) + field + b"\x1d"
+    records.append(b"%05dnam  22%05d   4500" % (24 + len(body), 24 + 13) + body)
+open(sys.argv[1], "wb").write(b"".join(records))
+queries = [(p, w) for p in ("", "title/") for w in words] + \
+          [(p, a + " " + b) for p in ("", "title/") for a in words[:4] for b in words[4:]]
+with open(sys.argv[2], "w") as out:
+    for prefix, query in queries:
+        named = "abhi" if prefix else "abhipnc"
+        n = sum(any(c in named and (" " + query + " ") in (" " + t + " ") for c, t in parts) for parts in text)
+        # In FTS5, a phrase without a field goes on in the next subfield.
+        across = n if prefix else sum((" " + query + " ") in (" " + " ".join(t for c, t in parts) + " ") for parts in text)
+        out.write('%d %d %s"%s"\n' % (n, across, prefix, query))
+EOF
+for engine in isearch fts5; do
+  "$IINDEX" -d "$PARTS_DIR/order" -engine $engine -t USMARC "$PARTS_DIR/order.mrc" >/dev/null 2>&1
+  bad=""
+  while read -r expected across query; do
+    if [ $engine = fts5 ]; then expected=$across; fi
+    got=$(hits "$PARTS_DIR/order" "$query")
+    [ "$got" = "$expected" ] || bad="$bad $query: $got, not $expected;"
+  done < "$PARTS_DIR/order.txt"
+  if [ -z "$bad" ]; then pass "USMARC: words and phrases between subfields ($engine)"
+  else fail "USMARC: words and phrases between subfields ($engine):$bad"; fi
+done
+
 
 # What went wrong is said.
 echo "Downloads are limited to 100 a day." > "$PARTS_DIR/limit.docx"
