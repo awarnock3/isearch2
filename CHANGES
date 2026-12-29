@@ -48,9 +48,8 @@ Version 2.00
 - USMARC: the first word of every subfield is found; it was indexed together
   with the code of the subfield.  title/ also finds the subtitle, and author/
   and subject/ work for today's records.  INDEX USMARC FILES AGAIN.
-- USMARC, BIBTEX and JSON with the old engine: some words and phrases were
-  not found, because the index was in another order than the search expected.
-  INDEX SUCH FILES AGAIN.
+- USMARC with the old engine: many phrases, and some words in a field, were not
+  found, because the index was in another order than the search expected.
 - Damaged USMARC, SOIF and USPAT files no longer crash Iindex or Isearch.
 - CGI programs: only files in DOCUMENT_ROOT get a direct link; a folder
   whose name begins the same way did too.

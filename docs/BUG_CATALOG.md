@@ -3622,7 +3622,8 @@ different file, out of scope for this turn.
     a title is made of several subfields, and those in another order than the
     one in the doctype's table, such as `$i` before `$a`, came out wrong. That
     also hid the places near them. In 56,609 Smithsonian records, 55 of the
-    100,585 title places were out of order. The places of each field are now
+    100,585 title places were out of order, and `title/basin` found 58 records
+    instead of 59. The places of each field are now
     sorted for each record. `BUGFIX #23` in source; test in
     `integration_tests.sh`.
 24. **The index was sorted by another text than the one that searches read** --
@@ -3630,13 +3631,16 @@ different file, out of scope for this turn.
     codes of subfields in `USMARC`, commands in `BIBTEX`, names in `JSON`. The
     words were sorted by what was left, but a search compares its word with the
     file, where those letters still are. Where the order differed, the binary
-    search took the wrong turn and missed records, with no message. In 56,609
-    Smithsonian records, `"river basin"` found 3 records or none, depending on
-    the version, and the FTS5 engine 9; `title/basin` found 58 instead of 59.
+    search took the wrong turn and missed records, with no message. It takes one
+    character and then a letter that was taken out, as in `$aRiver$bBasin`, to
+    change the order for a phrase. So this was seen with `USMARC` only: 400
+    random records in `JSON` and in `BIBTEX` gave the right numbers before, too.
+    In 400 random `USMARC` records, 26 of 48 searches were wrong. In 56,609
+    Smithsonian records, `"river basin"` found 3 records, and the FTS5 engine 9.
     Now `AddRecordList()` sorts by the text as it is in the file, as merging
     already did. The index of 200 patents stays the same to the byte.
-    `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`,
-    `BIBTEX` and `JSON` files again.
+    `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`
+    files again.
 
 **Accents (2026-12-29).** The engine now finds words with or without their
 accents, as the FTS5 engine does, unless the database was made with
