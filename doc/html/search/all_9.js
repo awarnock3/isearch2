@@ -28,12 +28,13 @@ var searchData=
   ['html_25',['HTML',['../classHTML.html',1,'HTML'],['../classHTML.html#aa3997a930a4d6f1300803398e4e0059c',1,'HTML::HTML()']]],
   ['html_2ecxx_26',['html.cxx',['../html_8cxx.html',1,'']]],
   ['html_2ehxx_27',['html.hxx',['../html_8hxx.html',1,'']]],
-  ['htmlformat_28',['htmlformat',['../marc_8cxx.html#a086f9919fee5d5a15efdb423d0f62d75',1,'marc.cxx']]],
-  ['htmlrecordsyntax_29',['HtmlRecordSyntax',['../defs_8cxx.html#affc414488159bd357253b7af0144e3b2',1,'HtmlRecordSyntax:&#160;defs.cxx'],['../defs_8hxx.html#affc414488159bd357253b7af0144e3b2',1,'HtmlRecordSyntax:&#160;defs.cxx']]],
-  ['htmlrecordsyntaxoid_30',['HtmlRecordSyntaxOID',['../defs_8cxx.html#af1cf6fef63a983491a78a0bacf40fd63',1,'HtmlRecordSyntaxOID:&#160;defs.cxx'],['../defs_8hxx.html#af1cf6fef63a983491a78a0bacf40fd63',1,'HtmlRecordSyntaxOID:&#160;defs.cxx']]],
-  ['htmltag_31',['HTMLTAG',['../classHTMLTAG.html',1,'HTMLTAG'],['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG::HTMLTAG()']]],
-  ['htmltag_2ecxx_32',['htmltag.cxx',['../htmltag_8cxx.html',1,'']]],
-  ['htmltag_2ehxx_33',['htmltag.hxx',['../htmltag_8hxx.html',1,'']]],
-  ['htmltag_5fmax_5ftoken_5flength_34',['HTMLTAG_MAX_TOKEN_LENGTH',['../htmltag_8cxx.html#a71c287216079c2a33d5aeb8792ae7a20',1,'htmltag.cxx']]],
-  ['huffman_35',['HUFFMAN',['../classHUFFMAN.html',1,'']]]
+  ['htmlcodes_2ehxx_28',['htmlcodes.hxx',['../htmlcodes_8hxx.html',1,'']]],
+  ['htmlformat_29',['htmlformat',['../marc_8cxx.html#a086f9919fee5d5a15efdb423d0f62d75',1,'marc.cxx']]],
+  ['htmlrecordsyntax_30',['HtmlRecordSyntax',['../defs_8cxx.html#affc414488159bd357253b7af0144e3b2',1,'HtmlRecordSyntax:&#160;defs.cxx'],['../defs_8hxx.html#affc414488159bd357253b7af0144e3b2',1,'HtmlRecordSyntax:&#160;defs.cxx']]],
+  ['htmlrecordsyntaxoid_31',['HtmlRecordSyntaxOID',['../defs_8cxx.html#af1cf6fef63a983491a78a0bacf40fd63',1,'HtmlRecordSyntaxOID:&#160;defs.cxx'],['../defs_8hxx.html#af1cf6fef63a983491a78a0bacf40fd63',1,'HtmlRecordSyntaxOID:&#160;defs.cxx']]],
+  ['htmltag_32',['HTMLTAG',['../classHTMLTAG.html',1,'HTMLTAG'],['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG::HTMLTAG()']]],
+  ['htmltag_2ecxx_33',['htmltag.cxx',['../htmltag_8cxx.html',1,'']]],
+  ['htmltag_2ehxx_34',['htmltag.hxx',['../htmltag_8hxx.html',1,'']]],
+  ['htmltag_5fmax_5ftoken_5flength_35',['HTMLTAG_MAX_TOKEN_LENGTH',['../htmltag_8cxx.html#a71c287216079c2a33d5aeb8792ae7a20',1,'htmltag.cxx']]],
+  ['huffman_36',['HUFFMAN',['../classHUFFMAN.html',1,'']]]
 ];

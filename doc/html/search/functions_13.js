@@ -46,7 +46,7 @@ var searchData=
   ['setfilename_43',['SetFileName',['../classFPREC.html#a6c9864a496be135d1b78e863504abec8',1,'FPREC::SetFileName()'],['../classMDTREC.html#a14a44e9fe88511f9f97304e08451a424',1,'MDTREC::SetFileName()'],['../classRECORD.html#ab63adfc4a47e465dc4cee42e82afe17f',1,'RECORD::SetFileName()'],['../classRESULT.html#ab03a99aa0d21b2b07f47734e9a15beaf',1,'RESULT::SetFileName()'],['../classTHESAURUS.html#a79523fcc2a315a658adfa66df8292f2a',1,'THESAURUS::SetFileName()']]],
   ['setfilenumber_44',['SetFileNumber',['../classDFD.html#ae353f624137d19cba904b18bf214fdb3',1,'DFD']]],
   ['setfilepointer_45',['SetFilePointer',['../classFPREC.html#a3030e7ccd2e332b95666847cc4c55d1b',1,'FPREC']]],
-  ['setfoldaccents_46',['SetFoldAccents',['../classINDEX.html#a000d203d0a4e91c79c943a22be441625',1,'INDEX::SetFoldAccents()'],['../classMERGEUNIT.html#a18422d0c3210c4791111f53ebc6c8424',1,'MERGEUNIT::SetFoldAccents()']]],
+  ['setfolding_46',['SetFolding',['../classINDEX.html#aa5e296c8d47732a334a0efee7d2471ee',1,'INDEX::SetFolding()'],['../classMERGEUNIT.html#a6080e19e2a18d6564bcef371d61ffe2d',1,'MERGEUNIT::SetFolding()']]],
   ['setglobaldoctype_47',['SetGlobalDocType',['../classIDB.html#a65cbaba0220f5e10bb3ccd51c2d3da98',1,'IDB']]],
   ['setglobalfileend_48',['SetGlobalFileEnd',['../classMDTREC.html#a347363889ed2fc4582f71dbdc2d22fb8',1,'MDTREC']]],
   ['setglobalfilestart_49',['SetGlobalFileStart',['../classMDTREC.html#af726baed1e6c660112aea1c8a6362839',1,'MDTREC']]],
