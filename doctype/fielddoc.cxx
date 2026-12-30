@@ -360,6 +360,14 @@ void
 FIELDDOC::AddWrong(const std::string& Field, const std::string& Text) {
   COUNT& Count = Counts[Field];
   if (Count.Wrong++ == 0) Count.Example = Shortened(Text, 40);
+  if (Count.Option) return;
+  const VALUEOPTIONS& Options = GetValueOptions();
+  DOUBLE Unused;
+  Count.Option = (GetFieldType(Field) == "NUM")
+    ? Options.Decimal == '.' && FIELDVALUE::ReadNumber(Text, ',', &Unused)
+    : Options.DateOrder == FIELDVALUE::UNKNOWN &&
+      (FIELDVALUE::ReadDate(Text, FIELDVALUE::DAY_FIRST, &Unused) ||
+       FIELDVALUE::ReadDate(Text, FIELDVALUE::MONTH_FIRST, &Unused));
 }
 
 
@@ -390,16 +398,10 @@ FIELDDOC::AfterIndexing() {
 	   << " are no " << (Numbers ? "numbers" : "dates") << ", such as \""
 	   << Count.Example.c_str() << "\".\nThey are only found as words, "
 	   << "without the name of the field.\n";
-      DOUBLE Unused;
-      if (Numbers ? (ValueOptions.Decimal == '.' &&
-		     FIELDVALUE::ReadNumber(Count.Example, ',', &Unused))
-	  : (ValueOptions.DateOrder == FIELDVALUE::UNKNOWN &&
-	     (FIELDVALUE::ReadDate(Count.Example, FIELDVALUE::DAY_FIRST, &Unused) ||
-	      FIELDVALUE::ReadDate(Count.Example, FIELDVALUE::MONTH_FIRST,
-				   &Unused))))
+      if (Count.Option)
 	cout << (Numbers ? "If the comma is the decimal sign, use -o "
-		 "decimal=comma.\n" : "Which comes first, the day or the month? "
-		 "Use -o dateorder=dmy or mdy.\n");
+		 "decimal=comma.\n" : "Which comes first in 03/04/2025, the day or "
+		 "the month? Use -o dateorder=dmy or mdy.\n");
     }
   }
   Counts.clear();

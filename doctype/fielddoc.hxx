@@ -142,6 +142,7 @@ private:
   struct COUNT {
     size_t      Right, Wrong;
     std::string Example;	// the first wrong one
+    bool        Option;		// decimal= or dateorder= would make one right
   };
   /// Reads the options for numbers and dates, once.
   const VALUEOPTIONS& GetValueOptions() const;
