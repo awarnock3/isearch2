@@ -3,6 +3,7 @@ var common_8hxx =
     [ "CHARTABLE", "structCHARTABLE.html", "structCHARTABLE" ],
     [ "__HERE__", "common_8hxx.html#a3a5e2f27a55032a9f34b192707845005", null ],
     [ "PANIC", "common_8hxx.html#a83407c90dbd7ab867fe438dc3e5d9373", null ],
+    [ "AccentedLetter", "common_8hxx.html#a001c8d263942865fb5adc7be184a0b69", null ],
     [ "AddTrailingSlash", "common_8hxx.html#ac2fa370e560d21ad0412f59f240976a5", null ],
     [ "AppendUtf8", "common_8hxx.html#a180523593fb3688756d36ede6f35b080", null ],
     [ "BlankMarks", "common_8hxx.html#a3a9c465115115f0b19a5771186773e3c", null ],

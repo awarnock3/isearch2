@@ -14,6 +14,5 @@ var searchData=
   ['localrecordend_11',['LocalRecordEnd',['../structMDTSPAN.html#af7aca04608a08da862f93d38b6bfec70',1,'MDTSPAN']]],
   ['localrecordstart_12',['LocalRecordStart',['../structMDTSPAN.html#a6f41a274b0b538ee499425240b78952b',1,'MDTSPAN']]],
   ['localstart_13',['LocalStart',['../struct__table.html#a0749ae19440bebef5facf9151e013ac6',1,'_table']]],
-  ['loose_5fmatch_14',['LOOSE_MATCH',['../datesearch_8cxx.html#a417747d4f4fd95c6a928a4e2fcb916a6',1,'datesearch.cxx']]],
-  ['lrecl_15',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
+  ['lrecl_14',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
 ];

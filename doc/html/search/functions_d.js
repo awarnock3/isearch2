@@ -25,10 +25,11 @@ var searchData=
   ['mdtrec_22',['MDTREC',['../classMDTREC.html#a30be0f57ab8f43d4a6862b9d2932c1ff',1,'MDTREC']]],
   ['mdtsqlite_23',['MdtSqlite',['../classMdtSqlite.html#a6de91dc85b38841d8dc31deec80208c6',1,'MdtSqlite']]],
   ['medline_24',['MEDLINE',['../classMEDLINE.html#ad86ea09b812242b428ccbe92aff48a30',1,'MEDLINE']]],
-  ['memodoc_25',['MEMODOC',['../classMEMODOC.html#afe9e37e0ed47aabfae963ff5f6da3b53',1,'MEMODOC']]],
-  ['mergeentries_26',['MergeEntries',['../classIRSET.html#ac65035f41df51b57faba9f4dc2ffc3e0',1,'IRSET']]],
-  ['mergeindexfiles_27',['MergeIndexFiles',['../classIDB.html#a0daeb669a5d4fe2c37ae50417302c3a7',1,'IDB']]],
-  ['mergeunit_28',['MERGEUNIT',['../classMERGEUNIT.html#aae4e70f6ca194297447171c00dae32fd',1,'MERGEUNIT::MERGEUNIT()'],['../classMERGEUNIT.html#ae041a028b1abdc7341b90c077c683828',1,'MERGEUNIT::MERGEUNIT(const MERGEUNIT &amp;)=delete']]],
-  ['multiplyscores_29',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
-  ['multitermsearch_30',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
+  ['meets_25',['Meets',['../classFIELDVALUE.html#ae7cba20feaafc9e5caa802b71ef6b773',1,'FIELDVALUE']]],
+  ['memodoc_26',['MEMODOC',['../classMEMODOC.html#afe9e37e0ed47aabfae963ff5f6da3b53',1,'MEMODOC']]],
+  ['mergeentries_27',['MergeEntries',['../classIRSET.html#ac65035f41df51b57faba9f4dc2ffc3e0',1,'IRSET']]],
+  ['mergeindexfiles_28',['MergeIndexFiles',['../classIDB.html#a0daeb669a5d4fe2c37ae50417302c3a7',1,'IDB']]],
+  ['mergeunit_29',['MERGEUNIT',['../classMERGEUNIT.html#aae4e70f6ca194297447171c00dae32fd',1,'MERGEUNIT::MERGEUNIT()'],['../classMERGEUNIT.html#ae041a028b1abdc7341b90c077c683828',1,'MERGEUNIT::MERGEUNIT(const MERGEUNIT &amp;)=delete']]],
+  ['multiplyscores_30',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
+  ['multitermsearch_31',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
 ];

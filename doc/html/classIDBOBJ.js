@@ -26,7 +26,6 @@ var classIDBOBJ =
     [ "INDEX", "classIDBOBJ.html#ad460c421bc0b85e2c47dc3eac51fbc57", null ],
     [ "IRSET", "classIDBOBJ.html#a721c61f9881d33a9a0bb244ee4893c3f", null ],
     [ "MERGEUNIT", "classIDBOBJ.html#ac159166cca4b6df652630498c770f347", null ],
-    [ "NUMERICFLDMGR", "classIDBOBJ.html#ad1252918acb8461a7e465603e60e0cbf", null ],
     [ "FieldTypes", "classIDBOBJ.html#a3fcea96ec189b81254ee8bd971a4fa7e", null ],
     [ "FileNames", "classIDBOBJ.html#a30bbc144ec052938872a0acdecb79b3b", null ]
 ];
