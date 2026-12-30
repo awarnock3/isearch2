@@ -141,6 +141,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8cfc06ca6c6abad550d5092d14477362" id="r_a8cfc06ca6c6abad550d5092d14477362"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8cfc06ca6c6abad550d5092d14477362">FlushMDTIndexes</a> () override</td></tr>
 <tr class="memdesc:a8cfc06ca6c6abad550d5092d14477362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves the table if it has changed.  <br /></td></tr>
 <tr class="memitem:a9627f196c3f3a03a7a5c687723c490d6" id="r_a9627f196c3f3a03a7a5c687723c490d6"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9627f196c3f3a03a7a5c687723c490d6">GetFiles</a> (<a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Files) override</td></tr>
+<tr class="memitem:ae384662993af251a7243535c0976e003" id="r_ae384662993af251a7243535c0976e003"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae384662993af251a7243535c0976e003">GetFilesOfType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType, std::set&lt; std::string &gt; *Names) override</td></tr>
 <tr class="memitem:a3c06fd81d66c7427621730845d8eb8cf" id="r_a3c06fd81d66c7427621730845d8eb8cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3c06fd81d66c7427621730845d8eb8cf">SetFiles</a> (const <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> &amp;Files) override</td></tr>
 <tr class="memitem:a1feb2f1c9517fc32626a4c7488f2e2a8" id="r_a1feb2f1c9517fc32626a4c7488f2e2a8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1feb2f1c9517fc32626a4c7488f2e2a8">ForgetFiles</a> (const std::set&lt; std::string &gt; &amp;Names) override</td></tr>
 <tr class="memitem:aa9d5e9defc9ed8f7b9bfc1768722c613" id="r_aa9d5e9defc9ed8f7b9bfc1768722c613"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa9d5e9defc9ed8f7b9bfc1768722c613">~MdtSqlite</a> () override</td></tr>
@@ -450,6 +451,38 @@ Additional Inherited Members</h2></td></tr>
 <p>Gives all files that have documents here, or that <a class="el" href="#a3c06fd81d66c7427621730845d8eb8cf">SetFiles()</a> was told of. False if this kind of table does not keep them. </p>
 
 <p>Reimplemented from <a class="el" href="classMDT.html#a3010eb66f7435565c068637b56f3cc48">MDT</a>.</p>
+
+</div>
+</div>
+<a id="ae384662993af251a7243535c0976e003" name="ae384662993af251a7243535c0976e003"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae384662993af251a7243535c0976e003">&#9670;&#160;</a></span>GetFilesOfType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MdtSqlite::GetFilesOfType </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DocType</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>Names</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Gives the files that have documents of this type, which are not marked as deleted. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#aefb55a187cbfb06e50954b70f79daf16">MDT</a>.</p>
 
 </div>
 </div>

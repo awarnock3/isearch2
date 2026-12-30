@@ -145,6 +145,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8362f4d114022b7deec268d346db0adf" id="r_a8362f4d114022b7deec268d346db0adf"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a8362f4d114022b7deec268d346db0adf">FlushMDTIndexes</a> ()=0</td></tr>
 <tr class="memdesc:a8362f4d114022b7deec268d346db0adf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves the table if it has changed.  <br /></td></tr>
 <tr class="memitem:a3010eb66f7435565c068637b56f3cc48" id="r_a3010eb66f7435565c068637b56f3cc48"><td class="memItemLeft">virtual GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a3010eb66f7435565c068637b56f3cc48">GetFiles</a> (<a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *)</td></tr>
+<tr class="memitem:aefb55a187cbfb06e50954b70f79daf16" id="r_aefb55a187cbfb06e50954b70f79daf16"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#aefb55a187cbfb06e50954b70f79daf16">GetFilesOfType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType, std::set&lt; std::string &gt; *Names)</td></tr>
 <tr class="memitem:a4e15b704b2fe8f80bd11f82695dbac48" id="r_a4e15b704b2fe8f80bd11f82695dbac48"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a4e15b704b2fe8f80bd11f82695dbac48">SetFiles</a> (const <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> &amp;)</td></tr>
 <tr class="memitem:a3568b63509331ae6c58705b2e8450483" id="r_a3568b63509331ae6c58705b2e8450483"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a3568b63509331ae6c58705b2e8450483">ForgetFiles</a> (const std::set&lt; std::string &gt; &amp;)</td></tr>
 <tr class="memitem:aab3d5b422630ce0faaa8d4c42f8f08e5" id="r_aab3d5b422630ce0faaa8d4c42f8f08e5"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#aab3d5b422630ce0faaa8d4c42f8f08e5">GetMdtRecord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key, <a class="el" href="classMDTREC.html">MDTREC</a> *MdtrecPtr)</td></tr>
@@ -546,6 +547,38 @@ Static Public Member Functions</h2></td></tr>
 <p>Gives all files that have documents here, or that <a class="el" href="#a4e15b704b2fe8f80bd11f82695dbac48">SetFiles()</a> was told of. False if this kind of table does not keep them. </p>
 
 <p>Reimplemented in <a class="el" href="classMdtSqlite.html#a9627f196c3f3a03a7a5c687723c490d6">MdtSqlite</a>.</p>
+
+</div>
+</div>
+<a id="aefb55a187cbfb06e50954b70f79daf16" name="aefb55a187cbfb06e50954b70f79daf16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefb55a187cbfb06e50954b70f79daf16">&#9670;&#160;</a></span>GetFilesOfType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MDT::GetFilesOfType </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DocType</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>Names</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Gives the files that have documents of this type, which are not marked as deleted. </p>
+
+<p>Reimplemented in <a class="el" href="classMdtSqlite.html#ae384662993af251a7243535c0976e003">MdtSqlite</a>.</p>
 
 </div>
 </div>

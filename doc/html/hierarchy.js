@@ -40,6 +40,7 @@ var hierarchy =
         [ "TEXTDOC", "classTEXTDOC.html", [
           [ "XMLNORM", "classXMLNORM.html", [
             [ "SCHEMADOC", "classSCHEMADOC.html", [
+              [ "FGDC", "classFGDC.html", null ],
               [ "ISO19115", "classISO19115.html", null ],
               [ "TAXON", "classTAXON.html", null ]
             ] ]

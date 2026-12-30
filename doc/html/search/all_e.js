@@ -11,7 +11,7 @@ var searchData=
   ['mainmdt_8',['MainMdt',['../classIDB.html#aaa73d25e7709a6c4c08fbb43ce71c545',1,'IDB']]],
   ['makedbgilsrec_9',['MakeDbGilsRec',['../idb_8cxx.html#a21cfb426b8344ecd8c61a797e31cda01',1,'MakeDbGilsRec(IDB *IdbPtr, STRING &amp;PathName, STRING &amp;FileName, STRING *buffer):&#160;idb.cxx'],['../idb_8hxx.html#a21cfb426b8344ecd8c61a797e31cda01',1,'MakeDbGilsRec(IDB *IdbPtr, STRING &amp;PathName, STRING &amp;FileName, STRING *buffer):&#160;idb.cxx']]],
   ['makeprintable_10',['MakePrintable',['../classSTRING.html#a0a8b3fd51aa53fb08b183b582e0b4037',1,'STRING']]],
-  ['mapfield_11',['MapField',['../classSCHEMADOC.html#a04454a78379272ef17eb6bc8aa8cbfe8',1,'SCHEMADOC::MapField()'],['../classXMLNORM.html#a8c48758b6f66603f7006f36fee31a3bf',1,'XMLNORM::MapField()']]],
+  ['mapfield_11',['MapField',['../classFGDC.html#a9230562e6a54bf6cbc0dc8696c55a7a6',1,'FGDC::MapField()'],['../classSCHEMADOC.html#a04454a78379272ef17eb6bc8aa8cbfe8',1,'SCHEMADOC::MapField()'],['../classXMLNORM.html#a8c48758b6f66603f7006f36fee31a3bf',1,'XMLNORM::MapField()']]],
   ['marc_12',['MARC',['../classMARC.html',1,'MARC'],['../classMARC.html#a14bb9ac26e6ee5b8db714fb693bb8bc7',1,'MARC::MARC()']]],
   ['marc_2ecxx_13',['marc.cxx',['../marc_8cxx.html',1,'']]],
   ['marc_2ehxx_14',['marc.hxx',['../marc_8hxx.html',1,'']]],

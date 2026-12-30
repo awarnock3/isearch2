@@ -85,6 +85,7 @@ var classIDB =
     [ "SetWrongEndian", "classIDB.html#a6f6244f8bebf00f8dd95cf073ae00858", null ],
     [ "UndeleteByKey", "classIDB.html#aa3a450d45e87406806232ab46b471fec", null ],
     [ "ValidateDocType", "classIDB.html#aa20f82314fb0536ec3e1cb04cdd145fb", null ],
+    [ "ValidateFgdcSources", "classIDB.html#a038b3c02db4787dd2bbcf478549d2093", null ],
     [ "WriteCentroid", "classIDB.html#a8a95bd7c36d5b31da255ec8303f93902", null ],
     [ "DOCTYPE", "classIDB.html#a12865f42a68dda44f78d8f83e1f34208", null ],
     [ "INDEX", "classIDB.html#ad460c421bc0b85e2c47dc3eac51fbc57", null ],

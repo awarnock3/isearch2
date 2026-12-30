@@ -37,6 +37,7 @@ var annotated_dup =
     [ "EPUB", "classEPUB.html", "classEPUB" ],
     [ "FC", "classFC.html", "classFC" ],
     [ "FCT", "classFCT.html", "classFCT" ],
+    [ "FGDC", "classFGDC.html", "classFGDC" ],
     [ "FIELDDOC", "classFIELDDOC.html", "classFIELDDOC" ],
     [ "FIELDVALUE", "classFIELDVALUE.html", "classFIELDVALUE" ],
     [ "FILEMAP", "classFILEMAP.html", "classFILEMAP" ],
