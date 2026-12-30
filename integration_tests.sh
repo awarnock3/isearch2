@@ -677,6 +677,13 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# The help lists the document types in alphabetical order.
+for program in "$ISEARCH" "$IINDEX"; do
+  types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
+  if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 35" "$(basename "$program"): document types in alphabetical order"
+done
+
 # Generic XML.
 printf '%s\n' '<r><alpha>sunflower</alpha><beta>moonlight</beta><title lang="en">Ligh&#116;house<br/>keeper</title></r>' > "$PARTS_DIR/generic.xml"
 for engine in isearch fts5; do
