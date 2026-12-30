@@ -776,6 +776,10 @@ nothing. While a database is being changed, there is a file `WEB.lck` next to
 it. If a program was killed and the file is still there, you can ignore it. On
 Windows there is no such lock.
 
+You can search during a run, but the documents of changed files are not found
+until it has ended. With the original engine, a search can also fail for a
+moment, with a message about a missing `.inx` file. Try it again then.
+
 ### Memory and speed
 
 `-m` says how many megabytes of text to load at a time. The default is 32.
