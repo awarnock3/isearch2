@@ -24,7 +24,11 @@ static const char* SchemaSql =
   " gfs INTEGER NOT NULL, gfe INTEGER NOT NULL, lrs INTEGER NOT NULL, lre INTEGER NOT NULL,"
   " deleted INTEGER NOT NULL, gstart INTEGER NOT NULL, gend INTEGER NOT NULL);"
   "CREATE INDEX IF NOT EXISTS docs_key ON docs(key);"
-  "CREATE INDEX IF NOT EXISTS docs_gp ON docs(gstart);";
+  "CREATE INDEX IF NOT EXISTS docs_gp ON docs(gstart);"
+  // Files as they were when they were indexed: see INDEXEDFILE.
+  "CREATE TABLE IF NOT EXISTS files("
+  " path INTEGER NOT NULL, filename TEXT NOT NULL, size INTEGER NOT NULL,"
+  " mtime INTEGER NOT NULL, PRIMARY KEY(path, filename)) WITHOUT ROWID;";
 
 /// Prints the message of SQLite and ends the program.
 static void Fail(const char* What, sqlite3* Db) {
@@ -490,6 +494,94 @@ SIZE_T MdtSqlite::RemoveDeleted() {
   PrepareAll();
   Changed = GDT_TRUE;
   return Before - TotalEntries;
+}
+
+bool MdtSqlite::HaveTable(const char* Name) {
+  sqlite3_stmt* Stmt = 0;
+  Prepare(&Stmt, "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1");
+  sqlite3_bind_text(Stmt, 1, Name, -1, SQLITE_TRANSIENT);
+  const bool Found = HaveRow(Stmt);
+  sqlite3_finalize(Stmt);
+  return Found;
+}
+
+template <class ACTION>
+void MdtSqlite::ForEachFile(const char* Sql, ACTION Action) {
+  sqlite3_stmt* Stmt = 0;
+  Prepare(&Stmt, Sql);
+  while (HaveRow(Stmt)) {
+    STRING Path = FullPath(DbStem, STRING((const CHR*)sqlite3_column_text(Stmt, 1)));
+    STRING File = (const CHR*)sqlite3_column_text(Stmt, 2);
+    OriginalFile(&Path, &File);
+    Path.Cat(File);
+    Action(Stmt, std::string((const CHR*)Path, Path.GetLength()));
+  }
+  sqlite3_finalize(Stmt);
+}
+
+GDT_BOOLEAN MdtSqlite::GetFiles(INDEXEDFILES* Files) {
+  Files->clear();
+  ForEachFile("SELECT p.id,p.path,d.filename,max(d.doctype),count(*) "
+	      "FROM docs d JOIN paths p ON p.id=d.path WHERE d.deleted=0 "
+	      "GROUP BY d.path,d.filename",
+	      [&](sqlite3_stmt* Stmt, const std::string& Name) {
+    INDEXEDFILE& File = (*Files)[Name];
+    File.DocType = (const char*)sqlite3_column_text(Stmt, 3);
+    File.Documents += (SIZE_T)sqlite3_column_int64(Stmt, 4);
+  });
+  if (HaveTable("files")) {
+    ForEachFile("SELECT p.id,p.path,f.filename,f.size,f.mtime "
+		"FROM files f JOIN paths p ON p.id=f.path",
+		[&](sqlite3_stmt* Stmt, const std::string& Name) {
+      INDEXEDFILE& File = (*Files)[Name];
+      File.Size = sqlite3_column_int64(Stmt, 3);
+      File.Time = sqlite3_column_int64(Stmt, 4);
+    });
+  }
+  return GDT_TRUE;
+}
+
+void MdtSqlite::SetFiles(const INDEXEDFILES& Files) {
+  if (Files.empty()) return;
+  BeginIfNeeded();
+  sqlite3_stmt* Stmt = 0;
+  Prepare(&Stmt, "INSERT OR REPLACE INTO files(path,filename,size,mtime) "
+	  "VALUES(?1,?2,?3,?4)");
+  for (const auto& Entry : Files) {
+    const size_t Name = Entry.first.rfind('/') + 1;	// 0 if there is none
+    sqlite3_reset(Stmt);
+    sqlite3_bind_int64(Stmt, 1, PathId(Entry.first.substr(0, Name).c_str()));
+    sqlite3_bind_text(Stmt, 2, Entry.first.c_str() + Name, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int64(Stmt, 3, Entry.second.Size);
+    sqlite3_bind_int64(Stmt, 4, Entry.second.Time);
+    if (sqlite3_step(Stmt) != SQLITE_DONE) Fail("insert file", Db);
+  }
+  sqlite3_finalize(Stmt);
+  Changed = GDT_TRUE;
+}
+
+void MdtSqlite::ForgetFiles(const std::set<std::string>& Names) {
+  if (Names.empty()) return;
+  DropCache();
+  BeginIfNeeded();
+  Exec("CREATE TEMP TABLE gone(path INTEGER, filename TEXT, PRIMARY KEY(path, filename))");
+  sqlite3_stmt* Add = 0;
+  Prepare(&Add, "INSERT OR IGNORE INTO gone VALUES(?1,?2)");
+  ForEachFile("SELECT p.id,p.path,x.filename FROM (SELECT path,filename FROM docs "
+	      "UNION SELECT path,filename FROM files) x JOIN paths p ON p.id=x.path",
+	      [&](sqlite3_stmt* Stmt, const std::string& Name) {
+    if (Names.count(Name) == 0) return;
+    sqlite3_reset(Add);
+    sqlite3_bind_int64(Add, 1, sqlite3_column_int64(Stmt, 0));
+    sqlite3_bind_text(Add, 2, (const char*)sqlite3_column_text(Stmt, 2), -1,
+		      SQLITE_TRANSIENT);
+    if (sqlite3_step(Add) != SQLITE_DONE) Fail("insert file", Db);
+  });
+  sqlite3_finalize(Add);
+  Exec("UPDATE docs SET deleted=1 WHERE (path,filename) IN (SELECT path,filename FROM gone);"
+       "DELETE FROM files WHERE (path,filename) IN (SELECT path,filename FROM gone);"
+       "DROP TABLE gone;");
+  Changed = GDT_TRUE;
 }
 
 // The indexes are maintained by SQLite, so these have nothing to do.

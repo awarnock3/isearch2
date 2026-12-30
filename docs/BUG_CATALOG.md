@@ -4430,6 +4430,14 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    `Iindex -a -t JSON` for a database of tables, there was no message. Fixed by
    calling it for each type that was used. See `BUGFIX #10` in source; a test is
    in `integration_tests.sh`.
+11. **After an interrupted run, the next one indexed its files too** --
+   `AddRecord()` and `DocTypeAddRecord()` add to the lists `.iq1` and `.iq2`,
+   which are deleted at the end of a run. If `Iindex -a` was killed, they stayed.
+   Confirmed: a database had 10 documents, `Iindex -a` with 20,000 more was
+   killed after half a second, and then one file was added. The result had
+   20,009 documents. If the list had stopped in the middle of a line, there were
+   also messages about files that do not exist. Fixed: each run begins its own
+   lists. See `BUGFIX #11` in source; test in `integration_tests.sh`.
 
 ## src/vidb.hxx
 
@@ -8496,6 +8504,33 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    database. On Windows, `Iindex` no longer expands patterns itself.
    `BUGFIX #4` in source; `integration_tests.sh` now searches for what `-r`
    indexed.
+
+**Added 2026-12-30, while making `-update`:**
+
+5. **`Iindex -f` with a list that does not exist deleted the database** -- the
+   list was read after the files of the old database had been deleted.
+   Confirmed: after `Iindex -d DB -f nolist`, the program said "Can't find file
+   list" and nothing was left of `DB`. Its exit status was 0. The names of the
+   files are now read first, and the exit status is 1. `BUGFIX #5` in source;
+   test in `integration_tests.sh`.
+6. **`Iindex -f` cut long names in two** -- the list was read into a buffer of
+   1,024 bytes. Confirmed with a file whose name and path have 1,200 letters:
+   both halves were "skipped", and the file was not indexed. An empty line in
+   the list was taken for a file with the name of the current folder, with the
+   message that it is "too large to index". A line that began with a zero byte
+   made the program look in front of the buffer. Lines can now have any length,
+   and empty ones are left out. `BUGFIX #6` in source; test in
+   `integration_tests.sh`.
+7. **Two programs that changed one database at the same time spoiled it** --
+   nothing kept them apart, and both ended with exit status 0. Confirmed with
+   two runs of `Iindex -a` at once, each with 3,000 documents, and FTS5: a word
+   that is in all documents of the first run was found in 0 of them, and one of
+   the second run in 6,000. With `-update` from cron, that becomes likely. Now
+   `Iindex`, and `Iutil` when it changes something, take a lock first
+   (`src/dblock.cxx`), and the second program ends with a message and exit
+   status 1. The test with 40 programs at once, each trying until it has the
+   lock, gives the right database with both engines. `BUGFIX #7` in source;
+   tests in `tests/src/test_dblock.cxx` and `integration_tests.sh`.
 
 ## src/Isearch.cxx
 

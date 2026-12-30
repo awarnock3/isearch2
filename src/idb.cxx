@@ -49,8 +49,11 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include <chrono>
+#include <filesystem>
 #include <set>
 #include <string>
+#include <system_error>
 #include <map>
 #include <fstream>
 #include <cstdint>
@@ -1147,12 +1150,79 @@ IDB::GetDbVersionNumber(STRING *StringBuffer) const {
 }
 
 
+/// Puts the size and the time of a file in File. False if it is not there.
+/// If there is no way to tell, it stays as it is, and the result is true.
+static GDT_BOOLEAN
+LookAtFile(const std::string& Name, INDEXEDFILE* File) {
+  std::error_code Problem;
+  const std::filesystem::file_status Status = std::filesystem::status(Name, Problem);
+  if (Status.type() == std::filesystem::file_type::not_found) return GDT_FALSE;
+  const auto Size = std::filesystem::file_size(Name, Problem);
+  if (Problem) return GDT_TRUE;
+  const auto Time = std::filesystem::last_write_time(Name, Problem);
+  if (Problem) return GDT_TRUE;
+  File->Size = (long long)Size;
+  File->Time = std::chrono::duration_cast<std::chrono::nanoseconds>
+    (Time.time_since_epoch()).count();
+  return GDT_TRUE;
+}
+
+
+void
+IDB::RememberFile(const STRING& FullName) {
+  // One that cannot be read now may be readable the next time, without a change.
+  FILE* const Fp = fopen(FullName, "rb");
+  if (!Fp) return;
+  fclose(Fp);
+  INDEXEDFILE File;
+  const std::string Name((const CHR*)FullName, FullName.GetLength());
+  if (LookAtFile(Name, &File) && File.Time != -1) FilesQueued[Name] = File;
+}
+
+
+GDT_BOOLEAN
+IDB::CompareFiles(const std::vector<std::string>& Names,
+		  std::vector<std::string>* New, INDEXEDFILES* Changed,
+		  INDEXEDFILES* Gone, SIZE_T* Kept) {
+  INDEXEDFILES Known;
+  *Kept = 0;
+  if (!MainMdt->GetFiles(&Known)) return GDT_FALSE;
+  std::set<std::string> Seen;
+  for (const std::string& Name : Names) {
+    if (!Seen.insert(Name).second) continue;	// it is there twice
+    INDEXEDFILE Now;
+    if (!LookAtFile(Name, &Now)) continue;
+    const auto Old = Known.find(Name);
+    if (Old == Known.end())
+      New->push_back(Name);
+    else if (Old->second.Size != Now.Size || Old->second.Time != Now.Time)
+      (*Changed)[Name] = Old->second;
+  }
+  for (const auto& Entry : Known) {
+    INDEXEDFILE Now;
+    if (!LookAtFile(Entry.first, &Now)) Gone->insert(Entry);
+    else if (Entry.second.Documents > 0) (*Kept)++;
+  }
+  return GDT_TRUE;
+}
+
+
+SIZE_T
+IDB::RemoveFiles(const std::set<std::string>& Names) {
+  MainMdt->ForgetFiles(Names);
+  return CleanupDb();
+}
+
+
 void 
 IDB::AddRecord(const RECORD& NewRecord) {
   STRING IndexingQueueFn;
   ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue1);
   PFILE fp;
-  fp = IDB::ffopen(IndexingQueueFn, "a");
+  // BUGFIX #11 (docs/BUG_CATALOG.md#srcidbhxx): the list of a run that was
+  // interrupted was still there, and its files were indexed as well.
+  fp = IDB::ffopen(IndexingQueueFn, QueueStarted ? "a" : "w");
+  QueueStarted = GDT_TRUE;
   if (!fp) {
     perror(IndexingQueueFn);
     //    EXIT_ERROR;
@@ -1171,7 +1241,7 @@ IDB::DocTypeAddRecord(const RECORD& NewRecord) {
   if (!QueueFp) {
     STRING IndexingQueueFn;
     ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
-    QueueFp = fopen(IndexingQueueFn, "a");
+    QueueFp = fopen(IndexingQueueFn, "w");	// see BUGFIX #11
     if (!QueueFp) {
       perror(IndexingQueueFn);
       //    EXIT_ERROR;
@@ -1350,6 +1420,7 @@ IDB::Index() {
   } while (s == "#");
   IDB::ffclose(fp);
   StrUnlink(IqFn);
+  QueueStarted = GDT_FALSE;
   MainMdt->Resize(MainMdt->GetTotalEntries() + TotalRecordsQueued);
   ComposeDbFn(&IqFn, DbExtIndexQueue2);
   if (QueueFp) {
@@ -1362,6 +1433,9 @@ IDB::Index() {
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateReady);
+    // "Iindex -update" tries them again when they have changed.
+    MainMdt->SetFiles(FilesQueued);
+    MainMdt->FlushMDTIndexes();
     fprintf(stderr,"No valid files found for indexing...\n");
     //    EXIT_ERROR;
     exit(1);
@@ -1373,6 +1447,9 @@ IDB::Index() {
       exit(1);
     }
   }
+  // Before the documents: if the run stops half-way, neither is kept.
+  MainMdt->SetFiles(FilesQueued);
+  FilesQueued.clear();
   MainIndex->AddRecordList(fp);
   IDB::ffclose(fp);
   StrUnlink(IqFn);
@@ -1567,6 +1644,7 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtMdtGpIndex
       || ext == DbExtDfd
       || ext == DbExtTemp
+      || ext == DbExtLock
       || ext == DbExtIndexQueue1
       || ext == DbExtIndexQueue2
       || ext == DbExtDbInfo

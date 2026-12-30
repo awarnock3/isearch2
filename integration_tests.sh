@@ -313,6 +313,60 @@ for engine in isearch fts5; do
   done
 done
 
+# Iindex -update: new, changed and missing files.
+U="$WORK_DIR/update"
+for engine in isearch fts5; do
+  rm -rf "$U"; mkdir -p "$U/docs/sub"
+  update() { "$IINDEX" -d "$U/DB" -engine $engine -t HTML -update -r "$U/docs" 2>&1; }
+  found() { "$ISEARCH" -d "$U/DB" -t "$1" 2>/dev/null | grep -c ' | '; }
+  for word in apple pear plum; do
+    echo "<html><head><title>One $word</title></head><body>fruit</body></html>" >"$U/docs/$word.html"
+  done
+  update >/dev/null
+  assert_contains "$(found fruit)" "3" "Iindex -update makes a database ($engine)"
+  assert_contains "$(update)" "0 file(s) new, 0 changed, 0 gone." "Iindex -update: nothing has changed ($engine)"
+  echo "<html><head><title>One lemon</title></head><body>fruit, yellow</body></html>" >"$U/docs/apple.html"
+  echo "<html><head><title>One fig</title></head><body>fruit</body></html>" >"$U/docs/sub/fig.html"
+  rm "$U/docs/pear.html"
+  assert_contains "$(update)" "1 file(s) new, 1 changed, 1 gone." "Iindex -update sees what has changed ($engine)"
+  out="$(found fruit) $(found title/lemon) $(found title/fig) $(found title/plum) $(found title/apple) $(found title/pear)."
+  assert_contains "$out" "3 1 1 1 0 0." "Iindex -update: the documents are right ($engine)"
+  mv "$U/docs" "$U/away"
+  out=$(update)
+  assert_contains "$out" "Nothing was changed." "Iindex -update when all files are missing ($engine)"
+  mv "$U/away" "$U/docs"
+  assert_contains "$(update) $(found fruit)." "The database is up to date. 3." "Iindex -update when they are back ($engine)"
+done
+
+# A list of files that is not there used to delete the database.
+"$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
+assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
+
+# Two programs that changed a database at the same time spoiled it.
+if command -v flock >/dev/null 2>&1; then
+  out=$(flock "$U/DB.lck" "$IINDEX" -d "$U/DB" -a "$U/docs/kiwi.html" 2>&1; echo "status $?")
+  assert_contains "$out $(found fruit)." "at the moment. Nothing was changed." "Iindex waits for no one"
+  assert_contains "$out $(found fruit)." "status 1 3." "Iindex does not touch a database that is being changed"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -erase 2>&1) $(found fruit)." "3." "Iutil -erase neither"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -vi 2>&1)" "Total number of documents: 3" "Iutil -vi needs no lock"
+fi
+
+# Names in the list can be long, and lines can be empty.
+part=$(printf 'x%.0s' $(seq 190))
+long="$U/$part/$part/$part/$part/$part/$part"
+mkdir -p "$long"
+echo "a melon" >"$long/melon.txt"
+printf '\n%s\n\n' "$long/melon.txt" >"$U/list"
+out=$("$IINDEX" -d "$U/LONG" -f "$U/list" 2>&1)
+assert_contains "$("$ISEARCH" -d "$U/LONG" melon </dev/null 2>&1)" "1 document(s) matched" "Iindex -f with a long name"
+assert_contains "$(echo "$out" | grep -c "too large")." "0." "Iindex -f with empty lines"
+
+# What an interrupted run had left was indexed by the next one.
+printf '#\n' >"$U/DB.iq1"; printf '#\n' >"$U/DB.iq2"
+echo "<html><head><title>One kiwi</title></head><body>fruit</body></html>" >"$U/docs/kiwi.html"
+out=$("$IINDEX" -d "$U/DB" -a -t HTML "$U/docs/kiwi.html" 2>&1)
+assert_contains "$(found fruit) $(echo "$out" | grep -c Skipping)." "4 0." "Iindex -a after an interrupted run"
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.

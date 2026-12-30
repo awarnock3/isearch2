@@ -198,6 +198,23 @@ public:
     /// the rules of the database's languages. Only EngineFts5 can. The
     /// languages must be set before.
     GDT_BOOLEAN GetStemming() const;
+    /// Compares files with those in the database. Names has files with their
+    /// paths. New gets those that are not in the database; Changed those that are
+    /// not as they were when they were indexed, with what the database knows of
+    /// them; and Gone the files of the database that are not on the disk any
+    /// more. Files of the database that are not in Names, but on the disk, are
+    /// in none of them. Kept is the number of files with documents that are on
+    /// the disk. False if the database cannot do this.
+    GDT_BOOLEAN CompareFiles(const std::vector<std::string>& Names,
+			     std::vector<std::string>* New,
+			     INDEXEDFILES* Changed,
+			     INDEXEDFILES* Gone, SIZE_T* Kept);
+    /// Removes all documents of these files from the database. Returns how many
+    /// there were.
+    SIZE_T      RemoveFiles(const std::set<std::string>& Names);
+    /// Looks at the size and the time of a file that is about to be indexed.
+    /// Index() keeps them for CompareFiles().
+    void        RememberFile(const STRING& FullName);
     /// The languages whose common words are ignored, such as "en" (the default)
     /// or "de,fr". They can only be set while the database is empty.
     void        GetLanguage(STRING *StringBuffer) const;
@@ -393,6 +410,8 @@ private:
     INT         DebugMode, DebugSkip;
     FPT         MainFpt;
     INT         TotalRecordsQueued;
+    GDT_BOOLEAN QueueStarted = GDT_FALSE;	// whether AddRecord() has begun a list
+    INDEXEDFILES FilesQueued;		// see RememberFile()
     PFILE       QueueFp;	// second indexing queue, while it is written
     REGISTRY   *MainRegistry;
     GDT_BOOLEAN DbInfoChanged;

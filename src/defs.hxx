@@ -139,6 +139,8 @@ extern const CHR* DbExtMdtSqlite;
 extern const CHR* DbExtIndexQueue1;
 extern const CHR* DbExtIndexQueue2;
 extern const CHR* DbExtTemp;
+/// The lock of a program that changes the database: see DBLOCK.
+extern const CHR* DbExtLock;
 extern const CHR* DbExtDict;
 extern const CHR* DbExtSparse;
 extern const CHR* DbExtCentroid;

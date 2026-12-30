@@ -20,6 +20,7 @@ var hierarchy =
     [ "CGIAPP", "classCGIAPP.html", null ],
     [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
+    [ "DBLOCK", "classDBLOCK.html", null ],
     [ "DF", "classDF.html", null ],
     [ "DFD", "classDFD.html", null ],
     [ "DFDT", "classDFDT.html", null ],
@@ -85,6 +86,7 @@ var hierarchy =
     [ "FIELDVALUE", "classFIELDVALUE.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],
+    [ "FILETOADD", "structFILETOADD.html", null ],
     [ "XMLNORM::READER::FOUND", "structXMLNORM_1_1READER_1_1FOUND.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
@@ -104,6 +106,7 @@ var hierarchy =
     [ "INDEX", "classINDEX.html", [
       [ "FTSINDEX", "classFTSINDEX.html", null ]
     ] ],
+    [ "INDEXEDFILE", "structINDEXEDFILE.html", null ],
     [ "INFIX2RPN", "classINFIX2RPN.html", null ],
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],

@@ -342,3 +342,56 @@ TEST_CASE("MDT::DeleteFiles leaves nothing behind", "[mdtb]") {
 		REQUIRE(access(Fn, F_OK) != 0);
 	}
 }
+
+TEST_CASE("A SQLite table knows the files of its documents", "[mdtb]") {
+	const STRING Stem = NewStem();
+	const std::string Book = (const char*)UnpackedPath(Stem, "/books/");
+	{
+		std::unique_ptr<MDT> m(OpenKind(Sqlite, Stem));
+		m->AddEntry(Rec("1", 0, 0, 9));
+		m->AddEntry(Rec("2", 0, 10, 19));
+		m->AddEntry(Rec("3", 20, 0, 9, "/data/", "b.txt"));
+		m->AddEntry(Rec("4", 30, 0, 9, Book.c_str(), (std::string("c.epub") + UnpackedExtension).c_str()));
+		MDTREC Old = Rec("5", 40, 0, 9, "/data/", "old.txt");
+		Old.SetDeleted(GDT_TRUE);
+		m->AddEntry(Old);
+		INDEXEDFILES Seen;
+		Seen["/data/a.txt"].Size = 20;
+		Seen["/data/a.txt"].Time = 5000000000123456789LL;
+		Seen["/data/bad.xml"].Size = 7;
+		Seen["/data/bad.xml"].Time = 8;
+		m->SetFiles(Seen);
+	}
+	{
+		std::unique_ptr<MDT> m(OpenKind(Sqlite, Stem));
+		INDEXEDFILES Files;
+		REQUIRE(m->GetFiles(&Files));
+		CHECK(Files.size() == 4);
+		CHECK(Files["/data/a.txt"].Documents == 2);
+		CHECK(Files["/data/a.txt"].Size == 20);
+		CHECK(Files["/data/a.txt"].Time == 5000000000123456789LL);
+		CHECK(Files["/data/a.txt"].DocType == "USPAT");
+		CHECK(Files["/data/b.txt"].Time == -1);
+		CHECK(Files["/data/b.txt"].Documents == 1);
+		CHECK(Files["/books/c.epub"].Documents == 1);
+		CHECK(Files["/data/bad.xml"].Documents == 0);
+
+		m->ForgetFiles({"/data/a.txt", "/books/c.epub", "/data/not-there"});
+		REQUIRE(m->GetFiles(&Files));
+		CHECK(Files.size() == 2);
+		CHECK(Files.count("/data/b.txt") == 1);
+		CHECK(Files.count("/data/bad.xml") == 1);
+		CHECK(m->RemoveDeleted() == 4);
+		CHECK(m->GetTotalEntries() == 1);
+	}
+	{
+		// A flat table does not.
+		INDEXEDFILES Files;
+		const STRING Other = NewStem();
+		std::unique_ptr<MDT> m(OpenKind(Flat, Other));
+		CHECK_FALSE(m->GetFiles(&Files));
+		m.reset();
+		RemoveFiles(Other);
+	}
+	RemoveFiles(Stem);
+}

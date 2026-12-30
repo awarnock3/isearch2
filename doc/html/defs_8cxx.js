@@ -13,6 +13,7 @@ var defs_8cxx =
     [ "DbExtIndex", "defs_8cxx.html#a3930ee45cfb8d968d752e89d481d3550", null ],
     [ "DbExtIndexQueue1", "defs_8cxx.html#a93bf968816025a745ddc2c37f5487e43", null ],
     [ "DbExtIndexQueue2", "defs_8cxx.html#a1a5f0950f66275b2dd3a904963ac3ad6", null ],
+    [ "DbExtLock", "defs_8cxx.html#a2103b2bb1b0d99babd47cd4ca794362e", null ],
     [ "DbExtMdt", "defs_8cxx.html#a38db950a0b51cd12c5857d1ea5ebe023", null ],
     [ "DbExtMdtGpIndex", "defs_8cxx.html#af42176febc5cdfd2c76e817d27797cbb", null ],
     [ "DbExtMdtKeyIndex", "defs_8cxx.html#a4c4a9b65ab9995cfc4b5ad3657089234", null ],

@@ -10,7 +10,7 @@ var searchData=
   ['shift_7',['Shift',['../structTEXTPLACE.html#aef9a4a6564d2fac2a1977cef4d6d67af',1,'TEXTPLACE']]],
   ['short_8',['Short',['../structXMLNORM_1_1READER_1_1FOUND.html#a554da511300868035168836b4f8df5ed',1,'XMLNORM::READER::FOUND']]],
   ['shortformat_9',['shortformat',['../marc_8cxx.html#a3cf8320f87ca7dd3b4598391b28c3917',1,'marc.cxx']]],
-  ['size_10',['Size',['../structtagPATO__BUFFER.html#a41bacd7f733a114b1ac858d2b5e1782c',1,'tagPATO_BUFFER']]],
+  ['size_10',['Size',['../structtagPATO__BUFFER.html#a41bacd7f733a114b1ac858d2b5e1782c',1,'tagPATO_BUFFER::Size'],['../structINDEXEDFILE.html#a5c26e08b89248fe86566595e985f8f43',1,'INDEXEDFILE::Size']]],
   ['start_11',['Start',['../structFIELDDOC_1_1VALUE.html#a26eb22a7a9ec12f1e2e9d0cace7643b7',1,'FIELDDOC::VALUE::Start'],['../structJSONTEXT_1_1PIECE.html#a22e8595d556729ea44658f822e317ffe',1,'JSONTEXT::PIECE::Start'],['../structTEXTESCAPE.html#ac757cc141beb7f1866e5f8cf4c5ea293',1,'TEXTESCAPE::Start'],['../structTEXTPLACE.html#a5a8323cd59d35da1d3eff17ac05506d6',1,'TEXTPLACE::Start']]],
   ['start_12',['start',['../structApiRequest.html#a291e473718e6c1b220eb1ec78fa57774',1,'ApiRequest::start'],['../structApiSearchMeta.html#a57848757610c53ac00b102b9444aec76',1,'ApiSearchMeta::start']]],
   ['start_5fdoc_13',['start_doc',['../structApiRequest.html#a164f07b5a169a4c2bcafd8b7bcf1ee71',1,'ApiRequest']]],
