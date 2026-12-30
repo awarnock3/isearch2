@@ -3641,6 +3641,16 @@ different file, out of scope for this turn.
     already did. The index of 200 patents stays the same to the byte.
     `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`
     files again.
+25. **Single digits and common words in attributes could not be found** -- the
+    list of common words has all digits, so `volume@number/3` found nothing in
+    `<Volume Number="3">`, and `volume@number/3 and basin` found the same as
+    `basin`, as if the first half were not there. In an attribute such a value is
+    not noise but all there is. Reproduced with `XMLNORM` and `SGMLNORM` in both
+    engines. In fields with a `@` in their names, which are those of attributes,
+    every word counts now: `BuildGpList()` indexes them, and `CountsEveryWord()`
+    keeps a search from leaving them out.
+    Elsewhere nothing changes. `BUGFIX #25` in source; test in
+    `integration_tests.sh`. Index files with attributes again.
 
 **Accents (2026-12-29).** The engine now finds words with or without their
 accents, as the FTS5 engine does, unless the database was made with
