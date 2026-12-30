@@ -222,7 +222,7 @@ SCHEMADOC::READER::Split(const XML_Char* Name) {
 void
 SCHEMADOC::READER::Start(const XML_Char* Name, const XML_Char** Atts) {
   Path.push_back(Split(Name));
-  const std::string& Local = Path.back().Local;
+  const std::string Local = Path.back().Local;
   const auto Known = Type.Kinds.find(Local);
   OPEN Open;
   Open.Tag = (size_t)XML_GetCurrentByteIndex(Parser);

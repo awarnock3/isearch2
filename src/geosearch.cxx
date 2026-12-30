@@ -61,6 +61,9 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include <ctype.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <algorithm>
+#include <array>
+#include <vector>
 
 #include "defs.hxx"
 #include "string.hxx"
@@ -106,6 +109,100 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include "dictionary.hxx"
 #endif
 
+namespace {
+struct INDEXED_BOX {
+  GPTYPE Start, End;
+  std::array<DOUBLE, 4> Coordinates{};
+  unsigned Found = 0;
+};
+
+PIRSET SearchIndexedBoxes(PIDBOBJ Parent, MDT* Table, DOUBLE North, DOUBLE South,
+                         DOUBLE West, DOUBLE East) {
+  IDB* Database = dynamic_cast<IDB*>(Parent);
+  if (!Database) return nullptr;
+  STRING Doctype;
+  Database->GetGlobalDocType(&Doctype);
+  if (!Doctype.CaseEquals("FGDC")) return nullptr;
+  const char* Names[] = {"NORTHBC", "SOUTHBC", "WESTBC", "EASTBC"};
+  bool HasBounding = false;
+  for (INT i = 1; i <= Parent->DfdtGetTotalEntries(); ++i) {
+    DFD Definition;
+    STRING Name;
+    Parent->DfdtGetEntry(i, &Definition);
+    Definition.GetFieldName(&Name);
+    if (Name == "BOUNDING") HasBounding = true;
+  }
+  if (!HasBounding) return nullptr;
+  for (const char* Name : Names) {
+    STRING Type;
+    Parent->FieldTypes.GetValue(STRING(Name), &Type);
+    if (!Type.CaseEquals("num")) return new IRSET(Parent);
+  }
+  if (!Table) return new IRSET(Parent);
+  STRING FileName;
+  Parent->DfdtGetFileName(STRING("BOUNDING"), &FileName);
+  FILE* Fp = fopen(FileName, "rb");
+  if (!Fp) return new IRSET(Parent);
+  std::vector<INDEXED_BOX> Boxes;
+  GPTYPE Start, End;
+  while (Parent->GpFread(&Start, sizeof(Start), 1, Fp) == 1 &&
+         Parent->GpFread(&End, sizeof(End), 1, Fp) == 1)
+    Boxes.push_back({Start, End});
+  fclose(Fp);
+  std::sort(Boxes.begin(), Boxes.end(),
+            [](const INDEXED_BOX& A, const INDEXED_BOX& B) {
+              return A.Start < B.Start;
+            });
+  for (size_t Field = 0; Field < 4; ++Field) {
+    Parent->DfdtGetFileName(STRING(Names[Field]), &FileName);
+    NUMERICLIST Values;
+    Values.SetFileName(FileName);
+    Values.LoadTable(0, -1, VAL_BLOCK);
+    for (INT i = 0; i < Values.GetCount(); ++i) {
+      const GPTYPE Position = Values.GetGlobalStart(i);
+      auto Box = std::upper_bound(Boxes.begin(), Boxes.end(), Position,
+        [](GPTYPE P, const INDEXED_BOX& B) { return P < B.Start; });
+      if (Box == Boxes.begin()) continue;
+      --Box;
+      if (Position <= Box->End) {
+        Box->Coordinates[Field] = Values.GetNumericValue(i);
+        Box->Found |= 1u << Field;
+      }
+    }
+  }
+  PIRSET Result = new IRSET(Parent);
+  for (const INDEXED_BOX& Box : Boxes) {
+    if (Box.Found != 15 || Box.Coordinates[0] < South ||
+        Box.Coordinates[1] > North) continue;
+    const DOUBLE TargetWest = Box.Coordinates[2], TargetEast = Box.Coordinates[3];
+    bool Overlap = false;
+    const std::array<std::pair<DOUBLE, DOUBLE>, 2> Target = {{
+      {TargetWest, TargetWest <= TargetEast ? TargetEast : 180},
+      {-180, TargetEast}
+    }};
+    const std::array<std::pair<DOUBLE, DOUBLE>, 2> Query = {{
+      {West, West <= East ? East : 180}, {-180, East}
+    }};
+    for (int a = 0; a < (TargetWest <= TargetEast ? 1 : 2); ++a)
+      for (int b = 0; b < (West <= East ? 1 : 2); ++b)
+        if (Target[a].first <= Query[b].second &&
+            Query[b].first <= Target[a].second) Overlap = true;
+    if (!Overlap) continue;
+    const INT Index = Table->LookupByGp(Box.Start);
+    if (Index <= 0) continue;
+    IRESULT Hit;
+    Hit.SetMdtIndex(Index);
+    Hit.SetHitCount(1);
+    Hit.SetScore(0);
+    Hit.SetMdt(*Table);
+    Result->FastAddEntry(Hit, 1);
+  }
+  Result->SortByIndex();
+  Result->MergeEntries(1);
+  return Result;
+}
+} // namespace
+
 /**
  * @brief Finds records whose geographic bounding box overlaps the
  * query rectangle [WestBC,EastBC] x [SouthBC,NorthBC].
@@ -127,6 +224,9 @@ INDEX::BoundingRectangle(DOUBLE NorthBC,
 			 DOUBLE WestBC,
 			 DOUBLE EastBC)
 {
+  if (PIRSET Result = SearchIndexedBoxes(Parent, Parent->GetMainMdt(),
+                                         NorthBC, SouthBC, WestBC, EastBC))
+    return Result;
   
   // rationale:  if any of the 4 intervals constructed from
   // this set of points intersects a target interval in

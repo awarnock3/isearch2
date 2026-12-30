@@ -567,6 +567,29 @@ NUMERICLIST::DiskFind(STRING Fn, DOUBLE Key, INT4 Relation, INT4 *Index)
       return NO_MATCH;
     }
 
+    if (Total == 1) {
+      GPTYPE Position;
+      DOUBLE Value;
+      if (fread(&Position, sizeof(Position), 1, Fp) != 1 ||
+          fread(&Value, sizeof(Value), 1, Fp) != 1) {
+        fclose(Fp);
+        *Index = -1;
+        return NO_MATCH;
+      }
+      fclose(Fp);
+      bool Match = false;
+      switch (Relation) {
+        case ZRelGE: Match = Value >= Key; break;
+        case ZRelGT: Match = Value > Key; break;
+        case ZRelLE: Match = Value <= Key; break;
+        case ZRelLT: Match = Value < Key; break;
+        default: *Index = -1; return NO_MATCH;
+      }
+      *Index = Match ? 0 : -1;
+      return Match ? MATCH : (Relation == ZRelGE || Relation == ZRelGT
+                              ? TOO_HIGH : TOO_LOW);
+    }
+
     Low = 0;
     High = Total - 1;
     X = High / 2;

@@ -96,6 +96,8 @@ public:
   IRSET*      Search(const SQUERY& SearchQuery);
   /// The same with "and" in place of every operator except for near.
   IRSET*      AndSearch(const SQUERY& SearchQuery);
+  /// A safe, user-facing explanation of the last search failure, if any.
+  void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
   /// FALSE, with a message for the user, if one of the databases cannot do
   /// the query, such as one with NEAR.
   GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
@@ -136,6 +138,7 @@ private:
   IDB		**c_dblist;
   INT4		c_dbcount;
   GDT_BOOLEAN	c_inconsistent_doctypes;
+  STRING LastSearchError;
 
 };
 

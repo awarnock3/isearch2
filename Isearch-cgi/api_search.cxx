@@ -285,7 +285,9 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   const time_t end_time = time(nullptr);
 
   if (pirset == nullptr) {
-    error_detail = "Search execution failed.";
+    pdb->GetSearchError(&error_detail);
+    if (error_detail.GetLength() == 0)
+      error_detail = "Search execution failed.";
     delete pdb;
     return 500;
   }

@@ -50,6 +50,8 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include <ctype.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <algorithm>
+#include <vector>
 
 #include "defs.hxx"
 #include "string.hxx"
@@ -95,6 +97,92 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 #include "dictionary.hxx"
 #endif
 
+namespace {
+struct NUMERIC_ENTRY {
+  GPTYPE Position;
+  DOUBLE Value;
+};
+
+void SortNumericFile(const STRING& Name) {
+  FILE* Fp = fopen(Name, "rb");
+  if (!Fp) return;
+  Fseek64(Fp, 0, SEEK_END);
+  const FOFF Length = Ftell64(Fp);
+  const FOFF EntrySize = sizeof(GPTYPE) + sizeof(DOUBLE);
+  const bool Sorted = Length % EntrySize == sizeof(INT4);
+  if (!Sorted && Length % EntrySize != 0) {
+    fprintf(stderr, "Invalid numeric index %s; rebuild the index.\n", (const CHR*)Name);
+    fclose(Fp);
+    exit(1);
+  }
+  Fseek64(Fp, 0, SEEK_SET);
+  INT4 Existing = 0;
+  if (Sorted && (fread(&Existing, sizeof(Existing), 1, Fp) != 1 ||
+                 Existing < 0 || sizeof(INT4) + 2 * (FOFF)Existing * EntrySize > Length)) {
+    fprintf(stderr, "Invalid numeric index %s; rebuild the index.\n", (const CHR*)Name);
+    fclose(Fp);
+    exit(1);
+  }
+  std::vector<NUMERIC_ENTRY> Entries;
+  auto ReadEntries = [&](FOFF At, FOFF Count) {
+    Fseek64(Fp, At, SEEK_SET);
+    for (FOFF i = 0; i < Count; ++i) {
+      NUMERIC_ENTRY Entry;
+      if (fread(&Entry.Position, sizeof(Entry.Position), 1, Fp) != 1 ||
+          fread(&Entry.Value, sizeof(Entry.Value), 1, Fp) != 1) {
+        fprintf(stderr, "Cannot read numeric index %s.\n", (const CHR*)Name);
+        fclose(Fp);
+        exit(1);
+      }
+      Entries.push_back(Entry);
+    }
+  };
+  if (Sorted) {
+    ReadEntries(sizeof(INT4), Existing);
+    const FOFF Appended = sizeof(INT4) + 2 * (FOFF)Existing * EntrySize;
+    ReadEntries(Appended, (Length - Appended) / EntrySize);
+  } else {
+    ReadEntries(0, Length / EntrySize);
+  }
+  fclose(Fp);
+  if (Entries.empty()) return;
+  Fp = fopen(Name, "wb");
+  if (!Fp) {
+    perror(Name);
+    exit(1);
+  }
+  const INT4 Count = (INT4)Entries.size();
+  auto WriteEntries = [&]() {
+    for (const NUMERIC_ENTRY& Entry : Entries)
+      if (fwrite(&Entry.Position, sizeof(Entry.Position), 1, Fp) != 1 ||
+          fwrite(&Entry.Value, sizeof(Entry.Value), 1, Fp) != 1) {
+        perror(Name);
+        fclose(Fp);
+        exit(1);
+      }
+  };
+  if (fwrite(&Count, sizeof(Count), 1, Fp) != 1) {
+    perror(Name);
+    fclose(Fp);
+    exit(1);
+  }
+  std::sort(Entries.begin(), Entries.end(),
+            [](const NUMERIC_ENTRY& A, const NUMERIC_ENTRY& B) {
+              return A.Value < B.Value;
+            });
+  WriteEntries();
+  std::sort(Entries.begin(), Entries.end(),
+            [](const NUMERIC_ENTRY& A, const NUMERIC_ENTRY& B) {
+              return A.Position < B.Position;
+            });
+  WriteEntries();
+  if (fclose(Fp) != 0) {
+    perror(Name);
+    exit(1);
+  }
+}
+} // namespace
+
 
 void 
 INDEX::SortNumericFieldData()
@@ -113,37 +201,9 @@ INDEX::SortNumericFieldData()
     if (FieldType.CaseEquals("TEXT")) {
       continue;
     } else if (FieldType.CaseEquals("NUM")) {
-      NUMERICLIST NumList;
       DfdRecord.GetFieldName(&FieldName);
       Parent->DfdtGetFileName(FieldName,&Fn);
-      NumList.SetFileName(Fn);
-      NumList.LoadTable(0,-1);
-      Count = NumList.GetCount();
-      if (Count > 1) {
-	CHR *Fname;
-	Fname = Fn.NewCString();
-	unlink(Fname);
-	delete [] Fname;
-
-	NumList.Sort();
-	NumList.WriteTable(0);
-	NumList.SortByGP();
-	NumList.WriteTable(Count);
-      }
-
-      /*
-	// Debugging
-
-	if (Count > 0) {
-	cout << "\nDumping " << FieldName << endl;
-	cout << "Debug output:" << endl;
-	NUMERICLIST NL;
-	NL.SetFileName(Fn);
-	NL.LoadTable(0,-1,VAL_BLOCK);
-	NL.Dump(0,Count);
-	} else
-	cout << "Empty field " << FieldName << endl;
-      */
+      SortNumericFile(Fn);
 
     } else if (FieldType.CaseEquals("COMPUTED")) {
       NUMERICLIST NumList;

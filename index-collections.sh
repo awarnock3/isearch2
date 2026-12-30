@@ -38,7 +38,7 @@ echo "Indexing SIMPLE"
 "$INDEXER" -d "$DB/txt/tl2-data-v1.2-txt" -t SIMPLE "$COLLECTIONS"/txt/tl2-data-v1.2/*.txt
 
 echo "Indexing XMLNORM"
-"$INDEXER" -d "$DB/xml/tl2-data-v1.2-xml" -t XMLNORM "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
+"$INDEXER" -d "$DB/xml/tl2-data-v1.2-xml" -t XMLNORM "$COLLECTIONS"/xml/tl2-data-v1.2/examples/*.xml
 
 echo "Indexing TAXON"
 "$INDEXER" -d "$DB/xml/tl2-data-v1.2-taxon" -t TAXON "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
