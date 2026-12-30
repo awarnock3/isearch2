@@ -59,7 +59,7 @@ private:
    /// if anything and if Error is empty.
    static void ReadEntry(const std::string& Text, std::vector<FIELD>* Fields,
 			 std::string* Error);
-   /// Reads the "article{" of "@article{", in small letters, and the bracket.
+   /// Reads the type of an entry, in small letters, and the bracket after it.
    /// Tells whether both are there.
    static bool ReadStart(FILEREADER* File, std::string* Type, INT* Bracket);
    /// Whether an entry begins here, after an "@". Does not move.

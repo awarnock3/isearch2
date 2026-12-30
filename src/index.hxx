@@ -275,7 +275,7 @@ public:
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   /// Whether common words are found in this field. They are in the attributes
   /// of XML and SGML, whose fields have a @ in their names, such as
-  /// VOLUME@NUMBER: "3" says all there is to say there.
+  /// `VOLUME@NUMBER`: "3" says all there is to say there.
   static GDT_BOOLEAN CountsEveryWord(const STRING& FieldName);
   /// The document type that is asked how to read numbers and dates.
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 

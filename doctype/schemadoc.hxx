@@ -52,7 +52,7 @@ public:
   /// Where the text is that is searched.
   enum STORAGE { IN_PLACE, COPIED };
   /// The table made from a schema: the names of the elements of each kind, and
-  /// the attributes, such as Volume@Number. *@id is one that many elements have.
+  /// the attributes, such as `Volume@Number`. `*@id` is one that many elements have.
   /// There are blanks between the names.
   struct SCHEMA {
     const char* Groups;
