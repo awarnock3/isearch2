@@ -51,6 +51,7 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 
 #include "gdt.h"
 #include "string.hxx"
+#include "common.hxx"
 #include <stdio.h>
 #include <stdlib.h>
 #include <iostream>
@@ -123,6 +124,34 @@ STRING UrlEncode(const STRING& Text);
 /// Part number paramIndex, from 0, of the path in a URL, or an empty
 /// string.
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex);
+
+/// Encodes the path of a URL, or a part of what follows "ifetch?": all but
+/// letters, digits and -._~/ become %41 or the like.
+STRING UrlPath(const STRING& Text);
+
+/// The number in Text, but not less than Lowest and not more than Highest.
+/// Default if Text is null. 0 if it is not a number, unless Lowest is more.
+INT NumberIn(const CHR *Text, INT Default, INT Lowest, INT Highest);
+
+/// A button in a page of results, for the next page or the one before.
+struct PAGEBUTTON {
+  /// The program that the button calls, "isearch" or "ihtml".
+  const CHR *Program;
+  /// The folder of the programs in the URL, such as "cgi-bin".
+  STRING CgiDir;
+  /// The query, the element set and the database.
+  STRING Query, ElementSet, Database;
+  /// The kind of query: "SIMPLE" or "ADVANCED".
+  const CHR *SearchType;
+  /// Whether all words must be in a document.
+  GDT_BOOLEAN All;
+  /// The first result of the page, and how many are on a page.
+  INT Start, MaxHits;
+  /// The text of the button.
+  STRING Label;
+  /// Writes the button.
+  void Print() const;
+};
 
 /// The path in the URL of a file below DOCUMENT_ROOT, such as /docs/a.html,
 /// or null for any other file. It points into file.

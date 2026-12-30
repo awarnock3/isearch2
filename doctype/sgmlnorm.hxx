@@ -27,6 +27,8 @@ class SGMLNORM:public DOCTYPE
 public:
   /// A document type for SGML in which every start tag has its end tag.
   SGMLNORM (PIDBOBJ DbParent);
+  /// The text of the documents is HTML or SGML.
+  GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
   void LoadFieldTable() { return; };
   //  void AddFieldDefs ();
   void ParseRecords (const RECORD & FileRecord);

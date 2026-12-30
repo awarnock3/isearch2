@@ -25,6 +25,8 @@ class HTMLTAG
 public:
   /// A document type for HTML that only reads the head of the page.
   HTMLTAG(PIDBOBJ DbParent);
+  /// The text of the documents is HTML or SGML.
+  GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
   /// Makes a field of the title, and of each META tag with a name and a
   /// content.
   void ParseFields(PRECORD NewRecord);

@@ -391,6 +391,57 @@ STRING UrlEncode(const STRING& Text) {
   return STRING(out.c_str());
 }
 
+STRING UrlPath(const STRING& Text) {
+  std::string out;
+  const CHR *text = Text;
+  for (STRINGINDEX i = 0; i < Text.GetLength(); i++) {
+    const unsigned char byte = static_cast<unsigned char>(text[i]);
+    if ((byte < 128 && isalnum(byte)) || strchr("-._~/", byte)) {
+      out += text[i];
+    } else {
+      CHR code[4];
+      snprintf(code, sizeof(code), "%%%02X", byte);
+      out += code;
+    }
+  }
+  return STRING(out.c_str());
+}
+
+INT NumberIn(const CHR *Text, INT Default, INT Lowest, INT Highest) {
+  if (Text == nullptr) return Default;
+  const long long Number = strtoll(Text, nullptr, 10);
+  if (Number < Lowest) return Lowest;
+  if (Number > Highest) return Highest;
+  return static_cast<INT>(Number);
+}
+
+/// Writes a hidden field of a form.
+static void PrintHidden(const CHR *Name, const STRING& Value) {
+  cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"" << Name << "\" VALUE=\""
+       << HtmlText(Value) << "\">" << endl;
+}
+
+void PAGEBUTTON::Print() const {
+  // "//name" at the start would be another web server.
+  const CHR *dir = CgiDir;
+  while (*dir == '/' || *dir == '\\') dir++;
+  cout << "<FORM ACTION=\"/" << HtmlText(UrlPath(dir)) << "/" << Program
+#if defined(_WIN32) || defined (MSDOS)
+       << ".cmd"
+#endif
+       << "\" METHOD=\"POST\">" << endl;
+  PrintHidden("CGI_BIN", CgiDir);
+  PrintHidden("START", STRING(Start));
+  PrintHidden("MAXHITS", STRING(MaxHits));
+  PrintHidden("ISEARCH_TERM", Query);
+  PrintHidden("SEARCH_TYPE", SearchType);
+  if (All) PrintHidden("OPERATOR", "AND");
+  PrintHidden("ELEMENT_SET", ElementSet);
+  PrintHidden("DATABASE", Database);
+  cout << "<INPUT TYPE=\"SUBMIT\" VALUE=\"" << HtmlText(Label) << "\">" << endl;
+  cout << "</FORM>" << endl;
+}
+
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex) {
   STRING result;
   if (!pathInfo) return result;

@@ -552,10 +552,10 @@ void MAILFOLDER::Present (const RESULT& ResultRecord,
       // Brief Headline is "From: Subject"
       STRING SubjectTag = "Subject";
       STRING SubjectValue;
-      DOCTYPE::Present (ResultRecord, SubjectTag, RecordSyntax, &SubjectValue);
+      DOCTYPE::Present (ResultRecord, SubjectTag, &SubjectValue);
       STRING FromTag = "From";
       STRING FromValue;
-      DOCTYPE::Present (ResultRecord, FromTag, RecordSyntax, &FromValue);
+      DOCTYPE::Present (ResultRecord, FromTag, &FromValue);
       char buf[256];
       FromValue.GetCString(buf, sizeof(buf)/sizeof(char) - 1);
       // No headers to show: leave it empty so the file name is used.
@@ -573,6 +573,9 @@ void MAILFOLDER::Present (const RESULT& ResultRecord,
 #endif
       StringBuffer->Cat(": ");
       StringBuffer->Cat(SubjectValue);
+      // See BUGFIX #3 in doctype.cxx.
+      if (RecordSyntax.Equals(HtmlRecordSyntax))
+	*StringBuffer = HtmlText(*StringBuffer);
     }
   else
     {

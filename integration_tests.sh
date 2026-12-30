@@ -1507,6 +1507,24 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# The programs that make web pages
+# ---------------------------------------------------------------------------
+
+section "Web pages: isrch_srch, isrch_html, isrch_fetch, search_form"
+
+while IFS= read -r line; do
+  case "$line" in
+    "  PASS: "*) pass "${line#  PASS: }" ;;
+    "  FAIL: "*) fail "${line#  FAIL: }" ;;
+    "0 failed") pages_done=yes ;;
+    *) [ -z "$line" ] || echo "$line" ;;
+  esac
+done <<EOF
+$(python3 "$CGI_DIR/test_pages.py" "$ROOT_DIR" 2>/dev/null)
+EOF
+[ "${pages_done:-no}" = yes ] || fail "test_pages.py did not end without a failure"
+
+# ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it
 # with curl.
 # ---------------------------------------------------------------------------

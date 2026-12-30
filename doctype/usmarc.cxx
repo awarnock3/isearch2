@@ -791,13 +791,13 @@ USMARC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
       m->SetDisplayFormat(MARC_FORMAT_TITLE);         // = 4
       m->Print(&outputBuff);
       delete m;
-      *StringBufferPtr = outputBuff;
+      *StringBufferPtr = HtmlText(outputBuff);
 
     } else {
 	m->Print(&outputBuff);
 	delete m;
 	*StringBufferPtr = "<pre>\n";
-	StringBufferPtr->Cat(outputBuff);
+	StringBufferPtr->Cat(HtmlText(outputBuff));
 	StringBufferPtr->Cat("</pre>");
     }
 

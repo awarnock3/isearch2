@@ -189,6 +189,10 @@ void
 DOCTYPE::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		 const STRING& RecordSyntax, STRING* StringBufferPtr) {
   Present(ResultRecord, ElementSet, StringBufferPtr);
+  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypedoctypecxx): plain text was sent to
+  // the browser as it was, so a mail with a script in it was a danger.
+  if (RecordSyntax.Equals(HtmlRecordSyntax) && !HasMarkup())
+    *StringBufferPtr = HtmlText(*StringBufferPtr);
 }
 
 
@@ -197,7 +201,7 @@ DOCTYPE::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		 const STRING& RecordSyntax, GDT_BOOLEAN HighlightTerms,
 		 STRING* StringBufferPtr) {
   if ( (HighlightTerms) && (ElementSet ^= "F") ) {
-    if (RecordSyntax == HtmlRecordSyntax) {
+    if (RecordSyntax == HtmlRecordSyntax && HasMarkup()) {
       ResultRecord.GetHighlightedRecord("<B>", "</B>", StringBufferPtr);
     }
     else if (RecordSyntax == SutrsRecordSyntax) {

@@ -126,6 +126,8 @@ GDT_BOOLEAN WantsJsonOutput(void);
 
 #define MAXHIT_DEFAULT 50
 #define MAXSTR	1024
+// More would not fit into an INT when two are added.
+#define MAXNUMBER 1000000000
 
 CGIAPP *cgidata;
 STRING query;
@@ -162,7 +164,7 @@ static STRING PageLink(const INT Start, const INT MaxHits)
 /// Searches with the fields of a form.
 INT main(int argc, char **argv)
 {
-  CHR *db, *term, *field, *weight, *p, *path;
+  CHR *db, *term, *field, *weight, *p;
   STRING ESName;
   CHR temp[MAXSTR+1];
   INT Start, MaxHits, i, type, x, y, z, terms;
@@ -172,7 +174,7 @@ INT main(int argc, char **argv)
   INT ScoreScale;
 
   if (!setlocale(LC_CTYPE,"")) {
-    cout << "Warning: Failed to set the locale!" << endl;
+    cerr << "Warning: Failed to set the locale!" << endl;
   }
 
   cgidata = new CGIAPP();
@@ -217,7 +219,7 @@ INT main(int argc, char **argv)
 
   // Which result set record number should be displayed first?
 
-  Start = (p = cgidata->GetValueByName("START")) ? atoi(p): 1;
+  Start = NumberIn(cgidata->GetValueByName("START"), 1, 0, MAXNUMBER);
   if (Start < 1) {
     if (JsonOutput) {
       PrintJsonError("START must be at least 1.");
@@ -230,7 +232,8 @@ INT main(int argc, char **argv)
   }
 
   // How many result set records should be displayed?
-  MaxHits = (p = cgidata->GetValueByName("MAXHITS")) ? atoi(p): MAXHIT_DEFAULT;
+  MaxHits = NumberIn(cgidata->GetValueByName("MAXHITS"), MAXHIT_DEFAULT, 0,
+		     MAXNUMBER);
   if (MaxHits < 1 || MaxHits > 1000) {
     if (JsonOutput) {
       PrintJsonError("MAXHITS must be between 1 and 1000.");
@@ -257,7 +260,7 @@ INT main(int argc, char **argv)
     (StrCaseCmp(p, "false") != 0 && StrCaseCmp(p, "0") != 0) : GDT_TRUE;
   
   // Score scale for normalization
-  ScoreScale = (p = cgidata->GetValueByName("SCORE_SCALE")) ? atoi(p) : 100;
+  ScoreScale = NumberIn(cgidata->GetValueByName("SCORE_SCALE"), 100, 0, MAXNUMBER);
   if (ScoreScale < 1) {
     if (JsonOutput) {
       PrintJsonError("SCORE_SCALE must be at least 1.");
@@ -275,9 +278,6 @@ INT main(int argc, char **argv)
     snprintf(reqbuf, sizeof(reqbuf), "req-%ld", (long)time(nullptr));
     RequestId = reqbuf;
   }
-
-  // If they want URLs returned, there has to be a value for HTTP_PATH
-  path = cgidata->GetValueByName("HTTP_PATH");
 
   // assume simple search type until told otherwise
   type = SIMPLE;
@@ -396,14 +396,16 @@ INT main(int argc, char **argv)
      * exit(0);
      */
 
-    // From Monty Walls
-    if (Start >1) {
+    // From Monty Walls. This is a page of results after the first, or the first
+    // again.
+    if ((p = cgidata->GetValueByName("ISEARCH_TERM")) && *p) {
       // BUGFIX #1, continued (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx):
       // same missing-field-crash shape as above -- a "next page"
       // request (Start>1) with no ISEARCH_TERM field crashed here
       // identically.
       p = cgidata->GetValueByName("ISEARCH_TERM");
       query = p ? p : "";
+      PrintQuery = query;
       // only 1 OPERATOR is possible, or get implied OR
       if ((p=cgidata->GetValueByName("OPERATOR")))
 	type = (StrCaseCmp(p,"AND") == 0) ? type|BOOLEAN_AND:type;
@@ -423,7 +425,7 @@ INT main(int argc, char **argv)
   if (!JsonOutput) {
     cout << "<H2>Operation Summary</H2>" << endl;
     cout << "<B>Query:</B> <CODE>" << endl;
-    cout << PrintQuery << "</CODE><P>" << endl;
+    cout << HtmlText(PrintQuery) << "</CODE><P>" << endl;
   }
 
   INT nhits;
@@ -653,7 +655,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   STRING DBRootName;
   SQUERY query;
   VIDB *pdb;
-  INT HitCount, FieldCount, NextStart, NextCount, i;
+  INT HitCount, FieldCount, i;
   DFDT dfdt, rec_dfdt;
   DFD dfd;
   time_t StartTime, EndTime;
@@ -701,7 +703,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	  PrintJsonError(Message);
 	  return -1;
 	}
-	cout << "The Query <i>" << query_str << "</i>\n";
+	cout << "The Query <i>" << HtmlText(query_str) << "</i>\n";
 	cout << "was unparseable. If you think this is an error in this\n";
 	cout << "gateway, send mail to <a href=\"mailto:isite@cnidr.org\">";
 	cout << "CNIDR's Isite Technical Support</a>. Please include all relevant\n";
@@ -733,8 +735,15 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
   // Is the database valid?
   if (pdb->GetTotalRecords() <= 0) {
-    cout << "Database " << DBRootName;
-    cout << " does not exist or is corrupted\n";
+    // BUGFIX #10 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): this was plain
+    // text, also with OUTPUT=JSON.
+    STRING Message = "Database ";
+    Message.Cat(DBRootName);
+    Message.Cat(" does not exist or is corrupted");
+    if (JsonOutput)
+      PrintJsonError(Message);
+    else
+      cout << HtmlText(Message) << endl;
     return -1;
   }
 
@@ -744,7 +753,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     if (JsonOutput)
       PrintJsonError(QueryError);
     else
-      cout << "<B>" << QueryError << "</B>" << endl;
+      cout << "<B>" << HtmlText(QueryError) << "</B>" << endl;
     delete pdb;
     return -1;
   }
@@ -828,7 +837,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   if (!JsonOutput) {
     cout << "<i>Matching Record Count:</i> " << HitCount << "<br>\n";
     cout << "<i>Total Retrieved:</i> " << FetchCount << "<br>\n";
-    cout << "<i>Interpreted Query:</i> " << query_str << "<br>\n";
+    cout << "<i>Interpreted Query:</i> " << HtmlText(query_str) << "<br>\n";
     cout << "<i>Total Database Records:</i> " << pdb->GetTotalRecords();
     cout << "<br>\n";
     cout << "<i>Query Time:</i> " << (EndTime - StartTime);
@@ -853,16 +862,16 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   DOUBLE Score;
   INT j, x, y;
   const CHR *url;
-  CHR *name, *HttpPath;
+  CHR *name;
 
-  HttpPath=(char *)getenv("DOCUMENT_ROOT");
 
   for (i=Start;i <= (Start + FetchCount - 1);i++) {
     // Fetch the first hit
     prset->GetEntry(i - First, &RsRecord);
     // Construct a headline for this hit in HTML
     //    pdb->Present(RsRecord, ESName, &Headline);
-    pdb->Present(RsRecord, ESName, HtmlRecordSyntax, &Headline);
+    pdb->Present(RsRecord, ESName,
+		 JsonOutput ? SutrsRecordSyntax : HtmlRecordSyntax, &Headline);
 
     // Get the name of the file
     RsRecord.GetPathName(&Fullname);
@@ -927,8 +936,8 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       // Construct the URL
       cout << "<b>Filename:</b> ";
       if (url)
-	cout << "<a href=\"" << url << "\">";
-      cout << File;
+	cout << "<a href=\"" << UrlPath(url) << "\">";
+      cout << HtmlText(File);
       if (url)
 	cout << "</a>";
       cout << "<br>" << endl;
@@ -936,10 +945,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	   << "<br>" << endl;
       cout << "<b>Score:</b> " << Score << "<br>";
       if (Warning.GetLength() > 0)
-	cout << "<i>" << Warning << "</i><br>" << endl;
+	cout << "<i>" << HtmlText(Warning) << "</i><br>" << endl;
       if (!ESName.Equals("F")) {
 	cout << "<b>Headline Field [";
-	cout << ESName;
+	cout << HtmlText(ESName);
 	cout << "]:</b> ";
       }
       cout << Headline;
@@ -962,12 +971,12 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	  // From Rami Heinisuo <rami@eduix.com>
 	  //        cout << DBRootName;
 	  pdb->GetDbNameByNumber(RsRecord.GetDbNum(),&TempDbName);
-	  cout << TempDbName;
+	  cout << UrlPath(TempDbName);
 	  cout << "+";
-	  cout << RecordKey;
+	  cout << UrlPath(RecordKey);
 	  cout << "+F\">[<i>Full</i>]</a>  " << endl;
 	} else 		// Just print the URL
-	  cout << "<a href=\"" << url << "\">[<i>Full</i>]</a>  " << endl;
+	  cout << "<a href=\"" << UrlPath(url) << "\">[<i>Full</i>]</a>  " << endl;
 
 	// Provide optional retrieval of each field we know about
 	for(j=1;j <= FieldCount;j++) {
@@ -978,14 +987,14 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	  // From Rami Heinisuo <rami@eduix.com>
 	  //        cout << DBRootName;
 	  pdb->GetDbNameByNumber(RsRecord.GetDbNum(),&TempDbName);
-	  cout << TempDbName;
+	  cout << UrlPath(TempDbName);
 
 	  cout << "+";
-	  cout << RecordKey;
+	  cout << UrlPath(RecordKey);
 	  cout << "+";
-	  cout << Field;
+	  cout << UrlPath(Field);
 	  cout << "\">[<i>";
-	  cout << Field;
+	  cout << HtmlText(Field);
 	  cout << "</i>]</a> " << endl;
 	}
       }
@@ -1000,122 +1009,30 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     return HitCount;
   }
 
-  INT Remaining = (HitCount - (Start + MaxHits - 1));
-  NextStart = Start + MaxHits;
-  NextCount = Remaining < MaxHits ? Remaining : MaxHits;
+  // BUGFIX #9 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): these buttons lost phrases
+  // in quotes and OPERATOR=AND, and there was no way back to the first page.
+  PAGEBUTTON Button;
+  Button.Program = "isearch";
+  Button.CgiDir = cgiDir;
+  Button.Query = query_str;
+  Button.ElementSet = ESName;
+  Button.Database = DBName;
+  Button.SearchType = SEARCH_TYPE(type) == ADVANCED ? "ADVANCED" : "SIMPLE";
+  Button.All = SEARCH_CLASS(type) == BOOLEAN_AND;
+  Button.MaxHits = MaxHits;
 
-  // If we're not on the first page, let's give them a way to move back
   if (Start > 1) {
-
-    // Display a mini-form with CGI variables
-    cout << endl;
-    // Randy.Wood@nau.edu
-    // Break up the cgi-bin button to use the variable instead of hard-code
-    cout << "<FORM ACTION=\"/";
-    cout << cgiDir;
-#if defined(_WIN32) || defined (MSDOS)
-    cout << "\isearch.cmd\" METHOD=\"POST\">";
-#else
-    cout << "/isearch\" METHOD=\"POST\">";
-#endif
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"CGI_BIN\" VALUE=\"";
-    cout << cgiDir;
-    cout << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"START\" VALUE=\"";
-    // Randy.Wood@nau.edu
-    // You should always be able to retrieve the previous MaxHits
-    cout << Start - MaxHits << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"MAXHITS\" VALUE=\"";
-    cout << MaxHits << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"ISEARCH_TERM\" VALUE=\"";
-    cout << query_str << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"SEARCH_TYPE\" VALUE=\"";
-
-    switch (type) {
-      case SIMPLE: cout << "SIMPLE"; break;
-      case ADVANCED: cout << "ADVANCED"; break;
-    }
-
-    cout << "\">";
-    cout << endl;
-    if (HttpPath) {
-      cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"HTTP_PATH\" VALUE=\"";
-      cout << HttpPath << "\">";
-    }
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"ELEMENT_SET\" VALUE=\"";
-    cout << ESName << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"DATABASE\" VALUE=\"";
-    cout << DBName << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"SUBMIT\" VALUE=\"Retrieve Previous ";
-    // Randy.Wood@nau.edu
-    // You should always be able to retrieve the previous MaxHits
-    cout << MaxHits << "\">";
-    cout << endl;
-    cout << "</FORM>" << endl;
+    Button.Start = Start > MaxHits ? Start - MaxHits : 1;
+    Button.Label = "Retrieve Previous ";
+    Button.Label.Cat(STRING(MaxHits));
+    Button.Print();
   }
-
-  // If we were unable to display all hits, lets give them a hyperlink
-  // to display the next MaxHits of them.
-
+  const INT Remaining = HitCount - (Start + MaxHits - 1);
   if (Remaining > 0) {
-
-    // Display a mini-form with CGI variables
-    cout << endl;
-    // Randy.Wood@nau.edu
-    // Break up the cgi-bin button to use the variable instead of hard-code
-    cout << "<FORM ACTION=\"/";
-    cout << cgiDir;
-#if defined(_WIN32) || defined (MSDOS)
-    cout << "\isearch.cmd\" METHOD=\"POST\">";
-#else
-    cout << "/isearch\" METHOD=\"POST\">";
-#endif
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"CGI_BIN\" VALUE=\"";
-    cout << cgiDir;
-    cout << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"START\" VALUE=\"";
-    cout << NextStart << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"MAXHITS\" VALUE=\"";
-    cout << MaxHits << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"ISEARCH_TERM\" VALUE=\"";
-    cout << query_str << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"SEARCH_TYPE\" VALUE=\"";
-
-    switch (type) {
-      case SIMPLE: cout << "SIMPLE"; break;
-      case ADVANCED: cout << "ADVANCED"; break;
-    }
-
-    cout << "\">";
-    cout << endl;
-    if (HttpPath) {
-      cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"HTTP_PATH\" VALUE=\"";
-      cout << HttpPath << "\">";
-    }
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"ELEMENT_SET\" VALUE=\"";
-    cout << ESName << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"DATABASE\" VALUE=\"";
-    cout << DBName << "\">";
-    cout << endl;
-    cout << "<INPUT TYPE=\"SUBMIT\" VALUE=\"Retrieve Next ";
-    cout << NextCount << "\">";
-    cout << endl;
-    cout << "</FORM>" << endl;
+    Button.Start = Start + MaxHits;
+    Button.Label = "Retrieve Next ";
+    Button.Label.Cat(STRING(Remaining < MaxHits ? Remaining : MaxHits));
+    Button.Print();
   }
 
   return HitCount;

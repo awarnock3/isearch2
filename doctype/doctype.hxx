@@ -150,8 +150,8 @@ public:
   virtual void   Present(const RESULT& ResultRecord, 
 			 const STRING& ElementSet,
 			 STRING* StringBufferPtr);
-  /// The same for a record syntax, such as HTML. It makes no difference
-  /// here.
+  /// The same for a record syntax, such as HTML. For HTML, the text goes
+  /// through HtmlText(), unless HasMarkup() is true.
   virtual void   Present(const RESULT& ResultRecord, 
 			 const STRING& ElementSet,
 			 const STRING& RecordSyntax, 
@@ -163,6 +163,9 @@ public:
 			 const STRING& RecordSyntax,
 			 GDT_BOOLEAN HighlightTerms,
 			 STRING* StringBufferPtr);
+  /// Whether the text of the documents is HTML or SGML, which a browser gets as
+  /// it is.
+  virtual GDT_BOOLEAN HasMarkup() const { return GDT_FALSE; }
   /// Every doctype has a B (brief) and an S (summary) element set.  If
   /// Present() produced nothing for one of them, this supplies it: B is a
   /// title-like field or else the file name; S is every parsed field, or
