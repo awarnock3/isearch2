@@ -15,6 +15,7 @@ var hierarchy =
     [ "ApiSearchMeta", "structApiSearchMeta.html", null ],
     [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
+    [ "SCHEMADOC::ATTRIBUTE", "structSCHEMADOC_1_1ATTRIBUTE.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
     [ "BITREADER", "classBITREADER.html", null ],
     [ "CGIAPP", "classCGIAPP.html", null ],
@@ -36,7 +37,11 @@ var hierarchy =
           [ "JSONL", "classJSONL.html", null ]
         ] ],
         [ "TEXTDOC", "classTEXTDOC.html", [
-          [ "XMLNORM", "classXMLNORM.html", null ],
+          [ "XMLNORM", "classXMLNORM.html", [
+            [ "SCHEMADOC", "classSCHEMADOC.html", [
+              [ "TAXON", "classTAXON.html", null ]
+            ] ]
+          ] ],
           [ "ZIPDOC", "classZIPDOC.html", [
             [ "DOCX", "classDOCX.html", null ],
             [ "EPUB", "classEPUB.html", null ]
@@ -72,6 +77,7 @@ var hierarchy =
       [ "USPAT", "classUSPAT.html", null ]
     ] ],
     [ "DTREG", "classDTREG.html", null ],
+    [ "SCHEMADOC::ELEMENT", "structSCHEMADOC_1_1ELEMENT.html", null ],
     [ "EntryType", "structEntryType.html", null ],
     [ "FC", "classFC.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
@@ -140,11 +146,13 @@ var hierarchy =
     [ "TEXTDOC::PART", "structTEXTDOC_1_1PART.html", null ],
     [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
+    [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],
     [ "RECORD", "classRECORD.html", null ],
     [ "REGISTRY", "classREGISTRY.html", null ],
     [ "RESULT", "classRESULT.html", null ],
     [ "RSET", "classRSET.html", null ],
+    [ "SCHEMADOC::SCHEMA", "structSCHEMADOC_1_1SCHEMA.html", null ],
     [ "SORTWORD", "structSORTWORD.html", null ],
     [ "SQUERY", "classSQUERY.html", null ],
     [ "SRCH_DATE", "classSRCH__DATE.html", null ],

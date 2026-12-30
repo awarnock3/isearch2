@@ -198,6 +198,7 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
+<tr class="memitem:a5df031a03b513de9aa186c438a91a615" id="r_a5df031a03b513de9aa186c438a91a615"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5df031a03b513de9aa186c438a91a615">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -394,6 +395,32 @@ Friends</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="classIRSET.html">IRSET</a> of matching records (possibly empty, never nullptr). Empty if NORTHBC/SOUTHBC/EASTBC/WESTBC aren't all numeric fields in this database (BUGFIX #1).</dd></dl>
 <p>Handles a query rectangle that crosses the International Date Line (WestBC &gt; EastBC) by splitting the northern/southern boundary intervals in two (one on each side of +/-180) and ORing the halves. </p>
+
+</div>
+</div>
+<a id="a5df031a03b513de9aa186c438a91a615" name="a5df031a03b513de9aa186c438a91a615"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5df031a03b513de9aa186c438a91a615">&#9670;&#160;</a></span>CountsEveryWord()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN INDEX::CountsEveryWord </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldName</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether common words are found in this field. They are in the attributes of XML and SGML, whose fields have a @ in their names, such as VOLUME@NUMBER: "3" says all there is to say there. </p>
 
 </div>
 </div>

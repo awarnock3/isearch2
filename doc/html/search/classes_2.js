@@ -9,5 +9,6 @@ var searchData=
   ['apisearchmeta_6',['ApiSearchMeta',['../structApiSearchMeta.html',1,'']]],
   ['apiterm_7',['ApiTerm',['../structApiTerm.html',1,'']]],
   ['attr_8',['ATTR',['../classATTR.html',1,'']]],
-  ['attrlist_9',['ATTRLIST',['../classATTRLIST.html',1,'']]]
+  ['attribute_9',['ATTRIBUTE',['../structSCHEMADOC_1_1ATTRIBUTE.html',1,'SCHEMADOC']]],
+  ['attrlist_10',['ATTRLIST',['../classATTRLIST.html',1,'']]]
 ];
