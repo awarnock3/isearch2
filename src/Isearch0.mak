@@ -313,6 +313,9 @@ xmltext.obj:$(H) $(DOCTYPE_DIR)\xmltext.cxx
 zipdoc.obj:$(H) $(DOCTYPE_DIR)\zipdoc.cxx
         $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\zipdoc.cxx
 
+schemadoc.obj:$(H) $(DOCTYPE_DIR)\schemadoc.cxx
+        $(CC) $(CFLAGS) $(INC) -c $(DOCTYPE_DIR)\schemadoc.cxx
+
 $(ISEARCH_LIB):$(OBJ)
 	$(RM) $(ISEARCH_LIB)
         $(AR) $(ARFLAGS) $(OBJ)

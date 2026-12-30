@@ -81,12 +81,13 @@ var searchData=
   ['pstringindex_78',['PSTRINGINDEX',['../string_8hxx.html#a54856c77ce632ef0afd935adb116f70e',1,'string.hxx']]],
   ['pstrlist_79',['PSTRLIST',['../strlist_8hxx.html#ac992b14a39904de7b348f146cdc27685',1,'strlist.hxx']]],
   ['ptaglist_80',['PTAGLIST',['../taglist_8hxx.html#a700f473a87b8cd95aeeaaa476bdf33b6',1,'taglist.hxx']]],
-  ['ptermobj_81',['PTERMOBJ',['../termobj_8hxx.html#a617db367dad018f20d94a70403152d0b',1,'termobj.hxx']]],
-  ['pth_5fentry_82',['PTH_ENTRY',['../thesaurus_8hxx.html#a83074951d14cd98adcb97bc38e82d5f8',1,'thesaurus.hxx']]],
-  ['pth_5fparent_83',['PTH_PARENT',['../thesaurus_8hxx.html#ac077414dd1e31e5a481bd7923d7b37bd',1,'thesaurus.hxx']]],
-  ['pthesaurus_84',['PTHESAURUS',['../thesaurus_8hxx.html#a651f21862b298a3d2a9fbd7a080a3a3b',1,'thesaurus.hxx']]],
-  ['pusmarc_85',['PUSMARC',['../usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d',1,'usmarc.hxx']]],
-  ['puspat_86',['PUSPAT',['../uspat_8hxx.html#afe61c47bedd065c30a88206924cecd2f',1,'uspat.hxx']]],
-  ['pvidb_87',['PVIDB',['../vidb_8hxx.html#a1eb994040d1d99b076136c66f82dfb18',1,'vidb.hxx']]],
-  ['pxmlnorm_88',['PXMLNORM',['../xmlnorm_8hxx.html#abf70092b661b6ffc0d063bdeab0a4ee8',1,'xmlnorm.hxx']]]
+  ['ptaxon_81',['PTAXON',['../taxon_8hxx.html#afca61ee76831ec2d20889b8e1cb3993b',1,'taxon.hxx']]],
+  ['ptermobj_82',['PTERMOBJ',['../termobj_8hxx.html#a617db367dad018f20d94a70403152d0b',1,'termobj.hxx']]],
+  ['pth_5fentry_83',['PTH_ENTRY',['../thesaurus_8hxx.html#a83074951d14cd98adcb97bc38e82d5f8',1,'thesaurus.hxx']]],
+  ['pth_5fparent_84',['PTH_PARENT',['../thesaurus_8hxx.html#ac077414dd1e31e5a481bd7923d7b37bd',1,'thesaurus.hxx']]],
+  ['pthesaurus_85',['PTHESAURUS',['../thesaurus_8hxx.html#a651f21862b298a3d2a9fbd7a080a3a3b',1,'thesaurus.hxx']]],
+  ['pusmarc_86',['PUSMARC',['../usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d',1,'usmarc.hxx']]],
+  ['puspat_87',['PUSPAT',['../uspat_8hxx.html#afe61c47bedd065c30a88206924cecd2f',1,'uspat.hxx']]],
+  ['pvidb_88',['PVIDB',['../vidb_8hxx.html#a1eb994040d1d99b076136c66f82dfb18',1,'vidb.hxx']]],
+  ['pxmlnorm_89',['PXMLNORM',['../xmlnorm_8hxx.html#abf70092b661b6ffc0d063bdeab0a4ee8',1,'xmlnorm.hxx']]]
 ];

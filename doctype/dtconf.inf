@@ -38,6 +38,7 @@ filmline	# BSn/JFF Filmline v 1.x -- requires Medline
 memodoc  	# Special Memo documents
 sgmlnorm 	# Tag and entity normalized SGML
 xmlnorm         # XML with normalized searchable text
+taxon           # Taxonomic Literature (TL-2) of the Smithsonian -- requires xmlnorm
 html     	# WWW HTML (0.9 -- 3.0 DTD) -- requires sgmlnorm
 
 # Developed by Edward Zimmermann of BSn and Tim Gemma of CNIDR

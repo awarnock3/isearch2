@@ -995,7 +995,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
        	  record.GetDocumentType(&Doctype); 
 
 	  // BuildGpList has to be called after parsefields!
-	  GpListSize = BuildGpList(Doctype, 
+	  GpListSize = BuildGpList(Doctype, record,
 				   MemoryDataLength,
 				   MemoryData,
 				   MemoryDataLength + DataFileSize,
@@ -1016,7 +1016,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	    memcpy(Larger, MemoryIndex, MemoryIndexLength*sizeof(GPTYPE));
 	    delete [] MemoryIndex;
 	    MemoryIndex = Larger;
-	    GpListSize = BuildGpList(Doctype,
+	    GpListSize = BuildGpList(Doctype, record,
 				     MemoryDataLength,
 				     MemoryData,
 				     MemoryDataLength + DataFileSize,
@@ -1555,6 +1555,8 @@ GPTYPE
 INDEX::BuildGpList(
 			  //@ManMemo: The associated doctype (for calling ParseWords())
 			  const STRING& Doctype,
+			  //@ManMemo: The document, whose fields are known already.
+			  const RECORD& Record,
 			  //@ManMemo: Index offset into the text buffer where the document starts.
 			  INT StartingPosition,
 			  //@ManMemo: Pointer to beginning of big text buffer.
@@ -1567,10 +1569,57 @@ INDEX::BuildGpList(
 			  INT MemoryIndexLength
 			  ) 
 {
-  return ( Parent->ParseWords(Doctype, MemoryData + StartingPosition,
-			      MemoryDataLength - StartingPosition,
-			      StartingPosition, MemoryIndex,
-			      MemoryIndexLength) );	// Convert parameters to what ParseWords() wants
+  // Convert parameters to what ParseWords() wants
+  const GPTYPE Found = Parent->ParseWords(Doctype,
+					  MemoryData + StartingPosition,
+					  MemoryDataLength - StartingPosition,
+					  StartingPosition, MemoryIndex,
+					  MemoryIndexLength);
+  if (Found == (GPTYPE)-1)
+    return Found;
+
+  // BUGFIX #25 (docs/BUG_CATALOG.md#srcindexcxx): the common words were left
+  // out of attributes too, such as the 3 of <Volume Number="3">.
+  const CHARTABLE& Chars = CharTable();
+  const DFT& Dft = Record.DftRef();
+  std::vector<GPTYPE> Common;
+  for (INT x = 1; x <= Dft.GetTotalEntries(); x++) {
+    if (!CountsEveryWord(Dft.EntryRef(x).FieldNameRef()))
+      continue;
+    std::vector<FC> Places;
+    Dft.EntryRef(x).FctRef().GetAll(&Places);
+    for (FC& Place : Places) {
+      const GPTYPE End = std::min((GPTYPE)MemoryDataLength,
+	(GPTYPE)StartingPosition + Place.GetFieldEnd() + 1);
+      GPTYPE At = (GPTYPE)StartingPosition + Place.GetFieldStart();
+      while (At < End) {
+	const GPTYPE Word = At;
+	while (At < End && Chars.Alnum[(UCHR)MemoryData[At]])
+	  At++;
+	if (At == Word)
+	  At++;
+	else if (IsStopWord(MemoryData + Word, (INT)(MemoryDataLength - Word)))
+	  Common.push_back(Word);
+      }
+    }
+  }
+  if (Common.empty())
+    return Found;
+  // The same attribute can be in several fields.
+  std::sort(Common.begin(), Common.end());
+  Common.erase(std::unique(Common.begin(), Common.end()), Common.end());
+  if (Found + Common.size() > (GPTYPE)MemoryIndexLength)
+    return (GPTYPE)-1;
+  std::copy(Common.begin(), Common.end(), MemoryIndex + Found);
+  std::inplace_merge(MemoryIndex, MemoryIndex + Found,
+		     MemoryIndex + Found + Common.size());
+  return Found + Common.size();
+}
+
+
+GDT_BOOLEAN
+INDEX::CountsEveryWord(const STRING& FieldName) {
+  return FieldName.Search('@') > 0 ? GDT_TRUE : GDT_FALSE;
 }
 
 
@@ -1924,7 +1973,7 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	
 	// process for bounding rectangle
-	GDT_BOOLEAN IsText = GDT_FALSE;
+	GDT_BOOLEAN IsText = GDT_FALSE, Ignored = GDT_FALSE;
 	NewIrset = nullptr;
 	STRINGINDEX x;
 	INT i,tmp;
@@ -2009,7 +2058,8 @@ INDEX::Search(const SQUERY& SearchQuery)
 	  if(Attrlist.GetValue(Bib1AttributeSet,2,&Relation)==GDT_FALSE)
 	    Relation=3;
 	  MarkForms(&Term, Attrlist);
-	  if (!IsTooCommon(Term))
+	  Ignored = IsTooCommon(Term) && !CountsEveryWord(FieldName);
+	  if (!Ignored)
 	    NewIrset = TermSearch(Term, FieldName,Relation);
 	}
 	
@@ -2020,7 +2070,7 @@ INDEX::Search(const SQUERY& SearchQuery)
 	}
 	if (!NewIrset)
 	  NewIrset = new IRSET(Parent);
-	if (IsText && IsTooCommon(Term))
+	if (Ignored)
 	  NewIrset->SetIgnored(GDT_TRUE);
 	if (IsText)
 	  ScoreTerm(NewIrset, TermWeight);
@@ -2504,8 +2554,9 @@ TrimPunctuation(STRING *Term) {
 // so the common words before it are only counted here and compared later. A word
 // that is common without its accent, such as French "the" for tea, is indexed
 // only where it has one. So the search starts there only if all words are so.
+// With EveryWord, a term of common words only is looked for as well.
 INDEX::SEARCHTERM
-INDEX::PrepareTerm(const STRING& Query) const {
+INDEX::PrepareTerm(const STRING& Query, const GDT_BOOLEAN EveryWord) const {
   std::string Raw = (const char*)Query;
   const bool Star = !Raw.empty() && Raw.back() == '*';
   const size_t End = Raw.size() - Star, None = Raw.size();
@@ -2524,6 +2575,11 @@ INDEX::PrepareTerm(const STRING& Query) const {
     n = Next + 1;
   }
   if (Begin == None) Begin = First;
+  if (Begin == None && EveryWord) {
+    Begin = 0;
+    while (Begin < End && !IsAlnum(Raw[Begin])) Begin++;
+    if (Begin == End) Begin = None;
+  }
   for (size_t n = 0; n < End; n++)
     if (!IsAlnum(Raw[n])) Raw[n] = ' ';
   SEARCHTERM Term;
@@ -2628,7 +2684,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   INT hit;
   z = 0;
   
-  const SEARCHTERM Prepared = PrepareTerm(QueryTerm);
+  const SEARCHTERM Prepared = PrepareTerm(QueryTerm, CountsEveryWord(FieldName));
   OrigTerm = Prepared.Text.c_str();
   OrigTermLength = (INT)Prepared.Text.size();
   if (Prepared.Begin >= OrigTermLength) {

@@ -207,7 +207,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     GDT_BOOLEAN hit;
     z = 0;
     
-    const SEARCHTERM Prepared = PrepareTerm(QueryTerm);
+    const SEARCHTERM Prepared =
+      PrepareTerm(QueryTerm, CountsEveryWord(FieldName));
     OrigTerm = Prepared.Text.c_str();
     OrigTermLength = (INT)Prepared.Text.size();
     

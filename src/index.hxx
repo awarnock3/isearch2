@@ -338,6 +338,10 @@ public:
   /// Whether all words of a search term are common words that are ignored.
   /// One with a * is not.
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
+  /// Whether common words are found in this field. They are in the attributes
+  /// of XML and SGML, whose fields have a @ in their names, such as
+  /// VOLUME@NUMBER: "3" says all there is to say there.
+  static GDT_BOOLEAN CountsEveryWord(const STRING& FieldName);
   /// The document type that is asked how to read numbers and dates.
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
                           DocTypePtr = NewDocTypePtr; }
@@ -384,7 +388,9 @@ private:
     INT FullLength;		// before it was cut, without a * at the end
   };
   /// Takes a word or phrase after BlankMarks() and without other signs around.
-  SEARCHTERM PrepareTerm(const STRING& Query) const;
+  /// With EveryWord, common words are looked for too.
+  SEARCHTERM PrepareTerm(const STRING& Query,
+			 const GDT_BOOLEAN EveryWord) const;
   /// Whether at least Length bytes of comparable text begin at Gp before the
   /// record ends.
   GDT_BOOLEAN EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd,
@@ -410,7 +416,8 @@ private:
 			const INT len, const INT BufferLen);
   /// Finds the words in the text that is in memory, with IDB::ParseWords().
   /// Returns how many there are.
-  GPTYPE  BuildGpList(const STRING& Doctype, INT StartingPosition,
+  GPTYPE  BuildGpList(const STRING& Doctype, const RECORD& Record,
+		      INT StartingPosition,
 		      CHR *MemoryData, INT MemoryDataLength, 
 		      GPTYPE *MemoryIndex, INT MemoryIndexLength);
   //  void MergeIndex(PCHR MemoryData, INT MemoryDataLength,
