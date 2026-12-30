@@ -59,15 +59,12 @@ FCT& FCT::operator=(const FCT& OtherFct) {
 		return *this;
 	}
 	Clear();
-	SIZE_T x;
-	SIZE_T y = OtherFct.GetTotalEntries();
-	FCT* NodePtr;
-	FCT* NewNodePtr;
-	for (x=1; x<=y; x++) {
-		NodePtr = (FCT*)(OtherFct.GetNodePtr(x));
-		NewNodePtr = new FCT();
-		NewNodePtr->Fc = NodePtr->Fc;
-		VLIST::AddNode(NewNodePtr);
+	// BUGFIX #3 (docs/BUG_CATALOG.md#srcfctcxx): GetNodePtr() begins at the
+	// start of the list each time, so copying 150,000 places took a minute.
+	const FCT* p = (const FCT*)(OtherFct.GetNextNodePtr());
+	while (p != &OtherFct) {
+		AddEntry(p->Fc);
+		p = (const FCT*)(p->GetNextNodePtr());
 	}
 	return *this;
 }
@@ -171,9 +168,10 @@ void FCT::SortByFc() {
 void FCT::Write(PFILE fp) const {
 	SIZE_T TotalEntries = GetTotalEntries();
 	fprintf(fp, "%zu\n", TotalEntries);
-	SIZE_T x;
-	for (x=1; x<=TotalEntries; x++) {
-		((FCT*)(VLIST::GetNodePtr(x)))->Fc.Write(fp);
+	const FCT* p = (const FCT*)(this->GetNextNodePtr());
+	while (p != this) {
+		p->Fc.Write(fp);
+		p = (const FCT*)(p->GetNextNodePtr());
 	}
 }
 

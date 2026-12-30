@@ -9,9 +9,10 @@ var searchData=
   ['hash_6',['Hash',['../structSTOPHASH.html#a337cd6d5d9fb252872342ef06946ce8a',1,'STOPHASH']]],
   ['hassubfield_7',['HasSubfield',['../marcdump_8cxx.html#a5a7305ee6d0802404ef0b00a35fb624c',1,'marcdump.cxx']]],
   ['hassubfieldtag_8',['HasSubfieldTag',['../marcdump_8cxx.html#a421d21ba1775c4a06a3fe787e5de3f3e',1,'marcdump.cxx']]],
-  ['heading_9',['Heading',['../classTEXTWRITER.html#a4c3ddb9ff9b110a2d5cb5845e10944bd',1,'TEXTWRITER']]],
-  ['hex_5fdigit_10',['hex_digit',['../md5sum_8cxx.html#ab21b3d06ab94d87d0e8b785ca41de354',1,'md5sum.cxx']]],
-  ['hsort_11',['hsort',['../merge_8cxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx'],['../merge_8hxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx']]],
-  ['html_12',['HTML',['../classHTML.html#aa3997a930a4d6f1300803398e4e0059c',1,'HTML']]],
-  ['htmltag_13',['HTMLTAG',['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG']]]
+  ['haswords_9',['HasWords',['../classINDEX.html#ad2413cda5395c7c5ec57763de8e9d982',1,'INDEX']]],
+  ['heading_10',['Heading',['../classTEXTWRITER.html#a4c3ddb9ff9b110a2d5cb5845e10944bd',1,'TEXTWRITER']]],
+  ['hex_5fdigit_11',['hex_digit',['../md5sum_8cxx.html#ab21b3d06ab94d87d0e8b785ca41de354',1,'md5sum.cxx']]],
+  ['hsort_12',['hsort',['../merge_8cxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx'],['../merge_8hxx.html#a7baa0c8007425f8c82e735d908799f56',1,'hsort(void *data, size_t nel, size_t width, int(*compar)(const void *, const void *)):&#160;merge.cxx']]],
+  ['html_13',['HTML',['../classHTML.html#aa3997a930a4d6f1300803398e4e0059c',1,'HTML']]],
+  ['htmltag_14',['HTMLTAG',['../classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa',1,'HTMLTAG']]]
 ];

@@ -19,6 +19,9 @@ replacement for the C++ programs.
   `<database>.unpacked`. Results name the original file.
 - Terms: `field/term`, `term*` (right truncation), `term:N` (weight) and
   phrases.
+- Numbers, dates and areas, in databases of the type `ISO19115`, for example:
+  `datestamp/>=2020-05`, `extent.beginposition/1985..1990` and
+  `RECT{50 40 -10 20}`. `TUTORIAL.md` describes them.
 - Very common words are left out, in the languages of the database
   (`Iindex -language`). The lists are read from `../src/sw.hxx` and
   `../src/language.hxx` when the program is compiled.
@@ -34,7 +37,7 @@ replacement for the C++ programs.
 ## What is not
 
 - Indexing, doctypes and record display. Results have no brief.
-- Numeric, date and geographic searches, and `-syn`.
+- `-syn`.
 - Flat `.mdt` document tables. Convert them to SQLite with `Iutil` first.
 - Writing anything. The index is opened read-only.
 
@@ -54,9 +57,9 @@ means the same thing to both programs:
   version in `vendor/sqlite`, now 3.55.0 in both: 3.46.0 counted too few words
   in some searches with `near`, which changed the order of the results.
 
-It matches the C++ of the branch `feature/stemming` (December 2026). An
-older `Isearch` gives other results for some queries; `CHANGES` and
-`docs/BUG_CATALOG.md` say which. `NEAR` and `fts5` need that version anyway.
+It matches the C++ of the branch `dev` of 30 December 2026. An older `Isearch`
+gives other results for some queries; `CHANGES` and `docs/BUG_CATALOG.md` say
+which.
 
 ## Build
 
@@ -88,6 +91,10 @@ requires identical results and messages (the brief is ignored).
 
     tools/random_queries.py 400 1 TITLE,BODY docs/*.sgml > /tmp/queries
     tools/compare.py ../bin/Isearch target/release/isearch-rs DB /tmp/queries
+
+`random_values.py` does the same for the numbers, dates and areas of a database:
+
+    tools/random_values.py 400 1 DB wind sea > /tmp/queries
 
 `bench.py` times each query as a separate process, warm or with the files
 evicted from the page cache.

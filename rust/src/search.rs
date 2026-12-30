@@ -12,6 +12,7 @@ use crate::db::{map_file, prefetch, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::{self, Op, Operator, Term};
 use crate::text::{blank_marks, comparable};
+use crate::values::{self, Kind};
 use crate::Error;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
@@ -512,26 +513,50 @@ impl<'a> Searcher<'a> {
         }
     }
 
-    /// One term of a query: INDEX::Search's operand branch for text fields.
+    /// The field of a term, and its type; both are empty if there is none.
+    fn field_of(&self, t: &Term) -> (String, &str) {
+        let name = String::from_utf8_lossy(t.field.as_deref().unwrap_or(b"")).into_owned();
+        let field_type = self.db.field(&name).map_or("", |(f, _)| f.field_type.as_str());
+        (name, field_type)
+    }
+
+    /// INDEX::HasWords: whether `t` is to be searched for as words.
+    fn has_words(&self, t: &Term) -> bool {
+        let (name, field_type) = self.field_of(t);
+        values::kind(field_type).0 == Kind::Words
+            && name != "BOUNDING"
+            && !field_type.eq_ignore_ascii_case("bounding")
+            && !values::is_area(&t.term)
+    }
+
+    /// The documents for a number, a date or an area, or None if `t` is to be
+    /// searched for as words. INDEX::Search looks at these in the same order.
+    fn values(&self, t: &Term) -> Option<IrSet> {
+        if self.has_words(t) {
+            return None;
+        }
+        let term = t.text(false);
+        let (name, field_type) = self.field_of(t);
+        let kind = values::kind(field_type).0;
+        Some(if kind != Kind::Words {
+            values::value_search(self.db, &term, &name, kind)
+        } else if name == "BOUNDING" || field_type.eq_ignore_ascii_case("bounding") {
+            // This stands for all fields with areas.
+            values::area_search(self.db, &term, "")
+        } else {
+            values::area_search(self.db, &term, &name)
+        })
+    }
+
+    /// One term of a query: INDEX::Search's operand branch.
     fn operand(&self, t: &Term) -> Result<IrSet, Error> {
         let term = t.text(self.db.fts.as_ref().is_some_and(|fts| fts.stemming));
         let field = t.field.as_deref().filter(|f| !f.is_empty());
-        if let Some(f) = field {
-            let name = String::from_utf8_lossy(f);
-            if let Some((fd, _)) = self.db.field(&name) {
-                let ty = fd.field_type.to_ascii_lowercase();
-                if !(ty.is_empty() || ty == "text") {
-                    return Err(Error::new(format!("field {name} has type {ty}: only text fields are supported")));
-                }
-            }
-            if name == "BOUNDING" {
-                return Err(Error::new("bounding-box searches are not supported".into()));
-            }
-        }
-        if t.term.to_ascii_uppercase().windows(5).any(|w| w == b"RECT{") {
-            return Err(Error::new("RECT{...} searches are not supported".into()));
-        }
         let weight = t.weight.unwrap_or(1);
+        if let Some(mut set) = self.values(t) {
+            set.compute_scores(weight, self.db.total_docs());
+            return Ok(set);
+        }
         if self.is_too_common(t) && !counts_every_word(field) {
             return Ok(IrSet { ignored: true, ..IrSet::new() });
         }
@@ -573,7 +598,7 @@ impl<'a> Searcher<'a> {
     /// database cannot answer, and makes one term of each `a near b`.
     pub fn prepare(&self, ops: Vec<Op>) -> Result<Vec<Op>, Error> {
         if let Some(fts) = &self.db.fts {
-            return query::group_near(ops, fts.stemming);
+            return query::group_near(ops, fts.stemming, |t| self.has_words(t));
         }
         if ops.iter().any(|op| matches!(op, Op::Op(Operator::Near(_)))) {
             return Err(Error::new(

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['intblock_0',['IntBlock',['../intlist_8hxx.html#aa109beac54b018cb131c88ff28b40669',1,'intlist.hxx']]],
-  ['inttype_1',['IntType',['../nlist_8hxx.html#ab5b2eeac230a658259cf105702f447db',1,'nlist.hxx']]]
+  ['kind_0',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT::KIND'],['../classSCHEMADOC.html#a5211be5f7d2f2d0928788a0ddc038524',1,'SCHEMADOC::KIND'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1',1,'XMLTEXT::KIND'],['../classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49a',1,'FIELDVALUE::KIND']]]
 ];

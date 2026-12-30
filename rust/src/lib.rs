@@ -4,8 +4,8 @@
 //! document table, either search engine) and answers the same queries as
 //! `Isearch`: plain terms (ORed), `-and`, `-infix` and `-rpn`, with OR, AND,
 //! ANDNOT and, for `-engine fts5`, NEAR; `field/term`, `term*` right
-//! truncation, `term:N` weights and phrases. Indexing, doctypes, record
-//! display and numeric, date and geographic searches are not ported.
+//! truncation, `term:N` weights and phrases, and numbers, dates and areas.
+//! Indexing, doctypes and record display are not ported.
 
 pub mod db;
 mod fts;
@@ -14,6 +14,7 @@ pub mod query;
 pub mod search;
 mod stoplist;
 pub mod text;
+mod values;
 
 use std::fmt;
 

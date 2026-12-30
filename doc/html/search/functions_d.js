@@ -5,7 +5,7 @@ var searchData=
   ['main_2',['main',['../dtconf_8cxx.html#ae66f6b31b5ad750f1fe042a706a4e3d4',1,'main():&#160;dtconf.cxx'],['../isrch__api_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;isrch_api.cxx'],['../isrch__fetch_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;isrch_fetch.cxx'],['../isrch__html_8cxx.html#a244f0c5647959db4c5a9a0f31427d6ca',1,'main(int argc, char **argv):&#160;isrch_html.cxx'],['../isrch__srch_8cxx.html#a244f0c5647959db4c5a9a0f31427d6ca',1,'main(int argc, char **argv):&#160;isrch_srch.cxx'],['../search__form_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;search_form.cxx'],['../Iget_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;Iget.cxx'],['../Iindex_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;Iindex.cxx'],['../Isearch_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;Isearch.cxx'],['../Iutil_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;Iutil.cxx'],['../zpresent_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;zpresent.cxx'],['../zsearch_8cxx.html#a3c04138a5bfe5d72780bb7e82a18e627',1,'main(int argc, char **argv):&#160;zsearch.cxx']]],
   ['makedbgilsrec_3',['MakeDbGilsRec',['../idb_8cxx.html#a21cfb426b8344ecd8c61a797e31cda01',1,'MakeDbGilsRec(IDB *IdbPtr, STRING &amp;PathName, STRING &amp;FileName, STRING *buffer):&#160;idb.cxx'],['../idb_8hxx.html#a21cfb426b8344ecd8c61a797e31cda01',1,'MakeDbGilsRec(IDB *IdbPtr, STRING &amp;PathName, STRING &amp;FileName, STRING *buffer):&#160;idb.cxx']]],
   ['makeprintable_4',['MakePrintable',['../classSTRING.html#a0a8b3fd51aa53fb08b183b582e0b4037',1,'STRING']]],
-  ['mapfield_5',['MapField',['../classXMLNORM.html#a8c48758b6f66603f7006f36fee31a3bf',1,'XMLNORM']]],
+  ['mapfield_5',['MapField',['../classSCHEMADOC.html#a04454a78379272ef17eb6bc8aa8cbfe8',1,'SCHEMADOC::MapField()'],['../classXMLNORM.html#a8c48758b6f66603f7006f36fee31a3bf',1,'XMLNORM::MapField()']]],
   ['marc_6',['MARC',['../classMARC.html#a14bb9ac26e6ee5b8db714fb693bb8bc7',1,'MARC']]],
   ['marcdump_7',['MARCDUMP',['../classMARCDUMP.html#a7cc5df874ac76f86d4f9c854e77ab899',1,'MARCDUMP']]],
   ['marcdumpfieldnumtoname_8',['marcdumpFieldNumToName',['../marcdump_8cxx.html#a4475bdd2f47f242984ff99a591a53a97',1,'marcdump.cxx']]],
@@ -25,10 +25,11 @@ var searchData=
   ['mdtrec_22',['MDTREC',['../classMDTREC.html#a30be0f57ab8f43d4a6862b9d2932c1ff',1,'MDTREC']]],
   ['mdtsqlite_23',['MdtSqlite',['../classMdtSqlite.html#a6de91dc85b38841d8dc31deec80208c6',1,'MdtSqlite']]],
   ['medline_24',['MEDLINE',['../classMEDLINE.html#ad86ea09b812242b428ccbe92aff48a30',1,'MEDLINE']]],
-  ['memodoc_25',['MEMODOC',['../classMEMODOC.html#afe9e37e0ed47aabfae963ff5f6da3b53',1,'MEMODOC']]],
-  ['mergeentries_26',['MergeEntries',['../classIRSET.html#ac65035f41df51b57faba9f4dc2ffc3e0',1,'IRSET']]],
-  ['mergeindexfiles_27',['MergeIndexFiles',['../classIDB.html#a0daeb669a5d4fe2c37ae50417302c3a7',1,'IDB']]],
-  ['mergeunit_28',['MERGEUNIT',['../classMERGEUNIT.html#aae4e70f6ca194297447171c00dae32fd',1,'MERGEUNIT::MERGEUNIT()'],['../classMERGEUNIT.html#ae041a028b1abdc7341b90c077c683828',1,'MERGEUNIT::MERGEUNIT(const MERGEUNIT &amp;)=delete']]],
-  ['multiplyscores_29',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
-  ['multitermsearch_30',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
+  ['meets_25',['Meets',['../classFIELDVALUE.html#ae7cba20feaafc9e5caa802b71ef6b773',1,'FIELDVALUE']]],
+  ['memodoc_26',['MEMODOC',['../classMEMODOC.html#afe9e37e0ed47aabfae963ff5f6da3b53',1,'MEMODOC']]],
+  ['mergeentries_27',['MergeEntries',['../classIRSET.html#ac65035f41df51b57faba9f4dc2ffc3e0',1,'IRSET']]],
+  ['mergeindexfiles_28',['MergeIndexFiles',['../classIDB.html#a0daeb669a5d4fe2c37ae50417302c3a7',1,'IDB']]],
+  ['mergeunit_29',['MERGEUNIT',['../classMERGEUNIT.html#aae4e70f6ca194297447171c00dae32fd',1,'MERGEUNIT::MERGEUNIT()'],['../classMERGEUNIT.html#ae041a028b1abdc7341b90c077c683828',1,'MERGEUNIT::MERGEUNIT(const MERGEUNIT &amp;)=delete']]],
+  ['multiplyscores_30',['MultiplyScores',['../classIRSET.html#a73d85ce854bed949feb70c5ef78e7450',1,'IRSET']]],
+  ['multitermsearch_31',['MultiTermSearch',['../classINDEX.html#aff05d8d9b2585a3d658ccf21cc63d1c6',1,'INDEX']]]
 ];

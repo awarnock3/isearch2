@@ -1,8 +1,15 @@
 var searchData=
 [
-  ['x2c_0',['x2c',['../cgi-util_8cxx.html#a9c7fbf158ba489198c2f53db1c5b8795',1,'x2c(PCHR what):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a597fca585b4a780cc62ea5487f947f91',1,'x2c(PCHR p):&#160;cgi-util.cxx']]],
-  ['xmlbail_1',['XmlBail',['../zpresent_8cxx.html#a89dd281c7911a38839cc6c6c991324a4',1,'zpresent.cxx']]],
-  ['xmlcleanup_2',['XmlCleanup',['../classSTRING.html#a6bd157a129329dfa37f1816891741a38',1,'STRING']]],
-  ['xmlnorm_3',['XMLNORM',['../classXMLNORM.html#a951d150ad86f5ba730bb0ba3af13781f',1,'XMLNORM']]],
-  ['xmltext_4',['XMLTEXT',['../classXMLTEXT.html#a9585406f803e78d98abf94389493bc4f',1,'XMLTEXT']]]
+  ['wantsjsonoutput_0',['WantsJsonOutput',['../isrch__srch_8cxx.html#ac4ea76a9c3240bf4796620461d4dca76',1,'isrch_srch.cxx']]],
+  ['windows1252_1',['Windows1252',['../common_8cxx.html#a73383b68c35c99cc6bccf1abbbe54999',1,'Windows1252(const UCHR Byte):&#160;common.cxx'],['../common_8hxx.html#a73383b68c35c99cc6bccf1abbbe54999',1,'Windows1252(const UCHR Byte):&#160;common.cxx']]],
+  ['write_2',['Write',['../classDF.html#a471c84ce72a5d615aa49a1fe6a5dd8d1',1,'DF::Write()'],['../classDFT.html#a757c3ba0ee848e174937d4f81bfc04cf',1,'DFT::Write()'],['../classFC.html#a1171e78f15f65f497ed4c7362c2a2efc',1,'FC::Write()'],['../classFCT.html#a639b4ec0ff1454738493f49c8bbec903',1,'FCT::Write()'],['../classFIELDVALUE.html#a31e26c00c7828c88e37f399ec32d9760',1,'FIELDVALUE::Write()'],['../classRECORD.html#a1c8f9fe5cd432204a4ba627bcb1fdfc4',1,'RECORD::Write()']]],
+  ['writecentroid_3',['WriteCentroid',['../classIDB.html#a8a95bd7c36d5b31da255ec8303f93902',1,'IDB::WriteCentroid()'],['../classINDEX.html#a70a13fe08f0cf0c6ddc87f12423e784b',1,'INDEX::WriteCentroid(FILE *fp)']]],
+  ['writefielddata_4',['WriteFieldData',['../classINDEX.html#acacf5f3fcfc5d82a3a1ae78817c42152',1,'INDEX']]],
+  ['writefile_5',['WriteFile',['../classSTRING.html#a7884e3e72b0fdef267f911f9b2cfea25',1,'STRING']]],
+  ['writehttpheader_6',['WriteHttpHeader',['../api__response_8cxx.html#a3d1f8c91874edf6b5e2b053085fb07da',1,'WriteHttpHeader(const INT status, const bool problem_json):&#160;api_response.cxx'],['../api__response_8hxx.html#ade3528cde3a1cc6547832f40e70177ae',1,'WriteHttpHeader(INT status, bool problem_json):&#160;api_response.cxx']]],
+  ['writejsonescaped_7',['WriteJsonEscaped',['../api__response_8cxx.html#a7b1cd1339418fe1cd5db56fc948064ac',1,'WriteJsonEscaped(const STRING &amp;value):&#160;api_response.cxx'],['../api__response_8hxx.html#a7b1cd1339418fe1cd5db56fc948064ac',1,'WriteJsonEscaped(const STRING &amp;value):&#160;api_response.cxx']]],
+  ['writeproblem_8',['WriteProblem',['../api__response_8cxx.html#ad691d1abaf08cb4a52eddbbdf6318f93',1,'WriteProblem(const INT status, const CHR *type, const CHR *title, const CHR *detail):&#160;api_response.cxx'],['../api__response_8hxx.html#a5e037f68a16ed3dbe274ef189e37aa93',1,'WriteProblem(INT status, const CHR *type, const CHR *title, const CHR *detail):&#160;api_response.cxx']]],
+  ['writesearchhit_9',['WriteSearchHit',['../api__response_8cxx.html#adb0d32c3ae84188442e3c981f6513269',1,'WriteSearchHit(const INT index, const ApiHit &amp;hit, const bool first):&#160;api_response.cxx'],['../api__response_8hxx.html#a8fc308192c040b5a16bbaeaaad72618f',1,'WriteSearchHit(INT index, const ApiHit &amp;hit, bool first):&#160;api_response.cxx']]],
+  ['writetable_10',['WriteTable',['../classTH__PARENT__LIST.html#ac59afd6f3ba8e861949a8d683f5dd58d',1,'TH_PARENT_LIST::WriteTable()'],['../classTH__ENTRY__LIST.html#a84583a7e645d5372f56c6cc07a94d5aa',1,'TH_ENTRY_LIST::WriteTable()']]],
+  ['written_11',['Written',['../classTEXTDOC.html#abbb92c5d460e1c93aa7fd1f31a3e7e8d',1,'TEXTDOC']]]
 ];

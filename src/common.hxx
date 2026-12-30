@@ -234,7 +234,7 @@ INT         Utf8Length(const CHR* Text, const size_t Length);
 /// Adds a character to Text in UTF-8.
 void        AppendUtf8(const UINT4 Character, std::string* Text);
 /// A letter with an accent, or 0 if there is no such character. Sign is the
-/// accent as TeX writes it: one of '`^"~=.uvHrckdb.
+/// accent as TeX writes it, such as "^", "=" or "c" for a cedilla.
 UINT4       AccentedLetter(const char Sign, const char Letter);
 /// The character that a byte stands for in Windows-1252, which has all the
 /// letters of ISO 8859-1 and a few more, such as the French oe.

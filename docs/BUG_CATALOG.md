@@ -185,6 +185,15 @@ other files' turns:
    entirely regardless of offset magnitude. See `BUGFIX #2` in source;
    regression test in `tests/src/test_fct.cxx`. `make tests`/`make
    tests-asan` pass clean (709 test cases, 2372 assertions).
+3. **Copying a table took a time that grew with the square of its size**
+   (found 2026-12-30) — `operator=` called `GetNodePtr(x)` for each entry,
+   and that walks the list from its start. `Write()` and
+   `IRESULT::AddToHitTable()` did the same. It showed when `XMLNORM` began to
+   put all places of a field in one table: a file with 150,000 elements took
+   more than 50 seconds to index, and one of 5 MB (volume 4 of TL-2) took 8.6.
+   Now each walks the list once: 400,000 elements take 1.3 seconds, and the
+   5 MB take 1.0. See `BUGFIX #3` in source; regression test "FCT with very
+   many entries is copied and deleted" in `tests/src/test_fct.cxx`.
 
 ## src/dft.hxx
 
@@ -2744,7 +2753,16 @@ explicitly deferred to this turn:
    this project. No `NULL`/`sprintf` usages. `INT x = 0;` in
    `GetTotalEntries()` is a genuine integer counter, left alone.
 
-No test changes: `tests/src/test_vlist.cxx` (written during `vlist.hxx`'s
+3. **Deleting a long list crashed** (found 2026-12-30) — `~VLIST()` deleted
+   the next node, whose destructor deleted the one after it, and so on. Each
+   needs its own piece of the stack: a program that makes an `FCT` with
+   200,000 entries and lets it go ended with a segmentation fault; 100,000
+   were still fine. No search was found that does this, but a file with that
+   many elements of one name now makes such a table. The nodes are deleted
+   one after the other. See `BUGFIX #2` in source; the regression test is the
+   one of `src/fct.cxx` #3, with 500,000 entries.
+
+No test changes for the first two: `tests/src/test_vlist.cxx` (written during `vlist.hxx`'s
 turn) already covers `BUGFIX #1` — including the exact stack-allocated-
 multi-node-circle crash that motivated item 1 above, called out in that
 file's own header comment as the reason every test builds heap-allocated
@@ -3168,7 +3186,19 @@ Also applied: file-level and per-method doc comments in `date.hxx`.
 Added `date.cxx` to `TEST_ENGINE_SRCS` in the Makefile (it wasn't
 linked into the test binary before this turn).
 
+4. **Dates with dashes were read as a year** -- the constructors of `SRCH_DATE`
+   that take a text used `atof()`. Confirmed: `1986-02-01`, `1986-02` and
+   `1986-02-01T12:00:00Z` were all the year 1986, so a search for a month or a day
+   found the whole year. `2026-13-45` was the year 2026. That is how ISO 19115
+   writes every date; the old document types had them as `19860201`. Fixed with
+   `Read()`, which takes both forms, leaves out a time and a zone, and refuses a
+   month 13 or a day 32. See `BUGFIX #4` in source; test in
+   `tests/src/test_date.cxx`.
+
 ## src/intfield.cxx
+
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
 
 `INTERVALFLD`: one numeric-interval entry, a byte offset paired with a
 `[StartValue, EndValue]` range, derived from `NUMERICFLD`. See the
@@ -3641,6 +3671,16 @@ different file, out of scope for this turn.
     already did. The index of 200 patents stays the same to the byte.
     `BUGFIX #24` in source; test in `integration_tests.sh`. Index `USMARC`
     files again.
+25. **Single digits and common words in attributes could not be found** -- the
+    list of common words has all digits, so `volume@number/3` found nothing in
+    `<Volume Number="3">`, and `volume@number/3 and basin` found the same as
+    `basin`, as if the first half were not there. In an attribute such a value is
+    not noise but all there is. Reproduced with `XMLNORM` and `SGMLNORM` in both
+    engines. In fields with a `@` in their names, which are those of attributes,
+    every word counts now: `BuildGpList()` indexes them, and `CountsEveryWord()`
+    keeps a search from leaving them out.
+    Elsewhere nothing changes. `BUGFIX #25` in source; test in
+    `integration_tests.sh`. Index files with attributes again.
 
 **Accents (2026-12-29).** The engine now finds words with or without their
 accents, as the FTS5 engine does, unless the database was made with
@@ -3659,6 +3699,16 @@ expected number of documents, with two differences that stay:
   engine.
 - A word that is common only without its accent, such as French "sûr", finds
   itself here. In the FTS5 engine it also finds "sur".
+
+26. **`Iutil -gilsindex` crashed on long words** -- `WriteWords()` read 32 bytes of
+    each word and then looked for the blank after it, without a limit. If a word
+    has 32 bytes or more, there is none in the buffer, and it changed the memory
+    behind it to small letters. Confirmed with the files of ISO 19115, which
+    have such names: a segmentation fault, also with the version before this
+    change. Two more in the same function: it opened the file of the document
+    again for each word, and a word in several parts of the index was written
+    once for each part. Fixed by writing it again with `GetKey()`, which the
+    searches use. See `BUGFIX #26` in source; test in `integration_tests.sh`.
 
 ## doctype/sgmlnorm.cxx
 
@@ -4358,6 +4408,21 @@ deleted anything: it gave the key on standard input, not as an argument, and
 only looked at the exit status. It now looks at the result. See also entry 3 under
 [`src/Iindex.cxx`](#srciindexcxx).
 
+8. **`Iutil -c` destroyed all numbers and dates** -- it read the file of every field
+   as a list of positions of 8 bytes, moved each, and left out those that are in
+   no document. In the file of a number or date, most of them are values.
+   Confirmed with 200 files of ISO 19115: after `Iutil -c`, with no document
+   deleted, all 866 of 1,000 random searches that should have found something
+   were wrong. Fixed: `CleanupDb()` moves the positions of the values and keeps
+   the values. See `BUGFIX #8` in source; tests in `integration_tests.sh`.
+
+9. **Showing a number or date field read places in the document out of its
+   values** -- `GetFieldData()` for lists of texts, which `Isearch -p` uses,
+   took the file of any field for pairs of positions. `GetRecordDfdt()` did the
+   same. The functions for single numbers and dates searched the sorted values
+   for a position. Fixed: all of them read the values of the document with
+   `FIELDVALUE::ReadAll()`. See `BUGFIX #9` in source.
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`
@@ -4815,6 +4880,9 @@ Modernization: all `NULL` uses converted to `nullptr`. No live
 `sprintf` calls. Added class-level and per-function doc comments.
 
 ## src/nfldmgr.cxx
+
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
 
 `class NUMERICFLDMGR` manages a set of per-attribute `NUMERICLIST`
 field tables, loaded from a database's `<dbName>.fdf` definition file.
@@ -8562,6 +8630,9 @@ above).
 
 ## src/nlist.hxx
 
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
+
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
 step 4 on 2026-08-07; see the resolved `docs/AUTOPILOT_LOG.md` entry for
 the original finding). `NUMERICLIST` owns a heap-allocated `table` array
@@ -8598,6 +8669,9 @@ at a deterministic `0` (`BUGFIX #2`), alongside a basic sanity check of
 
 ## src/nlist.cxx
 
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
+
 `BUGFIX #1-2` above were already applied to this file during
 `nlist.hxx`'s `/reprocess-blocked` turn (this file already carried
 `.hxx`'s own `ISEARCH2-CLEANUP` marker, dated the same day — its
@@ -8631,6 +8705,9 @@ No new test needed: both fixes are warning-only, no behavior changed;
 assertions, unchanged from before this turn).
 
 ## src/intlist.hxx
+
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
 step 4 on 2026-08-07; see the resolved `docs/AUTOPILOT_LOG.md` entry for
@@ -8690,6 +8767,9 @@ documented explicitly in the test file's own comments. `make
 tests`/`make tests-asan` pass clean (678 test cases, 2297 assertions).
 
 ## src/intlist.cxx
+
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
 
 `BUGFIX #1`/`#2` above were already applied to this file during
 `intlist.hxx`'s `/reprocess-blocked` turn; this file's own pass found
@@ -9148,6 +9228,14 @@ range on every reparse. No `NULL`/`sprintf`, zero warnings under `-Wall
 `make tests`/`make tests-asan` pass clean (745 test cases, 2850
 assertions, unchanged from before this turn).
 
+3. **`RECT{...}` could not be used with "and" and "or"** -- the token lost its
+   closing `}`. That did no harm if it went straight to the search, but with
+   `-infix` the query is written again from its tokens and then read a second
+   time, where the group had no end. Confirmed: `Isearch -infix 'RECT{50 40 0
+   10} and title/sea'` said "There are not enough operators for the words", or
+   found nothing. Fixed by keeping the `}`. See `BUGFIX #3` in source; tests in
+   `tests/src/test_tokengen.cxx` and `integration_tests.sh`.
+
 ## src/squery.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
@@ -9444,6 +9532,9 @@ now `done`.
 
 ## src/datesearch.cxx
 
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
+
 `INDEX`'s date-search methods (`index.hxx`, already `done`, is frozen —
 no header changes here). Two bugs found and fixed, both the same root
 cause reached through two twin functions.
@@ -9507,6 +9598,9 @@ One characteristic observed but deliberately left unfixed:
   `-RECT{}` finding.
 
 ## src/geosearch.cxx
+
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
 
 `INDEX`'s geographic bounding-box search (`BoundingRectangle()`/
 `Interval()`; `index.hxx`, already `done`, is frozen — no header
@@ -9743,6 +9837,9 @@ turn since no new tests were added).
 
 ## src/numsearch.cxx
 
+> Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
+> do its work.
+
 No separate header (`INDEX::NumericSearch`/`SortNumericFieldData`,
 implemented here, are declared in `src/index.hxx`). Implements
 `INDEX`'s numeric/computed-field search: `NumericSearch()` binary-
@@ -9796,6 +9893,68 @@ sound — every `fopen()`/`fread()` result is already checked, and
 `src/nlist.cxx` above) already clamp out-of-range indices internally.
 `make tests`/`make tests-asan` pass clean (730 test cases, 2825
 assertions).
+
+## src/ftsindex.cxx
+
+1. **`near` beside a date or an area** -- `near` is for words, but a number, a date
+   or an area could stand beside it. `dateStamp/2020 near dateStamp/2021` was
+   refused with a message full of control characters, and `RECT{50 40 -10 20} near
+   wind` found the areas and left out the word without saying so. Confirmed with the
+   200 files of ISO 19115. Fixed: `PrepareQuery()` refuses such a query, with
+   "NEAR is for words, not for numbers, dates and areas."
+
+## src/valsearch.cxx
+
+All searches for numbers, dates and areas, in place of `numsearch.cxx`,
+`datesearch.cxx`, `geosearch.cxx`, `nlist.cxx`, `intlist.cxx`, `intfield.cxx` and
+`nfldmgr.cxx`. A value is a `FIELDVALUE` (`src/fieldvalue.cxx`), which has one
+function that says whether it fits a query.
+
+No supported document type had such fields, so nobody met these bugs. They were
+found when `ISO19115` got them. To confirm them, 200 files of ISO 19115 from Archie
+Warnock and 300 made ones, with dates of different precision, were indexed with the
+old code, and random searches were compared with a separate program in Python that
+reads the XML itself.
+
+1. **The old searches gave wrong results** --
+   - **After a second run with `Iindex -a`, nothing was found.** The first run
+     sorted the values and wrote their number at the start of the file. The
+     second added unsorted ones at its end, and then took that number for a part
+     of the first value. All 866 of 1,000 searches that should have found
+     something were wrong.
+   - **A field with one value was never found.** `SortNumericFieldData()` left
+     out the number at the start of the file if it was 1, but the search
+     expected it. All 14 searches that had to find it did not.
+   - **Dates of different precision were mixed up.** Years, months and days were
+     searched one after the other. If one of these had no earlier value, the
+     condition was left out: `beginPosition/<1950` found 103 of 300 files, and
+     the right number was none. Of 451 searches with `<`, `<=` or only a date,
+     358 were wrong.
+   - **An area was made of the edges of different ones.** The four edges were
+     four searches for numbers, so a document with two areas was found between
+     them. Of 500 searches in the files that were made, 306 were wrong, and of
+     500 in the real ones, 62.
+
+   Fixed by writing them again. The values stay in the order of the documents, so
+   adding more needs no sorting, and a search compares each one. The same check
+   finds no difference now, in both engines, also after `-a`, `-del` and `-c`.
+
+2. **`WriteCentroid()` crashed on times without an end** -- it counted dates per
+   year from 1800 in 250 numbers, but limited the year to 2050 instead of the
+   place in the array to 249. The date for "present" is far behind that.
+   Confirmed with the made files, `-engine fts5` and `Iutil -gilsindex`: a
+   segmentation fault. The code after that had more errors: its tags, such as
+   `<maximum 7.00</maximum>` and `<longitude>7</longitide>`, are no XML, and of all
+   areas in a field it wrote only the squares of the last one. Fixed by writing
+   it again as `WriteValues()`.
+
+3. **Documents that were marked as deleted were found by their numbers** -- until
+   `Iutil -c`. The search for words leaves them out. Confirmed with 67 of 200
+   documents deleted: 229 of 300 searches gave a wrong result. Fixed in
+   `RecordsAt()`.
+
+Tests: `tests/src/test_fieldvalue.cxx`, `tests/src/test_valsearch.cxx`, and "Numbers,
+dates and areas" in `integration_tests.sh`.
 
 ## src/zpresent.cxx
 
