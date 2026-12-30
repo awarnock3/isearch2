@@ -680,7 +680,7 @@ assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the bri
 # Numbers and dates in tables, JSON, BibTeX and XML.
 printf '%s\n' 'Item;Price;Sold' 'chair;1.234,50;22.12.2025' 'table;80 EUR;3 mars 2024' 'lamp;n/a;2024-07-01' > "$PARTS_DIR/shop.csv"
 printf '%s\n' 'Item;Price;Sold' 'mirror;99,90;2023' > "$PARTS_DIR/shop2.csv"
-printf '%s\n' 'item,sold' 'pen,03/04/2025' > "$PARTS_DIR/slash.csv"
+printf '%s\n' 'item,sold,cm' 'cup,soon,?' 'pen,03/04/2025,"3,5"' > "$PARTS_DIR/slash.csv"
 printf '%s\n' '<r><price cur="7">1,200</price><price>30</price><sold>2024-05-01</sold></r>' > "$PARTS_DIR/shop.xml"
 for engine in isearch fts5; do
   DB="$PARTS_DIR/shop"
@@ -698,8 +698,9 @@ for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/wlakes" -a -t CSV -o numbers=AREA data/CSV/lakes.csv 2>&1)
   assert_contains "$out" "AREA is not searched for numbers in this database" "CSV: a field with words stays one ($engine)"
   assert_contains "$(hits "$PARTS_DIR/wlakes" area/536)." "2." "CSV: its words are still found ($engine)"
-  out=$("$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o numbers=cost "$PARTS_DIR/slash.csv" 2>&1)
+  out=$("$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o numbers=cost,cm "$PARTS_DIR/slash.csv" 2>&1)
   assert_contains "$out" "Use -o dateorder=dmy or mdy" "CSV: does not guess what 03/04/2025 is ($engine)"
+  assert_contains "$out" "use -o decimal=comma" "CSV: asks about the comma in 3,5 ($engine)"
   assert_contains "$out" "no document has a field COST" "CSV: says that there is no such field ($engine)"
   "$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o dateorder=dmy "$PARTS_DIR/slash.csv" >/dev/null 2>&1
   assert_contains "$(hits "$PARTS_DIR/slash" sold/2025-04-03)." "1." "CSV: -o dateorder ($engine)"
