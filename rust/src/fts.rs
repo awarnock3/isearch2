@@ -41,6 +41,7 @@ pub struct FtsIndex {
     /// From Box::into_raw. SQLite writes to it during a search.
     row: RowPointer,
     diacritics: bool,
+    strokes: bool,
     /// Made with `Iindex -stem`.
     pub stemming: bool,
 }
@@ -184,7 +185,7 @@ fn read_extents(blob: &[u8], out: &mut Vec<(i32, i32)>) {
 }
 
 impl FtsIndex {
-    pub fn open(file: &Path, diacritics: bool, stemming: bool) -> Result<FtsIndex, Error> {
+    pub fn open(file: &Path, diacritics: bool, strokes: bool, stemming: bool) -> Result<FtsIndex, Error> {
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
         let sqlite = Connection::open_with_flags(file, flags)
             .map_err(|e| Error::new(format!("FTS5 index: {}: {e}", file.display())))?;
@@ -197,7 +198,7 @@ impl FtsIndex {
         }
         let row = RowPointer(Box::into_raw(Box::default()));
         register(&sqlite, row.0)?;
-        Ok(FtsIndex { sqlite, row, diacritics, stemming })
+        Ok(FtsIndex { sqlite, row, diacritics, strokes, stemming })
     }
 
     /// One word or phrase, or several that are at most `near` words apart.
@@ -231,7 +232,7 @@ impl FtsIndex {
             .iter()
             .map(|t| {
                 let t = make_utf8(t);
-                quoted(&if self.diacritics { t.into_owned() } else { split_letters(&t) })
+                quoted(&if self.diacritics { t.into_owned() } else { split_letters(&t, self.strokes) })
             })
             .collect();
         let query = match near {

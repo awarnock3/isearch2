@@ -117,7 +117,7 @@ impl<'a> Searcher<'a> {
         loop {
             // An accent can take bytes of its own, so this may need any number.
             let raw = self.bytes(gp, 0, bytes).unwrap_or_default();
-            let mut key = comparable(&raw);
+            let mut key = comparable(&raw, self.db.strokes);
             if (raw.len() as i64) < bytes || key.len() >= STRING_COMP_LENGTH + 4 || bytes > 1_000_000 {
                 key.truncate(STRING_COMP_LENGTH);
                 return key;
@@ -149,7 +149,7 @@ impl<'a> Searcher<'a> {
                     return None;
                 }
                 raw = self.bytes(gp, -count, 0)?;
-                text = comparable(&raw);
+                text = comparable(&raw, self.db.strokes);
                 if text.len() >= wanted + 6 || count == there || count > 1_000_000 {
                     break;
                 }
@@ -169,7 +169,7 @@ impl<'a> Searcher<'a> {
                     let rest = &raw[byte..];
                     let one = rest.utf8_chunks().next().and_then(|c| c.valid().chars().next());
                     let bytes = one.map_or(1, char::len_utf8);
-                    before += comparable(&rest[..bytes]).len();
+                    before += comparable(&rest[..bytes], self.db.strokes).len();
                     byte += bytes;
                 }
             }
@@ -197,7 +197,7 @@ impl<'a> Searcher<'a> {
         if !self.db.fold_accents || bytes >= 5 * len as u64 {
             return bytes >= len as u64;
         }
-        self.bytes(gp, 0, bytes as i64).is_some_and(|raw| comparable(&raw).len() >= len)
+        self.bytes(gp, 0, bytes as i64).is_some_and(|raw| comparable(&raw, self.db.strokes).len() >= len)
     }
 
     /// INDEX::Match: compares the term with the text at `gp`. A trailing
@@ -243,7 +243,7 @@ impl<'a> Searcher<'a> {
     /// With `every_word`, a term of common words only is looked for as well.
     fn prepare_term(&self, query: &[u8], every_word: bool) -> (Vec<u8>, usize, usize) {
         let db = self.db;
-        let compared = |text: &[u8]| if db.fold_accents { comparable(text) } else { text.to_vec() };
+        let compared = |text: &[u8]| if db.fold_accents { comparable(text, db.strokes) } else { text.to_vec() };
         let common = |word: &[u8]| word.is_empty() || db.stop_words.contains(word, word.len());
         let mut raw = query.to_vec();
         let star = raw.last() == Some(&b'*');

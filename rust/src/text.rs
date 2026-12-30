@@ -90,11 +90,20 @@ fn folded() -> &'static [u16] {
 }
 
 /// FoldLetters in src/common.cxx: adds the text to `out` with its letters as
-/// they are compared, without accents and in UTF-8. ASCII stays as it is.
-pub fn fold_letters(text: &[u8], out: &mut Vec<u8>) {
+/// they are compared, without accents and in UTF-8. ASCII stays as it is. With
+/// `strokes`, letters with a stroke are those without; older databases do not
+/// have that.
+pub fn fold_letters(text: &[u8], strokes: bool, out: &mut Vec<u8>) {
     let table = folded();
     let mut put = |c: char| match c {
         '\0'..='\x7F' => out.push(c as u8),
+        'ð' | 'Ð' | 'đ' | 'Đ' if strokes => out.push(b'd'),
+        'ø' | 'Ø' if strokes => out.push(b'o'),
+        'þ' | 'Þ' if strokes => out.extend(b"th"),
+        'ħ' | 'Ħ' if strokes => out.push(b'h'),
+        'ı' if strokes => out.push(b'i'),
+        'ł' | 'Ł' if strokes => out.push(b'l'),
+        'ŧ' | 'Ŧ' if strokes => out.push(b't'),
         'œ' | 'Œ' => out.extend(b"oe"),
         'æ' | 'Æ' => out.extend(b"ae"),
         'ß' | 'ẞ' => out.extend(b"ss"),
@@ -114,14 +123,14 @@ pub fn fold_letters(text: &[u8], out: &mut Vec<u8>) {
 }
 
 /// Text from a file, up to a place where it ends, as it is compared.
-pub fn comparable(text: &[u8]) -> Vec<u8> {
+pub fn comparable(text: &[u8], strokes: bool) -> Vec<u8> {
     let mut text = text.to_vec();
     if text.is_ascii() {
         return text;
     }
     blank_marks(&mut text, true);
     let mut out = Vec::with_capacity(text.len() + 8);
-    fold_letters(&text, &mut out);
+    fold_letters(&text, strokes, &mut out);
     out
 }
 
@@ -150,8 +159,9 @@ pub fn make_utf8(text: &[u8]) -> Cow<'_, str> {
     }
 }
 
-/// Writes the letters that stand for two as those two, as the index has them.
-pub fn split_letters(text: &str) -> String {
+/// Writes the letters that stand for two as those two, as the index has them. With
+/// `strokes`, letters with a stroke get an accent instead, which FTS5 takes off.
+pub fn split_letters(text: &str, strokes: bool) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -161,6 +171,11 @@ pub fn split_letters(text: &str) -> String {
             'Æ' => out.push_str("AE"),
             'ß' => out.push_str("ss"),
             'ẞ' => out.push_str("Sś"),
+            'ø' | 'Ø' | 'ł' | 'Ł' | 'đ' | 'Đ' | 'ð' | 'Ð' | 'ħ' | 'Ħ' | 'ŧ' | 'Ŧ' | 'ı' | 'þ' | 'Þ' if strokes => {
+                let mut plain = Vec::new();
+                fold_letters(c.encode_utf8(&mut [0; 4]).as_bytes(), true, &mut plain);
+                out.extend(plain.iter().map(|&b| b as char));
+            }
             _ => out.push(c),
         }
     }
@@ -232,10 +247,12 @@ mod tests {
             ("МО 日😀", "мо 日😀"),
         ] {
             let mut out = Vec::new();
-            fold_letters(text.as_bytes(), &mut out);
+            fold_letters(text.as_bytes(), false, &mut out);
             assert_eq!(String::from_utf8(out).unwrap(), plain);
         }
-        assert_eq!(comparable(b"caf\xE9\x94 \xD6l stra\xDFe"), b"cafe  ol strasse");
+        assert_eq!(comparable(b"caf\xE9\x94 \xD6l stra\xDFe", false), b"cafe  ol strasse");
+        assert_eq!(comparable("Łódź Øre Þing Đođ ħŧı ð".as_bytes(), true), b"lodz ore thing dod hti d");
+        assert_eq!(comparable(b"S\xF8ren", true), b"Soren");
         assert_eq!(small_letters(b"M\xCAME"), "même".as_bytes());
         assert_eq!(small_letters("MÊME×".as_bytes()), "même×".as_bytes());
     }
@@ -244,7 +261,8 @@ mod tests {
     fn character_sets() {
         assert_eq!(make_utf8(b"c\x9cur \xe9"), "cœur é");
         assert_eq!(make_utf8("cœur".as_bytes()), "cœur");
-        assert_eq!(split_letters("Straße, Œuvre, STRAẞE"), "Strasse, OEuvre, STRASśE");
+        assert_eq!(split_letters("Straße, Œuvre, STRAẞE, ł", false), "Strasse, OEuvre, STRASśE, ł");
+        assert_eq!(split_letters("Łódź þø", true), "lódź tho");
     }
 
     #[test]

@@ -51,7 +51,7 @@ impl StopWords {
                 words.insert(w.to_ascii_lowercase());
                 if fold_accents && !w.is_ascii() {
                     let mut folded = Vec::new();
-                    fold_letters(w, &mut folded);
+                    fold_letters(w, false, &mut folded);
                     words.insert(folded);
                 }
             }
