@@ -179,7 +179,7 @@ IDB::OpenIndex() {
     STRING StemLanguages;
     if (GetStemming())
       GetLanguage(&StemLanguages);
-    MainIndex = new FTSINDEX(this, Fn, GetDiacritics(), StemLanguages);
+    MainIndex = new FTSINDEX(this, Fn, GetFolding(), StemLanguages);
   } else if (Engine == EngineIsearch) {
     ComposeDbFn(&Fn, DbExtIndex);
     MainIndex = new INDEX(this, Fn);
@@ -190,7 +190,7 @@ IDB::OpenIndex() {
     MainRegistry->GetData(Position, &Value);
     Value.GetEntry(1, &Entry);
     MainIndex->SetBlankMarks((Entry == "1") ? GDT_TRUE : GDT_FALSE);
-    MainIndex->SetFoldAccents(GetDiacritics() ? GDT_FALSE : GDT_TRUE);
+    MainIndex->SetFolding(GetFolding());
   } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
@@ -271,6 +271,19 @@ IDB::GetDiacritics() const {
 }
 
 
+LETTERFOLD
+IDB::GetFolding() const {
+  if (GetDiacritics()) return FOLD_NOTHING;
+  STRLIST Position, Value;
+  STRING Entry;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Strokes");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  return (Entry == "1") ? FOLD_STROKES : FOLD_ACCENTS;
+}
+
+
 GDT_BOOLEAN
 IDB::GetStemming() const {
   STRLIST Position, Value;
@@ -306,6 +319,9 @@ IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics,
   MainRegistry->SetData(Position, Value);
   Position.SetEntry(2, "Diacritics");
   Value.SetEntry(1, Diacritics ? "1" : "0");
+  MainRegistry->SetData(Position, Value);
+  Position.SetEntry(2, "Strokes");
+  Value.SetEntry(1, "1");
   MainRegistry->SetData(Position, Value);
   if (Stemming && Name.Equals(EngineFts5)) {
     Position.SetEntry(2, "Stemming");
@@ -1072,9 +1088,12 @@ IDB::Index() {
     if (Entry == "") {
       Value.SetEntry(1, "0");
       MainRegistry->SetData(Position, Value);
+      Position.SetEntry(2, "Strokes");
+      Value.SetEntry(1, "1");
+      MainRegistry->SetData(Position, Value);
       STRING Languages;
       GetLanguage(&Languages);
-      MainIndex->SetFoldAccents(GDT_TRUE);
+      MainIndex->SetFolding(GetFolding());
       MainIndex->SetLanguage(Languages, GDT_TRUE);
     }
     DbInfoChanged = GDT_TRUE;
@@ -1111,6 +1130,7 @@ IDB::Index() {
   GDocTypePtr = DocTypeReg->GetDocTypePtr(GDocType);
   GDocTypePtr->LoadFieldTable();
   
+  std::set<PDOCTYPE> Used;
   do {
     s.FGet(fp, 3);
     if (s == "#") {
@@ -1121,6 +1141,7 @@ IDB::Index() {
 	SetGDocType = GDT_FALSE;
       }
       DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
+      Used.insert(DocTypePtr);
       DocTypePtr->AddFieldDefs();
       if (Record.GetRecordEnd() == 0) {
 	DocTypePtr->ParseRecords(Record);
@@ -1153,7 +1174,9 @@ IDB::Index() {
   StrUnlink(IqFn);
   TotalRecordsQueued = 0;
   MainFpt.CloseAll();
-  DoctypePtr->AfterIndexing();
+  // BUGFIX #10 (docs/BUG_CATALOG.md#srcidbhxx): this was done only for the type
+  // of the whole database, which can be another one than those of these files.
+  for (const PDOCTYPE Type : Used) Type->AfterIndexing();
   SetDbState(IsearchDbStateReady);
 }
 

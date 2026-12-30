@@ -4422,6 +4422,14 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    same. The functions for single numbers and dates searched the sorted values
    for a position. Fixed: all of them read the values of the document with
    `FIELDVALUE::ReadAll()`. See `BUGFIX #9` in source.
+10. **Work at the end of a run went to the wrong document type** --
+   `IDB::Index()` called `AfterIndexing()` only for the type of the whole
+   database, which is that of its first run, and not for those of the files it
+   had just read. No type did anything there, so nobody could notice. It showed
+   when `FIELDDOC` began to report there which values are no numbers: after
+   `Iindex -a -t JSON` for a database of tables, there was no message. Fixed by
+   calling it for each type that was used. See `BUGFIX #10` in source; a test is
+   in `integration_tests.sh`.
 
 ## src/vidb.hxx
 
@@ -7777,6 +7785,17 @@ isolated subprocess since it kills the process outright).
    adding `delete [] file;` at all 11 exit points, mirroring
    `sgmltag.cxx`'s placement exactly rather than re-deriving it.
    `BUGFIX #5` in source.
+
+6. **A phrase that begins with a common word was not found at the start of a
+   field** -- with the FTS5 engine and `<title>The history of tides</title>`,
+   `"the history of"` found nothing, though `"history of tides"` did.
+   `ParseWords()` leaves out the words outside of the tags in the list, and
+   `FTSINDEX::AddText()` treats a common word like the word before it. At the
+   start of a field, that is the name of the tag, so "The" was left out too.
+   Fixed: `ReplaceWithSpace()` and `FindEscapes()` now make blanks of
+   everything outside of these tags, as `XMLNORM` does with its tags. See
+   `BUGFIX #6` in source; tests are in `tests/doctype/test_htmlcodes.cxx` and
+   `integration_tests.sh`.
 
 Also documented, not changed: `OrigRecBuffer` (a second, byte-identical
 copy of the record, allocated, filled, and null-terminated) is never

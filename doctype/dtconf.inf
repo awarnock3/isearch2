@@ -76,4 +76,5 @@ jsonl           # JSON Lines, a record on each line -- requires json
 
 # Documents in ZIP files
 docx            # Word documents (.docx)
+odt             # LibreOffice and other OpenDocument files (.odt, .ods, .odp)
 epub            # Electronic books

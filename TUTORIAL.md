@@ -182,10 +182,12 @@ With other databases `near` gives an error message.
 
 ### Numbers, dates and areas
 
-Some fields have numbers, dates or areas on a map in them instead of words. Which
-ones these are depends on the document type. Only `ISO19115` has them now; see
-[Geographic metadata](#geographic-metadata). In these fields you can search for a
-value, for less or more than that, and for what is between two values:
+Some fields have numbers, dates or areas on a map in them instead of words. In
+`ISO19115` these are always the same ones; see
+[Geographic metadata](#geographic-metadata). For tables, JSON and some other types,
+[you say which they are](#fields-with-numbers-and-dates) when you index. In these
+fields you can search for a value, for less or more than that, and for what is
+between two values:
 
 | Query | What it finds |
 |---|---|
@@ -329,6 +331,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `JSON`, `JSONL` | [data in JSON](#tables-and-json), or with JSON on every line |
 | `EPUB` | [books](#books-and-word-documents); every chapter is a document |
 | `DOCX` | [Word documents](#books-and-word-documents) |
+| `ODT` | [documents of LibreOffice](#books-and-word-documents) and other OpenDocument files |
 
 The files `doctype/*.doc` say more about some of them.
 
@@ -550,11 +553,55 @@ Some things to know:
   `\u00e9`, and the other engine cannot read that.
 - The brief record is the field `TITLE`, `NAME`, `SUBJECT` or `HEADLINE`.
   Without one, it is the row, or in JSON the first text of several words.
-- Numbers are words here: `year/1880` finds that year, but you cannot search for
-  the years after it. Single digits are not indexed.
+- Numbers are words here: `year/1880` finds that year, but not the years after it,
+  and single digits are not indexed. With `-o numbers=` and `-o dates=` you can
+  search for [more than that](#fields-with-numbers-and-dates).
 - The files have to be in UTF-8 or an older 8-bit code. In Excel, choose "CSV
   UTF-8".
 - A database can have 999 different fields. `Iindex` says so if there are more.
+
+### Fields with numbers and dates
+
+Say which fields have numbers or dates in them, and you can search for less, for
+more, and for what is [between two values](#numbers-dates-and-areas):
+
+```bash
+Iindex -d LAKES -t CSV -o numbers=AREA,DEPTH data/CSV/lakes.csv
+Isearch -d LAKES 'area/>500'
+Isearch -d LAKES -infix 'depth/200..300 and shared_with/germany'
+
+Iindex -d EVENTS -t JSONL -o dates=time data/JSON/events.jsonl
+Isearch -d EVENTS -infix 'time/2026-12-24 and level/error'
+
+Iindex -d BIB -t BIBTEX -o numbers=year data/BIBTEX/lighthouses.bib
+Isearch -d BIB 'year/<1990'
+```
+
+This works with `CSV`, `JSON`, `JSONL`, `BIBTEX`, `XMLNORM`, `EPUB`, `DOCX` and `ODT`.
+`Iindex` does not guess: a column of digits can just as well be telephone numbers.
+
+Numbers can have a sign, a currency such as `$`, `€` or `CHF`, or a `%`, and a comma,
+a blank or an apostrophe between thousands: `$1,234.50` or `1'234`. For numbers such
+as `1.234,50`, add `-o decimal=comma`. Units such as `km` are not understood.
+
+Dates can be written like this:
+
+| In the file | |
+|---|---|
+| `2025-12-22`, `2025/12/22`, `20251222` | also with a time after it, which is left out |
+| `22.12.2025` | the day is first |
+| `22 Dec 2025`, `December 22, 2025`, `22 décembre 2025` | in English, French, German or Italian |
+| `2025-12`, `December 2025`, `2025` | a month or a year |
+| `03/04/2025`, `03-04-2025` | only with `-o dateorder=dmy` if the day is first, or `mdy` if the month is |
+
+Some things to know:
+
+- `Iindex` says how many values are no numbers or dates, and shows one. These are
+  still found as words, but not with the name of the field.
+- You cannot search for words in such a field: `time/christmas` is an error.
+- The options belong to the database. You do not need them again with `-a`.
+- A field that is in the database already stays as it is. To change that, make the
+  database again.
 
 ### Bibliographies in BibTeX
 
@@ -609,11 +656,19 @@ Iindex -d REPORTS -engine fts5 -t DOCX data/DOCX/harbour-report.docx
 Isearch -d REPORTS heading/money
 ```
 
+So is one of LibreOffice, or of another program that writes OpenDocument files. Use
+`-t ODT` for these. That is meant for texts (`.odt`), but it also reads tables (`.ods`)
+and slides (`.odp`):
+
+```bash
+Iindex -d LETTERS -engine fts5 -t ODT data/ODT/harbour-report.odt
+```
+
 | Field | What is in it |
 |---|---|
 | `TITLE`, `AUTHOR`, `SUBJECT`, `DATE`, `LANGUAGE`, `DESCRIPTION` | what the book or the document says about itself; not all of them have everything |
 | `CHAPTER`, `PUBLISHER`, `IDENTIFIER`, `CONTRIBUTOR` | only in books; the identifier is often the ISBN |
-| `KEYWORDS`, `CATEGORY` | only in Word documents |
+| `KEYWORDS`, `CATEGORY` | not in books; the category only in Word documents |
 | `HEADING` | each heading |
 | `TEXT` | all of the text, without the fields above |
 
@@ -632,12 +687,12 @@ Some things to know:
   you removed. The folder has a copy of the text, so take care who can read it.
 - If the file has changed since, or is gone, `Isearch` still finds its old text
   and says so. Then [replace it](#removing-documents).
-- In Word documents, foot and end notes are at the end of the text. Page
+- In Word and OpenDocument files, foot and end notes are at the end of the text. Page
   headers, comments and deleted text are left out.
 - A book that is locked (DRM), a document with a password and the old `.doc`
   files of Word cannot be read. `Iindex` names each file that it leaves out,
   and why.
-- To put both types in one database, index one of them, and then add the other
+- To put several types in one database, index one of them, and then add the others
   with `-a`.
 
 ## More about indexing
@@ -714,7 +769,7 @@ Iindex -d MAIL -engine fts5 letters/*.txt
 |---|---|---|
 | The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
 | `near` | no | yes |
-| Accents written as codes, such as `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
+| Accents written as codes, such as `&ouml;` in web pages, `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
 | `-stem`: other forms of a word | no | [yes](#french-german-italian-and-other-languages) |
 | Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
 | `the*` | finds "theory" but not "the" | finds both |
@@ -740,6 +795,8 @@ Iindex -d LOIS -language fr lois/*.txt
 **Accents.** You can type them or leave them out, in small letters or capitals:
 `ete`, `été` and `ÉTÉ` find the same documents. The letters œ, æ and ß are found
 as `oe`, `ae` and `ss`, so `coeur` finds "cœur" and `strasse` finds "Straße".
+Letters with a stroke are found without it: `lodz` finds "Łódź", and `soren` finds
+"Søren". The Icelandic ð and þ are `d` and `th`.
 Only `ue` does not stand for ü: to find "München", type `munchen`, not
 `muenchen`.
 
@@ -750,8 +807,8 @@ different words, and so are "Strasse" and "Straße":
 Iindex -d LOIS -diacritics -language fr lois/*.txt
 ```
 
-Some files write accents as codes: BibTeX files, JSON files, and library records
-(`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
+Some files write accents as codes: web pages and SGML (`caf&eacute;`), BibTeX files,
+JSON files, and library records (`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
 reads those. With the other engine, `Iindex` warns you when it meets one.
 
 **Common words.** Searches normally ignore the most common English words, and

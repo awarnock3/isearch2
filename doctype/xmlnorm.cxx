@@ -236,15 +236,10 @@ XMLNORM::LeavesOut(const NAME&) const {
 }
 
 
-std::string
-XMLNORM::GetFieldType(const std::string&) const {
-  return "";
-}
-
-
 bool
-XMLNORM::ReadValue(const std::string&, const std::string&, DOUBLE*) const {
-  return false;
+XMLNORM::ReadValue(const std::string& Type, const std::string& Xml,
+		   DOUBLE* Numbers) const {
+  return FIELDDOC::ReadValue(Type, Decoded(Xml), Numbers);
 }
 
 
@@ -307,8 +302,12 @@ XMLNORM::ParseFields(PRECORD NewRecord) {
     if (!Found.Full.empty() && Found.Full != Found.Short)
       Fields[Found.Full].push_back(Range);
   }
-  std::vector<std::string> Unused;
-  Arrange(Xml.substr(Start, Reader.Root.second - Start), &Fields, &Unused);
+  std::vector<WRONGVALUE> Wrong;
+  Arrange(Xml.substr(Start, Reader.Root.second - Start), &Fields, &Wrong);
+  for (const WRONGVALUE& Value : Wrong) AddWrong(Value.first, Value.second);
+  for (const auto& Field : Fields)
+    if (!GetFieldType(Field.first).empty())
+      for (size_t x = 0; x < Field.second.size(); x++) AddRight(Field.first);
   SetFields(Fields, NewRecord);
 }
 
@@ -476,7 +475,7 @@ XMLNORM::Split(const std::string& Xml) const {
 
 void
 XMLNORM::Arrange(const std::string& Xml, FIELDS* Fields,
-		 std::vector<std::string>* Wrong) const {
+		 std::vector<WRONGVALUE>* Wrong) const {
   // The record with blanks for its tags, and Cut for its attributes.
   const char Cut = 1;
   std::string Texts(Xml.size(), ' ');
@@ -510,8 +509,7 @@ XMLNORM::Arrange(const std::string& Xml, FIELDS* Fields,
 	DOUBLE Unused[4];
 	if (At < End && !Type.empty() &&
 	    !ReadValue(Type, Xml.substr(At, End - At), Unused))
-	  Wrong->push_back("\"" + Decoded(Xml.substr(At, End - At)) + "\" in " +
-			   Field.first);
+	  Wrong->push_back({ Field.first, Decoded(Xml.substr(At, End - At)) });
 	else if (At < End)
 	  Result.push_back({ At, End });
 	At = Next;

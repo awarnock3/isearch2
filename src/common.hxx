@@ -50,6 +50,9 @@ Notes:          Added RemoveFileExtension - aw3
 #ifndef COMMON_HXX
 #define COMMON_HXX
 
+#include <string>
+#include <vector>
+
 #include "defs.hxx"
 #include "string.hxx"
 
@@ -198,17 +201,30 @@ inline GDT_BOOLEAN IsAlnum(int c) {
 /// Ends says that nothing follows Text, so that no character can be cut off.
 void        BlankMarks(CHR* Text, const size_t Length,
 		       const GDT_BOOLEAN Ends = GDT_FALSE);
+/// Text in UTF-8. If it is not that already, as in the files of older programs, it
+/// is taken for Windows-1252.
+std::string ToUtf8(const std::string& Text);
+/// What letters are compared as in a database. The databases made before
+/// December 31, 2026 have no more than FOLD_ACCENTS.
+enum LETTERFOLD {
+  FOLD_NOTHING,			// as they are
+  FOLD_ACCENTS,			// without accents, and "oe", "ae" and "ss" for
+				// the letters that stand for these two
+  FOLD_STROKES			// the same, and the letters with a stroke, as in
+				// Polish and Danish, as those without
+};
 /// Adds Text to Result with its letters as they are compared: without accents,
 /// capitals as small letters unless they are ASCII, and "ss" for a sharp s. The
-/// result is UTF-8. Bytes that are none are taken for Windows-1252.
+/// result is UTF-8. Bytes that are none are taken for Windows-1252. Fold is not
+/// FOLD_NOTHING.
 void        FoldLetters(const CHR* Text, const size_t Length,
-			std::string* Result);
+			const LETTERFOLD Fold, std::string* Result);
 /// The first StringCompLength bytes of a text after BlankMarks() and
 /// FoldLetters(), or fewer at the end of its file. Read(Buffer, Bytes) reads the
 /// text from its start, as many bytes as Bytes says, and returns how many there
 /// were.
 template <class READ> std::string
-FoldedKey(READ Read) {
+FoldedKey(READ Read, const LETTERFOLD Fold) {
   std::string Text, Result;
   // An accent can take bytes of its own, so this may need any number of them.
   // What is cut off at the end is not in the part that counts.
@@ -218,7 +234,7 @@ FoldedKey(READ Read) {
     if (Length <= 0) return "";
     BlankMarks(&Text[0], (size_t)Length, GDT_TRUE);
     Result.clear();
-    FoldLetters(Text.data(), (size_t)Length, &Result);
+    FoldLetters(Text.data(), (size_t)Length, Fold, &Result);
     if (Length < Bytes || Result.size() >= (size_t)StringCompLength + 4 ||
 	Bytes > 1000000)
       break;
@@ -247,6 +263,24 @@ std::string JsonQuoted(const STRING& Value);
 /// character. 0 if it is not valid.
 INT         ReadJsonEscape(const CHR* Digits, const size_t Length,
 			   std::string* Text);
+/// A piece of a document that stands for other text, such as "\u00e9" in JSON
+/// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
+/// Text is never longer than the piece, in which a byte that is no UTF-8 counts
+/// as two.
+struct TEXTESCAPE {
+  INT         Start, Length;
+  std::string Text;
+};
+/// Reads a code at Text such as "&eacute;", "&#233;" or "&#xE9;", as in HTML, and
+/// adds what it stands for to Letters in UTF-8. Returns the length of the code. If
+/// there is none, or it is not known, that is 0.
+INT         ReadHtmlCode(const CHR* Text, const size_t Length,
+			 std::string* Letters);
+/// Finds the codes in a text in HTML or SGML. See DOCTYPE::FindEscapes().
+void        FindHtmlCodes(const CHR* Text, const size_t Length,
+			  std::vector<TEXTESCAPE>* Escapes);
+/// Puts blanks in the place of these codes, so that their names are no words.
+void        BlankHtmlCodes(CHR* Text, const size_t Length);
 /// Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
 /// Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")

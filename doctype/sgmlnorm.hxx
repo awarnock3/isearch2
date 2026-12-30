@@ -32,6 +32,11 @@ public:
   void ParseRecords (const RECORD & FileRecord);
   /// Makes a field of each pair of tags, and one of each attribute.
   void ParseFields (PRECORD NewRecord);
+  /// Also takes out codes such as "&eacute;", as their names are no words.
+  void ReplaceWithSpace(PCHR data, INT length);
+  /// Finds the letters that are written as codes, such as "&eacute;".
+  void FindEscapes(const CHR* Text, const INT Length,
+		   std::vector<TEXTESCAPE>* Escapes);
   void Present (const RESULT & ResultRecord, const STRING & ElementSet,
 		STRING *StringBuffer);
 

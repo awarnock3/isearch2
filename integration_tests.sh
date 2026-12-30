@@ -677,11 +677,86 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# Numbers and dates in tables, JSON, BibTeX and XML.
+printf '%s\n' 'Item;Price;Sold' 'chair;1.234,50;22.12.2025' 'table;80 EUR;3 mars 2024' 'lamp;n/a;2024-07-01' > "$PARTS_DIR/shop.csv"
+printf '%s\n' 'Item;Price;Sold' 'mirror;99,90;2023' > "$PARTS_DIR/shop2.csv"
+printf '%s\n' 'item,sold' 'pen,03/04/2025' > "$PARTS_DIR/slash.csv"
+printf '%s\n' '<r><price cur="7">1,200</price><price>30</price><sold>2024-05-01</sold></r>' > "$PARTS_DIR/shop.xml"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/shop"
+  out=$("$IINDEX" -d "$DB" -engine $engine -t CSV -o numbers=price -o dates=Sold -o decimal=comma "$PARTS_DIR/shop.csv" 2>&1)
+  assert_contains "$out" '1 of 3 values of PRICE are no numbers, such as "n/a"' "CSV: says which values are no numbers ($engine)"
+  out="$(hits "$DB" 'price/>1000') $(hits "$DB" price/80) $(hits "$DB" price/0) $(hits "$DB" 'sold/2024') $(hits "$DB" 'sold/>=2024-07') $(hits "$DB" n/a)"
+  assert_contains "$out." "1 1 0 2 2 0." "CSV: fields with numbers and dates ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q -infix 'price/<100 and sold/2024' 2>&1; "$ISEARCH" -d "$DB" -q -p PRICE chair 2>&1)
+  assert_contains "$out" "table" "CSV: a number and a date in one query ($engine)"
+  assert_contains "$out" "1.234,50" "CSV: -p shows a number as it is in the file ($engine)"
+  "$IINDEX" -d "$DB" -a -t CSV "$PARTS_DIR/shop2.csv" >/dev/null 2>&1
+  out="$(hits "$DB" 'price/80..100') $(hits "$DB" 'sold/<2024') $(hits "$DB" 'price/>1000')"
+  assert_contains "$out." "2 1 1." "CSV: numbers and dates after Iindex -a without the options ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/wlakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1
+  out=$("$IINDEX" -d "$PARTS_DIR/wlakes" -a -t CSV -o numbers=AREA data/CSV/lakes.csv 2>&1)
+  assert_contains "$out" "AREA is not searched for numbers in this database" "CSV: a field with words stays one ($engine)"
+  assert_contains "$(hits "$PARTS_DIR/wlakes" area/536)." "2." "CSV: its words are still found ($engine)"
+  out=$("$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o numbers=cost "$PARTS_DIR/slash.csv" 2>&1)
+  assert_contains "$out" "Use -o dateorder=dmy or mdy" "CSV: does not guess what 03/04/2025 is ($engine)"
+  assert_contains "$out" "no document has a field COST" "CSV: says that there is no such field ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o dateorder=dmy "$PARTS_DIR/slash.csv" >/dev/null 2>&1
+  assert_contains "$(hits "$PARTS_DIR/slash" sold/2025-04-03)." "1." "CSV: -o dateorder ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/mixed" -engine $engine -t CSV -o numbers=price "$PARTS_DIR/shop2.csv" >/dev/null 2>&1
+  echo '{"price": "cheap"}' > "$PARTS_DIR/cheap.json"
+  out=$("$IINDEX" -d "$PARTS_DIR/mixed" -a -t JSON "$PARTS_DIR/cheap.json" 2>&1)
+  assert_contains "$out" 'are no numbers, such as "cheap"' "JSON: says so too in a database of tables ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/nbooks" -engine $engine -t JSON -o records=books -o numbers=year data/JSON/books.json >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nevents" -engine $engine -t JSONL -o dates=time data/JSON/events.jsonl >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nbib" -engine $engine -t BIBTEX -o numbers=year data/BIBTEX/lighthouses.bib >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nxml" -engine $engine -t XMLNORM -o numbers=price,price@cur -o dates=sold "$PARTS_DIR/shop.xml" >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/ndocx" -engine $engine -t DOCX -o dates=date data/DOCX/harbour-report.docx >/dev/null 2>&1
+  out="$(hits "$PARTS_DIR/nbooks" 'year/>=1880') $(hits "$PARTS_DIR/nevents" time/2026-12) $(hits "$PARTS_DIR/nbib" 'year/<=1987')"
+  assert_contains "$out." "2 3 1." "JSON, JSONL and BIBTEX: numbers and dates ($engine)"
+  out="$(hits "$PARTS_DIR/nxml" price/1200) $(hits "$PARTS_DIR/nxml" 'price/<50') $(hits "$PARTS_DIR/nxml" price@cur/7) $(hits "$PARTS_DIR/nxml" sold/2024-05) $(hits "$PARTS_DIR/ndocx" 'date/2026-12')"
+  assert_contains "$out." "1 1 1 1 1." "XMLNORM and DOCX: numbers and dates ($engine)"
+done
+
+# Letters written as codes in web pages.
+printf '%s\n' '<html><title>The caf&eacute; of &Eacute;t&#xE9;</title><body><a title="gar&ccedil;on">AT&amp;T</a> d&eacute;j&agrave;&nbsp;vu Stra&szlig;e M&#252;ller Donau&shy;dampf &unknown;</body></html>' > "$PARTS_DIR/codes.html"
+for type in HTML HTMLTAG SGMLNORM SGMLTAG TAGLIST MARKDOWN; do
+  "$IINDEX" -d "$PARTS_DIR/codes" -engine fts5 -t $type "$PARTS_DIR/codes.html" >/dev/null 2>&1
+  out=""
+  for word in cafe '"the cafe of ete"' garcon '"deja vu"' strasse muller donaudampf eacute nbsp; do
+    out="$out$(hits "$PARTS_DIR/codes" "$word")"
+  done
+  if [ $type = TAGLIST ]; then want="110000000."; else want="111111100."; fi
+  assert_contains "$out." "$want" "$type: letters written as codes (fts5)"
+done
+out=$("$IINDEX" -d "$PARTS_DIR/codes" -t HTML "$PARTS_DIR/codes.html" 2>&1)
+assert_contains "$out" "accented letters that are written as codes" "HTML: says that the other engine does not read codes"
+out="$(hits "$PARTS_DIR/codes" nbsp)$(hits "$PARTS_DIR/codes" vu)$(hits "$PARTS_DIR/codes" unknown)"
+assert_contains "$out." "011." "HTML: the names of codes are no words (isearch)"
+
+# Letters with a stroke.
+printf 'Kowalski z \305\201odzi, \305\201\303\263d\305\272. S\303\270ren \303\230rsted, \303\236ingvellir.\n' > "$PARTS_DIR/stroke1.txt"
+printf 'Lodz, Soren \330rsted in ISO 8859-1.\n' > "$PARTS_DIR/stroke2.txt"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/stroke"
+  "$IINDEX" -d "$DB" -engine $engine "$PARTS_DIR/stroke1.txt" "$PARTS_DIR/stroke2.txt" >/dev/null 2>&1
+  out=""
+  for word in lodz Łódź ŁÓDŹ 'lodz*' 'łodz*' soren søren orsted '"soren orsted"' '"søren ørsted"' thingvellir; do
+    out="$out$(hits "$DB" "$word")"
+  done
+  assert_contains "$out." "22222222221." "Letters with a stroke ($engine)"
+  "$IINDEX" -d "$DB" -a "$PARTS_DIR/one.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$DB" -optimize >/dev/null 2>&1
+  assert_contains "$(hits "$DB" lodz)$(hits "$DB" ørsted)." "22." "Letters with a stroke, in a database with several parts ($engine)"
+  "$IINDEX" -d "$DB" -engine $engine -diacritics "$PARTS_DIR/stroke1.txt" >/dev/null 2>&1
+  assert_contains "$(hits "$DB" soren)$(hits "$DB" søren)." "01." "Letters with a stroke, with -diacritics ($engine)"
+done
+
 # The help lists the document types in alphabetical order.
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 35" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 36" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.
@@ -918,6 +993,7 @@ assert_contains "$out" "no-such-place does not exist" "Iindex: a directory that 
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/book" -engine $engine -t EPUB data/EPUB/lighthouse.epub >/dev/null 2>&1
   "$IINDEX" -d "$PARTS_DIR/report" -engine $engine -t DOCX data/DOCX/harbour-report.docx >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/odt" -engine $engine -t ODT data/ODT/harbour-report.odt >/dev/null 2>&1
   out=""
   for word in lighthouse storm chapter/storm author/example title chapter '"warm socks"'; do
     out="$out $(hits "$PARTS_DIR/book" "$word")"
@@ -928,6 +1004,11 @@ for engine in isearch fts5; do
     out="$out $(hits "$PARTS_DIR/report" "$word")"
   done
   assert_contains "$out" " 1 1 0 1 1 0" "DOCX: text, headings and notes ($engine)"
+  out=""
+  for word in '"two cranes"' heading/money herring sardines green keywords/cranes mackerel confidential yellow author/marie '"230 francs"' cost; do
+    out="$out $(hits "$PARTS_DIR/odt" "$word")"
+  done
+  assert_contains "$out." " 1 1 0 1 1 1 0 0 0 0 1 1." "ODT: text, headings, notes and formulas ($engine)"
   # The place of the database may change.
   mkdir -p "$PARTS_DIR/moved"
   rm -rf "$PARTS_DIR/moved"/*
@@ -979,6 +1060,9 @@ assert_contains "$(hits "$PARTS_DIR/book" author/example)." "1." "EPUB: the whol
 assert_contains "$(ls -d "$PARTS_DIR"/book.unpacked 2>&1)" "No such file" "Iutil -erase: removes unpacked text"
 out=$("$IINDEX" -d "$PARTS_DIR/wrong" -t DOCX data/EPUB/lighthouse.epub 2>&1)
 assert_contains "$out" "it is not a Word document" "DOCX: another ZIP file is not indexed"
+
+out=$("$IINDEX" -d "$PARTS_DIR/wrong" -t ODT data/DOCX/harbour-report.docx 2>&1)
+assert_contains "$out" "it is not an OpenDocument file" "ODT: another ZIP file is not indexed"
 
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
