@@ -718,6 +718,22 @@ for engine in isearch fts5; do
   assert_contains "$out." "1 1 1 1 1." "XMLNORM and DOCX: numbers and dates ($engine)"
 done
 
+# Letters written as codes in web pages.
+printf '%s\n' '<html><title>The caf&eacute; of &Eacute;t&#xE9;</title><body><a title="gar&ccedil;on">AT&amp;T</a> d&eacute;j&agrave;&nbsp;vu Stra&szlig;e M&#252;ller Donau&shy;dampf &unknown;</body></html>' > "$PARTS_DIR/codes.html"
+for type in HTML HTMLTAG SGMLNORM SGMLTAG TAGLIST MARKDOWN; do
+  "$IINDEX" -d "$PARTS_DIR/codes" -engine fts5 -t $type "$PARTS_DIR/codes.html" >/dev/null 2>&1
+  out=""
+  for word in cafe '"the cafe of ete"' garcon '"deja vu"' strasse muller donaudampf eacute nbsp; do
+    out="$out$(hits "$PARTS_DIR/codes" "$word")"
+  done
+  if [ $type = TAGLIST ]; then want="110000000."; else want="111111100."; fi
+  assert_contains "$out." "$want" "$type: letters written as codes (fts5)"
+done
+out=$("$IINDEX" -d "$PARTS_DIR/codes" -t HTML "$PARTS_DIR/codes.html" 2>&1)
+assert_contains "$out" "accented letters that are written as codes" "HTML: says that the other engine does not read codes"
+out="$(hits "$PARTS_DIR/codes" nbsp)$(hits "$PARTS_DIR/codes" vu)$(hits "$PARTS_DIR/codes" unknown)"
+assert_contains "$out." "011." "HTML: the names of codes are no words (isearch)"
+
 # The help lists the document types in alphabetical order.
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)

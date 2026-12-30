@@ -769,7 +769,7 @@ Iindex -d MAIL -engine fts5 letters/*.txt
 |---|---|---|
 | The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
 | `near` | no | yes |
-| Accents written as codes, such as `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
+| Accents written as codes, such as `&ouml;` in web pages, `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
 | `-stem`: other forms of a word | no | [yes](#french-german-italian-and-other-languages) |
 | Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
 | `the*` | finds "theory" but not "the" | finds both |
@@ -805,8 +805,8 @@ different words, and so are "Strasse" and "Straße":
 Iindex -d LOIS -diacritics -language fr lois/*.txt
 ```
 
-Some files write accents as codes: BibTeX files, JSON files, and library records
-(`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
+Some files write accents as codes: web pages and SGML (`caf&eacute;`), BibTeX files,
+JSON files, and library records (`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
 reads those. With the other engine, `Iindex` warns you when it meets one.
 
 **Common words.** Searches normally ignore the most common English words, and

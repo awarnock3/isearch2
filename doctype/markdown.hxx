@@ -27,6 +27,11 @@ class MARKDOWN : public DOCTYPE {
 public:
   /// A document type for Markdown files.
   MARKDOWN(PIDBOBJ DbParent);
+  /// Also takes out codes such as "&eacute;", as their names are no words.
+  void ReplaceWithSpace(PCHR data, INT length);
+  /// Finds the letters that are written as codes, such as "&eacute;".
+  void FindEscapes(const CHR* Text, const INT Length,
+		   std::vector<TEXTESCAPE>* Escapes);
   /// The same as the next one, for plain text.
   virtual void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 		       PSTRING StringBuffer);

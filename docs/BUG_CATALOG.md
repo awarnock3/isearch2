@@ -7786,6 +7786,17 @@ isolated subprocess since it kills the process outright).
    `sgmltag.cxx`'s placement exactly rather than re-deriving it.
    `BUGFIX #5` in source.
 
+6. **A phrase that begins with a common word was not found at the start of a
+   field** -- with the FTS5 engine and `<title>The history of tides</title>`,
+   `"the history of"` found nothing, though `"history of tides"` did.
+   `ParseWords()` leaves out the words outside of the tags in the list, and
+   `FTSINDEX::AddText()` treats a common word like the word before it. At the
+   start of a field, that is the name of the tag, so "The" was left out too.
+   Fixed: `ReplaceWithSpace()` and `FindEscapes()` now make blanks of
+   everything outside of these tags, as `XMLNORM` does with its tags. See
+   `BUGFIX #6` in source; tests are in `tests/doctype/test_htmlcodes.cxx` and
+   `integration_tests.sh`.
+
 Also documented, not changed: `OrigRecBuffer` (a second, byte-identical
 copy of the record, allocated, filled, and null-terminated) is never
 read anywhere in the function beyond its own cleanup — confirmed via

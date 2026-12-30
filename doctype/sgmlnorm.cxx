@@ -176,6 +176,20 @@ SGMLNORM::SGMLNORM (PIDBOBJ DbParent): DOCTYPE (DbParent)
 {
 }
 
+
+void
+SGMLNORM::ReplaceWithSpace(PCHR data, INT length) {
+  BlankHtmlCodes(data, (size_t)length);
+  DOCTYPE::ReplaceWithSpace(data, length);
+}
+
+
+void
+SGMLNORM::FindEscapes(const CHR* Text, const INT Length,
+		       std::vector<TEXTESCAPE>* Escapes) {
+  FindHtmlCodes(Text, (size_t)Length, Escapes);
+}
+
 void SGMLNORM::ParseRecords (const RECORD& FileRecord)
 {
   DOCTYPE::ParseRecords (FileRecord);

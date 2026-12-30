@@ -67,6 +67,12 @@ Version 2.00
 - Fields with numbers and dates in tables, JSON, BibTeX, XML, books and Word
   documents: Iindex -o numbers=PRICE -o dates=SOLD.  PRICE/>100 and
   SOLD/2025-01..2025-06 then work (TUTORIAL.md).
+- Letters written as codes in HTML, SGML and Markdown, such as &eacute; and
+  &#233;, are read as letters with the FTS5 engine: "cafe" finds caf&eacute;.
+  With both engines, the names of codes such as &nbsp; are no longer words.
+  INDEX SUCH FILES AGAIN.
+- TAGLIST: a phrase that begins with a common word is found at the start of a
+  title, with the FTS5 engine.  INDEX AGAIN.
 - The help of the programs lists the document types in alphabetical order.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:

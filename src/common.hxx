@@ -50,6 +50,9 @@ Notes:          Added RemoveFileExtension - aw3
 #ifndef COMMON_HXX
 #define COMMON_HXX
 
+#include <string>
+#include <vector>
+
 #include "defs.hxx"
 #include "string.hxx"
 
@@ -250,6 +253,24 @@ std::string JsonQuoted(const STRING& Value);
 /// character. 0 if it is not valid.
 INT         ReadJsonEscape(const CHR* Digits, const size_t Length,
 			   std::string* Text);
+/// A piece of a document that stands for other text, such as "\u00e9" in JSON
+/// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
+/// Text is never longer than the piece, in which a byte that is no UTF-8 counts
+/// as two.
+struct TEXTESCAPE {
+  INT         Start, Length;
+  std::string Text;
+};
+/// Reads a code at Text such as "&eacute;", "&#233;" or "&#xE9;", as in HTML, and
+/// adds what it stands for to Letters in UTF-8. Returns the length of the code. If
+/// there is none, or it is not known, that is 0.
+INT         ReadHtmlCode(const CHR* Text, const size_t Length,
+			 std::string* Letters);
+/// Finds the codes in a text in HTML or SGML. See DOCTYPE::FindEscapes().
+void        FindHtmlCodes(const CHR* Text, const size_t Length,
+			  std::vector<TEXTESCAPE>* Escapes);
+/// Puts blanks in the place of these codes, so that their names are no words.
+void        BlankHtmlCodes(CHR* Text, const size_t Length);
 /// Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
 /// Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")
