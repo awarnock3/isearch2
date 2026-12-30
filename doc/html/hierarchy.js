@@ -143,6 +143,7 @@ var hierarchy =
       [ "OPERATOR", "classOPERATOR.html", null ]
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
+    [ "PAGEBUTTON", "structPAGEBUTTON.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
     [ "XMLNORM::PARSER", "classXMLNORM_1_1PARSER.html", [
       [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],

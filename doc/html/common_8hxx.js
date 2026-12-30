@@ -25,6 +25,7 @@ var common_8hxx =
     [ "GetFileSize", "common_8hxx.html#aa180ee080b4c0977aa811600df4628a8", null ],
     [ "GetFileSize", "common_8hxx.html#acc921809da76b0da7dea2c5a0ed48b02", null ],
     [ "GpSwab", "common_8hxx.html#a045cbc8d4cc5aeb8787ee3c9b3cc0faf", null ],
+    [ "HtmlText", "common_8hxx.html#a489f233677c4cfad3ace17e7f8e00510", null ],
     [ "IsAlnum", "common_8hxx.html#a90146c36a86d1b6d5595174da724ab55", null ],
     [ "IsAscii", "common_8hxx.html#a15dca664d241c2079f53f549d45d2c63", null ],
     [ "IsBigEndian", "common_8hxx.html#a4ebff5d24f4f0e026e137dce74d7f7d4", null ],

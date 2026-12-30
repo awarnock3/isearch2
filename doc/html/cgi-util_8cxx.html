@@ -132,6 +132,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a81b16e8907ff4112e03cbfb51a36c552" id="r_a81b16e8907ff4112e03cbfb51a36c552"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a81b16e8907ff4112e03cbfb51a36c552">escape_url</a> (PCHR url, PCHR out)</td></tr>
 <tr class="memitem:a4545c8446e7433a492cbf8b45d22c669" id="r_a4545c8446e7433a492cbf8b45d22c669"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4545c8446e7433a492cbf8b45d22c669">UrlEncode</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Text)</td></tr>
 <tr class="memdesc:a4545c8446e7433a492cbf8b45d22c669"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encodes Text for use in a URL's query string.  <br /></td></tr>
+<tr class="memitem:a886a77d0a4370bec9f4ac427efd44c4b" id="r_a886a77d0a4370bec9f4ac427efd44c4b"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a886a77d0a4370bec9f4ac427efd44c4b">UrlPath</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Text)</td></tr>
+<tr class="memitem:a41125bcfb79e8580e77c41b8be020a40" id="r_a41125bcfb79e8580e77c41b8be020a40"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a41125bcfb79e8580e77c41b8be020a40">NumberIn</a> (const CHR *Text, INT Default, INT Lowest, INT Highest)</td></tr>
 <tr class="memitem:abe3c4a3c1e77904327d728fd64949fab" id="r_abe3c4a3c1e77904327d728fd64949fab"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe3c4a3c1e77904327d728fd64949fab">ExtractPathParam</a> (const CHR *pathInfo, INT paramIndex)</td></tr>
 <tr class="memitem:aefb6178f2f0e9a0b4a45b1ad2c44ac88" id="r_aefb6178f2f0e9a0b4a45b1ad2c44ac88"><td class="memItemLeft">const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#aefb6178f2f0e9a0b4a45b1ad2c44ac88">UrlOfFile</a> (const CHR *file)</td></tr>
 </table>
@@ -177,6 +179,38 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Part number paramIndex, from 0, of the path in a URL, or an empty string. </p>
+
+</div>
+</div>
+<a id="a41125bcfb79e8580e77c41b8be020a40" name="a41125bcfb79e8580e77c41b8be020a40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41125bcfb79e8580e77c41b8be020a40">&#9670;&#160;</a></span>NumberIn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">INT NumberIn </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>Default</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>Lowest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>Highest</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>The number in Text, but not less than Lowest and not more than Highest. Default if Text is null. 0 if it is not a number, unless Lowest is more. </p>
 
 </div>
 </div>
@@ -289,6 +323,24 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>The path in the URL of a file below DOCUMENT_ROOT, such as /docs/a.html, or null for any other file. It points into file. </p>
+
+</div>
+</div>
+<a id="a886a77d0a4370bec9f4ac427efd44c4b" name="a886a77d0a4370bec9f4ac427efd44c4b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a886a77d0a4370bec9f4ac427efd44c4b">&#9670;&#160;</a></span>UrlPath()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classSTRING.html">STRING</a> UrlPath </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Encodes the path of a URL, or a part of what follows "ifetch?": all but letters, digits and -._~/ become %41 or the like. </p>
 
 </div>
 </div>

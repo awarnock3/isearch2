@@ -22,7 +22,8 @@ var searchData=
   ['normalize_19',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
   ['num_5ftags_20',['NUM_TAGS',['../taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8',1,'taglist.cxx']]],
   ['number_21',['NUMBER',['../classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49aafa9679a56df8c425415c1f6f5c6e169f',1,'FIELDVALUE']]],
-  ['numbers_22',['Numbers',['../structSCHEMADOC_1_1SCHEMA.html#a5b76003ef58688df722b7b56de3ee651',1,'SCHEMADOC::SCHEMA::Numbers'],['../classFIELDVALUE.html#aca44228d81ca4c7dc01488bbf795bbe4',1,'FIELDVALUE::Numbers']]],
-  ['numericfld_23',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
-  ['numericsearch_24',['NumericSearch',['../classINDEX.html#a3000516cb33b46e0e712b34c27a257cc',1,'INDEX']]]
+  ['numberin_22',['NumberIn',['../cgi-util_8cxx.html#a41125bcfb79e8580e77c41b8be020a40',1,'NumberIn(const CHR *Text, INT Default, INT Lowest, INT Highest):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a41125bcfb79e8580e77c41b8be020a40',1,'NumberIn(const CHR *Text, INT Default, INT Lowest, INT Highest):&#160;cgi-util.cxx']]],
+  ['numbers_23',['Numbers',['../structSCHEMADOC_1_1SCHEMA.html#a5b76003ef58688df722b7b56de3ee651',1,'SCHEMADOC::SCHEMA::Numbers'],['../classFIELDVALUE.html#aca44228d81ca4c7dc01488bbf795bbe4',1,'FIELDVALUE::Numbers']]],
+  ['numericfld_24',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
+  ['numericsearch_25',['NumericSearch',['../classINDEX.html#a3000516cb33b46e0e712b34c27a257cc',1,'INDEX']]]
 ];

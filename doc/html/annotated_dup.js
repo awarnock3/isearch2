@@ -103,6 +103,7 @@ var annotated_dup =
     [ "OPERATOR", "classOPERATOR.html", "classOPERATOR" ],
     [ "OPOBJ", "classOPOBJ.html", "classOPOBJ" ],
     [ "OPSTACK", "classOPSTACK.html", "classOPSTACK" ],
+    [ "PAGEBUTTON", "structPAGEBUTTON.html", "structPAGEBUTTON" ],
     [ "PARA", "classPARA.html", "classPARA" ],
     [ "ParseEntry", "structParseEntry.html", "structParseEntry" ],
     [ "RCACHE", "classRCACHE.html", "classRCACHE" ],

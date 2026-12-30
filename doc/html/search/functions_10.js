@@ -32,7 +32,7 @@ var searchData=
   ['presenthtml_29',['PresentHtml',['../classMARCDUMP.html#ab44cb6612f54bd9c77ebccf64e8cd88d',1,'MARCDUMP']]],
   ['presentsutrs_30',['PresentSutrs',['../classMARCDUMP.html#ae9519afdbf07dd0cf0bbe69b3e50a6e4',1,'MARCDUMP']]],
   ['prev_31',['Prev',['../classGLIST.html#adaa49f6625461ade0f33f863670b80db',1,'GLIST']]],
-  ['print_32',['Print',['../classFCT.html#af3d929d1a2df54d7a734048dd543cbe0',1,'FCT::Print()'],['../classMARC.html#a0f7bd5d8c4ff9ecb1b96370eadd0b794',1,'MARC::Print(FILE *fp=stdout)'],['../classMARC.html#a5038adccdac364c6b1a31dd09791e066',1,'MARC::Print(STRING *StringBuffer)'],['../classSTRING.html#a89fd9f20d2a63e732521525a00b0b653',1,'STRING::Print() const'],['../classSTRING.html#adeec564b00b6bc900486db4c27e45331',1,'STRING::Print(PFILE FilePointer) const']]],
+  ['print_32',['Print',['../structPAGEBUTTON.html#ad6388fe1967895c5e87d93889c1c8e79',1,'PAGEBUTTON::Print()'],['../classFCT.html#af3d929d1a2df54d7a734048dd543cbe0',1,'FCT::Print()'],['../classMARC.html#a0f7bd5d8c4ff9ecb1b96370eadd0b794',1,'MARC::Print(FILE *fp=stdout)'],['../classMARC.html#a5038adccdac364c6b1a31dd09791e066',1,'MARC::Print(STRING *StringBuffer)'],['../classSTRING.html#a89fd9f20d2a63e732521525a00b0b653',1,'STRING::Print() const'],['../classSTRING.html#adeec564b00b6bc900486db4c27e45331',1,'STRING::Print(PFILE FilePointer) const']]],
   ['print_5fdigest_33',['print_digest',['../md5sum_8cxx.html#a304f5441c77046da593db029d7c2c033',1,'md5sum.cxx']]],
   ['printint_34',['printint',['../merge_8cxx.html#a406c8524844abc28076398dfd52d2812',1,'merge.cxx']]],
   ['printjsonerror_35',['PrintJsonError',['../isrch__srch_8cxx.html#a3f6d0e9bc173e2d280bc40991764ced3',1,'isrch_srch.cxx']]],
