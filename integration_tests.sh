@@ -343,7 +343,7 @@ mkdir "$U/maps"
 map() { echo "<metadata><idinfo><title>$2</title><bounding><westbc>$3</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>" >"$U/maps/$1.xml"; }
 maps() { "$ISEARCH" -d "$U/MAPS" "$1" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched\|with Iindex -update'; }
 for engine in isearch fts5; do
-  map a Alpha -80; map b Beta -90; map c Gamma -100
+  rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90; map c Gamma -100
   "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
   assert_contains "$(maps 'westbc/<-85')" "2 document(s)" "FGDC: a search for numbers ($engine)"
   map a Longer -120; rm "$U/maps/b.xml"; map d Delta -110
