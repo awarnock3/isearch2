@@ -62,13 +62,15 @@ TEST_CASE("SQUERY SetTerm/GetTerm round-trips a field-qualified, right-truncated
 }
 
 TEST_CASE("SQUERY SetTerm/GetTerm round-trips multiple OR-joined terms", "[squery]") {
-	// Terms come back in reverse of input order: SetTerm() pushes each
-	// term onto the (LIFO) Opstack, and GetTerm() pops them back off.
+	// BUGFIX #10: they came back with the last one first.
 	SQUERY q;
 	q.SetTerm("dolphin whale");
 	STRING term;
 	q.GetTerm(&term);
-	REQUIRE(term == "whale dolphin");
+	REQUIRE(term == "dolphin whale");
+	q.SetTerm("title/\"blue whale\":3 dolph* \"a b*\"");
+	q.GetTerm(&term);
+	REQUIRE(term == "TITLE/\"blue whale\":3 dolph* \"a b*\"");
 }
 
 namespace {
