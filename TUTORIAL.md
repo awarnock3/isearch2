@@ -263,7 +263,8 @@ That search looks for "find", "search" and "seek", and so does one for "seek"
 or "search". A synonym can be a phrase, such as `car = motor car`. The rest of
 the query stays as it is: `-syn -infix 'find andnot letter'` leaves out the
 documents with "letter". Words with a `*` are not looked up. If a word is on
-more than one line, only one of them counts.
+more than one line, the first one counts. Accents do not matter here either: the
+line `École = lycée` also helps those who type `ecole`.
 
 ### What is shown
 
@@ -769,7 +770,7 @@ Iindex -d MAIL -engine fts5 letters/*.txt
 |---|---|---|
 | The index is kept in | `MAIL.inx`, Isearch's own format | `MAIL.fts`, an SQLite FTS5 table |
 | `near` | no | yes |
-| Accents written as codes, such as `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
+| Accents written as codes, such as `&ouml;` in web pages, `{\"o}` in BibTeX or `\u00f6` in JSON | not understood | read as the letter |
 | `-stem`: other forms of a word | no | [yes](#french-german-italian-and-other-languages) |
 | Phrases | the number of spaces matters | any number of spaces or punctuation marks between the words |
 | `the*` | finds "theory" but not "the" | finds both |
@@ -795,6 +796,8 @@ Iindex -d LOIS -language fr lois/*.txt
 **Accents.** You can type them or leave them out, in small letters or capitals:
 `ete`, `été` and `ÉTÉ` find the same documents. The letters œ, æ and ß are found
 as `oe`, `ae` and `ss`, so `coeur` finds "cœur" and `strasse` finds "Straße".
+Letters with a stroke are found without it: `lodz` finds "Łódź", and `soren` finds
+"Søren". The Icelandic ð and þ are `d` and `th`.
 Only `ue` does not stand for ü: to find "München", type `munchen`, not
 `muenchen`.
 
@@ -805,8 +808,8 @@ different words, and so are "Strasse" and "Straße":
 Iindex -d LOIS -diacritics -language fr lois/*.txt
 ```
 
-Some files write accents as codes: BibTeX files, JSON files, and library records
-(`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
+Some files write accents as codes: web pages and SGML (`caf&eacute;`), BibTeX files,
+JSON files, and library records (`USMARC`) that are not in UTF-8. Only [`-engine fts5`](#two-search-engines)
 reads those. With the other engine, `Iindex` warns you when it meets one.
 
 **Common words.** Searches normally ignore the most common English words, and

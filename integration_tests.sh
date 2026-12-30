@@ -301,6 +301,18 @@ assert_contains "$out" "IsearchTutorial.html" "Isearch -syn -and wants only one 
 out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn manual 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -syn finds the synonyms of the word on the left"
 
+# Synonyms with accents used to be found only as they are in the file.
+echo "Une belle école." >"$WORK_DIR/here/e1.txt"
+echo "Un vieux lycée." >"$WORK_DIR/here/e2.txt"
+echo "École = lycée" >"$WORK_DIR/here/ecoles"
+for engine in isearch fts5; do
+  (cd "$WORK_DIR/here" && "$IINDEX" -d ECOLE-$engine -engine $engine -syn ecoles e1.txt e2.txt >/dev/null 2>&1)
+  for word in école ECOLE LYCÉE lycee; do
+    out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d ECOLE-$engine -t -syn $word 2>&1)
+    assert_contains "$(echo "$out" | grep -c 'e[12].txt')" "2" "Isearch -syn $word, with or without accents ($engine)"
+  done
+done
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.
@@ -717,6 +729,40 @@ for engine in isearch fts5; do
   assert_contains "$out." "2 3 1." "JSON, JSONL and BIBTEX: numbers and dates ($engine)"
   out="$(hits "$PARTS_DIR/nxml" price/1200) $(hits "$PARTS_DIR/nxml" 'price/<50') $(hits "$PARTS_DIR/nxml" price@cur/7) $(hits "$PARTS_DIR/nxml" sold/2024-05) $(hits "$PARTS_DIR/ndocx" 'date/2026-12')"
   assert_contains "$out." "1 1 1 1 1." "XMLNORM and DOCX: numbers and dates ($engine)"
+done
+
+# Letters written as codes in web pages.
+printf '%s\n' '<html><title>The caf&eacute; of &Eacute;t&#xE9;</title><body><a title="gar&ccedil;on">AT&amp;T</a> d&eacute;j&agrave;&nbsp;vu Stra&szlig;e M&#252;ller Donau&shy;dampf &unknown;</body></html>' > "$PARTS_DIR/codes.html"
+for type in HTML HTMLTAG SGMLNORM SGMLTAG TAGLIST MARKDOWN; do
+  "$IINDEX" -d "$PARTS_DIR/codes" -engine fts5 -t $type "$PARTS_DIR/codes.html" >/dev/null 2>&1
+  out=""
+  for word in cafe '"the cafe of ete"' garcon '"deja vu"' strasse muller donaudampf eacute nbsp; do
+    out="$out$(hits "$PARTS_DIR/codes" "$word")"
+  done
+  if [ $type = TAGLIST ]; then want="110000000."; else want="111111100."; fi
+  assert_contains "$out." "$want" "$type: letters written as codes (fts5)"
+done
+out=$("$IINDEX" -d "$PARTS_DIR/codes" -t HTML "$PARTS_DIR/codes.html" 2>&1)
+assert_contains "$out" "accented letters that are written as codes" "HTML: says that the other engine does not read codes"
+out="$(hits "$PARTS_DIR/codes" nbsp)$(hits "$PARTS_DIR/codes" vu)$(hits "$PARTS_DIR/codes" unknown)"
+assert_contains "$out." "011." "HTML: the names of codes are no words (isearch)"
+
+# Letters with a stroke.
+printf 'Kowalski z \305\201odzi, \305\201\303\263d\305\272. S\303\270ren \303\230rsted, \303\236ingvellir.\n' > "$PARTS_DIR/stroke1.txt"
+printf 'Lodz, Soren \330rsted in ISO 8859-1.\n' > "$PARTS_DIR/stroke2.txt"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/stroke"
+  "$IINDEX" -d "$DB" -engine $engine "$PARTS_DIR/stroke1.txt" "$PARTS_DIR/stroke2.txt" >/dev/null 2>&1
+  out=""
+  for word in lodz Łódź ŁÓDŹ 'lodz*' 'łodz*' soren søren orsted '"soren orsted"' '"søren ørsted"' thingvellir; do
+    out="$out$(hits "$DB" "$word")"
+  done
+  assert_contains "$out." "22222222221." "Letters with a stroke ($engine)"
+  "$IINDEX" -d "$DB" -a "$PARTS_DIR/one.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$DB" -optimize >/dev/null 2>&1
+  assert_contains "$(hits "$DB" lodz)$(hits "$DB" ørsted)." "22." "Letters with a stroke, in a database with several parts ($engine)"
+  "$IINDEX" -d "$DB" -engine $engine -diacritics "$PARTS_DIR/stroke1.txt" >/dev/null 2>&1
+  assert_contains "$(hits "$DB" soren)$(hits "$DB" søren)." "01." "Letters with a stroke, with -diacritics ($engine)"
 done
 
 # The help lists the document types in alphabetical order.

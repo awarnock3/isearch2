@@ -246,7 +246,7 @@ FIELDVALUE::ReadDate(const std::string& Text, const DATEORDER Order,
   // The name of a month. The words before it are at most a day of the week and a
   // number.
   std::string Folded;
-  FoldLetters(Simple.data(), Simple.size(), &Folded);
+  FoldLetters(Simple.data(), Simple.size(), FOLD_ACCENTS, &Folded);
   std::vector<std::string> Words;
   for (size_t At = 0; At < Folded.size() && Words.size() < 6; ) {
     const bool Digit = isdigit((UCHR)Folded[At]);

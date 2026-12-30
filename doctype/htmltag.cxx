@@ -15,9 +15,24 @@ Author:         Nassib Nassar <nassar@etymon.com>
 #include <string.h>
 #include <iostream>
 #include "isearch.hxx"
+#include "common.hxx"
 #include "htmltag.hxx"
 
 HTMLTAG::HTMLTAG(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
+}
+
+
+void
+HTMLTAG::ReplaceWithSpace(PCHR data, INT length) {
+  BlankHtmlCodes(data, (size_t)length);
+  DOCTYPE::ReplaceWithSpace(data, length);
+}
+
+
+void
+HTMLTAG::FindEscapes(const CHR* Text, const INT Length,
+		      std::vector<TEXTESCAPE>* Escapes) {
+  FindHtmlCodes(Text, (size_t)Length, Escapes);
 }
 
 

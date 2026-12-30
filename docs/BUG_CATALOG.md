@@ -7786,6 +7786,17 @@ isolated subprocess since it kills the process outright).
    `sgmltag.cxx`'s placement exactly rather than re-deriving it.
    `BUGFIX #5` in source.
 
+6. **A phrase that begins with a common word was not found at the start of a
+   field** -- with the FTS5 engine and `<title>The history of tides</title>`,
+   `"the history of"` found nothing, though `"history of tides"` did.
+   `ParseWords()` leaves out the words outside of the tags in the list, and
+   `FTSINDEX::AddText()` treats a common word like the word before it. At the
+   start of a field, that is the name of the tag, so "The" was left out too.
+   Fixed: `ReplaceWithSpace()` and `FindEscapes()` now make blanks of
+   everything outside of these tags, as `XMLNORM` does with its tags. See
+   `BUGFIX #6` in source; tests are in `tests/doctype/test_htmlcodes.cxx` and
+   `integration_tests.sh`.
+
 Also documented, not changed: `OrigRecBuffer` (a second, byte-identical
 copy of the record, allocated, filled, and null-terminated) is never
 read anywhere in the function beyond its own cleanup — confirmed via
@@ -9129,6 +9140,17 @@ tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
 
    Tests for items 7 to 9 in `tests/src/test_thesaurus.cxx`.
 
+10. **Synonyms with accented letters were hardly ever found** -- words were
+   compared after `UpperCase()`, which changes only ASCII letters in UTF-8. For
+   a line `École = lycée`, the file has "ÉCOLE", but "école" became "éCOLE".
+   Confirmed with both engines: `Isearch -syn` found no synonym for "école",
+   "ecole" or "LYCÉE", although a search without `-syn` takes them all for the
+   same word. Fixed by comparing the words as the database does, see
+   `THESAURUS::Key()`; with `Iindex -diacritics`, accents still count.
+   Databases indexed before the fix work too. If a word is on more than one
+   line, the first one now counts; before, any of them could. `BUGFIX #15` in
+   source; tests in `tests/src/test_thesaurus.cxx` and `integration_tests.sh`.
+
 ## src/tokengen.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL
@@ -9440,6 +9462,12 @@ in `integration_tests.sh`.
    engines: each gives the same documents and scores as the query with the
    synonyms written out by hand. `BUGFIX #9` in source; tests in
    `tests/src/test_squery.cxx` and `integration_tests.sh`.
+10. **`Isearch -syn` showed its query back to front** -- `GetTerm()` took the
+    words off the end of the query. For `title/ete "vieille école"`, the line
+    "Expanded Query String" began with "vieille école". Phrases were shown
+    without their quotes, so they looked like separate words. Only this line was
+    wrong, not the search. `BUGFIX #10` in source; test in
+    `tests/src/test_squery.cxx`.
 
 ---
 

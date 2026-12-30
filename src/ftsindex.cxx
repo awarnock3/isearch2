@@ -99,21 +99,38 @@ static void PutEscapes(std::string* Value, const std::vector<TEXTESCAPE>& Escape
 }
 
 /// Writes the letters that stand for two as those two, so that "soeur" and
-/// "strasse" find them. FTS5 takes off accents, but does not do this. Value is
-/// UTF-8, and no character moves: the two letters take as many bytes as the one.
-static void SplitLetters(std::string* Value) {
-  static const struct { const char *Letter, *Two; } Letters[] = {
-    { "\xC5\x93", "oe" }, { "\xC5\x92", "OE" },
-    { "\xC3\xA6", "ae" }, { "\xC3\x86", "AE" },
-    { "\xC3\x9F", "ss" },
+/// "strasse" find them. FTS5 takes off accents, but does not do this. With
+/// FOLD_STROKES, a letter with a stroke becomes the same letter with an accent.
+/// Value is UTF-8, and no character moves: the new ones take as many bytes.
+static void SplitLetters(std::string* Value, const LETTERFOLD Fold) {
+  static const struct { const char *Letter, *New; LETTERFOLD Fold; } Letters[] = {
+    { "\xC5\x93", "oe", FOLD_ACCENTS }, { "\xC5\x92", "OE", FOLD_ACCENTS },
+    { "\xC3\xA6", "ae", FOLD_ACCENTS }, { "\xC3\x86", "AE", FOLD_ACCENTS },
+    { "\xC3\x9F", "ss", FOLD_ACCENTS },
     // The capital sharp s takes three bytes: S, and an s with an accent.
-    { "\xE1\xBA\x9E", "S\xC5\x9B" }
+    { "\xE1\xBA\x9E", "S\xC5\x9B", FOLD_ACCENTS },
+    // The same letters as in WithoutStroke() in common.cxx: o, l, d, h, t, i
+    // without a dot, eth and thorn.
+    { "\xC3\xB8", "\xC3\xB3", FOLD_STROKES }, { "\xC3\x98", "\xC3\x93", FOLD_STROKES },
+    { "\xC5\x82", "\xC4\xBA", FOLD_STROKES }, { "\xC5\x81", "\xC4\xB9", FOLD_STROKES },
+    { "\xC4\x91", "\xC4\x8F", FOLD_STROKES }, { "\xC4\x90", "\xC4\x8E", FOLD_STROKES },
+    { "\xC4\xA7", "\xC4\xA5", FOLD_STROKES }, { "\xC4\xA6", "\xC4\xA4", FOLD_STROKES },
+    { "\xC5\xA7", "\xC5\xA5", FOLD_STROKES }, { "\xC5\xA6", "\xC5\xA4", FOLD_STROKES },
+    { "\xC4\xB1", "\xC3\xAD", FOLD_STROKES },
+    { "\xC3\xB0", "\xC4\x8F", FOLD_STROKES }, { "\xC3\x90", "\xC4\x8E", FOLD_STROKES },
+    { "\xC3\xBE", "th", FOLD_STROKES }, { "\xC3\x9E", "TH", FOLD_STROKES }
   };
-  for (const auto& Entry : Letters) {
-    const size_t Length = strlen(Entry.Letter);
-    for (size_t x = Value->find(Entry.Letter); x != std::string::npos;
-	 x = Value->find(Entry.Letter, x + Length))
-      Value->replace(x, Length, Entry.Two);
+  for (size_t x = 0; x + 1 < Value->size(); x++) {
+    const UCHR First = (UCHR)(*Value)[x];
+    if (First != 0xC3 && First != 0xC4 && First != 0xC5 && First != 0xE1) continue;
+    for (const auto& Entry : Letters) {
+      const size_t Length = strlen(Entry.Letter);
+      if (Entry.Fold > Fold || Value->compare(x, Length, Entry.Letter) != 0)
+	continue;
+      Value->replace(x, Length, Entry.New);
+      x += Length - 1;
+      break;
+    }
   }
 }
 
@@ -154,11 +171,11 @@ static std::string Quoted(std::string Value) {
 
 
 FTSINDEX::FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
-		   const GDT_BOOLEAN KeepDiacritics,
+		   const LETTERFOLD Fold,
 		   const STRING& StemLanguages)
   : INDEX(DbParent, NewFileName), Db(nullptr), Writing(GDT_FALSE),
-    Diacritics(KeepDiacritics), Stemming(Text(StemLanguages)),
-    TokenizerArguments{"remove_diacritics", KeepDiacritics ? "0" : "2",
+    Letters(Fold), Stemming(Text(StemLanguages)),
+    TokenizerArguments{"remove_diacritics", Fold ? "2" : "0",
 		       "tokenchars", "_"},
     StmtText(nullptr), StmtExtent(nullptr) {
 }
@@ -330,8 +347,8 @@ FTSINDEX::AddText(const RECORD& Record, const GPTYPE Start, const CHR* Clean,
   std::vector<int> Removed;
   MakeUtf8(&Raw, &Shift);
   PutEscapes(&Raw, Escapes, Shift, &Removed);
-  if (!Diacritics)
-    SplitLetters(&Raw);
+  if (Letters)
+    SplitLetters(&Raw, Letters);
 
   if (!StmtText)
     StmtText = Prepare("INSERT INTO words(rowid, text) VALUES(?1, ?2)");
@@ -672,8 +689,8 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
 
   std::string Term = Text(SearchTerm), Query;
   MakeUtf8(&Term);
-  if (!Diacritics)
-    SplitLetters(&Term);
+  if (Letters)
+    SplitLetters(&Term, Letters);
   if (!Term.empty() && Term[0] == NearMark) {
     size_t Position = Term.find(NearSeparator);
     Query = "NEAR(";

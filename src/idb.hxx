@@ -189,6 +189,9 @@ public:
     /// without its accents is not found. Also TRUE for older databases of
     /// EngineIsearch, which had no choice.
     GDT_BOOLEAN GetDiacritics() const;
+    /// What letters are compared as. Older databases do not take the letters
+    /// with a stroke for those without.
+    LETTERFOLD  GetFolding() const;
     /// TRUE if a word also finds its other forms, such as "act" and "acts", by
     /// the rules of the database's languages. Only EngineFts5 can. The
     /// languages must be set before.
