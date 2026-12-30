@@ -9462,6 +9462,12 @@ in `integration_tests.sh`.
    engines: each gives the same documents and scores as the query with the
    synonyms written out by hand. `BUGFIX #9` in source; tests in
    `tests/src/test_squery.cxx` and `integration_tests.sh`.
+10. **`Isearch -syn` showed its query back to front** -- `GetTerm()` took the
+    words off the end of the query. For `title/ete "vieille école"`, the line
+    "Expanded Query String" began with "vieille école". Phrases were shown
+    without their quotes, so they looked like separate words. Only this line was
+    wrong, not the search. `BUGFIX #10` in source; test in
+    `tests/src/test_squery.cxx`.
 
 ---
 

@@ -249,6 +249,8 @@ SQUERY::GetTerm(PSTRING StringBuffer) const {
   *StringBuffer = "";
   OPSTACK Stack;
   GetOpstack(&Stack);
+  // BUGFIX #10 (docs/BUG_CATALOG.md#srcsquerycxx): the last word came first.
+  Stack.Reverse();
   POPOBJ OpPtr;
   ATTRLIST Attrlist;
   STRING S;
@@ -267,10 +269,14 @@ SQUERY::GetTerm(PSTRING StringBuffer) const {
 	}
       }
       OpPtr->GetTerm(&S);
-      *StringBuffer += S;
       if (Attrlist.AttrGetRightTruncation()) {
-	*StringBuffer += "*";
+	S += "*";
       }
+      if (S.Search(' ')) {
+	S.Insert(1, "\"");
+	S += "\"";
+      }
+      *StringBuffer += S;
       if (Attrlist.AttrGetTermWeight(&S)) {
 	*StringBuffer += ":";
 	*StringBuffer += S;
