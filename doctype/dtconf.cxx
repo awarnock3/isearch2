@@ -53,8 +53,13 @@ Author:		Nassib Nassar, nrn@cnidr.org
   #  include <iostream.h>
   #endif
 */
+#include <algorithm>
+#include <string>
+#include <vector>
+
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <ctype.h>
 #include <stdlib.h>
 
@@ -297,8 +302,14 @@ int main() {
   fprintf(fp, "void DTREG::GetDocTypeList(PSTRLIST StringListBuffer) const {\n");
   fprintf(fp, "\tSTRING s;\n");
   fprintf(fp, "\tSTRLIST DocTypeList;\n");
-  for (x=0; x<TotalDt; x++) {
-    fprintf(fp, "\ts = \"%s\";\n", DtName[x]);
+  // In alphabetical order, because the programs show this list to people.
+  std::vector<std::string> Names(DtName, DtName + TotalDt);
+  std::sort(Names.begin(), Names.end(),
+	    [](const std::string& One, const std::string& Other) {
+	      return strcasecmp(One.c_str(), Other.c_str()) < 0;
+	    });
+  for (const std::string& Name : Names) {
+    fprintf(fp, "\ts = \"%s\";\n", Name.c_str());
     fprintf(fp, "\tDocTypeList.AddEntry(s);\n");
   }
   fprintf(fp, "\t*StringListBuffer = DocTypeList;\n");

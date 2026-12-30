@@ -175,7 +175,8 @@ slash. On each side is one word or phrase: write
 `(patent near search) or (patent near tapes)`, not
 `patent near (search or tapes)`. In `a near b near c` all three have to be
 close together. With a field on one side, as in `title/patent near search`,
-both words have to be in that field.
+both words have to be in that field. Numbers, dates and areas cannot stand beside
+`near`.
 
 With other databases `near` gives an error message.
 

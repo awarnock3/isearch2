@@ -10,6 +10,7 @@ var classINDEX =
     [ "DiskValidateInField", "classINDEX.html#a207e8f5fa94b61de5aa2fd867eaa9f2c", null ],
     [ "DumpIndex", "classINDEX.html#ad91de6d6e9536e86c7ad548b572d9116", null ],
     [ "GetDocTypePtr", "classINDEX.html#a1f7d89c5fc9b3ef6ceb3065465106049", null ],
+    [ "HasWords", "classINDEX.html#ad2413cda5395c7c5ec57763de8e9d982", null ],
     [ "IsStopWord", "classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1", null ],
     [ "IsTooCommon", "classINDEX.html#a928ea99429aa165608811bc831d9af04", null ],
     [ "KeepsPositions", "classINDEX.html#a9a3326c16859b1c7535cf6ba7cc3e2f8", null ],
