@@ -79,6 +79,11 @@ Version 2.00
   it.
 - TAGLIST: a phrase that begins with a common word is found at the start of a
   title, with the FTS5 engine.  INDEX AGAIN.
+- Iindex -update brings a database up to date: it indexes the files that are new
+  or have changed, and removes those that are gone (TUTORIAL.md).
+- Iindex -f no longer deletes the old database if there is no such list of files.
+- After Iindex -a was interrupted, the next run no longer indexes the files of
+  that run as well.
 - The help of the programs lists the document types in alphabetical order.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:

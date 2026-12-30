@@ -742,6 +742,35 @@ Iutil -d MAIL -optimize
 
 `Iindex -merge` does the same at the end of indexing.
 
+### Keeping a database up to date
+
+`-update` compares the files with the database. It indexes the files that are
+new or have changed, and removes the documents of files that are gone:
+
+```bash
+Iindex -d WEB -t HTML -update -r ~/web
+```
+
+Use the same command each time, with the same options such as `-t` and `-s`.
+Without a database, the first run makes one. If nothing has changed, a run takes
+less than a second for tens of thousands of files.
+
+- A file has changed if its size or the time of its last change is another one.
+- Files of the database that you do not name stay in it, as long as they exist.
+- A file with an error in it is tried again when it has changed. A document that
+  you removed with `Iutil` also stays away until then.
+- If all files of the database are missing, as when a disk is not there, `Iindex`
+  changes nothing and says so.
+- A database from before January 2027 does not know the sizes and times of its
+  files yet, so the first run indexes the files you name again.
+
+To do this every hour, put a line like this in your crontab. `flock` makes sure
+that a run does not begin before the last one has ended:
+
+```
+0 * * * * flock -n /tmp/web.lock Iindex -d /srv/isearch/WEB -t HTML -update -merge -r /srv/web
+```
+
 ### Memory and speed
 
 `-m` says how many megabytes of text to load at a time. The default is 32.
@@ -895,9 +924,8 @@ Iutil -d MAIL -c
 
 Do not delete the file itself before you have run `-c`.
 
-To replace a document that has changed, remove the old one and add the new
-one with `Iindex -a`. For a small collection it is easier to index it all
-again.
+You need not do this for files that have changed or that you have deleted:
+[`Iindex -update`](#keeping-a-database-up-to-date) finds them.
 
 ### Moved files
 
@@ -981,6 +1009,7 @@ The ones used most:
 | `-d NAME` | name of the database |
 | `-t TYPE` | document type |
 | `-a` | add to the database |
+| `-update` | index new and changed files, and remove those that are gone |
 | `-r` | go into folders |
 | `-f FILE` | read the file names from FILE, or `-` |
 | `-s TEXT` | separator between documents |
