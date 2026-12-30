@@ -1458,9 +1458,6 @@ IDB::Index() {
     //    EXIT_ERROR;
     exit(1);
   }
-  // Before the documents: if the run stops half-way, neither is kept.
-  MainMdt->SetFiles(FilesQueued);
-  FilesQueued.clear();
   if (!Sources.empty()) {
     STRLIST Position, Value;
     Position.AddEntry("DbInfo");
@@ -1474,6 +1471,9 @@ IDB::Index() {
       exit(1);
     }
   }
+  // Before the documents: if the run stops half-way, neither is kept.
+  MainMdt->SetFiles(FilesQueued);
+  FilesQueued.clear();
   MainIndex->AddRecordList(fp);
   IDB::ffclose(fp);
   StrUnlink(IqFn);
