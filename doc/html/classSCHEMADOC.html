@@ -117,26 +117,26 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classSCHEMADOC
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:ELEMENT" id="r_ELEMENT"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSCHEMADOC_1_1ELEMENT.html">ELEMENT</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An element of the schema.  <a href="structSCHEMADOC_1_1ELEMENT.html#details">More...</a><br /></td></tr>
-<tr class="memitem:ATTRIBUTE" id="r_ATTRIBUTE"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSCHEMADOC_1_1ATTRIBUTE.html">ATTRIBUTE</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An attribute of the schema.  <a href="structSCHEMADOC_1_1ATTRIBUTE.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SCHEMA" id="r_SCHEMA"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structSCHEMADOC_1_1SCHEMA.html">SCHEMA</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table made from a schema.  <a href="structSCHEMADOC_1_1SCHEMA.html#details">More...</a><br /></td></tr>
 <tr class="memitem:READER" id="r_READER"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classSCHEMADOC_1_1READER.html">READER</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a5211be5f7d2f2d0928788a0ddc038524" id="r_a5211be5f7d2f2d0928788a0ddc038524"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524">KIND</a> { <a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524af5aa1c0cf35580fcfee943c1f674ea9b">GROUP</a>
+<tr class="memitem:a5211be5f7d2f2d0928788a0ddc038524" id="r_a5211be5f7d2f2d0928788a0ddc038524"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524">KIND</a> { <br />
+&#160;&#160;<a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524af5aa1c0cf35580fcfee943c1f674ea9b">GROUP</a>
 , <a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524a88f9bca459ba621dba3783b22debfeb6">TEXT</a>
 , <a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524a53ab0cb07bb7fe9037c1e5f9a89d45ea">INLINE</a>
-, <a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524a0bbef51425f45b2737e9a0bfbff0a7cd">EMPTY</a>
+, <a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524a046732ca4503d985482a43087e00ca6f">VALUE</a>
+, <br />
+&#160;&#160;<a class="el" href="#a5211be5f7d2f2d0928788a0ddc038524a0bbef51425f45b2737e9a0bfbff0a7cd">EMPTY</a>
+<br />
  }</td></tr>
 <tr class="memdesc:a5211be5f7d2f2d0928788a0ddc038524"><td class="mdescLeft">&#160;</td><td class="mdescRight">What an element is for the text.  <a href="#a5211be5f7d2f2d0928788a0ddc038524">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:af376b1bb4a45e566e2573783dff7cb1d" id="r_af376b1bb4a45e566e2573783dff7cb1d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af376b1bb4a45e566e2573783dff7cb1d">SCHEMADOC</a> (<a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, const char *Name, const <a class="el" href="structSCHEMADOC_1_1SCHEMA.html">SCHEMA</a> &amp;Schema, const std::set&lt; std::string &gt; &amp;Records)</td></tr>
+<tr class="memdesc:af376b1bb4a45e566e2573783dff7cb1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">A document type for the database DbParent, called Name. Each element of Records becomes a document.  <br /></td></tr>
 <tr class="memitem:a5ea4b0aa2a0a90ce9bd427b5ca2e3ef9" id="r_a5ea4b0aa2a0a90ce9bd427b5ca2e3ef9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5ea4b0aa2a0a90ce9bd427b5ca2e3ef9">ParseRecords</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord) override</td></tr>
 <tr class="memdesc:a5ea4b0aa2a0a90ce9bd427b5ca2e3ef9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the text of the records of a file, and adds them.  <br /></td></tr>
 <tr class="memitem:aa7216c79c02bc3fad3a28bbac4e42308" id="r_aa7216c79c02bc3fad3a28bbac4e42308"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa7216c79c02bc3fad3a28bbac4e42308">ParseFields</a> (<a class="el" href="record_8hxx.html#a037be3872e41da809a0ca58ba281b8bf">PRECORD</a> NewRecord) override</td></tr>
@@ -208,8 +208,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a04454a78379272ef17eb6bc8aa8cbfe8" id="r_a04454a78379272ef17eb6bc8aa8cbfe8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a04454a78379272ef17eb6bc8aa8cbfe8">MapField</a> (const std::vector&lt; <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &gt; &amp;Path, bool Attribute, bool FullPath) const override</td></tr>
 <tr class="memitem:a4ae8a275117b9b8561ab5dd185ec3b62" id="r_a4ae8a275117b9b8561ab5dd185ec3b62"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a4ae8a275117b9b8561ab5dd185ec3b62">GetTitle</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord)</td></tr>
 <tr class="memdesc:a4ae8a275117b9b8561ab5dd185ec3b62"><td class="mdescLeft">&#160;</td><td class="mdescRight">The title of a record: here, the first text in it.  <br /></td></tr>
-<tr class="memitem:ace17e4e183d0c18d247f05b62c9e487f" id="r_ace17e4e183d0c18d247f05b62c9e487f"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ace17e4e183d0c18d247f05b62c9e487f">GetField</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const char *Name) const</td></tr>
-<tr class="memdesc:ace17e4e183d0c18d247f05b62c9e487f"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a field of a record has in it, on one line.  <br /></td></tr>
+<tr class="memitem:a3934d57e51d78029f43e55b81f5c902d" id="r_a3934d57e51d78029f43e55b81f5c902d"><td class="memItemLeft">virtual std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3934d57e51d78029f43e55b81f5c902d">QualifiedField</a> (const std::vector&lt; <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &gt; &amp;Path) const</td></tr>
+<tr class="memitem:a8f7e747910745cd9b8097fd6102599a8" id="r_a8f7e747910745cd9b8097fd6102599a8"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#a8f7e747910745cd9b8097fd6102599a8">LeavesOut</a> (const <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &amp;Attribute) const</td></tr>
+<tr class="memitem:a62eaaf157b0c84c1d93f43f0f42d9910" id="r_a62eaaf157b0c84c1d93f43f0f42d9910"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a62eaaf157b0c84c1d93f43f0f42d9910">GetValues</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const char *Name) const</td></tr>
+<tr class="memdesc:a62eaaf157b0c84c1d93f43f0f42d9910"><td class="mdescLeft">&#160;</td><td class="mdescRight">What a field of a record has in it, each on one line.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classTEXTDOC"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classTEXTDOC.html">TEXTDOC</a></td></tr>
 <tr class="memitem:a019e7ca7e02088024dc0ece2a16d1280 pro_methods_classTEXTDOC" id="r_a019e7ca7e02088024dc0ece2a16d1280"><td class="memItemLeft">PFILE&#160;</td><td class="memItemRight"><a class="el" href="classTEXTDOC.html#a019e7ca7e02088024dc0ece2a16d1280">CreateText</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord, <a class="el" href="classRECORD.html">RECORD</a> *TextRecord) const</td></tr>
 <tr class="memitem:a9780bf31f0a69c2b892bc82e305dcac4 pro_methods_classTEXTDOC" id="r_a9780bf31f0a69c2b892bc82e305dcac4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classTEXTDOC.html#a9780bf31f0a69c2b892bc82e305dcac4">FindValues</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const std::string &amp;Text, std::vector&lt; <a class="el" href="structFIELDDOC_1_1VALUE.html">VALUE</a> &gt; *Values, std::string *Error)</td></tr>
@@ -261,6 +263,7 @@ Additional Inherited Members</h2></td></tr>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a5211be5f7d2f2d0928788a0ddc038524af5aa1c0cf35580fcfee943c1f674ea9b" name="a5211be5f7d2f2d0928788a0ddc038524af5aa1c0cf35580fcfee943c1f674ea9b"></a>GROUP&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a5211be5f7d2f2d0928788a0ddc038524a88f9bca459ba621dba3783b22debfeb6" name="a5211be5f7d2f2d0928788a0ddc038524a88f9bca459ba621dba3783b22debfeb6"></a>TEXT&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a5211be5f7d2f2d0928788a0ddc038524a53ab0cb07bb7fe9037c1e5f9a89d45ea" name="a5211be5f7d2f2d0928788a0ddc038524a53ab0cb07bb7fe9037c1e5f9a89d45ea"></a>INLINE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a5211be5f7d2f2d0928788a0ddc038524a046732ca4503d985482a43087e00ca6f" name="a5211be5f7d2f2d0928788a0ddc038524a046732ca4503d985482a43087e00ca6f"></a>VALUE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a5211be5f7d2f2d0928788a0ddc038524a0bbef51425f45b2737e9a0bfbff0a7cd" name="a5211be5f7d2f2d0928788a0ddc038524a0bbef51425f45b2737e9a0bfbff0a7cd"></a>EMPTY&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
@@ -295,42 +298,12 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>A document type for the database DbParent, called Name. Schema has to stay where it is. Each element of Records becomes a document. </p>
+
+<p>A document type for the database DbParent, called Name. Each element of Records becomes a document. </p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ace17e4e183d0c18d247f05b62c9e487f" name="ace17e4e183d0c18d247f05b62c9e487f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ace17e4e183d0c18d247f05b62c9e487f">&#9670;&#160;</a></span>GetField()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::string SCHEMADOC::GetField </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classRESULT.html">RESULT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ResultRecord</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>Name</em></span>&#160;) const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>What a field of a record has in it, on one line. </p>
-
-</div>
-</div>
 <a id="a4ae8a275117b9b8561ab5dd185ec3b62" name="a4ae8a275117b9b8561ab5dd185ec3b62"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4ae8a275117b9b8561ab5dd185ec3b62">&#9670;&#160;</a></span>GetTitle()</h2>
 
@@ -356,7 +329,66 @@ Additional Inherited Members</h2></td></tr>
 
 <p>The title of a record: here, the first text in it. </p>
 
-<p>Reimplemented in <a class="el" href="classTAXON.html#a9d36fd9677565a70279eb8b796ae895e">TAXON</a>.</p>
+<p>Reimplemented in <a class="el" href="classISO19115.html#af659821005be20b4a97309b5d4400c7c">ISO19115</a>, and <a class="el" href="classTAXON.html#a9d36fd9677565a70279eb8b796ae895e">TAXON</a>.</p>
+
+</div>
+</div>
+<a id="a62eaaf157b0c84c1d93f43f0f42d9910" name="a62eaaf157b0c84c1d93f43f0f42d9910"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62eaaf157b0c84c1d93f43f0f42d9910">&#9670;&#160;</a></span>GetValues()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; SCHEMADOC::GetValues </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classRESULT.html">RESULT</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>ResultRecord</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>Name</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>What a field of a record has in it, each on one line. </p>
+
+</div>
+</div>
+<a id="a8f7e747910745cd9b8097fd6102599a8" name="a8f7e747910745cd9b8097fd6102599a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f7e747910745cd9b8097fd6102599a8">&#9670;&#160;</a></span>LeavesOut()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SCHEMADOC::LeavesOut </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Attribute</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Whether an attribute says nothing about the document. Here, that is where the schema is. </p>
+
+<p>Reimplemented in <a class="el" href="classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a">ISO19115</a>.</p>
 
 </div>
 </div>
@@ -524,7 +556,35 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>F is the XML of the record as it is in the file, B its title, S the attributes and texts with their names, and any other element set the fields with that name. </p>
+<p>F is the XML of the record as it is in the file, B its title, S the texts and attributes with their names, and any other element set the fields with that name. </p>
+
+</div>
+</div>
+<a id="a3934d57e51d78029f43e55b81f5c902d" name="a3934d57e51d78029f43e55b81f5c902d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3934d57e51d78029f43e55b81f5c902d">&#9670;&#160;</a></span>QualifiedField()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string SCHEMADOC::QualifiedField </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Path</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Another name for an element with a text or value, which says more about where it is. Here, there is none. </p>
+
+<p>Reimplemented in <a class="el" href="classISO19115.html#a3a5987bf02605e9416a970a706a0bcc5">ISO19115</a>.</p>
 
 </div>
 </div>

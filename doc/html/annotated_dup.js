@@ -63,6 +63,7 @@ var annotated_dup =
     [ "INTERVALLIST", "classINTERVALLIST.html", "classINTERVALLIST" ],
     [ "IRESULT", "classIRESULT.html", "classIRESULT" ],
     [ "IRSET", "classIRSET.html", "classIRSET" ],
+    [ "ISO19115", "classISO19115.html", "classISO19115" ],
     [ "item_tag", "structitem__tag.html", "structitem__tag" ],
     [ "JSON", "classJSON.html", "classJSON" ],
     [ "JSONL", "classJSONL.html", "classJSONL" ],
