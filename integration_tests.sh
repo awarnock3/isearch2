@@ -690,10 +690,20 @@ for engine in isearch fts5; do
   for word in alpha/sunflower beta/moonlight title/lighthouse title/keeper title@lang/en; do
     out="$out $(hits "$PARTS_DIR/xml" "$word")"
   done
-  assert_contains "$out" "quiet 1 1 1 1 1" "XMLNORM: fields and decoded text ($engine)"
+  # Only FTS5 reads "&#116;" as a letter.
+  want=1; [ "$engine" = isearch ] && want=0
+  assert_contains "$out" "quiet 1 1 $want 1 1" "XMLNORM: fields, tags and codes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p title sunflower 2>&1)
+  assert_contains "$out" 'Lighthouse keeper' "XMLNORM: -p title shows text without tags ($engine)"
+  if [ -e "$PARTS_DIR/xml.unpacked" ]; then out="a copy"; else out="no copy"; fi
+  assert_contains "$out" "no copy" "XMLNORM: the file is not copied ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p F sunflower 2>&1)
   assert_contains "$out" 'Ligh&#116;house<br/>keeper' "XMLNORM: full original XML ($engine)"
 done
+printf '<r>\n<p>harbour<p>\n</r>\n' > "$PARTS_DIR/wrong.xml"
+out=$("$IINDEX" -d "$PARTS_DIR/xml" -t XMLNORM "$PARTS_DIR/wrong.xml" "$PARTS_DIR/generic.xml" 2>&1)
+assert_contains "$out" "wrong.xml': mismatched tag at line 3" "XMLNORM: says which file has an error"
+assert_contains "$(hits "$PARTS_DIR/xml" harbour) $(hits "$PARTS_DIR/xml" sunflower)" "0 1" "XMLNORM: leaves out only that file"
 
 # Common words count in attributes, such as the 3 of Number="3".
 printf '%s\n' '<r><part n="3" what="the end">harbour</part></r>' > "$PARTS_DIR/attributes.xml"

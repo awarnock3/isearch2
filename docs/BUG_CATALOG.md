@@ -185,6 +185,15 @@ other files' turns:
    entirely regardless of offset magnitude. See `BUGFIX #2` in source;
    regression test in `tests/src/test_fct.cxx`. `make tests`/`make
    tests-asan` pass clean (709 test cases, 2372 assertions).
+3. **Copying a table took a time that grew with the square of its size**
+   (found 2026-12-30) — `operator=` called `GetNodePtr(x)` for each entry,
+   and that walks the list from its start. `Write()` and
+   `IRESULT::AddToHitTable()` did the same. It showed when `XMLNORM` began to
+   put all places of a field in one table: a file with 150,000 elements took
+   more than 50 seconds to index, and one of 5 MB (volume 4 of TL-2) took 8.6.
+   Now each walks the list once: 400,000 elements take 1.3 seconds, and the
+   5 MB take 1.0. See `BUGFIX #3` in source; regression test "FCT with very
+   many entries is copied and deleted" in `tests/src/test_fct.cxx`.
 
 ## src/dft.hxx
 
@@ -2744,7 +2753,16 @@ explicitly deferred to this turn:
    this project. No `NULL`/`sprintf` usages. `INT x = 0;` in
    `GetTotalEntries()` is a genuine integer counter, left alone.
 
-No test changes: `tests/src/test_vlist.cxx` (written during `vlist.hxx`'s
+3. **Deleting a long list crashed** (found 2026-12-30) — `~VLIST()` deleted
+   the next node, whose destructor deleted the one after it, and so on. Each
+   needs its own piece of the stack: a program that makes an `FCT` with
+   200,000 entries and lets it go ended with a segmentation fault; 100,000
+   were still fine. No search was found that does this, but a file with that
+   many elements of one name now makes such a table. The nodes are deleted
+   one after the other. See `BUGFIX #2` in source; the regression test is the
+   one of `src/fct.cxx` #3, with 500,000 entries.
+
+No test changes for the first two: `tests/src/test_vlist.cxx` (written during `vlist.hxx`'s
 turn) already covers `BUGFIX #1` — including the exact stack-allocated-
 multi-node-circle crash that motivated item 1 above, called out in that
 file's own header comment as the reason every test builds heap-allocated

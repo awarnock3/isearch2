@@ -59,6 +59,10 @@ Version 2.00
 - RECT{...} works together with "and" and "or".
 - TAXON and ISO19115 leave out files with errors in their XML, with a message
   that says in which line.  INDEX SUCH FILES AGAIN.
+- XMLNORM no longer copies files to .unpacked; it searches them where they are.
+  Letters written as codes are only found with the FTS5 engine, files in UTF-16
+  are not indexed, and a tag divides words (TUTORIAL.md).  INDEX AGAIN.
+- Documents with 100,000 fields or more of one name are indexed quickly.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:
   PART@NUMBER/3.  INDEX SUCH FILES AGAIN.

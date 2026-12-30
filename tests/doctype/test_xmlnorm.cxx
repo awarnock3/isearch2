@@ -49,10 +49,15 @@ std::string FieldValue(const RECORD& Record, const std::string& Text,
     if (Found.CaseEquals(Name)) {
       FCT Places;
       Field.GetFct(&Places);
-      FC Place;
-      Places.GetEntry(1, &Place);
-      return Text.substr(Place.GetFieldStart(),
-                         Place.GetFieldEnd() - Place.GetFieldStart() + 1);
+      std::string Value;
+      for (INT n = 1; n <= Places.GetTotalEntries(); ++n) {
+        FC Place;
+        Places.GetEntry(n, &Place);
+        if (n > 1) Value += '|';
+        Value += Text.substr(Record.GetRecordStart() + Place.GetFieldStart(),
+                             Place.GetFieldEnd() - Place.GetFieldStart() + 1);
+      }
+      return Value;
     }
   }
   return "";
@@ -75,6 +80,19 @@ std::string RecordText(const RECORD& Record) {
   std::ifstream In((const CHR*)Name, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(In),
                      std::istreambuf_iterator<char>());
+}
+
+std::string Shown(PDOCTYPE Type, const RECORD& Record, const char* ElementSet) {
+  RESULT Result;
+  STRING Path, Name, Text;
+  Record.GetPathName(&Path);
+  Record.GetFileName(&Name);
+  Result.SetPathName(Path);
+  Result.SetFileName(Name);
+  Result.SetRecordStart(Record.GetRecordStart());
+  Result.SetRecordEnd(Record.GetRecordEnd());
+  Type->Present(Result, STRING(ElementSet), &Text);
+  return (const CHR*)Text;
 }
 
 class NAMESPACE_XML : public XMLNORM {
@@ -101,34 +119,88 @@ public:
 
 } // namespace
 
-TEST_CASE("XMLNORM indexes decoded mixed content and attributes", "[xmlnorm]") {
+TEST_CASE("XMLNORM searches the file itself", "[xmlnorm]") {
   XMLFOLDER Folder;
   XMLDB Db;
   Db.Stem = Folder.Path + "/db";
-  const std::string Xml =
-    "<root><name lang=\"en\">Hel&#108;o<br/>World</name></root>";
+  const std::string Xml = "<?xml version=\"1.0\"?>\n<!DOCTYPE root [<!ENTITY co \"Acme\">]>\n"
+    "<root><name lang=\"en\"> Hel&#108;o<br/>World</name>\n"
+    "<p>See <a href=\"x>y\">this</a>, &co;</p><!-- <p>no</p> --></root>\n";
   RECORD File = InputFile(Folder, Xml);
   DTREG Registry(&Db);
   PDOCTYPE Type = Registry.GetDocTypePtr(STRING("XMLNORM"));
   Type->ParseRecords(File);
   REQUIRE(Db.Records.size() == 1);
   RECORD Record = Db.Records[0];
+  CHECK_FALSE(std::filesystem::exists(Db.Stem + ".unpacked"));
+  // Without what is before the root, such as names of entities.
+  CHECK(Xml.substr(Record.GetRecordStart(), 6) == "<root>");
+  CHECK(Record.GetRecordEnd() == Xml.size() - 2);
   const std::string Text = RecordText(Record);
+  CHECK(Text == Xml);
   Type->ParseFields(&Record);
-  CHECK(FieldValue(Record, Text, "NAME") == "Hello World");
+  CHECK(FieldValue(Record, Text, "NAME") == "Hel&#108;o<br/>World");
+  CHECK(FieldValue(Record, Text, "ROOT.NAME") == "Hel&#108;o<br/>World");
   CHECK(FieldValue(Record, Text, "NAME@LANG") == "en");
-  CHECK(FieldValue(Record, Text, "ROOT.NAME") == "Hello World");
+  CHECK(FieldValue(Record, Text, "ROOT.NAME@LANG") == "en");
+  // The attribute is no text of the paragraph.
+  CHECK(FieldValue(Record, Text, "P") == "See|this</a>, &co;");
+  CHECK(FieldValue(Record, Text, "A@HREF") == "x>y");
 
-  RESULT Result;
-  STRING Path, Name, Shown;
-  Record.GetPathName(&Path);
-  Record.GetFileName(&Name);
-  Result.SetPathName(Path);
-  Result.SetFileName(Name);
-  Result.SetRecordStart(Record.GetRecordStart());
-  Result.SetRecordEnd(Record.GetRecordEnd());
-  Type->Present(Result, STRING("F"), &Shown);
-  CHECK(std::string((const CHR*)Shown) == Xml);
+  std::string Root = Xml.substr(Record.GetRecordStart());
+  Type->ReplaceWithSpace((PCHR)&Root[0], (INT)Root.size());
+  CHECK(Root.substr(0, 43) == std::string(18, ' ') + "en   hel      o     world");
+  CHECK(Root.find("no") == std::string::npos);
+  CHECK(Root.find("href") == std::string::npos);
+  CHECK(Root.find("en") != std::string::npos);
+
+  CHECK(Shown(Type, Record, "F") == Xml);
+  CHECK(Shown(Type, Record, "B") == "Hello World");
+  CHECK(Shown(Type, Record, "p") == "See this, Acme");
+  CHECK(Shown(Type, Record, "S") ==
+        "NAME: Hello World\nNAME@LANG: en\nP: See this, Acme\nA@HREF: x>y\n");
+}
+
+TEST_CASE("XMLNORM: elements in one another and empty ones", "[xmlnorm]") {
+  XMLFOLDER Folder;
+  XMLDB Db;
+  Db.Stem = Folder.Path + "/db";
+  const std::string Xml = "<s><s>one</s> <s>two</s><t/><t> </t><t v=\"\">x</t>"
+    "<title><i>Lake</i> <i>Constance</i></title></s>";
+  RECORD File = InputFile(Folder, Xml);
+  XMLNORM Type(&Db);
+  Type.ParseRecords(File);
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  // Places of a field must not overlap.
+  CHECK(FieldValue(Record, Xml, "S") ==
+        "one</s> <s>two</s><t/><t> </t><t v=\"\">x</t>"
+        "<title><i>Lake</i> <i>Constance");
+  CHECK(FieldValue(Record, Xml, "S.S") == "one|two");
+  CHECK(FieldValue(Record, Xml, "T") == "x");
+  CHECK(FieldValue(Record, Xml, "T@V") == "");
+  CHECK(Shown(&Type, Record, "B") == "Lake Constance");
+  CHECK(Shown(&Type, Record, "S.S") == "one|two");
+}
+
+TEST_CASE("XMLNORM: tags and attributes in the text of an entity", "[xmlnorm]") {
+  XMLFOLDER Folder;
+  XMLDB Db;
+  Db.Stem = Folder.Path + "/db";
+  const std::string Xml = "<!DOCTYPE r [<!ENTITY e \"<b k='v'>bold</b>\">]>"
+    "<r><a>left &e; right</a><c d=\"1\">end</c></r>";
+  RECORD File = InputFile(Folder, Xml);
+  XMLNORM Type(&Db);
+  Type.ParseRecords(File);
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  CHECK(FieldValue(Record, Xml, "A") == "left &e; right");
+  CHECK(FieldValue(Record, Xml, "B") == "");
+  CHECK(FieldValue(Record, Xml, "B@K") == "");
+  CHECK(FieldValue(Record, Xml, "C@D") == "1");
+  CHECK(Shown(&Type, Record, "A") == "left bold right");
 }
 
 TEST_CASE("XMLNORM gives subclasses expanded namespace names", "[xmlnorm]") {
@@ -163,24 +235,26 @@ TEST_CASE("XMLNORM rejects malformed XML and external entities", "[xmlnorm]") {
   CHECK(Db.Records.empty());
 }
 
-TEST_CASE("XMLNORM decodes UTF-16 and CDATA into searchable fields", "[xmlnorm]") {
+TEST_CASE("XMLNORM reads CDATA and refuses UTF-16", "[xmlnorm]") {
   XMLFOLDER Folder;
   XMLDB Db;
   Db.Stem = Folder.Path + "/db";
-  const std::string Xml = "<root><title><![CDATA[blue & gold]]></title></root>";
+  const std::string Xml = "<root><title><![CDATA[blue & <gold>]]></title></root>";
+  XMLNORM Type(&Db);
+  Type.ParseRecords(InputFile(Folder, Xml));
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  CHECK(FieldValue(Record, Xml, "TITLE") == "blue & <gold>");
+  CHECK(Shown(&Type, Record, "TITLE") == "blue & <gold>");
+
   std::string Utf16("\xff\xfe", 2);
   for (char c : Xml) {
     Utf16 += c;
     Utf16 += '\0';
   }
-  RECORD File = InputFile(Folder, Utf16);
-  XMLNORM Type(&Db);
-  Type.ParseRecords(File);
-  REQUIRE(Db.Records.size() == 1);
-  RECORD Record = Db.Records[0];
-  const std::string Text = RecordText(Record);
-  Type.ParseFields(&Record);
-  CHECK(FieldValue(Record, Text, "TITLE") == "blue & gold");
+  Type.ParseRecords(InputFile(Folder, Utf16));
+  CHECK(Db.Records.size() == 1);
 }
 
 TEST_CASE("XMLNORM retains existing fields when the field table is full", "[xmlnorm]") {

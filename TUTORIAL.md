@@ -343,10 +343,26 @@ Isearch -d CATALOG 'catalog.book.title@lang/en'
 
 Elements have both a short field name such as `TITLE` and a path such as
 `CATALOG.BOOK.TITLE`. Attributes use the element's name and `@`, for example
-`TITLE@LANG` or `CATALOG.BOOK.TITLE@LANG`. Element fields include descendant
-text. Character references and XML entities are decoded; external entities
-are not fetched. Malformed files are not indexed. Use `-p F` to show the
-original XML, rather than the normalized text.
+`TITLE@LANG` or `CATALOG.BOOK.TITLE@LANG`. An element also has the text of those
+in it.
+
+`-p B` shows the title, `-p S` the texts and attributes with their names, `-p title`
+one field, and `-p F` the whole file.
+
+The files are searched where they are, and nothing is copied. Keep them there, and
+index them again after changing them. This also means:
+
+- A tag divides words: `H<sub>2</sub>O` is found as three.
+- Letters written as codes, such as `M&#252;ller`, are only found with
+  `-engine fts5`. Names for texts that the file itself defines in its `DOCTYPE`
+  are not read by either engine.
+- Files in UTF-16 are not indexed. Convert them to UTF-8 first:
+  `iconv -f UTF-16 -t UTF-8`, and change the encoding in the first line if it
+  names one.
+
+A file with an error in its XML is not indexed. `Iindex` says which line it is in,
+so that it can be corrected. Other files are never opened, even if the XML asks for
+them.
 
 In attributes, every word counts, also the common ones that searches ignore
 elsewhere: `part@number/3` finds `<part number="3">`. (Index databases again
@@ -358,11 +374,9 @@ case can share a field. Names are normalized in the same way as JSON fields.
 There is a limit of 999 distinct fields per database; additional fields remain
 searchable without a field name.
 
-The database's `.unpacked` directory stores normalized copies for searching.
-They can be several times larger than the source, especially for deeply nested
-XML. Keep the original files in place and reindex after changing them. Result
-metadata may pair an original XML path with byte offsets into its normalized
-copy; those offsets cannot be used to address the original file.
+Databases made with `XMLNORM` before December 30, 2026 kept a copy of the text in
+`<database>.unpacked`. Index such files again: words are still found in these
+databases, but `-p` does not show them properly.
 
 ### Taxonomic Literature
 

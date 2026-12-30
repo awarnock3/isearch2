@@ -30,11 +30,10 @@ Description:	Class SCHEMADOC - what document types for one schema of XML have
 //
 // A type can index its files in one of two ways:
 //
-// IN_PLACE: the files are searched as they are. Tags are no words, and codes such
-// as "&#233;" are read by the FTS5 engine only, as with BIBTEX.
+// IN_PLACE: the files are searched as they are, as with XMLNORM.
 //
-// COPIED: as with XMLNORM, what is searched is a text next to the database, in
-// the folder <database>.unpacked. That is for files with tags inside of words or
+// COPIED: what is searched is a text next to the database, in the folder
+// <database>.unpacked. That is for files with tags inside of words or
 // words that are divided at the end of a line. The copy has the text of each
 // record once, and then the few pieces that are needed again: those of elements
 // that begin or end inside a word, or that are in an element of the same name;
@@ -111,13 +110,13 @@ protected:
   virtual std::string QualifiedField(const std::vector<NAME>& Path) const;
   /// Whether an attribute says nothing about the document. Here, that is where
   /// the schema is.
-  virtual bool LeavesOut(const NAME& Attribute) const;
+  bool LeavesOut(const NAME& Attribute) const override;
   /// What a field is searched for: NUM, DATE and so on, or "" for words. A name
   /// such as DATE.DATE is of the type of its last part.
-  virtual std::string GetFieldType(const std::string& Field) const;
+  std::string GetFieldType(const std::string& Field) const override;
   /// Reads a value of such a type out of its XML. False if it is none.
-  virtual bool ReadValue(const std::string& Type, const std::string& Xml,
-			 DOUBLE* Numbers) const;
+  bool ReadValue(const std::string& Type, const std::string& Xml,
+		 DOUBLE* Numbers) const override;
   /// Finds the first element with this name, whatever its prefix is, and its
   /// text. Its start tag goes to Tag, unless that is null.
   bool FindElement(const std::string& Xml, const std::string& Name,
@@ -136,26 +135,13 @@ private:
 				// what it is in, 1 for texts, 2 for the others
     bool        Again;		// needs a copy of its text
   };
-  /// Where something begins, and where it has ended.
-  typedef std::pair<size_t, size_t> RANGE;
-  /// A piece of the XML of a record as it is in the file.
-  struct PART {
-    enum { MARKUP, TEXT, CODE } Kind;	// CODE is one such as "&amp;"
-    RANGE Range;
-    bool  InAttribute;
-  };
-  /// An attribute as it is in the file.
-  struct SETTING {
-    std::string Name;		// with its prefix
-    RANGE       Value;
-  };
   /// A record, in the text and in the original file.
   struct ENTRY {
     GPTYPE Start, End;
     size_t XmlStart, XmlEnd;
     std::vector<PLACE> Places;
     // The fields in the file, from XmlStart. Only if it is searched in place.
-    std::map<std::string, std::vector<RANGE> > InFile;
+    FIELDS InFile;
   };
   /// What was found in a file.
   struct CONTENTS {
@@ -172,19 +158,6 @@ private:
   /// Reads a file of XML. If that is not possible, Error says why.
   bool ReadFile(const std::string& FileName, CONTENTS* Contents,
 		std::string* Error) const;
-  /// Goes past the start tag that begins at At, and finds its attributes, but
-  /// not those that only explain a prefix.
-  static size_t ReadTag(const std::string& Xml, size_t At,
-			std::vector<SETTING>* Found);
-  /// Splits the XML of a record into tags, texts and codes.
-  std::vector<PART> Split(const std::string& Xml) const;
-  /// The text that a piece of the XML stands for, on one line.
-  std::string Decoded(const std::string& Xml) const;
-  /// Puts the places of each field of a record in order, without the tags at
-  /// their ends and the attributes in them. Wrong gets the values that are not
-  /// of the type of their field.
-  void Arrange(const std::string& Xml, ENTRY* Entry,
-	       std::vector<std::string>* Wrong) const;
   /// Finds a record in its original file, or returns null.
   const ENTRY* FindEntry(const STRING& PathName, const STRING& FileName,
 			 const GPTYPE Start, const GPTYPE End);
