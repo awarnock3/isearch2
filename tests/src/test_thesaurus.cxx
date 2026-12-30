@@ -360,3 +360,58 @@ TEST_CASE("THESAURUS::GetChildren reads long lines whole", "[thesaurus]") {
 	remove("/tmp/isearch2_test_thesaurus_long.spx");
 	remove("/tmp/isearch2_test_thesaurus_long.scx");
 }
+
+TEST_CASE("THESAURUS finds words with and without their accents", "[thesaurus]") {
+	// BUGFIX #15: only the ASCII letters were made capitals, so no form of
+	// "école" had a synonym here but the one in the file.
+	TempFile Src("École = lycée + Straße\nŁódź = Lodsch\nabc = d\nABC = e\n");
+	STRING SourceFileName(Src.Path);
+	STRING DbPathName("/tmp");
+	STRING DbFileName("isearch2_test_thesaurus_accents");
+	{
+		THESAURUS Written(SourceFileName, DbPathName, DbFileName);
+	}
+	STRING Parent, All;
+	STRLIST Children;
+	{
+		THESAURUS Read(DbPathName, DbFileName);
+		for (const char* Word : {"école", "ÉCOLE", "ecole", "\xE9" "cole"}) {
+			CAPTURE(Word);
+			Read.GetChildren(STRING(Word), &Children);
+			CHECK(Children.GetTotalEntries() == 3);
+		}
+		for (const char* Word : {"lycee", "LYCÉE", "strasse", "STRASSE", "Straße"}) {
+			CAPTURE(Word);
+			Read.GetParent(STRING(Word), &Parent);
+			Read.GetChildren(Parent, &Children);
+			CHECK(Children.GetTotalEntries() == 3);
+		}
+		Read.GetParent(STRING("lodsch"), &Parent);
+		CHECK(Read.IsSame(Parent, "lodz"));
+		Read.GetChildren(STRING("lodz"), &Children);
+		CHECK(Children.GetTotalEntries() == 2);
+		CHECK(Read.IsSame("été", "ETE"));
+		CHECK_FALSE(Read.IsSame("été", "eta"));
+		// The first of two lines counts.
+		Read.GetChildren(STRING("abc"), &Children);
+		Children.Join("|", &All);
+		CHECK(All == "ABC|D");
+	}
+	{
+		THESAURUS Read(DbPathName, DbFileName, FOLD_ACCENTS);
+		Read.GetChildren(STRING("lodz"), &Children);
+		CHECK(Children.GetTotalEntries() == 1);
+		Read.GetChildren(STRING("ecole"), &Children);
+		CHECK(Children.GetTotalEntries() == 3);
+	}
+	{
+		THESAURUS Read(DbPathName, DbFileName, FOLD_NOTHING);
+		Read.GetChildren(STRING("ecole"), &Children);
+		CHECK(Children.GetTotalEntries() == 1);
+		Read.GetChildren(STRING("École"), &Children);
+		CHECK(Children.GetTotalEntries() == 3);
+	}
+	remove("/tmp/isearch2_test_thesaurus_accents.syn");
+	remove("/tmp/isearch2_test_thesaurus_accents.spx");
+	remove("/tmp/isearch2_test_thesaurus_accents.scx");
+}

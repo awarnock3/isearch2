@@ -1,5 +1,7 @@
 var NAVTREEINDEX10 =
 {
+"memcntl_8hxx.html#a4233ce7067f68df379c0ac1d03728571":[2,0,2,81,24],
+"memcntl_8hxx.html#a4c165d2344fb7364e90a9b2abeffec95":[2,0,2,81,13],
 "memcntl_8hxx.html#a6f19f0b98439a30b6b8750eaf74b43a6":[2,0,2,81,8],
 "memcntl_8hxx.html#a786b82a26a151a395b2d47245244cb8a":[2,0,2,81,17],
 "memcntl_8hxx.html#a9d0d2c669d34e401f6362bc414d8477f":[2,0,2,81,22],
@@ -247,7 +249,5 @@ var NAVTREEINDEX10 =
 "structApiLinks.html":[1,0,10],
 "structApiLinks.html#a4d5a72ca67afdce1509648c3621faf11":[1,0,10,0],
 "structApiLinks.html#a8230b9157d57ab6f5fb303e6aa62c4a9":[1,0,10,1],
-"structApiLinks.html#aec2130939f9c960cb3974237f1cfaeac":[1,0,10,2],
-"structApiRequest.html":[1,0,11],
-"structApiRequest.html#a001ba7147033a9199c02d3507706d208":[1,0,11,30]
+"structApiLinks.html#aec2130939f9c960cb3974237f1cfaeac":[1,0,10,2]
 };

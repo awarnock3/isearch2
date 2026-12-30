@@ -373,7 +373,7 @@ int main(int argc, char** argv) {
   }
 
   if (Synonyms) {
-    squery.OpenThesaurus(DBPathName, DBFileName);
+    squery.OpenThesaurus(DBPathName, DBFileName, pdb->GetFolding());
   }
 
   STRING QueryString;

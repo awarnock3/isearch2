@@ -84,7 +84,7 @@ public:
   void WriteTable(PFILE fp);
   /// Sorts the terms by name, for Search().
   void Sort();
-  /// Finds a term, a C string in capital letters. The result is a TH_PARENT
+  /// Finds a term, a C string as THESAURUS::Key() makes it. The result is a TH_PARENT
   /// that belongs to the list, or null.
   void *Search(const void* term);
   /// Frees the terms.
@@ -151,7 +151,7 @@ public:
   /// synonyms themselves stay empty, until THESAURUS::LoadChildren() reads
   /// them.
   void LoadTable(PFILE fp);
-  /// Finds a synonym, a C string in capital letters. The result is a
+  /// Finds a synonym, a C string as THESAURUS::Key() makes it. The result is a
   /// TH_ENTRY that belongs to the list, or null.
   void *Search(const void* term);
   /// Frees the synonyms.
@@ -174,8 +174,9 @@ extern const CHR* DbExtDbSynChildren;
 class THESAURUS {
 public:
   /// Opens the synonyms of a database for searching. If it has none, there
-  /// are none to find.
-  THESAURUS(const STRING& DbPathName, const STRING& DbFileName);
+  /// are none to find. Fold says which letters are the same, as in a search.
+  THESAURUS(const STRING& DbPathName, const STRING& DbFileName,
+	    const LETTERFOLD Fold = FOLD_STROKES);
   /// Reads a file of synonyms, one line like term=synonym+synonym for each
   /// term, and writes them to the files of a database.
   THESAURUS(const STRING& SourceFileName, const STRING& DbPathName, 
@@ -189,6 +190,8 @@ public:
   void  GetChildren(const STRING& ParentTerm, STRLIST* Children);
   /// The term that a word is a synonym of, or the word itself.
   void  GetParent(const STRING& ChildTerm, STRING* TheParent);
+  /// Whether a search finds the same with both words.
+  GDT_BOOLEAN IsSame(const STRING& Word, const STRING& Other) const;
   /// Does nothing.
   ~THESAURUS();
 
@@ -205,6 +208,11 @@ private:
   void        LoadParents();
   /// Reads the synonyms.
   void        LoadChildren();
+  /// The word as it is compared: in capitals, and without accents if the
+  /// database ignores them.
+  STRING      Key(const STRING& Word) const;
+  /// Puts the Key() of each term and synonym in its place, and sorts them.
+  void        SortByKey();
   /// Looks for a term, and gives the place of its line in the .syn file.
   GDT_BOOLEAN MatchParent(const STRING& ParentTerm, INT4 *ptr);
   /// Looks for a synonym, and gives the place of the line of its term in
@@ -214,7 +222,7 @@ private:
   TH_PARENT_LIST Parents;
   TH_ENTRY_LIST  Children;
   STRING         BaseFileName;
-
+  LETTERFOLD     Letters = FOLD_STROKES;
 };
 
 typedef THESAURUS* PTHESAURUS;

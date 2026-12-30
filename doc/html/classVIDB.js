@@ -10,6 +10,7 @@ var classVIDB =
     [ "EndRsetPresent", "classVIDB.html#a26e00e0fcadba00b86f29013dd78bbbf", null ],
     [ "GetDbNameByNumber", "classVIDB.html#a16d10e8ff79c8d100828361f8964d332", null ],
     [ "GetDfdt", "classVIDB.html#ab1136c43b740b85347f3495809bbdd23", null ],
+    [ "GetFolding", "classVIDB.html#ac5a68b9a96a7713db42c291f69ab3fc7", null ],
     [ "GetGlobalDocType", "classVIDB.html#a03e20af7d966bef2b5bde8f738998502", null ],
     [ "GetRecordDfdt", "classVIDB.html#a266952f062feae23ed0b7ee6850da7f6", null ],
     [ "GetStemming", "classVIDB.html#ac88ca084d19836c24c05207ec5711e60", null ],

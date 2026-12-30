@@ -263,7 +263,8 @@ That search looks for "find", "search" and "seek", and so does one for "seek"
 or "search". A synonym can be a phrase, such as `car = motor car`. The rest of
 the query stays as it is: `-syn -infix 'find andnot letter'` leaves out the
 documents with "letter". Words with a `*` are not looked up. If a word is on
-more than one line, only one of them counts.
+more than one line, the first one counts. Accents do not matter here either: the
+line `École = lycée` also helps those who type `ecole`.
 
 ### What is shown
 
