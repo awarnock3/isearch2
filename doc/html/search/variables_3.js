@@ -36,9 +36,11 @@ var searchData=
   ['doc_5ftype_5foptions_33',['doc_type_options',['../structApiRequest.html#ab95d0af40b1e80ae4e4a66789143165b',1,'ApiRequest']]],
   ['docfilenamesize_34',['DocFileNameSize',['../defs_8hxx.html#ad26a458ea34e8ceed46949bfd8191988',1,'defs.hxx']]],
   ['docpathnamesize_35',['DocPathNameSize',['../defs_8hxx.html#ac264e30f9b24b41bb34eaa45bbb8f15c',1,'defs.hxx']]],
-  ['doctypeoptions_36',['DocTypeOptions',['../classIDB.html#ac67e20edb9c9af448a5e7ab3f7a18691',1,'IDB']]],
-  ['doctypereg_37',['DocTypeReg',['../classIDB.html#afa8af7aac3d40cbcb70f74087561e419',1,'IDB']]],
-  ['documentkeysize_38',['DocumentKeySize',['../defs_8hxx.html#a5f4eb0732ba34af3d0ca75dfaefc3007',1,'defs.hxx']]],
-  ['documenttype_39',['DocumentType',['../Iindex_8cxx.html#aa02e14b4765e053e75616adb0079cc1c',1,'Iindex.cxx']]],
-  ['documenttypesize_40',['DocumentTypeSize',['../defs_8hxx.html#a7a192b294e593d2e8920a9c046fb903d',1,'defs.hxx']]]
+  ['doctype_36',['DocType',['../structFILETOADD.html#a6eba9da35a27561e1b0c6bcdfc7ab843',1,'FILETOADD::DocType'],['../structINDEXEDFILE.html#aaed907ad98a178f2314e923e6c4b8fc2',1,'INDEXEDFILE::DocType']]],
+  ['doctypeoptions_37',['DocTypeOptions',['../classIDB.html#ac67e20edb9c9af448a5e7ab3f7a18691',1,'IDB']]],
+  ['doctypereg_38',['DocTypeReg',['../classIDB.html#afa8af7aac3d40cbcb70f74087561e419',1,'IDB']]],
+  ['documentkeysize_39',['DocumentKeySize',['../defs_8hxx.html#a5f4eb0732ba34af3d0ca75dfaefc3007',1,'defs.hxx']]],
+  ['documents_40',['Documents',['../structINDEXEDFILE.html#a628e3a8622a04aca6790a6fa8dcac77e',1,'INDEXEDFILE']]],
+  ['documenttype_41',['DocumentType',['../Iindex_8cxx.html#aa02e14b4765e053e75616adb0079cc1c',1,'Iindex.cxx']]],
+  ['documenttypesize_42',['DocumentTypeSize',['../defs_8hxx.html#a7a192b294e593d2e8920a9c046fb903d',1,'defs.hxx']]]
 ];

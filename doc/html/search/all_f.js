@@ -1,7 +1,7 @@
 var searchData=
 [
   ['name_0',['NAME',['../structXMLNORM_1_1NAME.html',1,'XMLNORM::NAME'],['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4afc667513f7a628dad00a762171c33d8a',1,'JSONTEXT::NAME']]],
-  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../structXMLNORM_1_1SETTING.html#aa5922cd894b3fbe2eebd0a455e9d465d',1,'XMLNORM::SETTING::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
+  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../structXMLNORM_1_1SETTING.html#aa5922cd894b3fbe2eebd0a455e9d465d',1,'XMLNORM::SETTING::Name'],['../structFILETOADD.html#acfc57bd75e50cafef99c187611e2b1cc',1,'FILETOADD::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
   ['name_2',['name',['../structParseEntry.html#a21fd1defd367c4ce3a63012909899ae6',1,'ParseEntry']]],
   ['namekey_3',['NameKey',['../classMAILFOLDER.html#a35452005696941a890604c33b2a2654e',1,'MAILFOLDER']]],
   ['near_4',['Near',['../classOPOBJ.html#ac70de460aca917af1dc7f8c231b6f62e',1,'OPOBJ']]],

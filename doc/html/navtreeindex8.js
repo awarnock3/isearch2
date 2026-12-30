@@ -1,5 +1,14 @@
 var NAVTREEINDEX8 =
 {
+"ftsindex_8hxx_source.html":[2,0,2,36],
+"functions.html":[1,3,0],
+"functions.html":[1,3,0,0],
+"functions_b.html":[1,3,0,1],
+"functions_c.html":[1,3,0,2],
+"functions_d.html":[1,3,0,3],
+"functions_e.html":[1,3,0,4],
+"functions_enum.html":[1,3,4],
+"functions_eval.html":[1,3,5],
 "functions_f.html":[1,3,0,5],
 "functions_func.html":[1,3,1],
 "functions_func.html":[1,3,1,0],
@@ -240,14 +249,5 @@ var NAVTREEINDEX8 =
 "infix2rpn_8hxx.html#a7985e9e64817732f7f95c9198aa9bbb2":[2,0,2,54,1],
 "infix2rpn_8hxx_source.html":[2,0,2,54],
 "iresult_8cxx.html":[2,0,2,55],
-"iresult_8hxx.html":[2,0,2,56],
-"iresult_8hxx.html#af3937713ca48badc331473b5e32eee80":[2,0,2,56,1],
-"iresult_8hxx_source.html":[2,0,2,56],
-"irset_8cxx.html":[2,0,2,57],
-"irset_8cxx.html#a52e324b75b4d6ec9e095b3833784963e":[2,0,2,57,1],
-"irset_8cxx.html#a936b73e04b5f9778cc4a42034197d6bd":[2,0,2,57,0],
-"irset_8hxx.html":[2,0,2,58],
-"irset_8hxx.html#a794a1078f7a86d8cabd7b3c10f3b6c0f":[2,0,2,58,1],
-"irset_8hxx_source.html":[2,0,2,58],
-"isearch_8hxx.html":[2,0,2,60]
+"iresult_8hxx.html":[2,0,2,56]
 };

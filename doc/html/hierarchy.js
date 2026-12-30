@@ -85,6 +85,7 @@ var hierarchy =
     [ "FIELDVALUE", "classFIELDVALUE.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],
+    [ "FILETOADD", "structFILETOADD.html", null ],
     [ "XMLNORM::READER::FOUND", "structXMLNORM_1_1READER_1_1FOUND.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
@@ -104,6 +105,7 @@ var hierarchy =
     [ "INDEX", "classINDEX.html", [
       [ "FTSINDEX", "classFTSINDEX.html", null ]
     ] ],
+    [ "INDEXEDFILE", "structINDEXEDFILE.html", null ],
     [ "INFIX2RPN", "classINFIX2RPN.html", null ],
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],

@@ -36,13 +36,14 @@ var searchData=
   ['flushmdtindexes_33',['FlushMDTIndexes',['../classMDT.html#a8362f4d114022b7deec268d346db0adf',1,'MDT::FlushMDTIndexes()'],['../classMdtFlat.html#a4793ca15a6f11fc4691ab7415bbabf1e',1,'MdtFlat::FlushMDTIndexes()'],['../classMdtSqlite.html#a8cfc06ca6c6abad550d5092d14477362',1,'MdtSqlite::FlushMDTIndexes()']]],
   ['foldedkey_34',['FoldedKey',['../common_8hxx.html#ac33e2f3325159a4ad0e38299d5ca7b69',1,'common.hxx']]],
   ['foldletters_35',['FoldLetters',['../common_8cxx.html#a7b6634d6f611e9481420fd99b1e08102',1,'FoldLetters(const CHR *Text, const size_t Length, const LETTERFOLD Fold, std::string *Result):&#160;common.cxx'],['../common_8hxx.html#a7b6634d6f611e9481420fd99b1e08102',1,'FoldLetters(const CHR *Text, const size_t Length, const LETTERFOLD Fold, std::string *Result):&#160;common.cxx']]],
-  ['format_5ffield_36',['format_field',['../marc_8cxx.html#a2c271a527a31b4faef4cc61f22ab25a5',1,'marc.cxx']]],
-  ['fprec_37',['FPREC',['../classFPREC.html#a31948c7cb5e1efadf3ee4419f3ccf30e',1,'FPREC']]],
-  ['fpt_38',['FPT',['../classFPT.html#ae1c4b8e5e68d59636778129dc218bd86',1,'FPT::FPT()'],['../classFPT.html#a68bf0881afc5380ffffe32b6a627ac27',1,'FPT::FPT(const INT TableSize)'],['../classFPT.html#aa618ea6bd9356ac16b9b4432dd509c62',1,'FPT::FPT(const FPT &amp;)=delete']]],
-  ['freesafe_39',['FreeSafe',['../memcntl_8cxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx'],['../memcntl_8hxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx']]],
-  ['fseek64_40',['Fseek64',['../largefile_8hxx.html#a85f0e6dc4f7b1eabc41ecd42a76767bb',1,'largefile.hxx']]],
-  ['ftell64_41',['Ftell64',['../largefile_8hxx.html#aed70a09de72e205a81f682c74d8409a2',1,'largefile.hxx']]],
-  ['ftp_42',['FTP',['../classFTP.html#a93a0afe30513c20da2e65780a528f5d1',1,'FTP']]],
-  ['ftsindex_43',['FTSINDEX',['../classFTSINDEX.html#ad30f6f5a9fef9960c5feb9b851c8ee01',1,'FTSINDEX']]],
-  ['fullpath_44',['FullPath',['../common_8cxx.html#a694c79447974b7e9f12dc984510a7d41',1,'FullPath(const STRING &amp;DbStem, const STRING &amp;Stored):&#160;common.cxx'],['../common_8hxx.html#a694c79447974b7e9f12dc984510a7d41',1,'FullPath(const STRING &amp;DbStem, const STRING &amp;Stored):&#160;common.cxx']]]
+  ['forgetfiles_36',['ForgetFiles',['../classMDT.html#a3568b63509331ae6c58705b2e8450483',1,'MDT::ForgetFiles()'],['../classMdtSqlite.html#a1feb2f1c9517fc32626a4c7488f2e2a8',1,'MdtSqlite::ForgetFiles()']]],
+  ['format_5ffield_37',['format_field',['../marc_8cxx.html#a2c271a527a31b4faef4cc61f22ab25a5',1,'marc.cxx']]],
+  ['fprec_38',['FPREC',['../classFPREC.html#a31948c7cb5e1efadf3ee4419f3ccf30e',1,'FPREC']]],
+  ['fpt_39',['FPT',['../classFPT.html#ae1c4b8e5e68d59636778129dc218bd86',1,'FPT::FPT()'],['../classFPT.html#a68bf0881afc5380ffffe32b6a627ac27',1,'FPT::FPT(const INT TableSize)'],['../classFPT.html#aa618ea6bd9356ac16b9b4432dd509c62',1,'FPT::FPT(const FPT &amp;)=delete']]],
+  ['freesafe_40',['FreeSafe',['../memcntl_8cxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx'],['../memcntl_8hxx.html#a4233ce7067f68df379c0ac1d03728571',1,'FreeSafe(struct MemBlock **base, char *mem, int flag):&#160;memcntl.cxx']]],
+  ['fseek64_41',['Fseek64',['../largefile_8hxx.html#a85f0e6dc4f7b1eabc41ecd42a76767bb',1,'largefile.hxx']]],
+  ['ftell64_42',['Ftell64',['../largefile_8hxx.html#aed70a09de72e205a81f682c74d8409a2',1,'largefile.hxx']]],
+  ['ftp_43',['FTP',['../classFTP.html#a93a0afe30513c20da2e65780a528f5d1',1,'FTP']]],
+  ['ftsindex_44',['FTSINDEX',['../classFTSINDEX.html#ad30f6f5a9fef9960c5feb9b851c8ee01',1,'FTSINDEX']]],
+  ['fullpath_45',['FullPath',['../common_8cxx.html#a694c79447974b7e9f12dc984510a7d41',1,'FullPath(const STRING &amp;DbStem, const STRING &amp;Stored):&#160;common.cxx'],['../common_8hxx.html#a694c79447974b7e9f12dc984510a7d41',1,'FullPath(const STRING &amp;DbStem, const STRING &amp;Stored):&#160;common.cxx']]]
 ];

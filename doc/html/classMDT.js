@@ -8,8 +8,10 @@ var classMDT =
     [ "ExpectLookups", "classMDT.html#a61b846777609151e66ba3a69b70cb0a9", null ],
     [ "FlipIndexBytes", "classMDT.html#adae330b78c70e34e69868c594c18d999", null ],
     [ "FlushMDTIndexes", "classMDT.html#a8362f4d114022b7deec268d346db0adf", null ],
+    [ "ForgetFiles", "classMDT.html#a3568b63509331ae6c58705b2e8450483", null ],
     [ "GetChanged", "classMDT.html#a1f6484675d0a8463b1317ca7b4041c4c", null ],
     [ "GetEntry", "classMDT.html#af724a7ed4920beddf5f0f47c522a3fee", null ],
+    [ "GetFiles", "classMDT.html#a3010eb66f7435565c068637b56f3cc48", null ],
     [ "GetMdtRecord", "classMDT.html#a64957a195e48d5ac40ec1585076473c9", null ],
     [ "GetMdtRecord", "classMDT.html#aab3d5b422630ce0faaa8d4c42f8f08e5", null ],
     [ "GetNextGlobal", "classMDT.html#a99202c213bd3aaea1eab1208defd4f92", null ],
@@ -23,6 +25,7 @@ var classMDT =
     [ "RemoveDeleted", "classMDT.html#a06399123e5d759cbe9fc5691c8a72293", null ],
     [ "Resize", "classMDT.html#a2d2e4c6f6424e52072cdb747d3bb8620", null ],
     [ "SetEntry", "classMDT.html#ac01a98cd35f9e10aa63e688332f518e1", null ],
+    [ "SetFiles", "classMDT.html#a4e15b704b2fe8f80bd11f82695dbac48", null ],
     [ "SortGpIndex", "classMDT.html#a6765cb91c55d4a71712b17774e25d6cc", null ],
     [ "SortKeyIndex", "classMDT.html#a8406b40c7b39661d728dcf9a7d0b72df", null ]
 ];

@@ -159,6 +159,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9c351091eb7d2431d89b0cb37c50474f" id="r_a9c351091eb7d2431d89b0cb37c50474f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9c351091eb7d2431d89b0cb37c50474f">GetDiacritics</a> () const</td></tr>
 <tr class="memitem:af2ce75c1bc9154aa88aba3a5ba8d5e92" id="r_af2ce75c1bc9154aa88aba3a5ba8d5e92"><td class="memItemLeft"><a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a>&#160;</td><td class="memItemRight"><a class="el" href="#af2ce75c1bc9154aa88aba3a5ba8d5e92">GetFolding</a> () const</td></tr>
 <tr class="memitem:aee674bf01c2430e60df58c581115bc32" id="r_aee674bf01c2430e60df58c581115bc32"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee674bf01c2430e60df58c581115bc32">GetStemming</a> () const</td></tr>
+<tr class="memitem:a956415cd46b124242369605d326807d6" id="r_a956415cd46b124242369605d326807d6"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles</a> (const std::vector&lt; std::string &gt; &amp;Names, std::vector&lt; std::string &gt; *New, <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Changed, <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Gone, SIZE_T *Kept)</td></tr>
+<tr class="memitem:a7e59c506266ede4aa3afa7736718dc30" id="r_a7e59c506266ede4aa3afa7736718dc30"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a7e59c506266ede4aa3afa7736718dc30">RemoveFiles</a> (const std::set&lt; std::string &gt; &amp;Names)</td></tr>
+<tr class="memitem:a3f767bcbc83b1e01ba34d82a69e58469" id="r_a3f767bcbc83b1e01ba34d82a69e58469"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3f767bcbc83b1e01ba34d82a69e58469">RememberFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FullName)</td></tr>
 <tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
@@ -455,6 +458,43 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Merges the last two parts of the index, as Iindex -collapse does. m is the memory to use, in bytes. </p>
+
+</div>
+</div>
+<a id="a956415cd46b124242369605d326807d6" name="a956415cd46b124242369605d326807d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a956415cd46b124242369605d326807d6">&#9670;&#160;</a></span>CompareFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::CompareFiles </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Names</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>New</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *</td>          <td class="paramname"><span class="paramname"><em>Changed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *</td>          <td class="paramname"><span class="paramname"><em>Gone</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SIZE_T *</td>          <td class="paramname"><span class="paramname"><em>Kept</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compares files with those in the database. Names has files with their paths. New gets those that are not in the database; Changed those that are not as they were when they were indexed, with what the database knows of them; and Gone the files of the database that are not on the disk any more. Files of the database that are not in Names, but on the disk, are in none of them. Kept is the number of files with documents that are on the disk. False if the database cannot do this. </p>
 
 </div>
 </div>
@@ -2078,6 +2118,42 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The same with the default format. Deprecated. </p>
+
+</div>
+</div>
+<a id="a3f767bcbc83b1e01ba34d82a69e58469" name="a3f767bcbc83b1e01ba34d82a69e58469"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f767bcbc83b1e01ba34d82a69e58469">&#9670;&#160;</a></span>RememberFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::RememberFile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FullName</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Looks at the size and the time of a file that is about to be indexed. <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> keeps them for <a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles()</a>. </p>
+
+</div>
+</div>
+<a id="a7e59c506266ede4aa3afa7736718dc30" name="a7e59c506266ede4aa3afa7736718dc30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e59c506266ede4aa3afa7736718dc30">&#9670;&#160;</a></span>RemoveFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">SIZE_T IDB::RemoveFiles </td>
+          <td>(</td>
+          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Names</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes all documents of these files from the database. Returns how many there were. </p>
 
 </div>
 </div>
