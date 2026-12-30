@@ -1,114 +1,15 @@
-#include "catch_amalgamated.hpp"
-
-#include "isearch.hxx"
-#include "dtreg.hxx"
-#include "idbobj.hxx"
+#include "schemadb.hxx"
 #include "taxon.hxx"
-
-#include <algorithm>
-#include <filesystem>
-#include <fstream>
-#include <iterator>
-#include <string>
-#include <vector>
-#include <unistd.h>
 
 namespace {
 
-/// A database that keeps the records it gets, with a folder for its files.
-class TAXONDB : public IDBOBJ {
-public:
-  std::string Folder;
-  std::vector<RECORD> Records;
-  std::vector<std::string> Fields;
-
-  TAXONDB() {
-    char Name[] = "/tmp/isearch2_test_taxon_XXXXXX";
-    REQUIRE(mkdtemp(Name) != nullptr);
-    Folder = Name;
-  }
-  ~TAXONDB() { std::filesystem::remove_all(Folder); }
-  void DfdtAddEntry(const DFD& Dfd) override {
-    STRING Name;
-    Dfd.GetFieldName(&Name);
-    Fields.push_back((const CHR*)Name);
-  }
-  INT IsStopWord(CHR*, INT) const override { return 0; }
-  GPTYPE ParseWords(const STRING&, CHR*, INT, INT, GPTYPE*, INT) override {
-    return 0;
-  }
-  void ComposeDbFn(STRING* Buffer, const CHR* Suffix) const override {
-    *Buffer = (Folder + "/db" + Suffix).c_str();
-  }
-  void DocTypeAddRecord(const RECORD& Record) override {
-    Records.push_back(Record);
-  }
-
-  /// Makes the records of a file with these authors on page 7 of volume 3, and
-  /// finds their fields.
-  void Read(TAXON* Type, const std::string& Authors) {
-    ReadFile(Type, "<TL2><Volume Number=\"3\" supplemental_volume=\"no\"><Pages>"
-	     "<Page Number=\"7\"><Authors>" + Authors + "</Authors></Page>"
-	     "</Pages></Volume></TL2>");
-  }
-  /// The same for any text.
-  void ReadFile(TAXON* Type, const std::string& Xml) {
-    std::ofstream(Folder + "/a.xml", std::ios::binary) << Xml;
-    RECORD File;
-    File.SetPathName(STRING((Folder + "/").c_str()));
-    File.SetFileName(STRING("a.xml"));
-    File.SetDocumentType(STRING("TAXON"));
-    Records.clear();
-    Type->ParseRecords(File);
-    for (RECORD& Record : Records) Type->ParseFields(&Record);
-  }
-  /// The text of a record.
-  std::string Text(const size_t Number) const {
-    STRING Name;
-    const RECORD& Record = Records.at(Number);
-    Record.GetFullFileName(&Name);
-    std::ifstream In((const CHR*)Name, std::ios::binary);
-    const std::string All((std::istreambuf_iterator<char>(In)),
-			  std::istreambuf_iterator<char>());
-    return All.substr(Record.GetRecordStart(), Record.GetRecordEnd() -
-		      Record.GetRecordStart() + 1);
-  }
-  /// The texts of a field in a record, with "|" between them. It also checks
-  /// that they do not overlap, since a search could not find them then.
-  std::string Field(const size_t Number, const char* Name) const {
-    const std::string All = Text(Number);
-    const DFT& Dft = Records.at(Number).DftRef();
-    std::string Result;
-    for (INT x = 1; x <= Dft.GetTotalEntries(); x++) {
-      if (!Dft.EntryRef(x).FieldNameRef().CaseEquals(Name)) continue;
-      std::vector<FC> Places;
-      Dft.EntryRef(x).FctRef().GetAll(&Places);
-      std::sort(Places.begin(), Places.end(), [](FC a, FC b) {
-	return a.GetFieldStart() < b.GetFieldStart(); });
-      for (size_t y = 0; y < Places.size(); y++) {
-	const GPTYPE Start = Places[y].GetFieldStart(), End = Places[y].GetFieldEnd();
-	CHECK(End < All.size());
-	if (y > 0) CHECK(Places[y-1].GetFieldEnd() < Start);
-	Result += (y ? "|" : "") + All.substr(Start, End - Start + 1);
-      }
-    }
-    return Result;
-  }
-  /// A record as Isearch shows it.
-  std::string Present(TAXON* Type, const size_t Number, const char* ElementSet,
-		      const char* Syntax = "") const {
-    RESULT Result;
-    STRING Path, Name, Shown;
-    Records.at(Number).GetPathName(&Path);
-    Records.at(Number).GetFileName(&Name);
-    Result.SetPathName(Path);
-    Result.SetFileName(Name);
-    Result.SetRecordStart(Records.at(Number).GetRecordStart());
-    Result.SetRecordEnd(Records.at(Number).GetRecordEnd());
-    Type->Present(Result, ElementSet, Syntax, &Shown);
-    return (const CHR*)Shown;
-  }
-};
+/// Makes the records of a file with these authors on page 7 of volume 3, and
+/// finds their fields.
+void ReadAuthors(SCHEMADB* Db, TAXON* Type, const std::string& Authors) {
+  Db->ReadFile(Type, "<TL2><Volume Number=\"3\" supplemental_volume=\"no\"><Pages>"
+	       "<Page Number=\"7\"><Authors>" + Authors + "</Authors></Page>"
+	       "</Pages></Volume></TL2>");
+}
 
 const std::string Linden =
   "<Author><Name>Linden, Ada (1801-1877), at the Depart-\n<br/>ment of Mosses. "
@@ -118,9 +19,9 @@ const std::string Linden =
 } // namespace
 
 TEST_CASE("TAXON makes a record of each author, with its fields", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, Linden + "\n<Author><Name>Mill, B.</Name><Sections/></Author>");
+  ReadAuthors(&Db, &Type, Linden + "\n<Author><Name>Mill, B.</Name><Sections/></Author>");
   REQUIRE(Db.Records.size() == 2);
   CHECK(Db.Field(0, "NAME") ==
 	"Linden, Ada (1801-1877), at the Department of Mosses. (Lind.).");
@@ -134,9 +35,9 @@ TEST_CASE("TAXON makes a record of each author, with its fields", "[taxon]") {
 }
 
 TEST_CASE("TAXON has attributes with a @ before their name", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, Linden);
+  ReadAuthors(&Db, &Type, Linden);
   REQUIRE(Db.Records.size() == 1);
   CHECK(Db.Field(0, "@NUMBER") == "3|7");
   CHECK(Db.Field(0, "VOLUME@NUMBER") == "3");
@@ -147,7 +48,7 @@ TEST_CASE("TAXON has attributes with a @ before their name", "[taxon]") {
 }
 
 TEST_CASE("TAXON makes a record of each index", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
   Db.ReadFile(&Type,
     "<TL2><Volume Number=\"2\" supplemental_volume=\"yes\"><Indexes>"
@@ -162,9 +63,9 @@ TEST_CASE("TAXON makes a record of each index", "[taxon]") {
 }
 
 TEST_CASE("TAXON has the text of a record once", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, "<Author><Name>Mill</Name><Sections><Section>A  <em>b</em>\n c"
+  ReadAuthors(&Db, &Type, "<Author><Name>Mill</Name><Sections><Section>A  <em>b</em>\n c"
 	  "<br/>D</Section></Sections></Author>");
   REQUIRE(Db.Records.size() == 1);
   // Only one character between two words, or a phrase would not be found.
@@ -172,9 +73,9 @@ TEST_CASE("TAXON has the text of a record once", "[taxon]") {
 }
 
 TEST_CASE("TAXON puts words together that were divided", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, "<Author><Name>a gar-\n<br/>den, Aix-\n<br/>Est, 1775-\n<br/>"
+  ReadAuthors(&Db, &Type, "<Author><Name>a gar-\n<br/>den, Aix-\n<br/>Est, 1775-\n<br/>"
 	  "1789, <em>kl\xC3\xA4-</em>\n<br/>\xC3\xA4rt, on - \n<br/>and</Name>"
 	  "</Author>");
   REQUIRE(Db.Records.size() == 1);
@@ -186,9 +87,9 @@ TEST_CASE("TAXON puts words together that were divided", "[taxon]") {
 }
 
 TEST_CASE("TAXON copies what a search could not find in its place", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, "<Author><Name>De<em>uxi</em>eme <em>one <em>two</em> three</em>"
+  ReadAuthors(&Db, &Type, "<Author><Name>De<em>uxi</em>eme <em>one <em>two</em> three</em>"
 	  "</Name></Author>");
   REQUIRE(Db.Records.size() == 1);
   CHECK(Db.Field(0, "NAME") == "Deuxieme one two three");
@@ -196,9 +97,9 @@ TEST_CASE("TAXON copies what a search could not find in its place", "[taxon]") {
 }
 
 TEST_CASE("TAXON shows records", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, "<Author><Name>Mill</Name></Author>\n" + Linden +
+  ReadAuthors(&Db, &Type, "<Author><Name>Mill</Name></Author>\n" + Linden +
 	  "<Author/><Author></Author>");
   REQUIRE(Db.Records.size() == 4);
   CHECK(Db.Present(&Type, 1, "F") == Linden);
@@ -220,10 +121,10 @@ TEST_CASE("TAXON shows records", "[taxon]") {
 }
 
 TEST_CASE("TAXON goes on after tags that do not fit", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
   SECTION("no end tag") {
-    Db.Read(&Type, "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
+    ReadAuthors(&Db, &Type, "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
     REQUIRE(Db.Records.size() == 1);
     CHECK(Db.Field(0, "NAME") == "Mill (B.)");
     CHECK(Db.Field(0, "EM") == "B.");
@@ -231,18 +132,18 @@ TEST_CASE("TAXON goes on after tags that do not fit", "[taxon]") {
 	  "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
   }
   SECTION("no start tag") {
-    Db.Read(&Type, "<Author><Name>Mill</em></Name></Author>");
+    ReadAuthors(&Db, &Type, "<Author><Name>Mill</em></Name></Author>");
     REQUIRE(Db.Records.size() == 1);
     CHECK(Db.Field(0, "NAME") == "Mill");
   }
   SECTION("too many") {
     std::string Name;
     for (int x = 0; x < 101; x++) Name += "a</em>";
-    Db.Read(&Type, "<Author><Name>" + Name + "</Name></Author>");
+    ReadAuthors(&Db, &Type, "<Author><Name>" + Name + "</Name></Author>");
     CHECK(Db.Records.empty());
   }
   SECTION("other errors") {
-    Db.Read(&Type, "<Author><Name>Mill & Son</Name></Author>");
+    ReadAuthors(&Db, &Type, "<Author><Name>Mill & Son</Name></Author>");
     CHECK(Db.Records.empty());
     Db.ReadFile(&Type, "<TL2><Author><Name>Mill</Name></Author>");
     CHECK(Db.Records.empty());
@@ -255,9 +156,9 @@ TEST_CASE("TAXON goes on after tags that do not fit", "[taxon]") {
 }
 
 TEST_CASE("TAXON takes only the names of its schema as fields", "[taxon]") {
-  TAXONDB Db;
+  SCHEMADB Db;
   TAXON Type(&Db);
-  Db.Read(&Type, "<Author id=\"x9\"><Name>Mill <Other>abc</Other></Name></Author>");
+  ReadAuthors(&Db, &Type, "<Author id=\"x9\"><Name>Mill <Other>abc</Other></Name></Author>");
   REQUIRE(Db.Records.size() == 1);
   CHECK(Db.Field(0, "NAME") == "Mill abc");
   CHECK(Db.Field(0, "OTHER") == "");

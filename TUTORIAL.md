@@ -271,6 +271,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `MARKDOWN` | Markdown; the first heading is the brief record |
 | `XMLNORM` | [XML files](#xml); elements and attributes become fields |
 | `TAXON` | [Taxonomic Literature](#taxonomic-literature) (TL-2) of the Smithsonian; every author is a document |
+| `ISO19115` | [geographic metadata](#geographic-metadata) in the XML of ISO 19139 |
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
@@ -364,6 +365,52 @@ with other errors in their XML are not indexed. The text that is searched is in
 
 For the XML files of another schema, a document type like this one needs only a
 table of names, which `doctype/xsd2table.py` makes out of the schema.
+
+### Geographic metadata
+
+`ISO19115` is for descriptions of geographic data after ISO 19115 and 19115-2. The
+standard ISO 19139 says how to write these in XML, so files called "ISO 19139" are
+of this type too. Every `MD_Metadata` or `MI_Metadata` becomes a document:
+
+```bash
+Iindex -d GEO -engine fts5 -t ISO19115 iso19115/*.xml
+Isearch -d GEO 'citation.title/"sea surface temperature"'
+Isearch -d GEO -infix 'keyword/salinity and contact.organisationName/noaa'
+```
+
+The elements are the fields, such as `abstract`, `keyword` and `dateStamp`. An
+element that only says what sort of value follows is none, such as
+`gco:CharacterString` or `gmd:CI_RoleCode`.
+
+One name can be in many places. `title` is the title of the data, but also that
+of each list of keywords. So each element with a value has a second name, with
+the element before it that begins with a small letter:
+
+| Field | What it finds |
+|---|---|
+| `citation.title` | the title of the data |
+| `thesaurusName.title` | the title of a list of keywords |
+| `contact.individualName` | who answers for the description |
+| `citedResponsibleParty.individualName` | who made the data |
+| `extent.beginPosition`, `extent.endPosition` | the time |
+| `geographicElement.westBoundLongitude` | an edge of the area |
+
+`-p S` shows a record with these names. It is the easiest way to find the right one;
+`Iutil -d GEO -vf` lists them all.
+
+Attributes have a `@` before their name: `@uom/m`, or `distance@uom/m`. Only
+`codeList` is left out, the address where a code is explained.
+
+The files are searched as they are, without a copy. If a file changes, index it
+again. Only `-engine fts5` reads the codes in the text: letters such as `&#233;`,
+and phrases with a code in them, such as "Earth's surface" when it is written
+`Earth&#39;s surface`. The other engine finds the words around the code.
+
+Numbers and dates are found as words: `extent.beginPosition/1985` finds what
+begins in that year, but there is no search for a range or an area on the map yet.
+
+ISO 19115-3 is another, newer form of XML. Its files are read, but some of their
+elements are not in the table, and Iindex says which.
 
 ### Tables and JSON
 

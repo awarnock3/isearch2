@@ -179,8 +179,8 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.unpacked` | a folder with the text of EPUB, Word, `XMLNORM` and `TAXON` files, if there is any |
 
 The text of all other documents stays in the original files. XMLNORM's
-normalized copies can be much larger than the original XML, those of `TAXON` are
-smaller; see the
+normalized copies can be much larger than the original XML, those of `TAXON`
+are smaller; see the
 [XML guide](TUTORIAL.md#xml).
 
 ## Historical credits

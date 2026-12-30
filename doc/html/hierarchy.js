@@ -15,7 +15,6 @@ var hierarchy =
     [ "ApiSearchMeta", "structApiSearchMeta.html", null ],
     [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
-    [ "SCHEMADOC::ATTRIBUTE", "structSCHEMADOC_1_1ATTRIBUTE.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
     [ "BITREADER", "classBITREADER.html", null ],
     [ "CGIAPP", "classCGIAPP.html", null ],
@@ -39,6 +38,7 @@ var hierarchy =
         [ "TEXTDOC", "classTEXTDOC.html", [
           [ "XMLNORM", "classXMLNORM.html", [
             [ "SCHEMADOC", "classSCHEMADOC.html", [
+              [ "ISO19115", "classISO19115.html", null ],
               [ "TAXON", "classTAXON.html", null ]
             ] ]
           ] ],
@@ -77,7 +77,6 @@ var hierarchy =
       [ "USPAT", "classUSPAT.html", null ]
     ] ],
     [ "DTREG", "classDTREG.html", null ],
-    [ "SCHEMADOC::ELEMENT", "structSCHEMADOC_1_1ELEMENT.html", null ],
     [ "EntryType", "structEntryType.html", null ],
     [ "FC", "classFC.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],

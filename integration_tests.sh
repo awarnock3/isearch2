@@ -730,10 +730,27 @@ out=$(python3 doctype/xsd2table.py /dev/stdin <<'EOF'
 <x:schema xmlns:x="http://www.w3.org/2001/XMLSchema"><x:element name="Book" type="BookType"/>
 <x:complexType name="BookType"><x:sequence><x:element name="Text"><x:complexType mixed="true"><x:choice>
 <x:element name="b" type="x:string"/><x:element name="br"><x:complexType/></x:element></x:choice></x:complexType></x:element>
-</x:sequence><x:attribute name="lang"/></x:complexType></x:schema>
+</x:sequence><x:attribute name="lang"/><x:attributeGroup ref="All"/></x:complexType>
+<x:attributeGroup name="All"><x:attribute name="id"/></x:attributeGroup></x:schema>
 EOF
 )
-assert_contains "$(echo $out)" '{ "Book", SCHEMADOC::GROUP }, { "Text", SCHEMADOC::TEXT }, { "b", SCHEMADOC::INLINE }, { "br", SCHEMADOC::EMPTY }, }, { { "Book", "lang" }, }' "xsd2table.py: the table of a schema"
+assert_contains "$(echo $out)" '// GROUP "Book", // TEXT "Text", // INLINE "b", // VALUE "", // EMPTY "br", // Attributes "*@id Book@lang" };' "xsd2table.py: the table of a schema"
+
+# Geographic metadata.
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/iso" -engine $engine -t ISO19115 data/ISO19115/harbour.xml 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed\|cannot'; then echo "$out"; out="messages"; else out="quiet"; fi
+  for word in title/harbour title/keywords citation.title/keywords thesaurusname.title/keywords keyword/tides contact.individualname/linden contact.role/originator '@codelistvalue/originator' distance@uom/m 'datestamp/"2026-12-30"' characterstring/tides storms gmxcodelists; do
+    out="$out $(hits "$PARTS_DIR/iso" "$word")"
+  done
+  assert_contains "$out." "quiet 1 1 0 1 1 1 0 1 1 1 0 1 0." "ISO19115: elements and attributes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/iso" -q tides 2>&1)
+  assert_contains "$out" "Tide Gauge at Fernhill Harbour, 1985-2026" "ISO19115: the title of the data is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/iso" -q -p S tides 2>&1)
+  assert_contains "$out" "CONTACT.INDIVIDUALNAME: Ada Linden" "ISO19115: -p S shows the values with their names ($engine)"
+  out=$(ls -d "$PARTS_DIR/iso.unpacked" 2>/dev/null)
+  assert_contains "($out)" "()" "ISO19115: the files are not copied ($engine)"
+done
 
 # Bibliographies.
 for engine in isearch fts5; do
