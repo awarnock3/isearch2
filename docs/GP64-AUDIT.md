@@ -42,7 +42,7 @@ to add legacy 32-bit to 64-bit conversion.
 
 183 `fseek`/`ftell` uses, 62 with `(long)` casts. `long` is 32-bit on Windows and 64-bit on
 Linux, so Linux is mostly fine and Windows fails above 2 GiB. Most are in `index.cxx` (46),
-`intlist.cxx` (15), `idb.cxx` (15), `multiterm.cxx` (10), `nlist.cxx` (9). Replace with one
+`intlist.cxx` (15; removed on 2026-12-30), `idb.cxx` (15), `multiterm.cxx` (10), `nlist.cxx` (9; removed on 2026-12-30). Replace with one
 helper (`fseeko`/`ftello` with `_FILE_OFFSET_BITS=64`, `_fseeki64` on Windows).
 
 ## D. In-memory only (change with the typedef, no format effect)
