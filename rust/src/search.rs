@@ -17,6 +17,12 @@ use crate::Error;
 /// How many characters are compared (StringCompLength in src/defs.hxx).
 pub const STRING_COMP_LENGTH: usize = 32;
 
+/// INDEX::CountsEveryWord: common words are found in the attributes of XML and
+/// SGML, whose fields have a `@` in their names.
+fn counts_every_word(field: Option<&[u8]>) -> bool {
+    field.is_some_and(|f| f.contains(&b'@'))
+}
+
 /// IsAlnum (src/common.cxx) under the C or a UTF-8 locale: anything that
 /// is not a space, control or punctuation character, plus `_`. Bytes of
 /// 0x80 and above count as letters.
@@ -233,7 +239,8 @@ impl<'a> Searcher<'a> {
 
     /// INDEX::PrepareTerm: the term as it is compared, at most 32 bytes; where
     /// its first indexed word is; and its length before it was cut, without `*`.
-    fn prepare_term(&self, query: &[u8]) -> (Vec<u8>, usize, usize) {
+    /// With `every_word`, a term of common words only is looked for as well.
+    fn prepare_term(&self, query: &[u8], every_word: bool) -> (Vec<u8>, usize, usize) {
         let db = self.db;
         let compared = |text: &[u8]| if db.fold_accents { comparable(text) } else { text.to_vec() };
         let common = |word: &[u8]| word.is_empty() || db.stop_words.contains(word, word.len());
@@ -254,7 +261,11 @@ impl<'a> Searcher<'a> {
             }
             n = next + 1;
         }
-        let begin = begin.or(first).unwrap_or(raw.len());
+        let mut begin = begin.or(first);
+        if begin.is_none() && every_word {
+            begin = raw[..end].iter().position(|&c| is_alnum(c));
+        }
+        let begin = begin.unwrap_or(raw.len());
         for c in &mut raw[..end] {
             if !is_alnum(*c) {
                 *c = b' ';
@@ -297,7 +308,8 @@ impl<'a> Searcher<'a> {
                 }
             },
         };
-        let (orig, phrase_beg, full_len) = self.prepare_term(query_term);
+        let (orig, phrase_beg, full_len) =
+            self.prepare_term(query_term, counts_every_word(field));
         let orig_len = orig.len();
         if phrase_beg >= orig_len {
             return pirset; // only common words
@@ -520,7 +532,7 @@ impl<'a> Searcher<'a> {
             return Err(Error::new("RECT{...} searches are not supported".into()));
         }
         let weight = t.weight.unwrap_or(1);
-        if self.is_too_common(t) {
+        if self.is_too_common(t) && !counts_every_word(field) {
             return Ok(IrSet { ignored: true, ..IrSet::new() });
         }
         Ok(match &self.db.fts {
