@@ -1,5 +1,5 @@
-// Tests for the document types in ZIP files, EPUB and DOCX, and for what they
-// are made of: ZIPFILE, XMLTEXT, TEXTWRITER and the paths of unpacked text.
+// Tests for the document types in ZIP files, EPUB, DOCX and ODT, and for what
+// they are made of: ZIPFILE, XMLTEXT, TEXTWRITER and the paths of unpacked text.
 // Linked against the real implementation via TEST_ENGINE_DOCTYPE_SRCS in the
 // top-level Makefile.
 
@@ -12,6 +12,7 @@
 #include "mdt.hxx"
 #include "docx.hxx"
 #include "epub.hxx"
+#include "odt.hxx"
 
 #include <chrono>
 #include <cstdio>
@@ -125,6 +126,14 @@ FILES Word(const std::string& Body, const std::string& Styles = "", const std::s
 		{ "word/document.xml", "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>" + Body + "</w:body></w:document>" },
 		{ "word/styles.xml", "<w:styles>" + Styles + "</w:styles>" },
 		{ "docProps/core.xml", "<cp:coreProperties>" + Core + "</cp:coreProperties>" } };
+}
+
+FILES Open(const std::string& Body, const std::string& Styles = "", const std::string& Meta = "") {
+	return {
+		{ "META-INF/manifest.xml", "<manifest:manifest/>" },
+		{ "content.xml", "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\">"
+		  "<office:automatic-styles>" + Styles + "</office:automatic-styles><office:body>" + Body + "</office:body></office:document-content>" },
+		{ "meta.xml", "<office:document-meta><office:meta>" + Meta + "</office:meta></office:document-meta>" } };
 }
 
 std::string Par(const std::string& Text, const std::string& Style = "") {
@@ -325,6 +334,49 @@ TEST_CASE("DOCX says no to other files", "[docx]") {
 	CHECK(SAMPLE<DOCX>(Zip({ { "content.xml", "x" } })).Db.Records.empty());
 	CHECK(SAMPLE<DOCX>(Zip({ { "word/document.xml", "<html/>" } })).Db.Records.empty());
 	CHECK(SAMPLE<DOCX>(Zip(Word(""))).Db.Records.empty());
+}
+
+TEST_CASE("ODT reads text, headings and properties", "[odt]") {
+	const std::string Styles =
+		"<style:style style:name=\"P1\" style:parent-style-name=\"Title\"/>"
+		"<style:style style:name=\"x\" style:parent-style-name=\"y\"/>"
+		"<style:style style:name=\"y\" style:parent-style-name=\"x\"/>";
+	SAMPLE<ODT> File(Zip(Open(
+		"<text:p text:style-name=\"P1\">The<text:line-break/>Report</text:p><text:h text:outline-level=\"2\"><text:number>1.</text:number>Cranes</text:h>"
+		"<text:p text:style-name=\"x\">two cr<text:span>anes</text:span><text:tab/>here<text:s text:c=\"3\"/>on <text:title>Report</text:title></text:p>"
+		"<text:h>Money</text:h><text:h text:outline-level=\"9\">Deep</text:h>", Styles,
+		"<dc:creator>Last</dc:creator><meta:initial-creator>J. Doe</meta:initial-creator><meta:keyword>a</meta:keyword><meta:keyword>b</meta:keyword>"
+		"<dc:date>2027-01-01T00:00:00</dc:date><meta:creation-date>2026-12-24T05:00:00</meta:creation-date>")));
+	REQUIRE(File.Db.Records.size() == 1);
+	CHECK(File.Text == "Title: The Report\nAuthor: J. Doe\nKeywords: a\nKeywords: b\nDate: 2026-12-24\n\n"
+	      "# The Report\n\n## Cranes\n\ntwo cranes here on Report\n\n# Money\n\n###### Deep\n");
+	CHECK(File.Show(0, "B") == "The Report");
+	CHECK(File.Show(0, "heading") == "The Report|Cranes|Money|Deep");
+}
+
+TEST_CASE("ODT puts notes at the end, and leaves out what is no text", "[odt]") {
+	FILES Files = Open("<text:tracked-changes><text:p>gone</text:p></text:tracked-changes>"
+		"<text:p>one<text:note><text:note-citation>1</text:note-citation><text:note-body><text:p>a note</text:p></text:note-body></text:note> sentence"
+		"<office:annotation><dc:creator>gone</dc:creator><text:p>gone</text:p></office:annotation></text:p>"
+		"<text:table-of-content><text:table-of-content-source><text:index-title-template>gone</text:index-title-template>"
+		"</text:table-of-content-source><text:index-body><text:p>Contents</text:p></text:index-body></text:table-of-content>"
+		"<table:table><table:table-row><table:table-cell><text:p>a</text:p></table:table-cell><table:table-cell><text:p>b</text:p></table:table-cell></table:table-row></table:table>"
+		"<text:p><draw:frame><draw:text-box><text:p>box</text:p></draw:text-box><svg:title>gone</svg:title><svg:desc>gone</svg:desc></draw:frame></text:p>"
+		"<text:p>so <draw:frame><draw:object xlink:href=\"./O 1\"/></draw:frame><draw:frame><draw:object xlink:href=\"./O 2\"/></draw:frame></text:p>");
+	Files.emplace_back("O 1/content.xml", "<?xml version=\"1.0\"?><math><mi>E</mi><mo>=</mo><mi>m</mi><annotation>gone</annotation></math>");
+	Files.emplace_back("O 2/content.xml", "<office:document-content><text:p>chart</text:p></office:document-content>");
+	CHECK(SAMPLE<ODT>(Zip(Files)).Text == "\none sentence\n\nContents\n\na | b\n\nbox\n\nso E = m\n\na note\n");
+}
+
+TEST_CASE("ODT says no to other files and to those with a password", "[odt]") {
+	CHECK(SAMPLE<ODT>("text").Db.Records.empty());
+	CHECK(SAMPLE<ODT>(Zip(Word(Par("text")))).Db.Records.empty());
+	CHECK(SAMPLE<ODT>(Zip({ { "content.xml", "<html/>" } })).Db.Records.empty());
+	CHECK(SAMPLE<ODT>(Zip(Open(""))).Db.Records.empty());
+	FILES Files = Open("<text:p>noise</text:p>");
+	CHECK(SAMPLE<ODT>(Zip(Files)).Db.Records.size() == 1);
+	Files[0].second = "<manifest:manifest><manifest:encryption-data/></manifest:manifest>";
+	CHECK(SAMPLE<ODT>(Zip(Files)).Db.Records.empty());
 }
 
 TEST_CASE("EPUB makes a record of each chapter", "[epub]") {

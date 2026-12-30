@@ -681,7 +681,7 @@ assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the bri
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 35" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 36" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.
@@ -918,6 +918,7 @@ assert_contains "$out" "no-such-place does not exist" "Iindex: a directory that 
 for engine in isearch fts5; do
   "$IINDEX" -d "$PARTS_DIR/book" -engine $engine -t EPUB data/EPUB/lighthouse.epub >/dev/null 2>&1
   "$IINDEX" -d "$PARTS_DIR/report" -engine $engine -t DOCX data/DOCX/harbour-report.docx >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/odt" -engine $engine -t ODT data/ODT/harbour-report.odt >/dev/null 2>&1
   out=""
   for word in lighthouse storm chapter/storm author/example title chapter '"warm socks"'; do
     out="$out $(hits "$PARTS_DIR/book" "$word")"
@@ -928,6 +929,11 @@ for engine in isearch fts5; do
     out="$out $(hits "$PARTS_DIR/report" "$word")"
   done
   assert_contains "$out" " 1 1 0 1 1 0" "DOCX: text, headings and notes ($engine)"
+  out=""
+  for word in '"two cranes"' heading/money herring sardines green keywords/cranes mackerel confidential yellow author/marie '"230 francs"' cost; do
+    out="$out $(hits "$PARTS_DIR/odt" "$word")"
+  done
+  assert_contains "$out." " 1 1 0 1 1 1 0 0 0 0 1 1." "ODT: text, headings, notes and formulas ($engine)"
   # The place of the database may change.
   mkdir -p "$PARTS_DIR/moved"
   rm -rf "$PARTS_DIR/moved"/*
@@ -979,6 +985,9 @@ assert_contains "$(hits "$PARTS_DIR/book" author/example)." "1." "EPUB: the whol
 assert_contains "$(ls -d "$PARTS_DIR"/book.unpacked 2>&1)" "No such file" "Iutil -erase: removes unpacked text"
 out=$("$IINDEX" -d "$PARTS_DIR/wrong" -t DOCX data/EPUB/lighthouse.epub 2>&1)
 assert_contains "$out" "it is not a Word document" "DOCX: another ZIP file is not indexed"
+
+out=$("$IINDEX" -d "$PARTS_DIR/wrong" -t ODT data/DOCX/harbour-report.docx 2>&1)
+assert_contains "$out" "it is not an OpenDocument file" "ODT: another ZIP file is not indexed"
 
 # Fields whose names have the same letters.
 echo '<DOC><TRIAL>apple</TRIAL><TRAIL>banana</TRAIL></DOC>' > "$PARTS_DIR/names.sgml"
