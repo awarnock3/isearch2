@@ -8,7 +8,7 @@ var classSQUERY =
     [ "GetKWAQSTerm", "classSQUERY.html#a25b20f4eb16035c30d01b3833ac48b18", null ],
     [ "GetOpstack", "classSQUERY.html#abce9b21b0b264bda57812265af456f02", null ],
     [ "GetTerm", "classSQUERY.html#a5098f016cdd5db99c20e5d6bf4c7f2a3", null ],
-    [ "OpenThesaurus", "classSQUERY.html#a829ca33a05d730182e7f424f1ecbd0b2", null ],
+    [ "OpenThesaurus", "classSQUERY.html#a3fdad97be1d6ec783a6178662e11cd16", null ],
     [ "operator=", "classSQUERY.html#a485a7901f90199cf6c07a636dea726ed", null ],
     [ "SetKWAQSTerm", "classSQUERY.html#a5f4f5c11cb501ebaeb819b63e083663f", null ],
     [ "SetOpstack", "classSQUERY.html#a2f44b12727c2755549347b70ba9759f7", null ],

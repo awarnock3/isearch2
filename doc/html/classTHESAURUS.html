@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classTHESAURUS
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ae734fdca4ab91194d140d5545bf44b45" id="r_ae734fdca4ab91194d140d5545bf44b45"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae734fdca4ab91194d140d5545bf44b45">THESAURUS</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileName)</td></tr>
+<tr class="memitem:af1c320eec18c8039851c2fe8edbb995a" id="r_af1c320eec18c8039851c2fe8edbb995a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af1c320eec18c8039851c2fe8edbb995a">THESAURUS</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileName, const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold=<a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900a57f8a48b828a9e0079129a0da7cd5766">FOLD_STROKES</a>)</td></tr>
 <tr class="memitem:a9f761152d75cc54a13322618277c65fd" id="r_a9f761152d75cc54a13322618277c65fd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9f761152d75cc54a13322618277c65fd">THESAURUS</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;SourceFileName, const <a class="el" href="classSTRING.html">STRING</a> &amp;DbPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileName)</td></tr>
 <tr class="memitem:a79523fcc2a315a658adfa66df8292f2a" id="r_a79523fcc2a315a658adfa66df8292f2a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a79523fcc2a315a658adfa66df8292f2a">SetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Fn)</td></tr>
 <tr class="memdesc:a79523fcc2a315a658adfa66df8292f2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the path and name of the files, without a suffix.  <br /></td></tr>
@@ -126,12 +126,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8fe2f8a0d4b1521dc1c948aa51208ed4" id="r_a8fe2f8a0d4b1521dc1c948aa51208ed4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fe2f8a0d4b1521dc1c948aa51208ed4">GetChildren</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;ParentTerm, <a class="el" href="classSTRLIST.html">STRLIST</a> *Children)</td></tr>
 <tr class="memitem:a255e2bbbea7968985289ed56086b14be" id="r_a255e2bbbea7968985289ed56086b14be"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a255e2bbbea7968985289ed56086b14be">GetParent</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;ChildTerm, <a class="el" href="classSTRING.html">STRING</a> *TheParent)</td></tr>
 <tr class="memdesc:a255e2bbbea7968985289ed56086b14be"><td class="mdescLeft">&#160;</td><td class="mdescRight">The term that a word is a synonym of, or the word itself.  <br /></td></tr>
+<tr class="memitem:a118884d06025f26a349f1108f407cf07" id="r_a118884d06025f26a349f1108f407cf07"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a118884d06025f26a349f1108f407cf07">IsSame</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Word, const <a class="el" href="classSTRING.html">STRING</a> &amp;Other) const</td></tr>
+<tr class="memdesc:a118884d06025f26a349f1108f407cf07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a search finds the same with both words.  <br /></td></tr>
 <tr class="memitem:a0f19c60c925f99fcd96c83a5a330bc29" id="r_a0f19c60c925f99fcd96c83a5a330bc29"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0f19c60c925f99fcd96c83a5a330bc29">~THESAURUS</a> ()</td></tr>
 <tr class="memdesc:a0f19c60c925f99fcd96c83a5a330bc29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Does nothing.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ae734fdca4ab91194d140d5545bf44b45" name="ae734fdca4ab91194d140d5545bf44b45"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae734fdca4ab91194d140d5545bf44b45">&#9670;&#160;</a></span>THESAURUS() <span class="overload">[1/2]</span></h2>
+<a id="af1c320eec18c8039851c2fe8edbb995a" name="af1c320eec18c8039851c2fe8edbb995a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1c320eec18c8039851c2fe8edbb995a">&#9670;&#160;</a></span>THESAURUS() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -144,11 +146,16 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbFileName</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbFileName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a></td>          <td class="paramname"><span class="paramname"><em>Fold</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900a57f8a48b828a9e0079129a0da7cd5766">FOLD_STROKES</a></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Opens the synonyms of a database for searching. If it has none, there are none to find. </p>
+<p>Opens the synonyms of a database for searching. If it has none, there are none to find. Fold says which letters are the same, as in a search. </p>
 
 </div>
 </div>
@@ -260,6 +267,29 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The term that a word is a synonym of, or the word itself. </p>
+
+</div>
+</div>
+<a id="a118884d06025f26a349f1108f407cf07" name="a118884d06025f26a349f1108f407cf07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a118884d06025f26a349f1108f407cf07">&#9670;&#160;</a></span>IsSame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN THESAURUS::IsSame </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Word</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Other</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a search finds the same with both words. </p>
 
 </div>
 </div>
