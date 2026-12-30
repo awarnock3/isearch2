@@ -37,34 +37,31 @@ public:
     GROUP,			// has only other elements in it
     TEXT,			// a piece of text of its own
     INLINE,			// is in the middle of a text, such as <em>
+    VALUE,			// is only the value of the element around it, as
+				// in <title><CharacterString>, and no field
     EMPTY			// has nothing in it, and ends a line, such as <br/>
   };
-  /// An element of the schema.
-  struct ELEMENT {
-    const char* Name;
-    KIND        Kind;
-  };
-  /// An attribute of the schema.
-  struct ATTRIBUTE {
-    const char* Element;
-    const char* Name;
-  };
-  /// The table made from a schema.
+  /// The table made from a schema: the names of the elements of each kind, and
+  /// the attributes, such as Volume@Number. *@id is one that many elements have.
+  /// There are blanks between the names.
   struct SCHEMA {
-    std::vector<ELEMENT>   Elements;
-    std::vector<ATTRIBUTE> Attributes;
+    const char* Groups;
+    const char* Texts;
+    const char* Inlines;
+    const char* Values;
+    const char* Empties;
+    const char* Attributes;
   };
 
-  /// A document type for the database DbParent, called Name. Schema has to stay
-  /// where it is. Each element of Records becomes a document.
+  /// A document type for the database DbParent, called Name. Each element of Records becomes a document.
   SCHEMADOC(PIDBOBJ DbParent, const char* Name, const SCHEMA& Schema,
 	    const std::set<std::string>& Records);
   /// Writes the text of the records of a file, and adds them.
   void ParseRecords(const RECORD& FileRecord) override;
   /// Finds the elements and attributes of a record.
   void ParseFields(PRECORD NewRecord) override;
-  /// F is the XML of the record as it is in the file, B its title, S the
-  /// attributes and texts with their names, and any other element set the
+  /// F is the XML of the record as it is in the file, B its title, S the texts
+  /// and attributes with their names, and any other element set the
   /// fields with that name.
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	       PSTRING StringBuffer) override;
@@ -81,16 +78,24 @@ protected:
 		       bool FullPath) const override;
   /// The title of a record: here, the first text in it.
   virtual std::string GetTitle(const RESULT& ResultRecord);
-  /// What a field of a record has in it, on one line.
-  std::string GetField(const RESULT& ResultRecord, const char* Name) const;
+  /// Another name for an element with a text or value, which says more about
+  /// where it is. Here, there is none.
+  virtual std::string QualifiedField(const std::vector<NAME>& Path) const;
+  /// Whether an attribute says nothing about the document. Here, that is where
+  /// the schema is.
+  virtual bool LeavesOut(const NAME& Attribute) const;
+  /// What a field of a record has in it, each on one line.
+  std::vector<std::string> GetValues(const RESULT& ResultRecord,
+				     const char* Name) const;
 
 private:
   /// Where a field is in the text of a record.
   struct PLACE {
     std::string Field;
     size_t      Start, End;
-    KIND        Kind;
-    bool        Attribute;
+    KIND        Kind;		// S shows it if this is TEXT
+    INT         Order;		// in S: 0 for attributes of the record and of
+				// what it is in, 1 for texts, 2 for the others
     bool        Again;		// needs a copy of its text
   };
   /// A record, in the text and in the original file.
