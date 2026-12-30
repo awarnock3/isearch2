@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 
 use crate::fts::FtsIndex;
 use crate::stoplist::StopWords;
+use crate::thesaurus::{Fold, Thesaurus};
 use crate::Error;
 
 /// The index format this port reads: 64-bit offsets (see IsearchMagicNumber
@@ -99,6 +100,8 @@ pub struct Database {
     pub fold_accents: bool,
     /// Whether letters with a stroke are compared as those without.
     pub strokes: bool,
+    /// Whether accents matter (`Iindex -diacritics`).
+    pub diacritics: bool,
     pub wrong_endian: bool,
 }
 
@@ -339,8 +342,19 @@ impl Database {
             blank_marks,
             fold_accents,
             strokes,
+            diacritics,
             wrong_endian,
         })
+    }
+
+    /// The synonyms given with `Iindex -syn`.
+    pub fn thesaurus(&self) -> Thesaurus {
+        let fold = match (self.diacritics, self.strokes) {
+            (true, _) => Fold::Nothing,
+            (_, false) => Fold::Accents,
+            (_, true) => Fold::Strokes,
+        };
+        Thesaurus::open(&self.stem, fold, self.wrong_endian)
     }
 
     pub fn total_docs(&self) -> usize {
