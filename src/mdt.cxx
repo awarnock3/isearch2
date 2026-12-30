@@ -508,6 +508,21 @@ void MDT::GetUniqueKey(STRING* StringPtr)
 
 
 
+void MDT::GetFilesOfType(const STRING& DocType,
+			 std::set<std::string>* Names) {
+  const SIZE_T Total = GetTotalEntries();
+  for (SIZE_T i = 1; i <= Total; i++) {
+    MDTREC Record;
+    STRING Value;
+    GetEntry(i, &Record);
+    if (Record.GetDeleted()) continue;
+    Record.GetDocumentType(&Value);
+    if (!Value.CaseEquals(DocType)) continue;
+    Record.GetFullFileName(&Value);
+    Names->insert((const CHR*)Value);
+  }
+}
+
 SIZE_T MdtFlat::GetTotalEntries() const {
   return TotalEntries;
 }

@@ -4453,6 +4453,16 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    20,009 documents. If the list had stopped in the middle of a line, there were
    also messages about files that do not exist. Fixed: each run begins its own
    lists. See `BUGFIX #11` in source; test in `integration_tests.sh`.
+12. **Every search read the whole table of documents** -- the check that the
+   files of `FGDC` documents are unchanged looked at each document of the
+   database to see its type, before and after a search, also in a database
+   without `FGDC`. It came with that document type on 30 December 2026.
+   Confirmed with 300,000 documents of type `ONELINE`: a search for one word
+   took 5.7 seconds and 183 MB instead of 0.01 seconds and 9 MB. Fixed: the
+   database notes that it has such documents, and `MDT::GetFilesOfType()` asks
+   SQLite for their files. The search takes 0.01 seconds again, and one in
+   20,000 `FGDC` files 0.25 seconds instead of 0.6. What is checked is the same.
+   See `BUGFIX #12` in source; test in `tests/src/test_mdt_backends.cxx`.
 
 ## src/vidb.hxx
 

@@ -541,6 +541,19 @@ GDT_BOOLEAN MdtSqlite::GetFiles(INDEXEDFILES* Files) {
   return GDT_TRUE;
 }
 
+void MdtSqlite::GetFilesOfType(const STRING& DocType,
+			       std::set<std::string>* Names) {
+  const std::string Type((const CHR*)DocType, DocType.GetLength());
+  char* Sql = sqlite3_mprintf("SELECT DISTINCT p.id,p.path,d.filename FROM docs d "
+			      "JOIN paths p ON p.id=d.path WHERE d.deleted=0 "
+			      "AND d.doctype=%Q COLLATE NOCASE", Type.c_str());
+  if (!Sql) Fail("out of memory", Db);
+  ForEachFile(Sql, [&](sqlite3_stmt*, const std::string& Name) {
+    Names->insert(Name);
+  });
+  sqlite3_free(Sql);
+}
+
 void MdtSqlite::SetFiles(const INDEXEDFILES& Files) {
   if (Files.empty()) return;
   BeginIfNeeded();

@@ -116,7 +116,7 @@ void
 SCHEMADOC::READER::Start(const NAME& Name,
 			  const PARSER::ATTRIBUTES& Found) {
   Path.push_back(Name);
-  const std::string& Local = Path.back().Local;
+  const std::string Local = Path.back().Local;
   const auto Known = Type.Kinds.find(Local);
   OPEN Open;
   Open.Tag = GetTagStart();

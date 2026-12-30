@@ -338,6 +338,21 @@ for engine in isearch fts5; do
   assert_contains "$(update) $(found fruit)." "The database is up to date. 3." "Iindex -update when they are back ($engine)"
 done
 
+# FGDC files that have changed stop all searches, until -update has run.
+mkdir "$U/maps"
+map() { echo "<metadata><idinfo><title>$2</title><bounding><westbc>$3</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>" >"$U/maps/$1.xml"; }
+maps() { "$ISEARCH" -d "$U/MAPS" "$1" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched\|with Iindex -update'; }
+for engine in isearch fts5; do
+  map a Alpha -80; map b Beta -90; map c Gamma -100
+  "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$(maps 'westbc/<-85')" "2 document(s)" "FGDC: a search for numbers ($engine)"
+  map a Longer -120; rm "$U/maps/b.xml"; map d Delta -110
+  assert_contains "$(maps title/gamma)" "with Iindex -update" "FGDC: a changed file stops the search ($engine)"
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  out="$(maps 'westbc/<-85') $(maps title/longer) $(maps 'title/alpha or title/beta') $(maps 'bounding/RECT{35 34 -130 -115}')"
+  assert_contains "$out" "3 document(s) matched 1 document(s) matched 0 document(s) matched 1 document(s) matched" "FGDC: Iindex -update brings it up to date ($engine)"
+done
+
 # A list of files that is not there used to delete the database.
 "$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
 assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
@@ -823,7 +838,7 @@ done
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 36" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 37" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.

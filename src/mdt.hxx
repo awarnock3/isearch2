@@ -167,6 +167,10 @@ public:
 	/// Gives all files that have documents here, or that SetFiles() was
 	/// told of. False if this kind of table does not keep them.
 	virtual GDT_BOOLEAN GetFiles(INDEXEDFILES*) { return GDT_FALSE; }
+	/// Gives the files that have documents of this type, which are not
+	/// marked as deleted.
+	virtual void GetFilesOfType(const STRING& DocType,
+				    std::set<std::string>* Names);
 	/// Keeps the size and the time of files that are being indexed. The
 	/// rest of an INDEXEDFILE is ignored.
 	virtual void SetFiles(const INDEXEDFILES&) {}
