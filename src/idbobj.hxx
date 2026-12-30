@@ -52,6 +52,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // undeclared unless an includer happened to pull them in first; see
 // docs/BUG_CATALOG.md#srcidbobjhxx. dtreg.hxx isn't restored: nothing
 // in this header actually names DTREG.
+#include "common.hxx"
 #include "defs.hxx"
 #include "string.hxx"
 #include "mdt.hxx"
@@ -62,18 +63,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "record.hxx"
 #include "hash.hxx"
 
-/// A piece of a document that stands for other text, such as "\u00e9" in JSON
-/// for an accented letter. Start and Length are in bytes, and Text is UTF-8.
-/// Text is never longer than the piece, in which a byte that is no UTF-8 counts
-/// as two.
-struct TEXTESCAPE {
-  INT         Start, Length;
-  std::string Text;
-};
-
-
 // Abstract interface for a database object: the contract INDEX, IRSET,
-// NUMERICFLDMGR, MERGEUNIT, and FILEMAP all program against instead of
+// MERGEUNIT, and FILEMAP all program against instead of
 // depending on the concrete IDB directly. Most methods default to
 // inert no-ops (empty body, GDT_FALSE, or a null/0 return) so a
 // subclass only needs to override what it actually uses; DfdtAddEntry,
@@ -84,7 +75,6 @@ class IDBOBJ {
   friend class INDEX;
   friend class FTSINDEX;
   friend class IRSET;
-  friend class NUMERICFLDMGR;
   friend class MERGEUNIT;
   friend class FILEMAP;
 

@@ -28,6 +28,11 @@ public:
   /// Makes a field of the title, and of each META tag with a name and a
   /// content.
   void ParseFields(PRECORD NewRecord);
+  /// Also takes out codes such as "&eacute;", as their names are no words.
+  void ReplaceWithSpace(PCHR data, INT length);
+  /// Finds the letters that are written as codes, such as "&eacute;".
+  void FindEscapes(const CHR* Text, const INT Length,
+		   std::vector<TEXTESCAPE>* Escapes);
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	       STRING* StringBufferPtr);
   /// Nothing to free.

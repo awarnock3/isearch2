@@ -112,7 +112,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('common_8hxx.ht
   <div class="headertitle"><div class="title">common.hxx File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="defs_8hxx_source.html">defs.hxx</a>&quot;</code><br />
+<div class="textblock"><code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
+<code>#include &quot;<a class="el" href="defs_8hxx_source.html">defs.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="string_8hxx_source.html">string.hxx</a>&quot;</code><br />
 </div>
 <p><a href="common_8hxx_source.html">Go to the source code of this file.</a></p>
@@ -120,11 +122,19 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('common_8hxx.ht
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:CHARTABLE" id="r_CHARTABLE"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structCHARTABLE.html">CHARTABLE</a></td></tr>
+<tr class="memitem:TEXTESCAPE" id="r_TEXTESCAPE"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a3a5e2f27a55032a9f34b192707845005" id="r_a3a5e2f27a55032a9f34b192707845005"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a3a5e2f27a55032a9f34b192707845005">__HERE__</a>&#160;&#160;&#160;__FILE__, __LINE__</td></tr>
 <tr class="memitem:a83407c90dbd7ab867fe438dc3e5d9373" id="r_a83407c90dbd7ab867fe438dc3e5d9373"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a83407c90dbd7ab867fe438dc3e5d9373">PANIC</a>&#160;&#160;&#160;<a class="el" href="#a12002f4d9ca859030c32e2928ef532cb">panic</a>(<a class="el" href="#a3a5e2f27a55032a9f34b192707845005">__HERE__</a>);</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:aad1a10d17bb4a1a7bc25b12cef938900" id="r_aad1a10d17bb4a1a7bc25b12cef938900"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> { <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900ae6217fe41bfddb5cebcef169d6f76f72">FOLD_NOTHING</a>
+, <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900a934a950d6451b24d89b7e4141ad90dce">FOLD_ACCENTS</a>
+, <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900a57f8a48b828a9e0079129a0da7cd5766">FOLD_STROKES</a>
+ }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -163,17 +173,24 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab2420d6aa8625e0749009bdbf8dd0005"><td class="mdescLeft">&#160;</td><td class="mdescRight">The one table that all callers share.  <br /></td></tr>
 <tr class="memitem:a90146c36a86d1b6d5595174da724ab55" id="r_a90146c36a86d1b6d5595174da724ab55"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a90146c36a86d1b6d5595174da724ab55">IsAlnum</a> (int c)</td></tr>
 <tr class="memitem:a3a9c465115115f0b19a5771186773e3c" id="r_a3a9c465115115f0b19a5771186773e3c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3a9c465115115f0b19a5771186773e3c">BlankMarks</a> (CHR *Text, const size_t Length, const GDT_BOOLEAN Ends=GDT_FALSE)</td></tr>
-<tr class="memitem:ac9e63927702884ecf66ab75f6211ebfe" id="r_ac9e63927702884ecf66ab75f6211ebfe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9e63927702884ecf66ab75f6211ebfe">FoldLetters</a> (const CHR *Text, const size_t Length, std::string *Result)</td></tr>
-<tr class="memitem:a55a02634b2eeec0c0dac7ffd78922a97" id="r_a55a02634b2eeec0c0dac7ffd78922a97"><td class="memTemplParams" colspan="2">template&lt;class READ&gt; </td></tr>
-<tr class="memitem:a55a02634b2eeec0c0dac7ffd78922a97 template"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a55a02634b2eeec0c0dac7ffd78922a97">FoldedKey</a> (READ Read)</td></tr>
+<tr class="memitem:a975e4624ef3886e674e912bc83fdeaf0" id="r_a975e4624ef3886e674e912bc83fdeaf0"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a975e4624ef3886e674e912bc83fdeaf0">ToUtf8</a> (const std::string &amp;Text)</td></tr>
+<tr class="memitem:a7b6634d6f611e9481420fd99b1e08102" id="r_a7b6634d6f611e9481420fd99b1e08102"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b6634d6f611e9481420fd99b1e08102">FoldLetters</a> (const CHR *Text, const size_t Length, const <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold, std::string *Result)</td></tr>
+<tr class="memitem:ac33e2f3325159a4ad0e38299d5ca7b69" id="r_ac33e2f3325159a4ad0e38299d5ca7b69"><td class="memTemplParams" colspan="2">template&lt;class READ&gt; </td></tr>
+<tr class="memitem:ac33e2f3325159a4ad0e38299d5ca7b69 template"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ac33e2f3325159a4ad0e38299d5ca7b69">FoldedKey</a> (READ Read, const <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold)</td></tr>
 <tr class="memitem:a15dca664d241c2079f53f549d45d2c63" id="r_a15dca664d241c2079f53f549d45d2c63"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a15dca664d241c2079f53f549d45d2c63">IsAscii</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memdesc:a15dca664d241c2079f53f549d45d2c63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether there is nothing but ASCII in Text.  <br /></td></tr>
 <tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
 <tr class="memdesc:a180523593fb3688756d36ede6f35b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a character to Text in UTF-8.  <br /></td></tr>
+<tr class="memitem:a001c8d263942865fb5adc7be184a0b69" id="r_a001c8d263942865fb5adc7be184a0b69"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a001c8d263942865fb5adc7be184a0b69">AccentedLetter</a> (const char Sign, const char Letter)</td></tr>
 <tr class="memitem:a73383b68c35c99cc6bccf1abbbe54999" id="r_a73383b68c35c99cc6bccf1abbbe54999"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a73383b68c35c99cc6bccf1abbbe54999">Windows1252</a> (const UCHR Byte)</td></tr>
 <tr class="memitem:a3803c52c4c6130657a4f0add123b95f8" id="r_a3803c52c4c6130657a4f0add123b95f8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3803c52c4c6130657a4f0add123b95f8">JsonQuoted</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Value)</td></tr>
 <tr class="memitem:a6741289ae02e30564080e0f970463c0f" id="r_a6741289ae02e30564080e0f970463c0f"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a6741289ae02e30564080e0f970463c0f">ReadJsonEscape</a> (const CHR *Digits, const size_t Length, std::string *Text)</td></tr>
+<tr class="memitem:a126a9feb3f5f434d50620cba3c75f8e6" id="r_a126a9feb3f5f434d50620cba3c75f8e6"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a126a9feb3f5f434d50620cba3c75f8e6">ReadHtmlCode</a> (const CHR *Text, const size_t Length, std::string *Letters)</td></tr>
+<tr class="memitem:a752ce44b4ad526fdd5b8d6903ca0393f" id="r_a752ce44b4ad526fdd5b8d6903ca0393f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a752ce44b4ad526fdd5b8d6903ca0393f">FindHtmlCodes</a> (const CHR *Text, const size_t Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
+<tr class="memdesc:a752ce44b4ad526fdd5b8d6903ca0393f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the codes in a text in <a class="el" href="classHTML.html">HTML</a> or SGML. See <a class="el" href="classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c">DOCTYPE::FindEscapes()</a>.  <br /></td></tr>
+<tr class="memitem:aa6c5a227741b3c8b7b2e3e19569e9ebe" id="r_aa6c5a227741b3c8b7b2e3e19569e9ebe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa6c5a227741b3c8b7b2e3e19569e9ebe">BlankHtmlCodes</a> (CHR *Text, const size_t Length)</td></tr>
+<tr class="memdesc:aa6c5a227741b3c8b7b2e3e19569e9ebe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Puts blanks in the place of these codes, so that their names are no words.  <br /></td></tr>
 <tr class="memitem:a59f0ac73984e660b439a7e1d9523e3d6" id="r_a59f0ac73984e660b439a7e1d9523e3d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a59f0ac73984e660b439a7e1d9523e3d6">trimWhitespace</a> (char *s)</td></tr>
 <tr class="memdesc:a59f0ac73984e660b439a7e1d9523e3d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trims leading and trailing whitespace from s in place.  <br /></td></tr>
 <tr class="memitem:a83033d69dac96d5d4e368ff7ccf025d4" id="r_a83033d69dac96d5d4e368ff7ccf025d4"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a83033d69dac96d5d4e368ff7ccf025d4">ParseIsoDate</a> (const <a class="el" href="classSTRING.html">STRING</a> DateString)</td></tr>
@@ -207,7 +224,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="aad1a10d17bb4a1a7bc25b12cef938900" name="aad1a10d17bb4a1a7bc25b12cef938900"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad1a10d17bb4a1a7bc25b12cef938900">&#9670;&#160;</a></span>LETTERFOLD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>What letters are compared as in a database. The databases made before December 31, 2026 have no more than FOLD_ACCENTS. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aad1a10d17bb4a1a7bc25b12cef938900ae6217fe41bfddb5cebcef169d6f76f72" name="aad1a10d17bb4a1a7bc25b12cef938900ae6217fe41bfddb5cebcef169d6f76f72"></a>FOLD_NOTHING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aad1a10d17bb4a1a7bc25b12cef938900a934a950d6451b24d89b7e4141ad90dce" name="aad1a10d17bb4a1a7bc25b12cef938900a934a950d6451b24d89b7e4141ad90dce"></a>FOLD_ACCENTS&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="aad1a10d17bb4a1a7bc25b12cef938900a57f8a48b828a9e0079129a0da7cd5766" name="aad1a10d17bb4a1a7bc25b12cef938900a57f8a48b828a9e0079129a0da7cd5766"></a>FOLD_STROKES&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a001c8d263942865fb5adc7be184a0b69" name="a001c8d263942865fb5adc7be184a0b69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a001c8d263942865fb5adc7be184a0b69">&#9670;&#160;</a></span>AccentedLetter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">UINT4 AccentedLetter </td>
+          <td>(</td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Sign</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Letter</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A letter with an accent, or 0 if there is no such character. Sign is the accent as TeX writes it, such as "^", "=" or "c" for a cedilla. </p>
+
+</div>
+</div>
 <a id="ac2fa370e560d21ad0412f59f240976a5" name="ac2fa370e560d21ad0412f59f240976a5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac2fa370e560d21ad0412f59f240976a5">&#9670;&#160;</a></span>AddTrailingSlash()</h2>
 
@@ -246,6 +306,29 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Adds a character to Text in UTF-8. </p>
+
+</div>
+</div>
+<a id="aa6c5a227741b3c8b7b2e3e19569e9ebe" name="aa6c5a227741b3c8b7b2e3e19569e9ebe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6c5a227741b3c8b7b2e3e19569e9ebe">&#9670;&#160;</a></span>BlankHtmlCodes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void BlankHtmlCodes </td>
+          <td>(</td>
+          <td class="paramtype">CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Puts blanks in the place of these codes, so that their names are no words. </p>
 
 </div>
 </div>
@@ -340,8 +423,36 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a55a02634b2eeec0c0dac7ffd78922a97" name="a55a02634b2eeec0c0dac7ffd78922a97"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a55a02634b2eeec0c0dac7ffd78922a97">&#9670;&#160;</a></span>FoldedKey()</h2>
+<a id="a752ce44b4ad526fdd5b8d6903ca0393f" name="a752ce44b4ad526fdd5b8d6903ca0393f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a752ce44b4ad526fdd5b8d6903ca0393f">&#9670;&#160;</a></span>FindHtmlCodes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FindHtmlCodes </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>Escapes</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Finds the codes in a text in <a class="el" href="classHTML.html">HTML</a> or SGML. See <a class="el" href="classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c">DOCTYPE::FindEscapes()</a>. </p>
+
+</div>
+</div>
+<a id="ac33e2f3325159a4ad0e38299d5ca7b69" name="ac33e2f3325159a4ad0e38299d5ca7b69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac33e2f3325159a4ad0e38299d5ca7b69">&#9670;&#160;</a></span>FoldedKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -351,17 +462,21 @@ template&lt;class READ&gt; </div>
         <tr>
           <td class="memname">std::string FoldedKey </td>
           <td>(</td>
-          <td class="paramtype">READ</td>          <td class="paramname"><span class="paramname"><em>Read</em></span></td><td>)</td>
+          <td class="paramtype">READ</td>          <td class="paramname"><span class="paramname"><em>Read</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a></td>          <td class="paramname"><span class="paramname"><em>Fold</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The first StringCompLength bytes of a text after <a class="el" href="#a3a9c465115115f0b19a5771186773e3c">BlankMarks()</a> and <a class="el" href="#ac9e63927702884ecf66ab75f6211ebfe">FoldLetters()</a>, or fewer at the end of its file. Read(Buffer, Bytes) reads the text from its start, as many bytes as Bytes says, and returns how many there were. </p>
+<p>The first StringCompLength bytes of a text after <a class="el" href="#a3a9c465115115f0b19a5771186773e3c">BlankMarks()</a> and <a class="el" href="#a7b6634d6f611e9481420fd99b1e08102">FoldLetters()</a>, or fewer at the end of its file. Read(Buffer, Bytes) reads the text from its start, as many bytes as Bytes says, and returns how many there were. </p>
 
 </div>
 </div>
-<a id="ac9e63927702884ecf66ab75f6211ebfe" name="ac9e63927702884ecf66ab75f6211ebfe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac9e63927702884ecf66ab75f6211ebfe">&#9670;&#160;</a></span>FoldLetters()</h2>
+<a id="a7b6634d6f611e9481420fd99b1e08102" name="a7b6634d6f611e9481420fd99b1e08102"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b6634d6f611e9481420fd99b1e08102">&#9670;&#160;</a></span>FoldLetters()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -379,11 +494,16 @@ template&lt;class READ&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a></td>          <td class="paramname"><span class="paramname"><em>Fold</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Result</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Adds Text to Result with its letters as they are compared: without accents, capitals as small letters unless they are ASCII, and "ss" for a sharp s. The result is UTF-8. Bytes that are none are taken for Windows-1252. </p>
+<p>Adds Text to Result with its letters as they are compared: without accents, capitals as small letters unless they are ASCII, and "ss" for a sharp s. The result is UTF-8. Bytes that are none are taken for Windows-1252. Fold is not FOLD_NOTHING. </p>
 
 </div>
 </div>
@@ -692,6 +812,33 @@ template&lt;class READ&gt; </div>
 
 </div>
 </div>
+<a id="a126a9feb3f5f434d50620cba3c75f8e6" name="a126a9feb3f5f434d50620cba3c75f8e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a126a9feb3f5f434d50620cba3c75f8e6">&#9670;&#160;</a></span>ReadHtmlCode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">INT ReadHtmlCode </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Letters</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reads a code at Text such as "&amp;eacute;", "&amp;#233;" or "&amp;#xE9;", as in <a class="el" href="classHTML.html">HTML</a>, and adds what it stands for to Letters in UTF-8. Returns the length of the code. If there is none, or it is not known, that is 0. </p>
+
+</div>
+</div>
 <a id="a6741289ae02e30564080e0f970463c0f" name="a6741289ae02e30564080e0f970463c0f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6741289ae02e30564080e0f970463c0f">&#9670;&#160;</a></span>ReadJsonEscape()</h2>
 
@@ -859,6 +1006,24 @@ template&lt;class READ&gt; </div>
 
 </div>
 </div>
+<a id="a975e4624ef3886e674e912bc83fdeaf0" name="a975e4624ef3886e674e912bc83fdeaf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a975e4624ef3886e674e912bc83fdeaf0">&#9670;&#160;</a></span>ToUtf8()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string ToUtf8 </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Text in UTF-8. If it is not that already, as in the files of older programs, it is taken for Windows-1252. </p>
+
+</div>
+</div>
 <a id="a59f0ac73984e660b439a7e1d9523e3d6" name="a59f0ac73984e660b439a7e1d9523e3d6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a59f0ac73984e660b439a7e1d9523e3d6">&#9670;&#160;</a></span>trimWhitespace()</h2>
 
@@ -936,7 +1101,7 @@ template&lt;class READ&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>A letter with an accent, or 0 if there is no such character. Sign is the accent as TeX writes it: one of '`^"~=.uvHrckdb. */ UINT4 <a class="el" href="common_8cxx.html#a001c8d263942865fb5adc7be184a0b69">AccentedLetter(const char Sign, const char Letter)</a>; /** The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
+<p>The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
 
 </div>
 </div>

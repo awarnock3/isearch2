@@ -6,8 +6,8 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 
 - Modernized to build with **ISO C++17** defaults in this repository.
 - Includes a built-in **Markdown doctype** (`doctype/markdown.cxx`), enabled in `doctype/dtconf.inf`.
-- Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`.
-- Reads books in EPUB and Word documents: the doctypes `EPUB` and `DOCX`.
+- Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`. Fields can be searched for numbers and dates.
+- Reads books in EPUB, Word documents, and those of LibreOffice: the doctypes `EPUB`, `DOCX` and `ODT`.
 
 ## Repository layout
 
@@ -176,12 +176,10 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
-| `.unpacked` | a folder with the text of EPUB, Word, `XMLNORM` and `TAXON` files, if there is any |
+| `.unpacked` | a folder with the text of EPUB, Word and `TAXON` files, if there is any |
 
-The text of all other documents stays in the original files. XMLNORM's
-normalized copies can be much larger than the original XML, those of `TAXON` are
-smaller; see the
-[XML guide](TUTORIAL.md#xml).
+The text of all other documents stays in the original files, also that of
+[XML](TUTORIAL.md#xml).
 
 ## Historical credits
 

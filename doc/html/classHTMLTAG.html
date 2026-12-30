@@ -120,6 +120,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0ab9a9f9bd9f44655a17d5543250acfa" id="r_a0ab9a9f9bd9f44655a17d5543250acfa"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0ab9a9f9bd9f44655a17d5543250acfa">HTMLTAG</a> (<a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent)</td></tr>
 <tr class="memdesc:a0ab9a9f9bd9f44655a17d5543250acfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">A document type for <a class="el" href="classHTML.html">HTML</a> that only reads the head of the page.  <br /></td></tr>
 <tr class="memitem:a834811d7ac9b0c2ff4e3eba9d2e30271" id="r_a834811d7ac9b0c2ff4e3eba9d2e30271"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a834811d7ac9b0c2ff4e3eba9d2e30271">ParseFields</a> (<a class="el" href="record_8hxx.html#a037be3872e41da809a0ca58ba281b8bf">PRECORD</a> NewRecord)</td></tr>
+<tr class="memitem:ade601b1935d22731bcf4ff39e2d43c84" id="r_ade601b1935d22731bcf4ff39e2d43c84"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ade601b1935d22731bcf4ff39e2d43c84">ReplaceWithSpace</a> (PCHR data, INT length)</td></tr>
+<tr class="memdesc:ade601b1935d22731bcf4ff39e2d43c84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Also takes out codes such as "&amp;eacute;", as their names are no words.  <br /></td></tr>
+<tr class="memitem:a267a9cd0487848d0bde63778c94be27d" id="r_a267a9cd0487848d0bde63778c94be27d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a267a9cd0487848d0bde63778c94be27d">FindEscapes</a> (const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
+<tr class="memdesc:a267a9cd0487848d0bde63778c94be27d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the letters that are written as codes, such as "&amp;eacute;".  <br /></td></tr>
 <tr class="memitem:a24a8ff469a8cb5a82d915e8c22cf0fa9" id="r_a24a8ff469a8cb5a82d915e8c22cf0fa9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a24a8ff469a8cb5a82d915e8c22cf0fa9">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBufferPtr)</td></tr>
 <tr class="memitem:a6e8fb74aab9b7d5ee1b8742fc39c4350" id="r_a6e8fb74aab9b7d5ee1b8742fc39c4350"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6e8fb74aab9b7d5ee1b8742fc39c4350">~HTMLTAG</a> ()</td></tr>
 <tr class="memdesc:a6e8fb74aab9b7d5ee1b8742fc39c4350"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to free.  <br /></td></tr>
@@ -131,8 +135,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ade748e4a43f24cbfbd0611b17e2042e4 pub_methods_classDOCTYPE" id="r_ade748e4a43f24cbfbd0611b17e2042e4"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#ade748e4a43f24cbfbd0611b17e2042e4">AddFieldDefs</a> ()</td></tr>
 <tr class="memitem:a088c0353acc6b984b9ca4f3497cef52d pub_methods_classDOCTYPE" id="r_a088c0353acc6b984b9ca4f3497cef52d"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#a088c0353acc6b984b9ca4f3497cef52d">ParseRecords</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord)</td></tr>
 <tr class="memitem:aa22449c7332627a2d8acdf1ec05c20dd pub_methods_classDOCTYPE" id="r_aa22449c7332627a2d8acdf1ec05c20dd"><td class="memItemLeft">virtual <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#aa22449c7332627a2d8acdf1ec05c20dd">ParseWords</a> (CHR *DataBuffer, INT DataLength, INT DataOffset, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpBuffer, INT GpLength)</td></tr>
-<tr class="memitem:a799e3d60cf701ff90c9680b8a0983f2e pub_methods_classDOCTYPE" id="r_a799e3d60cf701ff90c9680b8a0983f2e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#a799e3d60cf701ff90c9680b8a0983f2e">ReplaceWithSpace</a> (PCHR data, INT length)</td></tr>
-<tr class="memitem:ae42f7427cbef7bf1cc79a8e636ac934c pub_methods_classDOCTYPE" id="r_ae42f7427cbef7bf1cc79a8e636ac934c"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c">FindEscapes</a> (const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
 <tr class="memitem:ad7a1f85c44416f989bc022bb8f18886f pub_methods_classDOCTYPE" id="r_ad7a1f85c44416f989bc022bb8f18886f"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#ad7a1f85c44416f989bc022bb8f18886f">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *NewRecordPtr)</td></tr>
 <tr class="memitem:a6755fe6d7fd2fab9a2536df25c59fcdf pub_methods_classDOCTYPE" id="r_a6755fe6d7fd2fab9a2536df25c59fcdf"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#a6755fe6d7fd2fab9a2536df25c59fcdf">ParseDate</a> (const CHR *Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
 <tr class="memitem:ac5217bb54c80bc325403591893561e4e pub_methods_classDOCTYPE" id="r_ac5217bb54c80bc325403591893561e4e"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#ac5217bb54c80bc325403591893561e4e">ParseDate</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Buffer, DOUBLE *fStart, DOUBLE *fEnd)</td></tr>
@@ -214,6 +216,44 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a267a9cd0487848d0bde63778c94be27d" name="a267a9cd0487848d0bde63778c94be27d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a267a9cd0487848d0bde63778c94be27d">&#9670;&#160;</a></span>FindEscapes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HTMLTAG::FindEscapes </td>
+          <td>(</td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const INT</td>          <td class="paramname"><span class="paramname"><em>Length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>Escapes</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Finds the letters that are written as codes, such as "&amp;eacute;". </p>
+
+<p>Reimplemented from <a class="el" href="classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c">DOCTYPE</a>.</p>
+
+</div>
+</div>
 <a id="a834811d7ac9b0c2ff4e3eba9d2e30271" name="a834811d7ac9b0c2ff4e3eba9d2e30271"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a834811d7ac9b0c2ff4e3eba9d2e30271">&#9670;&#160;</a></span>ParseFields()</h2>
 
@@ -266,6 +306,39 @@ Additional Inherited Members</h2></td></tr>
 <p>Writes one element set of a record to StringBufferPtr: F is the whole record, B a short form (see <a class="el" href="classDOCTYPE.html#a574656511b34bcd55d047b7170bcb3ea">PresentBriefDefault()</a>), and any other name the field of that name. </p>
 
 <p>Reimplemented from <a class="el" href="classDOCTYPE.html#a4d0da5afb7337389ed48a563b07d7567">DOCTYPE</a>.</p>
+
+</div>
+</div>
+<a id="ade601b1935d22731bcf4ff39e2d43c84" name="ade601b1935d22731bcf4ff39e2d43c84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade601b1935d22731bcf4ff39e2d43c84">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HTMLTAG::ReplaceWithSpace </td>
+          <td>(</td>
+          <td class="paramtype">PCHR</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">INT</td>          <td class="paramname"><span class="paramname"><em>length</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Also takes out codes such as "&amp;eacute;", as their names are no words. </p>
+
+<p>Reimplemented from <a class="el" href="classDOCTYPE.html#a799e3d60cf701ff90c9680b8a0983f2e">DOCTYPE</a>.</p>
 
 </div>
 </div>

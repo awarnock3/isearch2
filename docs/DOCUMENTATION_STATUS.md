@@ -45,10 +45,10 @@
 | 41 | src/opobj.hxx | pending | |
 | 42 | src/fpt.hxx | pending | |
 | 43 | src/nfield.hxx | pending | |
-| 44 | src/nlist.hxx | done | 2026-08-09 |
+| 44 | src/nlist.hxx | removed | 2026-12-30 |
 | 45 | src/date.hxx | pending | |
-| 46 | src/intfield.hxx | pending | |
-| 47 | src/intlist.hxx | pending | |
+| 46 | src/intfield.hxx | removed | 2026-12-30 |
+| 47 | src/intlist.hxx | removed | 2026-12-30 |
 | 48 | src/soundex.hxx | pending | |
 | 49 | src/mergeunit.hxx | pending | |
 | 50 | src/thesaurus.hxx | pending | |
@@ -70,7 +70,7 @@
 | 66 | Isearch-cgi/cgi-util.hxx | pending | |
 | 67 | src/marc.hxx | pending | |
 | 68 | doctype/medline.hxx | pending | |
-| 69 | src/nfldmgr.hxx | pending | |
+| 69 | src/nfldmgr.hxx | removed | 2026-12-30 |
 | 70 | src/nlatlon.hxx | pending | |
 | 71 | src/stopword.hxx | pending | |
 | 72 | src/sw.hxx | pending | |
@@ -128,12 +128,12 @@
 | 136 | src/idb.cxx | pending | |
 | 137 | src/index.cxx | pending | |
 | 138 | src/infix2rpn.cxx | pending | |
-| 139 | src/intfield.cxx | pending | |
+| 139 | src/intfield.cxx | removed | 2026-12-30 |
 | 141 | src/iresult.cxx | pending | |
 | 143 | src/marc.cxx | pending | |
 | 148 | src/mdtrec.cxx | pending | |
 | 154 | src/nfield.cxx | pending | |
-| 155 | src/nfldmgr.cxx | pending | |
+| 155 | src/nfldmgr.cxx | removed | 2026-12-30 |
 | 156 | src/nlatlon.cxx | pending | |
 | 161 | src/opobj.cxx | pending | |
 | 166 | src/registry.cxx | pending | |

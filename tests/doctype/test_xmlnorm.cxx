@@ -57,10 +57,15 @@ std::string FieldValue(const RECORD& Record, const std::string& Text,
     if (Found.CaseEquals(Name)) {
       FCT Places;
       Field.GetFct(&Places);
-      FC Place;
-      Places.GetEntry(1, &Place);
-      return Text.substr(Place.GetFieldStart(),
-                         Place.GetFieldEnd() - Place.GetFieldStart() + 1);
+      std::string Value;
+      for (INT n = 1; n <= Places.GetTotalEntries(); ++n) {
+        FC Place;
+        Places.GetEntry(n, &Place);
+        if (n > 1) Value += '|';
+        Value += Text.substr(Record.GetRecordStart() + Place.GetFieldStart(),
+                             Place.GetFieldEnd() - Place.GetFieldStart() + 1);
+      }
+      return Value;
     }
   }
   return "";
@@ -83,6 +88,19 @@ std::string RecordText(const RECORD& Record) {
   std::ifstream In((const CHR*)Name, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(In),
                      std::istreambuf_iterator<char>());
+}
+
+std::string Shown(PDOCTYPE Type, const RECORD& Record, const char* ElementSet) {
+  RESULT Result;
+  STRING Path, Name, Text;
+  Record.GetPathName(&Path);
+  Record.GetFileName(&Name);
+  Result.SetPathName(Path);
+  Result.SetFileName(Name);
+  Result.SetRecordStart(Record.GetRecordStart());
+  Result.SetRecordEnd(Record.GetRecordEnd());
+  Type->Present(Result, STRING(ElementSet), &Text);
+  return (const CHR*)Text;
 }
 
 class NAMESPACE_XML : public XMLNORM {
@@ -226,18 +244,7 @@ TEST_CASE("FGDC numeric values survive reopening the database", "[fgdc]") {
   STRING StoredType;
   Db.FieldTypes.GetValue(STRING("WESTBC"), &StoredType);
   CHECK(StoredType.CaseEquals("num"));
-  STRING NumericName;
-  Db.DfdtGetFileName(STRING("WESTBC"), &NumericName);
-  std::ifstream NumericFile((const CHR*)NumericName, std::ios::binary);
-  int32_t Count = -1;
-  GPTYPE Position = 0;
-  double Value = 0;
-  NumericFile.read((char*)&Count, sizeof(Count));
-  NumericFile.read((char*)&Position, sizeof(Position));
-  NumericFile.read((char*)&Value, sizeof(Value));
-  INFO("Numeric file " << (const CHR*)NumericName << " count " << Count
-       << " position " << Position << " value " << Value);
-  PIRSET NumericHits = Db.MainIndex->NumericSearch(-120.5, STRING("WESTBC"), 3);
+  PIRSET NumericHits = Db.MainIndex->NumericSearch(-120.5, -120.5, STRING("WESTBC"), 3);
   REQUIRE(NumericHits != nullptr);
   CHECK(NumericHits->GetTotalEntries() == 1);
   delete NumericHits;
@@ -293,6 +300,52 @@ TEST_CASE("FGDC bounding boxes crossing the date line overlap both sides", "[fgd
   delete Queried;
 }
 
+TEST_CASE("FGDC incomplete bounding boxes do not combine coordinates", "[fgdc]") {
+  XMLFOLDER Folder;
+  RECORD File = InputFile(Folder,
+    "<metadata><idinfo><spdom>"
+    "<bounding><westbc>-130</westbc><northbc>40</northbc>"
+    "<eastbc>-120</eastbc></bounding>"
+    "<bounding><westbc>170</westbc><northbc>20</northbc>"
+    "<eastbc>-170</eastbc><southbc>-20</southbc></bounding>"
+    "</spdom></idinfo></metadata>");
+  File.SetDocumentType(STRING("FGDC"));
+  IDB Db(STRING(Folder.Path.c_str()), STRING("db"));
+  Db.KillAll();
+  const char* Engine = GENERATE("isearch", "fts5");
+  REQUIRE(Db.SetEngine(STRING(Engine), GDT_TRUE, GDT_FALSE));
+  Db.SetGlobalDocType(STRING("FGDC"));
+  Db.AddRecord(File);
+  Db.Index();
+  PIRSET FalseBox = Db.MainIndex->BoundingRectangle(10, -10, -129, -121);
+  REQUIRE(FalseBox != nullptr);
+  CHECK(FalseBox->GetTotalEntries() == 0);
+  delete FalseBox;
+  PIRSET RealBox = Db.MainIndex->BoundingRectangle(10, -10, 175, 179);
+  REQUIRE(RealBox != nullptr);
+  CHECK(RealBox->GetTotalEntries() == 1);
+  delete RealBox;
+  Db.FlushFiles();
+}
+
+TEST_CASE("FGDC coordinates outside bounding do not form a box", "[fgdc]") {
+  XMLFOLDER Folder;
+  RECORD File = InputFile(Folder,
+    "<metadata><westbc>-130</westbc><northbc>40</northbc>"
+    "<eastbc>-120</eastbc><southbc>30</southbc></metadata>");
+  File.SetDocumentType(STRING("FGDC"));
+  IDB Db(STRING(Folder.Path.c_str()), STRING("db"));
+  Db.KillAll();
+  Db.SetGlobalDocType(STRING("FGDC"));
+  Db.AddRecord(File);
+  Db.Index();
+  PIRSET Hits = Db.MainIndex->BoundingRectangle(39, 31, -129, -121);
+  REQUIRE(Hits != nullptr);
+  CHECK(Hits->GetTotalEntries() == 0);
+  delete Hits;
+  Db.FlushFiles();
+}
+
 TEST_CASE("FGDC numeric values remain searchable after appending a file", "[fgdc]") {
   XMLFOLDER Folder;
   RECORD First = InputFile(Folder,
@@ -320,11 +373,11 @@ TEST_CASE("FGDC numeric values remain searchable after appending a file", "[fgdc
     Db.FlushFiles();
   }
   IDB Db(STRING(Folder.Path.c_str()), STRING("db"));
-  PIRSET Old = Db.MainIndex->NumericSearch(-120, STRING("WESTBC"), 3);
+  PIRSET Old = Db.MainIndex->NumericSearch(-120, -120, STRING("WESTBC"), 3);
   REQUIRE(Old != nullptr);
   CHECK(Old->GetTotalEntries() == 1);
   delete Old;
-  PIRSET New = Db.MainIndex->NumericSearch(-90, STRING("WESTBC"), 3);
+  PIRSET New = Db.MainIndex->NumericSearch(-90, -90, STRING("WESTBC"), 3);
   REQUIRE(New != nullptr);
   CHECK(New->GetTotalEntries() == 1);
   delete New;
@@ -335,7 +388,7 @@ TEST_CASE("FGDC numeric values remain searchable after appending a file", "[fgdc
   };
   for (const auto& Case : Cases) {
     INFO("key " << Case.Key << " relation " << Case.Relation);
-    PIRSET Hits = Db.MainIndex->NumericSearch(Case.Key, STRING("WESTBC"), Case.Relation);
+    PIRSET Hits = Db.MainIndex->NumericSearch(Case.Key, Case.Key, STRING("WESTBC"), Case.Relation);
     REQUIRE(Hits != nullptr);
     CHECK(Hits->GetTotalEntries() == Case.Count);
     delete Hits;
@@ -354,11 +407,11 @@ TEST_CASE("FGDC numeric search finds repeated boundary values", "[fgdc]") {
   Db.SetGlobalDocType(STRING("FGDC"));
   Db.AddRecord(File);
   Db.Index();
-  PIRSET Equal = Db.MainIndex->NumericSearch(-120, STRING("WESTBC"), ZRelEQ);
+  PIRSET Equal = Db.MainIndex->NumericSearch(-120, -120, STRING("WESTBC"), ZRelEQ);
   REQUIRE(Equal != nullptr);
   CHECK(Equal->GetTotalEntries() == 2);
   delete Equal;
-  PIRSET Above = Db.MainIndex->NumericSearch(-120, STRING("WESTBC"), ZRelGT);
+  PIRSET Above = Db.MainIndex->NumericSearch(-120, -120, STRING("WESTBC"), ZRelGT);
   REQUIRE(Above != nullptr);
   CHECK(Above->GetTotalEntries() == 1);
   delete Above;
@@ -476,6 +529,12 @@ TEST_CASE("FGDC searches fail when source or snapshot metadata is missing", "[fg
     std::ofstream Out(Folder.Path + "/db.fgdc-sources", std::ios::trunc);
     Out << "broken";
   }
+  SECTION("snapshot from the old numeric index format") {
+    std::fstream Out(Folder.Path + "/db.fgdc-sources",
+                     std::ios::in | std::ios::out | std::ios::binary);
+    REQUIRE(Out.good());
+    Out.write("FGDCSRC1", 8);
+  }
   SECTION("indexing interrupted") {
     std::ofstream Out(Folder.Path + "/db.fgdc-pending");
   }
@@ -490,7 +549,7 @@ TEST_CASE("FGDC searches fail when source or snapshot metadata is missing", "[fg
 TEST_CASE("FGDC both engines index words but not markup", "[fgdc]") {
   XMLFOLDER Folder;
   RECORD File = InputFile(Folder,
-    "<metadata><idinfo><title private=\"secrettoken\">"
+    "<metadata><idinfo><title private=\"secrettoken &#x68;&#x69;&#x64;&#x64;&#x65;&#x6e;\">"
     "mar<em>itime</em> shore</title></idinfo></metadata>");
   File.SetDocumentType(STRING("FGDC"));
   const char* Engine = GENERATE("isearch", "fts5");
@@ -506,7 +565,7 @@ TEST_CASE("FGDC both engines index words but not markup", "[fgdc]") {
   IDB Db(STRING(Folder.Path.c_str()), STRING("db"));
   const std::pair<const char*, int> Cases[] = {
     {"TITLE/mar", 1}, {"TITLE/itime", 1}, {"TITLE/maritime", 0},
-    {"secrettoken", 0}, {"metadata", 0}, {"em", 0}
+    {"secrettoken", 0}, {"hidden", 0}, {"metadata", 0}, {"em", 0}
   };
   for (const auto& Case : Cases) {
     INFO("engine " << Engine << ", query " << Case.first);
@@ -539,9 +598,7 @@ TEST_CASE("FGDC keeps source offsets for multiple metadata records", "[fgdc]") {
         == "<metadata><title>Ocean</title></metadata>");
   RECORD Record = Db.Records[1];
   Type->ParseFields(&Record);
-  const std::string Text = Xml.substr(Record.GetRecordStart(),
-                                      Record.GetRecordEnd() - Record.GetRecordStart() + 1);
-  CHECK(FieldValue(Record, Text, "TITLE") == "Ocean");
+  CHECK(FieldValue(Record, Xml, "TITLE") == "Ocean");
 }
 
 TEST_CASE("FGDC indexes element fields without formatting or attributes", "[fgdc]") {
@@ -609,34 +666,88 @@ TEST_CASE("FGDC indexes ERDDAP extension elements", "[fgdc]") {
   CHECK(FieldValue(Record, Text, "LINKAGE") == "https://example.test/data");
 }
 
-TEST_CASE("XMLNORM indexes decoded mixed content and attributes", "[xmlnorm]") {
+TEST_CASE("XMLNORM searches the file itself", "[xmlnorm]") {
   XMLFOLDER Folder;
   XMLDB Db;
   Db.Stem = Folder.Path + "/db";
-  const std::string Xml =
-    "<root><name lang=\"en\">Hel&#108;o<br/>World</name></root>";
+  const std::string Xml = "<?xml version=\"1.0\"?>\n<!DOCTYPE root [<!ENTITY co \"Acme\">]>\n"
+    "<root><name lang=\"en\"> Hel&#108;o<br/>World</name>\n"
+    "<p>See <a href=\"x>y\">this</a>, &co;</p><!-- <p>no</p> --></root>\n";
   RECORD File = InputFile(Folder, Xml);
   DTREG Registry(&Db);
   PDOCTYPE Type = Registry.GetDocTypePtr(STRING("XMLNORM"));
   Type->ParseRecords(File);
   REQUIRE(Db.Records.size() == 1);
   RECORD Record = Db.Records[0];
+  CHECK_FALSE(std::filesystem::exists(Db.Stem + ".unpacked"));
+  // Without what is before the root, such as names of entities.
+  CHECK(Xml.substr(Record.GetRecordStart(), 6) == "<root>");
+  CHECK(Record.GetRecordEnd() == Xml.size() - 2);
   const std::string Text = RecordText(Record);
+  CHECK(Text == Xml);
   Type->ParseFields(&Record);
-  CHECK(FieldValue(Record, Text, "NAME") == "Hello World");
+  CHECK(FieldValue(Record, Text, "NAME") == "Hel&#108;o<br/>World");
+  CHECK(FieldValue(Record, Text, "ROOT.NAME") == "Hel&#108;o<br/>World");
   CHECK(FieldValue(Record, Text, "NAME@LANG") == "en");
-  CHECK(FieldValue(Record, Text, "ROOT.NAME") == "Hello World");
+  CHECK(FieldValue(Record, Text, "ROOT.NAME@LANG") == "en");
+  // The attribute is no text of the paragraph.
+  CHECK(FieldValue(Record, Text, "P") == "See|this</a>, &co;");
+  CHECK(FieldValue(Record, Text, "A@HREF") == "x>y");
 
-  RESULT Result;
-  STRING Path, Name, Shown;
-  Record.GetPathName(&Path);
-  Record.GetFileName(&Name);
-  Result.SetPathName(Path);
-  Result.SetFileName(Name);
-  Result.SetRecordStart(Record.GetRecordStart());
-  Result.SetRecordEnd(Record.GetRecordEnd());
-  Type->Present(Result, STRING("F"), &Shown);
-  CHECK(std::string((const CHR*)Shown) == Xml);
+  std::string Root = Xml.substr(Record.GetRecordStart());
+  Type->ReplaceWithSpace((PCHR)&Root[0], (INT)Root.size());
+  CHECK(Root.substr(0, 43) == std::string(18, ' ') + "en   hel      o     world");
+  CHECK(Root.find("no") == std::string::npos);
+  CHECK(Root.find("href") == std::string::npos);
+  CHECK(Root.find("en") != std::string::npos);
+
+  CHECK(Shown(Type, Record, "F") == Xml);
+  CHECK(Shown(Type, Record, "B") == "Hello World");
+  CHECK(Shown(Type, Record, "p") == "See this, Acme");
+  CHECK(Shown(Type, Record, "S") ==
+        "NAME: Hello World\nNAME@LANG: en\nP: See this, Acme\nA@HREF: x>y\n");
+}
+
+TEST_CASE("XMLNORM: elements in one another and empty ones", "[xmlnorm]") {
+  XMLFOLDER Folder;
+  XMLDB Db;
+  Db.Stem = Folder.Path + "/db";
+  const std::string Xml = "<s><s>one</s> <s>two</s><t/><t> </t><t v=\"\">x</t>"
+    "<title><i>Lake</i> <i>Constance</i></title></s>";
+  RECORD File = InputFile(Folder, Xml);
+  XMLNORM Type(&Db);
+  Type.ParseRecords(File);
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  // Places of a field must not overlap.
+  CHECK(FieldValue(Record, Xml, "S") ==
+        "one</s> <s>two</s><t/><t> </t><t v=\"\">x</t>"
+        "<title><i>Lake</i> <i>Constance");
+  CHECK(FieldValue(Record, Xml, "S.S") == "one|two");
+  CHECK(FieldValue(Record, Xml, "T") == "x");
+  CHECK(FieldValue(Record, Xml, "T@V") == "");
+  CHECK(Shown(&Type, Record, "B") == "Lake Constance");
+  CHECK(Shown(&Type, Record, "S.S") == "one|two");
+}
+
+TEST_CASE("XMLNORM: tags and attributes in the text of an entity", "[xmlnorm]") {
+  XMLFOLDER Folder;
+  XMLDB Db;
+  Db.Stem = Folder.Path + "/db";
+  const std::string Xml = "<!DOCTYPE r [<!ENTITY e \"<b k='v'>bold</b>\">]>"
+    "<r><a>left &e; right</a><c d=\"1\">end</c></r>";
+  RECORD File = InputFile(Folder, Xml);
+  XMLNORM Type(&Db);
+  Type.ParseRecords(File);
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  CHECK(FieldValue(Record, Xml, "A") == "left &e; right");
+  CHECK(FieldValue(Record, Xml, "B") == "");
+  CHECK(FieldValue(Record, Xml, "B@K") == "");
+  CHECK(FieldValue(Record, Xml, "C@D") == "1");
+  CHECK(Shown(&Type, Record, "A") == "left bold right");
 }
 
 TEST_CASE("XMLNORM gives subclasses expanded namespace names", "[xmlnorm]") {
@@ -671,24 +782,26 @@ TEST_CASE("XMLNORM rejects malformed XML and external entities", "[xmlnorm]") {
   CHECK(Db.Records.empty());
 }
 
-TEST_CASE("XMLNORM decodes UTF-16 and CDATA into searchable fields", "[xmlnorm]") {
+TEST_CASE("XMLNORM reads CDATA and refuses UTF-16", "[xmlnorm]") {
   XMLFOLDER Folder;
   XMLDB Db;
   Db.Stem = Folder.Path + "/db";
-  const std::string Xml = "<root><title><![CDATA[blue & gold]]></title></root>";
+  const std::string Xml = "<root><title><![CDATA[blue & <gold>]]></title></root>";
+  XMLNORM Type(&Db);
+  Type.ParseRecords(InputFile(Folder, Xml));
+  REQUIRE(Db.Records.size() == 1);
+  RECORD Record = Db.Records[0];
+  Type.ParseFields(&Record);
+  CHECK(FieldValue(Record, Xml, "TITLE") == "blue & <gold>");
+  CHECK(Shown(&Type, Record, "TITLE") == "blue & <gold>");
+
   std::string Utf16("\xff\xfe", 2);
   for (char c : Xml) {
     Utf16 += c;
     Utf16 += '\0';
   }
-  RECORD File = InputFile(Folder, Utf16);
-  XMLNORM Type(&Db);
-  Type.ParseRecords(File);
-  REQUIRE(Db.Records.size() == 1);
-  RECORD Record = Db.Records[0];
-  const std::string Text = RecordText(Record);
-  Type.ParseFields(&Record);
-  CHECK(FieldValue(Record, Text, "TITLE") == "blue & gold");
+  Type.ParseRecords(InputFile(Folder, Utf16));
+  CHECK(Db.Records.size() == 1);
 }
 
 TEST_CASE("XMLNORM retains existing fields when the field table is full", "[xmlnorm]") {

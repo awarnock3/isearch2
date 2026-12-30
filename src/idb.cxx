@@ -112,7 +112,7 @@ bool ReadSnapshots(const STRING& FileName, FGDC_SNAPSHOTS* Values) {
   std::ifstream In((const CHR*)FileName, std::ios::binary);
   char Magic[8];
   uint64_t Count;
-  if (!In.read(Magic, sizeof(Magic)) || memcmp(Magic, "FGDCSRC1", 8) ||
+  if (!In.read(Magic, sizeof(Magic)) || memcmp(Magic, "FGDCSRC2", 8) ||
       !In.read((char*)&Count, sizeof(Count)) || Count > 10000000) return false;
   for (uint64_t i = 0; i < Count; ++i) {
     uint64_t Length;
@@ -138,7 +138,7 @@ bool WriteSnapshots(const STRING& FileName, const FGDC_SNAPSHOTS& Values) {
   FILE* Out = fdopen(Fd, "wb");
   if (!Out) { close(Fd); unlink(Temp.data()); return false; }
   const uint64_t Count = Values.size();
-  bool Good = fwrite("FGDCSRC1", 1, 8, Out) == 8 &&
+  bool Good = fwrite("FGDCSRC2", 1, 8, Out) == 8 &&
     fwrite(&Count, sizeof(Count), 1, Out) == 1;
   for (const auto& Entry : Values) {
     const uint64_t Length = Entry.first.size();
@@ -298,7 +298,7 @@ IDB::OpenIndex() {
     STRING StemLanguages;
     if (GetStemming())
       GetLanguage(&StemLanguages);
-    MainIndex = new FTSINDEX(this, Fn, GetDiacritics(), StemLanguages);
+    MainIndex = new FTSINDEX(this, Fn, GetFolding(), StemLanguages);
   } else if (Engine == EngineIsearch) {
     ComposeDbFn(&Fn, DbExtIndex);
     MainIndex = new INDEX(this, Fn);
@@ -309,7 +309,7 @@ IDB::OpenIndex() {
     MainRegistry->GetData(Position, &Value);
     Value.GetEntry(1, &Entry);
     MainIndex->SetBlankMarks((Entry == "1") ? GDT_TRUE : GDT_FALSE);
-    MainIndex->SetFoldAccents(GetDiacritics() ? GDT_FALSE : GDT_TRUE);
+    MainIndex->SetFolding(GetFolding());
   } else {
     fprintf(stderr, "The database ");
     DbFileName.Print(stderr);
@@ -390,6 +390,19 @@ IDB::GetDiacritics() const {
 }
 
 
+LETTERFOLD
+IDB::GetFolding() const {
+  if (GetDiacritics()) return FOLD_NOTHING;
+  STRLIST Position, Value;
+  STRING Entry;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Strokes");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  return (Entry == "1") ? FOLD_STROKES : FOLD_ACCENTS;
+}
+
+
 GDT_BOOLEAN
 IDB::GetStemming() const {
   STRLIST Position, Value;
@@ -425,6 +438,9 @@ IDB::SetEngine(const STRING& Name, const GDT_BOOLEAN Diacritics,
   MainRegistry->SetData(Position, Value);
   Position.SetEntry(2, "Diacritics");
   Value.SetEntry(1, Diacritics ? "1" : "0");
+  MainRegistry->SetData(Position, Value);
+  Position.SetEntry(2, "Strokes");
+  Value.SetEntry(1, "1");
   MainRegistry->SetData(Position, Value);
   if (Stemming && Name.Equals(EngineFts5)) {
     Position.SetEntry(2, "Stemming");
@@ -590,13 +606,19 @@ IDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const {
   INT c = MainDfdt->GetTotalEntries();
   INT x;
   DFD dfd;
-  STRING FieldName, Fn;
+  STRING FieldName, FieldType, Fn;
   PFILE Fp;
   INT Done;
   for (x=1; x<=c; x++) {
     MainDfdt->GetEntry(x, &dfd);
     dfd.GetFieldName(&FieldName);
     DfdtGetFileName(FieldName, &Fn);
+    FieldTypes.GetValue(FieldName, &FieldType);
+    if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
+      if (!FIELDVALUE::ReadAll(Fn, FieldType, MdtS, MdtE).empty())
+	DfdtBuffer->AddEntry(dfd);
+      continue;
+    }
     Fp = fopen(Fn, "rb");
     if (!Fp) {
       perror(Fn);
@@ -861,60 +883,30 @@ IdbCompareFcsOnDisk(const void* FcPtr1, const void* FcPtr2) {
 }
 
 
-GDT_BOOLEAN 
-IDB::GetFieldData(const RESULT& ResultRecord, 
-		  const STRING& FieldName,
-		  const STRING& FieldType,
-		  STRING* StringBuffer) const {
-  STRLIST     Strlist;
-  GDT_BOOLEAN Status;
-  DOUBLE      Numeric;
-
+// The database knows the type of the field.
+GDT_BOOLEAN
+IDB::GetFieldData(const RESULT& ResultRecord, const STRING& FieldName,
+		  const STRING&, STRING* StringBuffer) const {
   *StringBuffer = "";
-  if (FieldType.CaseEquals("NUM")) {
-    Status = GetFieldData(ResultRecord, FieldName, &Numeric);
-    if (Status) {
-      *StringBuffer = Numeric;
-    }
-  } else if (FieldType.CaseEquals("DATE")) {
-    SRCH_DATE   dDate;
-    Status = GetFieldData(ResultRecord, FieldName, &dDate);
-    if (Status) {
-      Numeric = dDate.GetValue();
-      *StringBuffer = Numeric;
-    }
-  } else if (FieldType.CaseEquals("DATE-RANGE")) {
-    DATERANGE   rDate;
-    SRCH_DATE   dDate;
-    STRING      HoldDate;
-    STRING      ReturnDateRange;
+  return GetFieldData(ResultRecord, FieldName, StringBuffer);
+}
 
-    Status = GetFieldData(ResultRecord, FieldName, &rDate);
-    if (Status) {
-      dDate = rDate.GetStart();
-      Numeric = dDate.GetValue();
-      ReturnDateRange = Numeric;
-      ReturnDateRange.Cat(" ");
-      dDate = rDate.GetEnd();
-      Numeric = dDate.GetValue();
-      HoldDate = Numeric;
-      ReturnDateRange.Cat(HoldDate);
-      *StringBuffer = ReturnDateRange;
-    }
-  } else if (FieldType.CaseEquals("TEXT")) {
-    Status = GetFieldData(ResultRecord, FieldName, &Strlist);
-    if (Status) {
-      //      Strlist.Join(" ", StringBuffer);
-      Strlist.Join("|", StringBuffer);
-    }
-  } else {
-    Status = GetFieldData(ResultRecord, FieldName, &Strlist);
-    if (Status) {
-      //      Strlist.Join(" ", StringBuffer);
-      Strlist.Join("|", StringBuffer);
-    }
-  }
-  return(Status);
+
+std::vector<FIELDVALUE>
+IDB::GetValues(const RESULT& ResultRecord, const STRING& FieldName,
+	       STRING* FieldType) const {
+  FieldTypes.GetValue(FieldName, FieldType);
+  if (FIELDVALUE::GetKind(*FieldType) == FIELDVALUE::WORDS) return {};
+  STRING FileName, Key;
+  DfdtGetFileName(FieldName, &FileName);
+  MDTREC Record;
+  ResultRecord.GetKey(&Key);
+  if (!MainMdt->GetMdtRecord(Key, &Record)) return {};
+  return FIELDVALUE::ReadAll(FileName, *FieldType,
+			     Record.GetGlobalFileStart() +
+			     Record.GetLocalRecordStart(),
+			     Record.GetGlobalFileStart() +
+			     Record.GetLocalRecordEnd());
 }
 
 
@@ -937,7 +929,15 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 		  const STRING& FieldName,
 		  STRLIST* StrlistBuffer) const {
   StrlistBuffer->Clear();
-  STRING DfFileName;
+  STRING DfFileName, FieldType;
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srcidbhxx): the values of a number were
+  // taken for places in the document.
+  const std::vector<FIELDVALUE> Values =
+    GetValues(ResultRecord, FieldName, &FieldType);
+  for (const FIELDVALUE& Value : Values)
+    StrlistBuffer->AddEntry(Value.GetText(FieldType).c_str());
+  if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS)
+    return Values.empty() ? GDT_FALSE : GDT_TRUE;
   
   DfdtGetFileName(FieldName, &DfFileName);
   PFILE fp = fopen(DfFileName, "rb");
@@ -1067,142 +1067,37 @@ IDB::GetFieldData(const RESULT& ResultRecord,
 }
 
 
-GDT_BOOLEAN 
-IDB::GetFieldData(const RESULT& ResultRecord, 
-		  const STRING& FieldName,
+GDT_BOOLEAN
+IDB::GetFieldData(const RESULT& ResultRecord, const STRING& FieldName,
 		  DOUBLE* Buffer) const {
-
-  STRING      DfFileName;
-  STRING      ResultKey;
-  MDTREC      MdtRecord;
-  GPTYPE      GpStart, GpEnd;
-  SearchState Status;
-  NUMERICLIST List;
-  INT4        Start=-1, End=-1;
-  DOUBLE      fValue;
-  //INT4 Pointer=0, Value, ListCount;
-
-  DfdtGetFileName(FieldName, &DfFileName);
-
-  ResultRecord.GetKey(&ResultKey);
-  MainMdt->GetMdtRecord(ResultKey, &MdtRecord);
-  GpStart = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordStart();
-  GpEnd   = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordEnd();
-  
-  // Start is the smallest index in the table 
-  // for which GpStart is <= to the table value
-  Status = List.Find(DfFileName, GpStart, ZRelGT, &Start);
-  
-  if (Status == TOO_LOW)    // We ran off the bottom end without a match
-    Status = NO_MATCH;
-  //    if (Status == NO_MATCH)   // No matching values - bail out
-  //continue;
-  
-  // End is the largest index in the table for which
-  // GpEnd is >= to the table value;
-  Status = List.Find(DfFileName, GpEnd, ZRelLT, &End);
-  
-  if (Status == TOO_HIGH)   // We ran off the top
-    Status = NO_MATCH;
-  
-  List.LoadTable(Start, End, GP_BLOCK);
-  fValue = List.GetNumericValue(0);
-  *Buffer = fValue;
-  
+  STRING FieldType;
+  const std::vector<FIELDVALUE> Values =
+    GetValues(ResultRecord, FieldName, &FieldType);
+  if (Values.empty()) return GDT_FALSE;
+  *Buffer = Values[0].Numbers[0];
   return GDT_TRUE;
 }
 
 
-GDT_BOOLEAN 
-IDB::GetFieldData(const RESULT& ResultRecord, 
-		  const STRING& FieldName,
+GDT_BOOLEAN
+IDB::GetFieldData(const RESULT& ResultRecord, const STRING& FieldName,
 		  DATERANGE* Buffer) const {
-  STRING       DfFileName;
-  STRING       ResultKey;
-  MDTREC       MdtRecord;
-  GPTYPE       GpStart, GpEnd;
-  SearchState  Status;
-  INTERVALLIST List;
-  INT4         Start=-1, End=-1;
-  DOUBLE       fValue;
-  DATERANGE    Value;
-
-  DfdtGetFileName(FieldName, &DfFileName);
-
-  ResultRecord.GetKey(&ResultKey);
-  MainMdt->GetMdtRecord(ResultKey, &MdtRecord);
-  GpStart = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordStart();
-  GpEnd   = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordEnd();
-  
-  // Start is the smallest index in the table 
-  // for which GpStart is <= to the table value
-  Status = List.Find(DfFileName, GpStart, ZRelGT, PTR_BLOCK, &Start);
-  
-  if (Status == TOO_LOW)    // We ran off the bottom end without a match
-    Status = NO_MATCH;
-  //    if (Status == NO_MATCH)   // No matching values - bail out
-  //continue;
-  
-  // End is the largest index in the table for which
-  // GpEnd is >= to the table value;
-  Status = List.Find(DfFileName, GpEnd, ZRelLT, PTR_BLOCK, &End);
-  
-  if (Status == TOO_HIGH)   // We ran off the top
-    Status = NO_MATCH;
-  
-  List.LoadTable(Start, End, PTR_BLOCK);
-  fValue = List.GetStartValue(0);
-  Value.SetStart(fValue);
-  fValue = List.GetEndValue(0);
-  Value.SetEnd(fValue);
-  *Buffer = Value;
-  
+  STRING FieldType;
+  const std::vector<FIELDVALUE> Values =
+    GetValues(ResultRecord, FieldName, &FieldType);
+  if (Values.empty()) return GDT_FALSE;
+  Buffer->SetStart(Values[0].Numbers[0]);
+  Buffer->SetEnd(Values[0].Numbers[1]);
   return GDT_TRUE;
 }
 
 
-GDT_BOOLEAN 
-IDB::GetFieldData(const RESULT& ResultRecord, 
-		  const STRING& FieldName,
+GDT_BOOLEAN
+IDB::GetFieldData(const RESULT& ResultRecord, const STRING& FieldName,
 		  SRCH_DATE* Buffer) const {
-  STRING       DfFileName;
-  STRING       ResultKey;
-  MDTREC       MdtRecord;
-  GPTYPE       GpStart, GpEnd;
-  SearchState  Status;
-  INTERVALLIST List;
-  INT4         Start=-1, End=-1;
-  DOUBLE       fValue;
-  SRCH_DATE    Value;
-
-  DfdtGetFileName(FieldName, &DfFileName);
-
-  ResultRecord.GetKey(&ResultKey);
-  MainMdt->GetMdtRecord(ResultKey, &MdtRecord);
-  GpStart = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordStart();
-  GpEnd   = MdtRecord.GetGlobalFileStart() + MdtRecord.GetLocalRecordEnd();
-  
-  // Start is the smallest index in the table 
-  // for which GpStart is <= to the table value
-  Status = List.Find(DfFileName, GpStart, ZRelGT, PTR_BLOCK, &Start);
-  
-  if (Status == TOO_LOW)    // We ran off the bottom end without a match
-    Status = NO_MATCH;
-  //    if (Status == NO_MATCH)   // No matching values - bail out
-  //continue;
-  
-  // End is the largest index in the table for which
-  // GpEnd is >= to the table value;
-  Status = List.Find(DfFileName, GpEnd, ZRelLT, PTR_BLOCK, &End);
-  
-  if (Status == TOO_HIGH)   // We ran off the top
-    Status = NO_MATCH;
-  
-  List.LoadTable(Start, End, PTR_BLOCK);
-  fValue = List.GetStartValue(0);
-  Value = fValue;
-  *Buffer = Value;
-  
+  DOUBLE Date;
+  if (!GetFieldData(ResultRecord, FieldName, &Date)) return GDT_FALSE;
+  *Buffer = Date;
   return GDT_TRUE;
 }
 
@@ -1365,9 +1260,12 @@ IDB::Index() {
     if (Entry == "") {
       Value.SetEntry(1, "0");
       MainRegistry->SetData(Position, Value);
+      Position.SetEntry(2, "Strokes");
+      Value.SetEntry(1, "1");
+      MainRegistry->SetData(Position, Value);
       STRING Languages;
       GetLanguage(&Languages);
-      MainIndex->SetFoldAccents(GDT_TRUE);
+      MainIndex->SetFolding(GetFolding());
       MainIndex->SetLanguage(Languages, GDT_TRUE);
     }
     DbInfoChanged = GDT_TRUE;
@@ -1404,6 +1302,7 @@ IDB::Index() {
   GDocTypePtr = DocTypeReg->GetDocTypePtr(GDocType);
   GDocTypePtr->LoadFieldTable();
   
+  std::set<PDOCTYPE> Used;
   do {
     s.FGet(fp, 3);
     if (s == "#") {
@@ -1414,6 +1313,7 @@ IDB::Index() {
 	SetGDocType = GDT_FALSE;
       }
       DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
+      Used.insert(DocTypePtr);
       DocTypePtr->AddFieldDefs();
       std::string Source;
       FGDC_SNAPSHOT Before;
@@ -1478,7 +1378,8 @@ IDB::Index() {
   StrUnlink(IqFn);
   TotalRecordsQueued = 0;
   MainFpt.CloseAll();
-  DoctypePtr->AfterIndexing();
+  // Each doctype used during indexing needs to finish its own work.
+  for (const PDOCTYPE Type : Used) Type->AfterIndexing();
   if (!Sources.empty()) {
     FGDC_SNAPSHOTS Indexed;
     for (const std::string& Name : FgdcFiles(MainMdt)) {
@@ -1947,6 +1848,7 @@ IDB::CleanupDb() {
   MainMdt->ExpectLookups(MdtTotalEntries);
   // The parts have the numbers from -Parts to -1.
   for (FileNum=-Parts; FileNum<=DfdtTotalEntries; FileNum++) {
+    STRING FieldType;
     if (FileNum < 0) {
       Fn = IndexFn;
       Fn += ".";
@@ -1957,6 +1859,7 @@ IDB::CleanupDb() {
       MainDfdt->GetEntry(FileNum, &Dfd);
       Dfd.GetFieldName(&S);
       DfdtGetFileName(S, &Fn);
+      FieldTypes.GetValue(S, &FieldType);
     }
     if ( (Fpo = fopen(Fn, "rb")) == nullptr) {
       if (FileNum == 0) // *.inx may or may not exist...
@@ -1969,6 +1872,17 @@ IDB::CleanupDb() {
       perror(TempFn);
       //      EXIT_ERROR;
       exit(1);
+    }
+    // BUGFIX #8 (docs/BUG_CATALOG.md#srcidbhxx): the numbers in the file of a
+    // field were also taken for positions, and most of them were left out.
+    if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
+      for (FIELDVALUE& Value : FIELDVALUE::ReadAll(Fn, FieldType)) {
+	MDTSPAN Span;
+	if (MainMdt->GetSpan(Value.Gp, &Span) == 0 || Span.Deleted) continue;
+	Value.Gp -= GpList[Span.Index-1];
+	Value.Write(Fpn, FieldType);
+      }
+      Fseek64(Fpo, 0, SEEK_END);
     }
     //should I bail if this doesnt work? -jem.
     GPTYPE Gp;

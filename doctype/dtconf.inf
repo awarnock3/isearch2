@@ -40,6 +40,7 @@ sgmlnorm 	# Tag and entity normalized SGML
 xmlnorm         # XML with normalized searchable text
 fgdc            # FGDC geospatial metadata -- requires xmlnorm
 taxon           # Taxonomic Literature (TL-2) of the Smithsonian -- requires xmlnorm
+iso19115        # Geographic metadata, ISO 19115 in the XML of ISO 19139 -- requires xmlnorm
 html     	# WWW HTML (0.9 -- 3.0 DTD) -- requires sgmlnorm
 
 # Developed by Edward Zimmermann of BSn and Tim Gemma of CNIDR
@@ -76,4 +77,5 @@ jsonl           # JSON Lines, a record on each line -- requires json
 
 # Documents in ZIP files
 docx            # Word documents (.docx)
+odt             # LibreOffice and other OpenDocument files (.odt, .ods, .odp)
 epub            # Electronic books

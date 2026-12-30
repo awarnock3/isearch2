@@ -7,6 +7,6 @@ var searchData=
   ['keylookup_4',['KeyLookup',['../classIDB.html#abfe7fa2dff7f3cae25fd847cad2efa82',1,'IDB::KeyLookup()'],['../classVIDB.html#a057fda7936a260cc59f6ef3d0ac5f0e1',1,'VIDB::KeyLookup()']]],
   ['keyrec_5',['KEYREC',['../classKEYREC.html',1,'']]],
   ['killall_6',['KillAll',['../classIDB.html#a92a69df111fa86b995ea99fe82e92041',1,'IDB']]],
-  ['kind_7',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT::KIND'],['../classSCHEMADOC.html#a5211be5f7d2f2d0928788a0ddc038524',1,'SCHEMADOC::KIND'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1',1,'XMLTEXT::KIND']]],
-  ['kind_8',['Kind',['../structJSONTEXT_1_1PIECE.html#a4adc675f16d8f0760e638aba00dec597',1,'JSONTEXT::PIECE::Kind'],['../structSCHEMADOC_1_1ELEMENT.html#aafc1d665e1d2571512c1e256e28aea7d',1,'SCHEMADOC::ELEMENT::Kind']]]
+  ['kind_7',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT::KIND'],['../classSCHEMADOC.html#a5211be5f7d2f2d0928788a0ddc038524',1,'SCHEMADOC::KIND'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1',1,'XMLTEXT::KIND'],['../classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49a',1,'FIELDVALUE::KIND']]],
+  ['kind_8',['Kind',['../structJSONTEXT_1_1PIECE.html#a4adc675f16d8f0760e638aba00dec597',1,'JSONTEXT::PIECE::Kind'],['../structXMLNORM_1_1PART.html#ad5e0a96fcfe32eb64f77ce9db17b1838',1,'XMLNORM::PART::Kind']]]
 ];

@@ -116,6 +116,9 @@ public:
   INT         GetTotalRecords() const;
   /// TRUE if a word also finds its other forms in all of the databases.
   GDT_BOOLEAN GetStemming() const;
+  /// What letters are compared as in the databases. If they are not all the
+  /// same, the one that makes fewer letters the same.
+  LETTERFOLD  GetFolding() const;
   /// The document type of the databases, or VIRTUAL if they do not all have
   /// the same.
   void        GetGlobalDocType(STRING *StringBuffer) const;

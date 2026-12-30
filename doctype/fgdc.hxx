@@ -15,7 +15,10 @@ public:
   void ParseRecords(const RECORD& FileRecord) override;
   void ParseFields(PRECORD NewRecord) override;
   void ReplaceWithSpace(PCHR Data, INT Length) override;
+  void FindEscapes(const CHR* Text, INT Length,
+                   std::vector<TEXTESCAPE>* Escapes) override;
   DOUBLE ParseNumeric(const CHR* Buffer) override;
+  INT ParseGPoly(const CHR* Buffer, DOUBLE Vertices[]) override;
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
                PSTRING StringBuffer) override;
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,

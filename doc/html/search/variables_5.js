@@ -10,8 +10,10 @@ var searchData=
   ['first_7',['First',['../structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce',1,'STOPHASH']]],
   ['fixed_5ffields_8',['fixed_fields',['../structmarc__rec.html#a228535e62482465b8ff7b5dd97eed3eb',1,'marc_rec']]],
   ['flen_9',['flen',['../structmarc__direntry__over.html#aca52aaf38b6eeee9342a1a83f9e4d110',1,'marc_direntry_over']]],
-  ['fp_10',['fp',['../structtagPATO__OUTPUT.html#a15f35c49bb59d54fcd146300e8123b15',1,'tagPATO_OUTPUT']]],
-  ['from_11',['From',['../struct_0fstruct_0e_8FoldTable.html#abb354811a9e63cc590859eba7a27d157',1,'[struct].FoldTable']]],
-  ['fstart_12',['fstart',['../structmarc__direntry__over.html#abd34f8e5e2624f5c637c1fb5e9347597',1,'marc_direntry_over']]],
-  ['functions_13',['Functions',['../structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994',1,'STEMTOKENIZER']]]
+  ['found_10',['Found',['../classXMLNORM_1_1READER.html#a6e5c10df6d30836e9c9e70d4cc45b996',1,'XMLNORM::READER']]],
+  ['fp_11',['fp',['../structtagPATO__OUTPUT.html#a15f35c49bb59d54fcd146300e8123b15',1,'tagPATO_OUTPUT']]],
+  ['from_12',['From',['../struct_0fstruct_0e_8FoldTable.html#abb354811a9e63cc590859eba7a27d157',1,'[struct].FoldTable']]],
+  ['fstart_13',['fstart',['../structmarc__direntry__over.html#abd34f8e5e2624f5c637c1fb5e9347597',1,'marc_direntry_over']]],
+  ['full_14',['Full',['../structXMLNORM_1_1READER_1_1FOUND.html#af12faf0416e51a6a542563116e03c7c6',1,'XMLNORM::READER::FOUND']]],
+  ['functions_15',['Functions',['../structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994',1,'STEMTOKENIZER']]]
 ];

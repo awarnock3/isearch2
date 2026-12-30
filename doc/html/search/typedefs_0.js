@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['data_5ftype_0',['Data_type',['../hash_8hxx.html#a8af35bc200294c53f218cec7ab34bc86',1,'hash.hxx']]]
+  ['attributes_0',['ATTRIBUTES',['../classXMLNORM_1_1PARSER.html#a718410f014060e41324f78805ef82542',1,'XMLNORM::PARSER']]]
 ];

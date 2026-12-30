@@ -83,10 +83,16 @@ public:
 			    INT DataOffset, GPTYPE* GpBuffer, 
 			    INT GpLength);
 	void	 ReplaceWithSpace(PCHR data, INT length);
+	/// Finds the letters that are written as codes in these tags, and the
+	/// text outside of them, as nothing there is indexed.
+	void	 FindEscapes(const CHR* Text, const INT Length,
+			     std::vector<TEXTESCAPE>* Escapes);
 public:
 	GDT_BOOLEAN UsefulSearchField(const STRING& Field);
 
 private:
+	std::vector<std::pair<INT, INT> > FindPlaces(const CHR* Text,
+						     const INT Length);
 	EntryType		* m_TagPos;
 	INT		m_NumPairs;
 };

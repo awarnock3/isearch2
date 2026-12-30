@@ -60,9 +60,6 @@ Author:		Jim Fullton, Jim.Fullton@cnidr.org
 #include "common.hxx"
 #include "soundex.hxx"
 #include "nfield.hxx"
-#include "nlist.hxx"
-#include "intfield.hxx"
-#include "intlist.hxx"
 #include "attr.hxx"
 #include "attrlist.hxx"
 #include "dfd.hxx"
@@ -166,11 +163,11 @@ MERGEUNIT::Load()
     INT Length = Map->GetText(Gps[n], Key, StringCompLength);
     if (Length < 0)
       return GDT_FALSE;
-    if (AccentsAreFolded && !IsAscii(Key, Length)) {
+    if (Folding && !IsAscii(Key, Length)) {
       // More bytes may be needed for as much text.
       const std::string Folded =
 	FoldedKey([&](CHR* Text, const INT Bytes) {
-	  return Map->GetText(Gps[n], Text, Bytes); });
+	  return Map->GetText(Gps[n], Text, Bytes); }, Folding);
       Length = (INT)Folded.size();
       memcpy(Key, Folded.data(), Length);
     } else if (MarksAreBlank) {

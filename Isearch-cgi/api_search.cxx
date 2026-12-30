@@ -262,7 +262,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
   }
 
   if (req.synonyms) {
-    query.OpenThesaurus(db_path, req.database);
+    query.OpenThesaurus(db_path, req.database, pdb->GetFolding());
     query.ExpandQuery();
     query.CloseThesaurus();
   }

@@ -60,6 +60,7 @@ Changes:	1.02
 #include <string.h>
 #include <errno.h>
 #include "isearch.hxx"
+#include "common.hxx"
 #include "sgmltag.hxx"
 
 // Local prototypes
@@ -67,6 +68,20 @@ Changes:	1.02
 //char **sgml_parse_tags(char *b, int len);
 
 SGMLTAG::SGMLTAG(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
+}
+
+
+void
+SGMLTAG::ReplaceWithSpace(PCHR data, INT length) {
+  BlankHtmlCodes(data, (size_t)length);
+  DOCTYPE::ReplaceWithSpace(data, length);
+}
+
+
+void
+SGMLTAG::FindEscapes(const CHR* Text, const INT Length,
+		      std::vector<TEXTESCAPE>* Escapes) {
+  FindHtmlCodes(Text, (size_t)Length, Escapes);
 }
 
 /*

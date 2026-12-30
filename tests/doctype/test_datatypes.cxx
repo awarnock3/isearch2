@@ -310,3 +310,34 @@ TEST_CASE("CSV does not take a row with an address for names", "[csv]") {
 	REQUIRE(SAMPLE<CSV>(Rows, "header=yes").Count() == 1);
 	REQUIRE(SAMPLE<CSV>(Rows, "columns=NAME,URL").Fields(0) == "NAME=One;URL=http://x.org/1;");
 }
+
+TEST_CASE("Numbers and dates are the fields that the options name", "[csv]") {
+	const std::string Text = "name,price,sold,code\nchair,\"1,200\",2025-12-22,007\nlamp,n/a,soon,008\n";
+	SAMPLE<CSV> s(Text, "numbers=Price");
+	s.Db.Options.AddEntry(STRING("dates= sold ,"));
+	CHECK(s.Fields(0) == "NAME=chair;PRICE=1,200;SOLD=2025-12-22;CODE=007;");
+	// Values that are none are only left out of these fields.
+	CHECK(s.Fields(1) == "NAME=lamp;CODE=008;");
+	STRING Type;
+	s.Db.FieldTypes.GetValue(STRING("PRICE"), &Type);
+	CHECK(Type.Equals("NUM"));
+	s.Db.FieldTypes.GetValue(STRING("SOLD"), &Type);
+	CHECK(Type.Equals("DATE"));
+	s.Db.FieldTypes.GetValue(STRING("CODE"), &Type);
+	CHECK(Type.Equals(""));
+	CHECK(s.Type.ParseNumeric("1,200") == 1200);
+	DOUBLE Start, End;
+	s.Type.ParseDate("22 Dec 2025", &Start, &End);
+	CHECK(Start == 20251222);
+	CHECK(End == 20251222);
+	s.Type.ParseDate("soon", &Start, &End);
+	CHECK(Start < 0);
+}
+
+TEST_CASE("JSON reads the codes in a date, and takes no object for a number", "[json]") {
+	SAMPLE<JSON> s("[{\"d\": \"2025\\/12\\/22\", \"n\": 1.5e3}, {\"n\": {\"n\": 2}, \"d\": null}, {\"n\": [1, \"2\", true]}]", "numbers=n,n.n");
+	s.Db.Options.AddEntry(STRING("dates=d"));
+	CHECK(s.Fields(0) == "D=2025\\/12\\/22;N=1.5e3;");
+	CHECK(s.Fields(1) == "N.N=2;");
+	CHECK(s.Fields(2) == "N=1;N=2;");
+}

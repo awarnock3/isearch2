@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['year_5fprec_0',['YEAR_PREC',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7a41d96764e447cc196a4fde5201ee8743',1,'date.hxx']]]
+  ['value_0',['VALUE',['../classSCHEMADOC.html#a5211be5f7d2f2d0928788a0ddc038524a046732ca4503d985482a43087e00ca6f',1,'SCHEMADOC']]]
 ];

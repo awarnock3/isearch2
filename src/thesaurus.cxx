@@ -17,14 +17,37 @@ Author:		Archie Warnock (warnock@awcubed.com), A/WWW Enterprises
 
 #include "thesaurus.hxx"
 
-/// For qsort(): compares two terms.
-extern INT ParentSortCmp(const void* x, const void* y);
-/// For bsearch(): compares a C string with a term.
-extern INT ParentSearchCmp(const void* x, const void* y);
-/// For qsort(): compares two synonyms.
-extern INT EntrySortCmp(const void* x, const void* y);
-/// For bsearch(): compares a C string with a synonym.
-extern INT EntrySearchCmp(const void* x, const void* y);
+/// For qsort(): compares two terms or two synonyms. If they are the same, the
+/// one on the earlier line of the user's file is first.
+template <class ENTRY> static INT
+SortCmp(const void* x, const void* y) {
+  ENTRY* const First = (ENTRY*)x;
+  ENTRY* const Second = (ENTRY*)y;
+  STRING s1, s2;
+  First->GetString(&s1);
+  Second->GetString(&s2);
+  const INT Order = s1.Cmp(s2);
+  if (Order != 0) return Order;
+  return (First->GetGlobalStart() > Second->GetGlobalStart()) -
+    (First->GetGlobalStart() < Second->GetGlobalStart());
+}
+
+
+/// The first entry of a sorted table that is the same as Term, or null.
+template <class ENTRY> static ENTRY*
+FindFirst(ENTRY* Table, const INT4 Count, const CHR* Term) {
+  STRING Wanted = Term, Found;
+  INT4 Low = 0, High = Count;
+  while (Low < High) {
+    const INT4 Middle = Low + (High - Low) / 2;
+    Table[Middle].GetString(&Found);
+    if (Found.Cmp(Wanted) < 0) Low = Middle + 1;
+    else High = Middle;
+  }
+  if (Low == Count) return nullptr;
+  Table[Low].GetString(&Found);
+  return (Found.Cmp(Wanted) == 0) ? &Table[Low] : nullptr;
+}
 
 /////////////////////////////////////////////////////////////////
 // Class: TH_PARENT
@@ -92,32 +115,6 @@ TH_PARENT::operator=(const TH_PARENT& OtherValue) {
 /////////////////////////////////////////////////////////////////
 // Class: TH_PARENT_LIST
 /////////////////////////////////////////////////////////////////
-
-
-INT
-ParentSortCmp(const void* x, const void* y) 
-{
-  STRING s1,s2;
-  INT val;
-
-  ((TH_PARENT*)x)->GetString(&s1);
-  ((TH_PARENT*)y)->GetString(&s2);
-  val = s1.Cmp(s2);
-  return(val);
-}
-
-
-INT
-ParentSearchCmp(const void* x, const void* y) 
-{
-  STRING s1,s2;
-  INT val;
-
-  s1 = (CHR*)x;
-  ((TH_PARENT*)y)->GetString(&s2);
-  val = s1.Cmp(s2);
-  return(val);
-}
 
 
 //  Here are the methods for handling lists of parent terms
@@ -266,15 +263,13 @@ TH_PARENT_LIST::LoadTable(PFILE fp) {
 
 void 
 TH_PARENT_LIST::Sort() {
-  qsort((void *)table, Count, sizeof(TH_PARENT),ParentSortCmp);
+  qsort((void *)table, Count, sizeof(TH_PARENT), SortCmp<TH_PARENT>);
 }
 
 
 void*
 TH_PARENT_LIST::Search(const void* term) {
-  void *ptr;
-  ptr = bsearch(term, (void *)table, Count, sizeof(TH_PARENT),ParentSearchCmp);
-  return(ptr);
+  return FindFirst(table, Count, (const CHR*)term);
 }
 
 
@@ -340,32 +335,6 @@ TH_ENTRY::~TH_ENTRY() {
 /////////////////////////////////////////////////////////////////
 // Class: TH_ENTRY_LIST
 /////////////////////////////////////////////////////////////////
-
-INT
-EntrySortCmp(const void* x, const void* y) 
-{
-  STRING s1,s2;
-  INT val;
-
-  ((TH_ENTRY*)x)->GetString(&s1);
-  ((TH_ENTRY*)y)->GetString(&s2);
-  val = s1.Cmp(s2);
-  return(val);
-}
-
-
-INT
-EntrySearchCmp(const void* x, const void* y) 
-{
-  STRING s1,s2;
-  INT val;
-
-  s1 = (CHR*)x;
-  ((TH_ENTRY*)y)->GetString(&s2);
-  val = s1.Cmp(s2);
-  return(val);
-}
-
 
 //  Here are the methods for handling lists of parent terms
 /// Constructs an empty list with room for 100 entries (see AddEntry()
@@ -506,15 +475,13 @@ TH_ENTRY_LIST::LoadTable(PFILE fp) {
 
 void 
 TH_ENTRY_LIST::Sort() {
-  qsort((void *)table, Count, sizeof(TH_ENTRY),EntrySortCmp);
+  qsort((void *)table, Count, sizeof(TH_ENTRY), SortCmp<TH_ENTRY>);
 }
 
 
 void*
 TH_ENTRY_LIST::Search(const void* term) {
-  void *ptr;
-  ptr = bsearch(term, (void *)table, Count, sizeof(TH_ENTRY),EntrySearchCmp);
-  return(ptr);
+  return FindFirst(table, Count, (const CHR*)term);
 }
 
 
@@ -549,7 +516,8 @@ SynonymStem(const STRING& DbPathName, const STRING& DbFileName) {
 
 
 // This is the search-time constructor
-THESAURUS::THESAURUS(const STRING& DbPathName, const STRING& DbFileName){
+THESAURUS::THESAURUS(const STRING& DbPathName, const STRING& DbFileName,
+		     const LETTERFOLD Fold) : Letters(Fold) {
   STRING Fn;
   Fn = SynonymStem(DbPathName, DbFileName);
 
@@ -557,6 +525,7 @@ THESAURUS::THESAURUS(const STRING& DbPathName, const STRING& DbFileName){
 
   LoadParents();
   LoadChildren();
+  SortByKey();
   //  cout << "Parents-----------" << endl;
   //  Parents.Dump(stdout);
   //  cout << "Children----------" << endl;
@@ -707,6 +676,45 @@ THESAURUS::THESAURUS(const STRING& SourceFileName, const STRING& DbPathName,
     Children.WriteTable(Fp);
     fclose(Fp);
   }
+  SortByKey();
+}
+
+
+// BUGFIX #15 (docs/BUG_CATALOG.md#srcthesauruscxx): only ASCII letters were
+// made capitals before words were compared. With "Ecole = lycee", both
+// with their accents, neither "ecole" nor that with an accent had a synonym.
+STRING
+THESAURUS::Key(const STRING& Word) const {
+  STRING Result = Word;
+  if (Letters != FOLD_NOTHING) {
+    std::string Folded;
+    FoldLetters((const CHR*)Word, Word.GetLength(), Letters, &Folded);
+    Result = STRING(Folded.data(), (STRINGINDEX)Folded.size());
+  }
+  Result.UpperCase();
+  return Result;
+}
+
+
+void
+THESAURUS::SortByKey() {
+  STRING Word;
+  for (INT4 i = 0; i < Parents.GetCount(); i++) {
+    Parents.GetEntry(i)->GetString(&Word);
+    Parents.GetEntry(i)->SetString(Key(Word));
+  }
+  for (INT4 i = 0; i < Children.GetCount(); i++) {
+    Children.GetEntry(i)->GetString(&Word);
+    Children.GetEntry(i)->SetString(Key(Word));
+  }
+  Parents.Sort();
+  Children.Sort();
+}
+
+
+GDT_BOOLEAN
+THESAURUS::IsSame(const STRING& Word, const STRING& Other) const {
+  return Key(Word) == Key(Other);
 }
 
 
@@ -801,8 +809,6 @@ THESAURUS::LoadParents() {
   // BUGFIX #13 (docs/BUG_CATALOG.md#srcthesauruscxx): never closed, here and
   // in LoadChildren().
   fclose(fp);
-  // A database from before BUGFIX #12 has blanks after the terms.
-  Parents.Sort();
 }
 
 
@@ -845,8 +851,7 @@ THESAURUS::MatchParent(const STRING& ParentTerm, INT4 *ptr) {
   TH_PARENT *p;
   CHR *s;
 
-  TheTerm = ParentTerm;
-  TheTerm.UpperCase();
+  TheTerm = Key(ParentTerm);
   s = TheTerm.NewCString();
   p = (TH_PARENT*)Parents.Search(s);
   if (p) {
@@ -917,8 +922,7 @@ THESAURUS::MatchChild(const STRING& Term, INT4 *ptr) {
   TH_ENTRY *p;
   CHR *s;
 
-  TheTerm = Term;
-  TheTerm.UpperCase();
+  TheTerm = Key(Term);
   s = TheTerm.NewCString();
   p = (TH_ENTRY*)Children.Search(s);
   if (p) {

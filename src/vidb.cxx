@@ -473,6 +473,15 @@ VIDB::GetStemming() const {
 }
 
 
+LETTERFOLD
+VIDB::GetFolding() const {
+  LETTERFOLD Result = FOLD_STROKES;
+  for (INT i = 0; i < c_dbcount; i++)
+    Result = std::min(Result, c_dblist[i]->GetFolding());
+  return Result;
+}
+
+
 void 
 VIDB::GetGlobalDocType(STRING *StringBuffer) const {
   // BUGFIX #4 (docs/BUG_CATALOG.md#srcvidbhxx): this unconditionally

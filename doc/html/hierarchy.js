@@ -15,7 +15,6 @@ var hierarchy =
     [ "ApiSearchMeta", "structApiSearchMeta.html", null ],
     [ "ApiTerm", "structApiTerm.html", null ],
     [ "ATTR", "classATTR.html", null ],
-    [ "SCHEMADOC::ATTRIBUTE", "structSCHEMADOC_1_1ATTRIBUTE.html", null ],
     [ "ATTRLIST", "classATTRLIST.html", null ],
     [ "BITREADER", "classBITREADER.html", null ],
     [ "CGIAPP", "classCGIAPP.html", null ],
@@ -32,6 +31,7 @@ var hierarchy =
       ] ],
       [ "EMACSINFO", "classEMACSINFO.html", null ],
       [ "FIELDDOC", "classFIELDDOC.html", [
+        [ "BIBTEX", "classBIBTEX.html", null ],
         [ "CSV", "classCSV.html", null ],
         [ "JSON", "classJSON.html", [
           [ "JSONL", "classJSONL.html", null ]
@@ -39,12 +39,14 @@ var hierarchy =
         [ "TEXTDOC", "classTEXTDOC.html", [
           [ "XMLNORM", "classXMLNORM.html", [
             [ "SCHEMADOC", "classSCHEMADOC.html", [
+              [ "ISO19115", "classISO19115.html", null ],
               [ "TAXON", "classTAXON.html", null ]
             ] ]
           ] ],
           [ "ZIPDOC", "classZIPDOC.html", [
             [ "DOCX", "classDOCX.html", null ],
-            [ "EPUB", "classEPUB.html", null ]
+            [ "EPUB", "classEPUB.html", null ],
+            [ "ODT", "classODT.html", null ]
           ] ]
         ] ]
       ] ],
@@ -77,11 +79,13 @@ var hierarchy =
       [ "USPAT", "classUSPAT.html", null ]
     ] ],
     [ "DTREG", "classDTREG.html", null ],
-    [ "SCHEMADOC::ELEMENT", "structSCHEMADOC_1_1ELEMENT.html", null ],
     [ "EntryType", "structEntryType.html", null ],
+    [ "XMLNORM::PARSER::EVENTS", "structXMLNORM_1_1PARSER_1_1EVENTS.html", null ],
     [ "FC", "classFC.html", null ],
+    [ "FIELDVALUE", "classFIELDVALUE.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],
+    [ "XMLNORM::READER::FOUND", "structXMLNORM_1_1READER_1_1FOUND.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
     [ "GB", "classGB.html", null ],
@@ -125,13 +129,7 @@ var hierarchy =
     [ "MERGE", "classMERGE.html", null ],
     [ "MERGEUNIT", "classMERGEUNIT.html", null ],
     [ "XMLNORM::NAME", "structXMLNORM_1_1NAME.html", null ],
-    [ "NUMERICFLD", "classNUMERICFLD.html", [
-      [ "INTERVALFLD", "classINTERVALFLD.html", null ]
-    ] ],
-    [ "NUMERICFLDMGR", "classNUMERICFLDMGR.html", null ],
-    [ "NUMERICLIST", "classNUMERICLIST.html", [
-      [ "INTERVALLIST", "classINTERVALLIST.html", null ]
-    ] ],
+    [ "NUMERICFLD", "classNUMERICFLD.html", null ],
     [ "OPOBJ", "classOPOBJ.html", [
       [ "OPERAND", "classOPERAND.html", [
         [ "IRSET", "classIRSET.html", null ],
@@ -143,16 +141,21 @@ var hierarchy =
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
+    [ "XMLNORM::PARSER", "classXMLNORM_1_1PARSER.html", [
+      [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],
+      [ "XMLNORM::READER", "classXMLNORM_1_1READER.html", null ]
+    ] ],
     [ "TEXTDOC::PART", "structTEXTDOC_1_1PART.html", null ],
+    [ "XMLNORM::PART", "structXMLNORM_1_1PART.html", null ],
     [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
-    [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],
     [ "RECORD", "classRECORD.html", null ],
     [ "REGISTRY", "classREGISTRY.html", null ],
     [ "RESULT", "classRESULT.html", null ],
     [ "RSET", "classRSET.html", null ],
     [ "SCHEMADOC::SCHEMA", "structSCHEMADOC_1_1SCHEMA.html", null ],
+    [ "XMLNORM::SETTING", "structXMLNORM_1_1SETTING.html", null ],
     [ "SORTWORD", "structSORTWORD.html", null ],
     [ "SQUERY", "classSQUERY.html", null ],
     [ "SRCH_DATE", "classSRCH__DATE.html", null ],

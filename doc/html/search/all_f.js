@@ -1,7 +1,7 @@
 var searchData=
 [
   ['name_0',['NAME',['../structXMLNORM_1_1NAME.html',1,'XMLNORM::NAME'],['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4afc667513f7a628dad00a762171c33d8a',1,'JSONTEXT::NAME']]],
-  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../structSCHEMADOC_1_1ELEMENT.html#ac6b687ea2840649b48611ca13bdd382a',1,'SCHEMADOC::ELEMENT::Name'],['../structSCHEMADOC_1_1ATTRIBUTE.html#a5b85d2564c922819d47660364861dad2',1,'SCHEMADOC::ATTRIBUTE::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
+  ['name_1',['Name',['../structFIELDDOC_1_1VALUE.html#acdb0aea4f8b15c254637d86b492daaaa',1,'FIELDDOC::VALUE::Name'],['../structXMLNORM_1_1SETTING.html#aa5922cd894b3fbe2eebd0a455e9d465d',1,'XMLNORM::SETTING::Name'],['../struct_0fstruct_0e_8Entities.html#a7f385eef61814aca157c2e17b842196c',1,'[struct].Entities::Name']]],
   ['name_2',['name',['../structParseEntry.html#a21fd1defd367c4ce3a63012909899ae6',1,'ParseEntry']]],
   ['namekey_3',['NameKey',['../classMAILFOLDER.html#a35452005696941a890604c33b2a2654e',1,'MAILFOLDER']]],
   ['near_4',['Near',['../classOPOBJ.html#ac70de460aca917af1dc7f8c231b6f62e',1,'OPOBJ']]],
@@ -17,20 +17,12 @@ var searchData=
   ['nfield_2ecxx_14',['nfield.cxx',['../nfield_8cxx.html',1,'']]],
   ['nfield_2ehxx_15',['nfield.hxx',['../nfield_8hxx.html',1,'']]],
   ['nfields_16',['nfields',['../structmarc__rec.html#a275b3e7811484c53cd564da265d3058b',1,'marc_rec']]],
-  ['nfldmgr_2ecxx_17',['nfldmgr.cxx',['../nfldmgr_8cxx.html',1,'']]],
-  ['nfldmgr_2ehxx_18',['nfldmgr.hxx',['../nfldmgr_8hxx.html',1,'']]],
-  ['nlatlon_2ecxx_19',['nlatlon.cxx',['../nlatlon_8cxx.html',1,'']]],
-  ['nlatlon_2ehxx_20',['nlatlon.hxx',['../nlatlon_8hxx.html',1,'']]],
-  ['nlist_2ecxx_21',['nlist.cxx',['../nlist_8cxx.html',1,'']]],
-  ['nlist_2ehxx_22',['nlist.hxx',['../nlist_8hxx.html',1,'']]],
-  ['no_5fmatch_23',['NO_MATCH',['../nlist_8hxx.html#a6cb86f413eca3879113e0a9596e78854a57a25cf23f4c74ac64c7baa356c961c2',1,'nlist.hxx']]],
-  ['normalize_24',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
-  ['not_5fduring_25',['NOT_DURING',['../datesearch_8cxx.html#a7c21b275440190f8ed68b56abb51d746',1,'datesearch.cxx']]],
-  ['num_5ftags_26',['NUM_TAGS',['../taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8',1,'taglist.cxx']]],
-  ['numblock_27',['NumBlock',['../nlist_8hxx.html#a774861440e86e059cec5e94709f1a11f',1,'nlist.hxx']]],
-  ['numericfld_28',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
-  ['numericfldmgr_29',['NUMERICFLDMGR',['../classNUMERICFLDMGR.html',1,'NUMERICFLDMGR'],['../classIDBOBJ.html#ad1252918acb8461a7e465603e60e0cbf',1,'IDBOBJ::NUMERICFLDMGR()'],['../classNUMERICFLDMGR.html#a5b992aec6a211e8bf2479c00aa701465',1,'NUMERICFLDMGR::NUMERICFLDMGR()']]],
-  ['numericlist_30',['NUMERICLIST',['../classNUMERICLIST.html',1,'NUMERICLIST'],['../classNUMERICLIST.html#aa39d0feab66034beb0007039bf1bb593',1,'NUMERICLIST::NUMERICLIST()'],['../classNUMERICLIST.html#a65adb405f28f37fa2513de8f038e863b',1,'NUMERICLIST::NUMERICLIST(INT n)'],['../classNUMERICLIST.html#ac179382ed6e2f9069c36ae5e01436bac',1,'NUMERICLIST::NUMERICLIST(const NUMERICLIST &amp;)=delete']]],
-  ['numericsearch_31',['NumericSearch',['../classINDEX.html#a055d35897c342d04816ed0e2708706c8',1,'INDEX']]],
-  ['numsearch_2ecxx_32',['numsearch.cxx',['../numsearch_8cxx.html',1,'']]]
+  ['nlatlon_2ecxx_17',['nlatlon.cxx',['../nlatlon_8cxx.html',1,'']]],
+  ['nlatlon_2ehxx_18',['nlatlon.hxx',['../nlatlon_8hxx.html',1,'']]],
+  ['normalize_19',['normalize',['../marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx'],['../marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22',1,'normalize(char *in, char *out):&#160;marclib.cxx']]],
+  ['num_5ftags_20',['NUM_TAGS',['../taglist_8cxx.html#a9a9e17244b73460ba140bb9ff405c7d8',1,'taglist.cxx']]],
+  ['number_21',['NUMBER',['../classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49aafa9679a56df8c425415c1f6f5c6e169f',1,'FIELDVALUE']]],
+  ['numbers_22',['Numbers',['../structSCHEMADOC_1_1SCHEMA.html#a5b76003ef58688df722b7b56de3ee651',1,'SCHEMADOC::SCHEMA::Numbers'],['../classFIELDVALUE.html#aca44228d81ca4c7dc01488bbf795bbe4',1,'FIELDVALUE::Numbers']]],
+  ['numericfld_23',['NUMERICFLD',['../classNUMERICFLD.html',1,'NUMERICFLD'],['../classNUMERICFLD.html#adea751addc8eacbde443cad51536a899',1,'NUMERICFLD::NUMERICFLD()']]],
+  ['numericsearch_24',['NumericSearch',['../classINDEX.html#a3000516cb33b46e0e712b34c27a257cc',1,'INDEX']]]
 ];

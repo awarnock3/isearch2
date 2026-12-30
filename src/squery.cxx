@@ -249,6 +249,8 @@ SQUERY::GetTerm(PSTRING StringBuffer) const {
   *StringBuffer = "";
   OPSTACK Stack;
   GetOpstack(&Stack);
+  // BUGFIX #10 (docs/BUG_CATALOG.md#srcsquerycxx): the last word came first.
+  Stack.Reverse();
   POPOBJ OpPtr;
   ATTRLIST Attrlist;
   STRING S;
@@ -267,10 +269,14 @@ SQUERY::GetTerm(PSTRING StringBuffer) const {
 	}
       }
       OpPtr->GetTerm(&S);
-      *StringBuffer += S;
       if (Attrlist.AttrGetRightTruncation()) {
-	*StringBuffer += "*";
+	S += "*";
       }
+      if (S.Search(' ')) {
+	S.Insert(1, "\"");
+	S += "\"";
+      }
+      *StringBuffer += S;
       if (Attrlist.AttrGetTermWeight(&S)) {
 	*StringBuffer += ":";
 	*StringBuffer += S;
@@ -299,10 +305,11 @@ SQUERY::GetKWAQSTerm(STRING *kwaqs_string) const
 /// open thesaurus is freed first (see BUGFIX #4 -- calling this twice
 /// without an intervening CloseThesaurus() used to leak the first one).
 void
-SQUERY::OpenThesaurus(const STRING& PathName, const STRING& FileName) {
+SQUERY::OpenThesaurus(const STRING& PathName, const STRING& FileName,
+		      const LETTERFOLD Fold) {
   if (Thesaurus)
     delete Thesaurus;
-  Thesaurus = new THESAURUS(PathName, FileName);
+  Thesaurus = new THESAURUS(PathName, FileName, Fold);
 }
 
 
@@ -419,7 +426,7 @@ SQUERY::ExpandQuery() {
 	for (INT x = 1; x <= Count; x++) {
 	  Synonyms.GetEntry(x, &Synonym);
 	  Synonym.Trim();
-	  if (Synonym.GetLength() == 0 || Synonym.CaseEquals(Word))
+	  if (Synonym.GetLength() == 0 || Thesaurus->IsSame(Synonym, Word))
 	    continue;
 	  std::shared_ptr<STERM> Term = std::make_shared<STERM>();
 	  ATTRLIST Own = Attributes;

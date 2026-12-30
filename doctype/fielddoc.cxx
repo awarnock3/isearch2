@@ -9,7 +9,9 @@ Description:	Class FIELDDOC - what document types for data have in common
 
 #include "isearch.hxx"
 #include "common.hxx"
+#include "date.hxx"
 #include "fielddoc.hxx"
+#include "fieldvalue.hxx"
 
 // The file numbers of fields have three digits.
 static const INT MaxFields = 999;
@@ -79,25 +81,15 @@ static std::string Bytes(const STRING& Value) {
 }
 
 
-FIELDDOC::FIELDDOC(PIDBOBJ DbParent) : DOCTYPE(DbParent), TooMany(GDT_FALSE) {
+FIELDDOC::FIELDDOC(PIDBOBJ DbParent)
+  : DOCTYPE(DbParent),
+    ValueOptions({ false, '.', FIELDVALUE::UNKNOWN, {} }), TooMany(GDT_FALSE) {
 }
 
 
 std::string
 FIELDDOC::FieldName(const std::string& Text) {
-  std::string Utf8;
-  for (size_t x = 0; x < Text.size(); ) {
-    const INT Size = Utf8Length(Text.data() + x, Text.size() - x);
-    if (Size == 0) {
-      // Not UTF-8, as in the files of older programs.
-      Utf8.clear();
-      for (const char c : Text) AppendUtf8(Windows1252((UCHR)c), &Utf8);
-      break;
-    }
-    Utf8.append(Text, x, Size);
-    x += Size;
-  }
-
+  const std::string Utf8 = ToUtf8(Text);
   std::string Result;
   for (size_t x = 0; x < Utf8.size(); ) {
     const UCHR c = (UCHR)Utf8[x];
@@ -160,7 +152,7 @@ FIELDDOC::IsUtf16(const STRING& FileName) {
 
 
 bool
-FIELDDOC::DefineField(const std::string& FieldName) {
+FIELDDOC::DefineField(const std::string& FieldName, const std::string& Type) {
   if (Known.count(FieldName) > 0) return true;
   const STRING Name = FieldName.c_str();
   DFD Dfd;
@@ -183,6 +175,13 @@ FIELDDOC::DefineField(const std::string& FieldName) {
     }
   } else {
     Dfd.SetFieldName(Name);
+    if (!Type.empty()) {
+      // If the field is there from an earlier run, it stays what it was.
+      STRING Old;
+      Db->FieldTypes.AddEntry((FieldName + "=" + Type).c_str());
+      Db->FieldTypes.GetValue(Name, &Old);
+      if (Old.GetLength() > 0) Dfd.SetFieldType(Old);
+    }
     Db->DfdtAddEntry(Dfd);
   }
   Known.insert(FieldName);
@@ -222,7 +221,17 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
   DFT Fields;
   for (const VALUE& Value : Values) {
     if (Value.Length == 0) continue;
-    if (!DefineField(Value.Name)) continue;
+    const std::string Type = GetFieldType(Value.Name);
+    if (!Type.empty()) {
+      DOUBLE Unused[4];
+      if (Value.IsGroup) continue;
+      if (!ReadValue(Type, Text.substr(Value.Start, Value.Length), Unused)) {
+	AddWrong(Value.Name, Value.Text);
+	continue;
+      }
+      AddRight(Value.Name);
+    }
+    if (!DefineField(Value.Name, Type)) continue;
     FC Place;
     Place.SetFieldStart((GPTYPE)Value.Start);
     Place.SetFieldEnd((GPTYPE)(Value.Start + Value.Length - 1));
@@ -234,6 +243,168 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
     Fields.AddEntry(Field);
   }
   NewRecord->SetDft(Fields);
+}
+
+
+const FIELDDOC::VALUEOPTIONS&
+FIELDDOC::GetValueOptions() const {
+  if (ValueOptions.Read) return ValueOptions;
+  ValueOptions.Read = true;
+  std::string Option = GetOption("decimal");
+  if (StrCaseCmp(Option.c_str(), "comma") == 0) ValueOptions.Decimal = ',';
+  else if (!Option.empty() && StrCaseCmp(Option.c_str(), "point") != 0)
+    cout << "Warning: unknown option decimal=" << Option.c_str()
+	 << ". It can be point or comma.\n";
+  Option = GetOption("dateorder");
+  if (StrCaseCmp(Option.c_str(), "dmy") == 0)
+    ValueOptions.DateOrder = FIELDVALUE::DAY_FIRST;
+  else if (StrCaseCmp(Option.c_str(), "mdy") == 0)
+    ValueOptions.DateOrder = FIELDVALUE::MONTH_FIRST;
+  else if (!Option.empty())
+    cout << "Warning: unknown option dateorder=" << Option.c_str()
+	 << ". It can be dmy or mdy.\n";
+
+  // The fields that are in the database already.
+  std::map<std::string, std::string> Old;
+  for (INT x = 1; x <= Db->DfdtGetTotalEntries(); x++) {
+    DFD Dfd;
+    STRING Name, Type;
+    Db->DfdtGetEntry(x, &Dfd);
+    Dfd.GetFieldName(&Name);
+    Dfd.GetFieldType(&Type);
+    Old[Bytes(Name)] = Bytes(Type);
+  }
+  // There can be several of these options, such as one from an earlier run.
+  STRLIST Options;
+  Db->GetDocTypeOptions(&Options);
+  for (INT x = 1; x <= (INT)Options.GetTotalEntries(); x++) {
+    STRING Entry;
+    Options.GetEntry(x, &Entry);
+    const std::string Text = Bytes(Entry);
+    const size_t Equal = std::min(Text.find('='), Text.size());
+    const std::string Name = Text.substr(0, Equal);
+    const bool Numbers = StrCaseCmp(Name.c_str(), "numbers") == 0;
+    if (!Numbers && StrCaseCmp(Name.c_str(), "dates") != 0) continue;
+    const std::string Type = Numbers ? "NUM" : "DATE";
+    for (size_t Start = Equal + 1; Start < Text.size(); ) {
+      const size_t End = std::min(Text.find_first_of(",;", Start), Text.size());
+      const std::string Given = Text.substr(Start, End - Start);
+      Start = End + 1;
+      if (Given.find_first_not_of(' ') == std::string::npos) continue;
+      // The name of an attribute in XML has a @ in it.
+      std::string Field = FieldName(Given);
+      const size_t Sign = Given.find('@');
+      if (Sign != std::string::npos)
+	Field = (Sign > 0 ? FieldName(Given.substr(0, Sign)) : "") + "@" +
+	  FieldName(Given.substr(Sign + 1));
+      const auto Found = Old.find(Field);
+      if (Found != Old.end() && Found->second != Type) {
+	cout << "Warning: " << Field.c_str() << " is not searched for "
+	     << (Numbers ? "numbers" : "dates") << " in this database, and it "
+	     << "stays so. To change that, make the database again.\n";
+	if (!Found->second.empty()) ValueOptions.Types[Field] = Found->second;
+	continue;
+      }
+      const auto Added = ValueOptions.Types.emplace(Field, Type);
+      if (Added.first->second != Type)
+	cout << "Warning: " << Field.c_str() << " cannot have both numbers and "
+	     << "dates. It is searched for "
+	     << (Numbers ? "dates" : "numbers") << ".\n";
+    }
+  }
+  return ValueOptions;
+}
+
+
+std::string
+FIELDDOC::GetFieldType(const std::string& Field) const {
+  const std::map<std::string, std::string>& Types = GetValueOptions().Types;
+  if (Types.empty()) return "";
+  const auto Found = Types.find(Field);
+  return Found == Types.end() ? "" : Found->second;
+}
+
+
+bool
+FIELDDOC::ReadValue(const std::string& Type, const std::string& Text,
+		    DOUBLE* Numbers) const {
+  const VALUEOPTIONS& Options = GetValueOptions();
+  if (Type == "NUM")
+    return FIELDVALUE::ReadNumber(Text, Options.Decimal, Numbers);
+  if (Type != "DATE" ||
+      !FIELDVALUE::ReadDate(Text, (FIELDVALUE::DATEORDER)Options.DateOrder,
+			    Numbers))
+    return false;
+  Numbers[1] = Numbers[0];
+  return true;
+}
+
+
+DOUBLE
+FIELDDOC::ParseNumeric(const CHR* Buffer) {
+  DOUBLE Result = 0;
+  return ReadValue("NUM", (const char*)Buffer, &Result) ? Result : 0;
+}
+
+
+void
+FIELDDOC::ParseDate(const CHR* Buffer, DOUBLE* fStart, DOUBLE* fEnd) {
+  DOUBLE Dates[2];
+  const bool Good = ReadValue("DATE", (const char*)Buffer, Dates);
+  *fStart = Good ? Dates[0] : DATE_ERROR;
+  *fEnd = Good ? Dates[1] : DATE_ERROR;
+}
+
+
+void
+FIELDDOC::AddWrong(const std::string& Field, const std::string& Text) {
+  COUNT& Count = Counts[Field];
+  if (Count.Wrong++ == 0) Count.Example = Shortened(Text, 40);
+  if (Count.Option) return;
+  const VALUEOPTIONS& Options = GetValueOptions();
+  DOUBLE Unused;
+  Count.Option = (GetFieldType(Field) == "NUM")
+    ? Options.Decimal == '.' && FIELDVALUE::ReadNumber(Text, ',', &Unused)
+    : Options.DateOrder == FIELDVALUE::UNKNOWN &&
+      (FIELDVALUE::ReadDate(Text, FIELDVALUE::DAY_FIRST, &Unused) ||
+       FIELDVALUE::ReadDate(Text, FIELDVALUE::MONTH_FIRST, &Unused));
+}
+
+
+void
+FIELDDOC::AfterIndexing() {
+  if (!ValueOptions.Read) return;
+  for (const auto& Entry : ValueOptions.Types) {
+    const COUNT Count = Counts[Entry.first];
+    const bool Numbers = Entry.second == "NUM";
+    if (Count.Right + Count.Wrong == 0) {
+      STRING Name = Entry.first.c_str();
+      INT x = Db->DfdtGetTotalEntries();
+      for (bool Found = false; x > 0 && !Found; ) {
+	DFD Dfd;
+	STRING Old;
+	Db->DfdtGetEntry(x, &Dfd);
+	Dfd.GetFieldName(&Old);
+	Found = Old.Equals(Name);
+	if (!Found) x--;
+      }
+      // It may be there from an earlier run.
+      if (x == 0)
+	cout << "Warning: no document has a field " << Name << " with "
+	     << (Numbers ? "numbers" : "dates") << " in it.\n";
+    } else if (Count.Wrong > 0) {
+      cout << "Warning: " << Count.Wrong << " of "
+	   << Count.Right + Count.Wrong << " values of " << Entry.first.c_str()
+	   << " are no " << (Numbers ? "numbers" : "dates") << ", such as \""
+	   << Count.Example.c_str() << "\".\nThey are only found as words, "
+	   << "without the name of the field.\n";
+      if (Count.Option)
+	cout << (Numbers ? "If the comma is the decimal sign, use -o "
+		 "decimal=comma.\n" : "Which comes first in 03/04/2025, the day or "
+		 "the month? Use -o dateorder=dmy or mdy.\n");
+    }
+  }
+  Counts.clear();
 }
 
 

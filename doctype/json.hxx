@@ -32,6 +32,9 @@ public:
 protected:
   void FindValues(const STRING& FileName, const std::string& Text,
 		  std::vector<VALUE>* Values, std::string* Error);
+  /// Reads a value with its codes, such as "2025\/12\/22".
+  bool ReadValue(const std::string& Type, const std::string& Text,
+		 DOUBLE* Numbers) const;
 
 private:
   /// Goes past one value of any kind. False if the file ends first.

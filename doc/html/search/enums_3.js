@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kind_0',['KIND',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4',1,'JSONTEXT::KIND'],['../classSCHEMADOC.html#a5211be5f7d2f2d0928788a0ddc038524',1,'SCHEMADOC::KIND'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1',1,'XMLTEXT::KIND']]]
+  ['letterfold_0',['LETTERFOLD',['../common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900',1,'common.hxx']]]
 ];
