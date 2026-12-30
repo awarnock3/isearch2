@@ -176,11 +176,11 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
-| `.unpacked` | a folder with the text of EPUB, Word, `XMLNORM`, `TAXON` and `ISO19115` files, if there is any |
+| `.unpacked` | a folder with the text of EPUB, Word, `XMLNORM` and `TAXON` files, if there is any |
 
 The text of all other documents stays in the original files. XMLNORM's
 normalized copies can be much larger than the original XML, those of `TAXON`
-and `ISO19115` are smaller; see the
+are smaller; see the
 [XML guide](TUTORIAL.md#xml).
 
 ## Historical credits

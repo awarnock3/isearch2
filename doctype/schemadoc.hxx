@@ -25,11 +25,17 @@ Description:	Class SCHEMADOC - what document types for one schema of XML have
 // a field with a @ before its name, such as @NUMBER, and one with that of its
 // element as well, such as VOLUME@NUMBER.
 //
-// As with XMLNORM, what is searched is a text next to the database, in the
-// folder <database>.unpacked. It has the text of each record once, and then the
-// few pieces that are needed again: those of elements that begin or end inside a
-// word, or that are in an element of the same name; the two halves of words that
-// were divided at the end of a line; and the attributes.
+// A type can index its files in one of two ways:
+//
+// IN_PLACE: the files are searched as they are. Tags are no words, and codes such
+// as "&#233;" are read by the FTS5 engine only, as with BIBTEX.
+//
+// COPIED: as with XMLNORM, what is searched is a text next to the database, in
+// the folder <database>.unpacked. That is for files with tags inside of words or
+// words that are divided at the end of a line. The copy has the text of each
+// record once, and then the few pieces that are needed again: those of elements
+// that begin or end inside a word, or that are in an element of the same name;
+// the two halves of divided words; and the attributes.
 class SCHEMADOC : public XMLNORM {
 public:
   /// What an element is for the text.
@@ -41,6 +47,8 @@ public:
 				// in <title><CharacterString>, and no field
     EMPTY			// has nothing in it, and ends a line, such as <br/>
   };
+  /// Where the text is that is searched.
+  enum STORAGE { IN_PLACE, COPIED };
   /// The table made from a schema: the names of the elements of each kind, and
   /// the attributes, such as Volume@Number. *@id is one that many elements have.
   /// There are blanks between the names.
@@ -55,11 +63,17 @@ public:
 
   /// A document type for the database DbParent, called Name. Each element of Records becomes a document.
   SCHEMADOC(PIDBOBJ DbParent, const char* Name, const SCHEMA& Schema,
-	    const std::set<std::string>& Records);
-  /// Writes the text of the records of a file, and adds them.
+	    const std::set<std::string>& Records, const STORAGE Storage);
+  /// Adds the records of a file, and writes their text if it is to be copied.
   void ParseRecords(const RECORD& FileRecord) override;
   /// Finds the elements and attributes of a record.
   void ParseFields(PRECORD NewRecord) override;
+  /// Takes the tags and codes out of the XML of a record, so that they are not
+  /// found as words.
+  void ReplaceWithSpace(PCHR Data, INT Length) override;
+  /// Finds the tags and codes in the XML of a record.
+  void FindEscapes(const CHR* Text, const INT Length,
+		   std::vector<TEXTESCAPE>* Escapes) override;
   /// F is the XML of the record as it is in the file, B its title, S the texts
   /// and attributes with their names, and any other element set the
   /// fields with that name.
@@ -98,11 +112,26 @@ private:
 				// what it is in, 1 for texts, 2 for the others
     bool        Again;		// needs a copy of its text
   };
+  /// Where something begins, and where it has ended.
+  typedef std::pair<size_t, size_t> RANGE;
+  /// A piece of the XML of a record as it is in the file.
+  struct PART {
+    enum { MARKUP, TEXT, CODE } Kind;	// CODE is one such as "&amp;"
+    RANGE Range;
+    bool  InAttribute;
+  };
+  /// An attribute as it is in the file.
+  struct SETTING {
+    std::string Name;		// with its prefix
+    RANGE       Value;
+  };
   /// A record, in the text and in the original file.
   struct ENTRY {
     GPTYPE Start, End;
     size_t XmlStart, XmlEnd;
     std::vector<PLACE> Places;
+    // The fields in the file, from XmlStart. Only if it is searched in place.
+    std::map<std::string, std::vector<RANGE> > InFile;
   };
   /// What was found in a file.
   struct CONTENTS {
@@ -119,11 +148,26 @@ private:
   /// Reads a file of XML. If that is not possible, Error says why.
   bool ReadFile(const std::string& FileName, CONTENTS* Contents,
 		std::string* Error) const;
+  /// Goes past the start tag that begins at At, and finds its attributes, but
+  /// not those that only explain a prefix.
+  static size_t ReadTag(const std::string& Xml, size_t At,
+			std::vector<SETTING>* Found);
+  /// Splits the XML of a record into tags, texts and codes.
+  std::vector<PART> Split(const std::string& Xml) const;
+  /// The text that a piece of the XML stands for, on one line.
+  std::string Decoded(const std::string& Xml) const;
+  /// Puts the places of each field of a record in order, without the tags at
+  /// their ends and the attributes in them.
+  void Arrange(const std::string& Xml, ENTRY* Entry) const;
   /// Finds a record in its original file, or returns null.
   const ENTRY* FindEntry(const STRING& PathName, const STRING& FileName,
 			 const GPTYPE Start, const GPTYPE End);
+  /// The same, for a record that was found. Text is what is searched, or, if
+  /// that is the file itself, what the XML stands for.
+  const ENTRY* FindEntry(const RESULT& ResultRecord, std::string* Text);
 
   std::string TypeName;
+  STORAGE Storage;
   std::map<std::string, KIND> Kinds;
   std::set<std::pair<std::string, std::string> > Attributes;
   std::set<std::string> Records;

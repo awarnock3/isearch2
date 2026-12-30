@@ -401,6 +401,11 @@ the element before it that begins with a small letter:
 Attributes have a `@` before their name: `@uom/m`, or `distance@uom/m`. Only
 `codeList` is left out, the address where a code is explained.
 
+The files are searched as they are, without a copy. If a file changes, index it
+again. Only `-engine fts5` reads the codes in the text: letters such as `&#233;`,
+and phrases with a code in them, such as "Earth's surface" when it is written
+`Earth&#39;s surface`. The other engine finds the words around the code.
+
 Numbers and dates are found as words: `extent.beginPosition/1985` finds what
 begins in that year, but there is no search for a range or an area on the map yet.
 

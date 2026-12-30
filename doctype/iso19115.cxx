@@ -409,7 +409,8 @@ static const SCHEMADOC::SCHEMA Schema = {
 
 
 ISO19115::ISO19115(PIDBOBJ DbParent)
-  : SCHEMADOC(DbParent, "ISO19115", Schema, { "MD_Metadata", "MI_Metadata" }) {
+  : SCHEMADOC(DbParent, "ISO19115", Schema, { "MD_Metadata", "MI_Metadata" },
+	      IN_PLACE) {
 }
 
 

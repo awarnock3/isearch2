@@ -25,7 +25,7 @@ static const SCHEMADOC::SCHEMA Schema = {
 
 
 TAXON::TAXON(PIDBOBJ DbParent)
-  : SCHEMADOC(DbParent, "TAXON", Schema, { "Author", "Index" }) {
+  : SCHEMADOC(DbParent, "TAXON", Schema, { "Author", "Index" }, COPIED) {
 }
 
 

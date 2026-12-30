@@ -748,6 +748,8 @@ for engine in isearch fts5; do
   assert_contains "$out" "Tide Gauge at Fernhill Harbour, 1985-2026" "ISO19115: the title of the data is the brief record ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/iso" -q -p S tides 2>&1)
   assert_contains "$out" "CONTACT.INDIVIDUALNAME: Ada Linden" "ISO19115: -p S shows the values with their names ($engine)"
+  out=$(ls -d "$PARTS_DIR/iso.unpacked" 2>/dev/null)
+  assert_contains "($out)" "()" "ISO19115: the files are not copied ($engine)"
 done
 
 # Bibliographies.

@@ -22,6 +22,9 @@ static const size_t MaxRepairs = 100;
 // Between the pieces of a text. It has two characters, so that no phrase goes
 // from one to the next.
 static const char* const Gap = "\n\n";
+// Of the attributes that say where the schema is.
+static const char* const SchemaInstance =
+  "http://www.w3.org/2001/XMLSchema-instance";
 
 
 /// Whether this byte is part of a word.
@@ -91,21 +94,22 @@ private:
   /// What is due before the next character of the text.
   enum BREAK { NONE, BLANK, LINE, PIECE };
   /// An attribute, with the names of its two fields.
-  struct SETTING {
+  struct ATTRIBUTE {
     std::string Short, Full, Text;
     INT Order;			// as in PLACE
-    bool operator==(const SETTING& Other) const {
+    bool operator==(const ATTRIBUTE& Other) const {
       return Full == Other.Full && Text == Other.Text;
     }
   };
   /// An element that has not ended yet.
   struct OPEN {
     size_t      Tag;		// where it is in the file
+    size_t      Inside;		// where its start tag has ended
     std::string Field, Qualified;
     KIND        Kind;
     size_t      Start;		// of its text, or npos
     bool        IsRecord, Again;
-    std::vector<SETTING> Attributes;
+    std::vector<ATTRIBUTE> Attributes;
   };
 
   static void XMLCALL OnStart(void* User, const XML_Char* Name,
@@ -134,12 +138,15 @@ private:
   /// Ends the text of the record, and adds it to the contents.
   void Finish();
   /// Adds these to the attributes of the record, each once.
-  void AddAttributes(const std::vector<SETTING>& New);
+  void AddAttributes(const std::vector<ATTRIBUTE>& New);
+  /// Notes where a field is in the file, if that is searched in place.
+  void AddPlace(const std::string& Field, const size_t Start, const size_t End);
   /// Adds a piece to the text of the record. Returns where it begins.
   size_t AddPiece(const std::string& Piece);
 
   const SCHEMADOC& Type;
   CONTENTS*  Contents;
+  const std::string* File;
   XML_Parser Parser;
   std::vector<NAME> Path;
   std::vector<OPEN> Stack;
@@ -147,13 +154,13 @@ private:
   ENTRY       Entry;		// this record
   std::string Text;
   BREAK       Due;
-  std::vector<SETTING> Attributes;	// of the record and what it is in
+  std::vector<ATTRIBUTE> Attributes;	// of the record and what it is in
   std::vector<size_t> Joins;	// where words were put together
 };
 
 
 SCHEMADOC::READER::READER(const SCHEMADOC& NewType, CONTENTS* NewContents)
-  : Type(NewType), Contents(NewContents),
+  : Type(NewType), Contents(NewContents), File(nullptr),
     Parser(XML_ParserCreateNS(nullptr, '\x1f')), InRecord(false), Entry(),
     Due(NONE) {
   if (!Parser) return;
@@ -168,6 +175,7 @@ SCHEMADOC::READER::READER(const SCHEMADOC& NewType, CONTENTS* NewContents)
 bool
 SCHEMADOC::READER::Read(const std::string& Xml) {
   if (!Parser) return false;
+  File = &Xml;
   size_t At = 0;
   do {
     const size_t Length = std::min<size_t>(Xml.size() - At, 1 << 20);
@@ -233,6 +241,7 @@ SCHEMADOC::READER::Start(const XML_Char* Name, const XML_Char** Atts) {
   const auto Known = Type.Kinds.find(Local);
   OPEN Open;
   Open.Tag = (size_t)XML_GetCurrentByteIndex(Parser);
+  Open.Inside = Open.Tag + (size_t)XML_GetCurrentByteCount(Parser);
   Open.Field = Type.MapField(Path, false, false);
   Open.Qualified = Type.QualifiedField(Path);
   Open.Kind = (Known == Type.Kinds.end()) ? INLINE : Known->second;
@@ -243,13 +252,22 @@ SCHEMADOC::READER::Start(const XML_Char* Name, const XML_Char** Atts) {
   for (const OPEN& Outer : Stack)
     if (!Open.Field.empty() && Outer.Field == Open.Field) Open.Again = true;
 
-  for (; *Atts; Atts += 2) {
+  // The parser gives them in the order in which they are in the file.
+  std::vector<SETTING> InFile;
+  if (Type.Storage == IN_PLACE && (InRecord || Open.IsRecord))
+    ReadTag(*File, Open.Tag, &InFile);
+  std::vector<std::pair<std::string, RANGE> > Places;
+  for (size_t x = 0; *Atts; Atts += 2, x++) {
     const NAME Attribute = Split(Atts[0]);
     if (Type.LeavesOut(Attribute)) continue;
     Path.push_back(Attribute);
     Open.Attributes.push_back({ Type.MapField(Path, true, false),
 				Type.MapField(Path, true, true), Atts[1],
 				InRecord ? 2 : 0 });
+    if (x < InFile.size())
+      for (const std::string& Field : { Open.Attributes.back().Short,
+					Open.Attributes.back().Full })
+	Places.push_back({ Field, InFile[x].Value });
     if (Open.Attributes.back().Short.empty())
       Contents->Unknown.insert(Attribute.Local + "= in <" + Local + ">");
     Path.pop_back();
@@ -262,9 +280,13 @@ SCHEMADOC::READER::Start(const XML_Char* Name, const XML_Char** Atts) {
     Text.clear();
     Joins.clear();
     Attributes.clear();
-    for (const OPEN& Outer : Stack) AddAttributes(Outer.Attributes);
+    // In the file, those of what it is in are not in the record.
+    if (Type.Storage == COPIED)
+      for (const OPEN& Outer : Stack) AddAttributes(Outer.Attributes);
   }
   if (InRecord) {
+    for (const auto& Place : Places)
+      AddPlace(Place.first, Place.second.first, Place.second.second);
     AddAttributes(Open.Attributes);
     if (Open.Kind == EMPTY) Due = std::max(Due, LINE);
     else if (Open.Kind != INLINE && Open.Kind != VALUE) Due = PIECE;
@@ -280,6 +302,9 @@ SCHEMADOC::READER::End() {
   Path.pop_back();
   if (!InRecord) return;
   if (Open.Start != std::string::npos) {
+    const size_t Tag = (size_t)XML_GetCurrentByteIndex(Parser);
+    AddPlace(Open.Field, Open.Inside, Tag);
+    if (Open.Kind == TEXT) AddPlace(Open.Qualified, Open.Inside, Tag);
     // The names say where it is, so these do not contain one another.
     const bool Both = Open.Kind == TEXT && !Open.Qualified.empty();
     if (Both)
@@ -339,6 +364,16 @@ SCHEMADOC::READER::Add(const char* Value, const size_t Length) {
 }
 
 
+void
+SCHEMADOC::READER::AddPlace(const std::string& Field, const size_t Start,
+			    const size_t End) {
+  if (Type.Storage == IN_PLACE && !Field.empty() && Start >= Entry.XmlStart &&
+      Start < End)
+    Entry.InFile[Field].push_back({ Start - Entry.XmlStart,
+				    End - Entry.XmlStart });
+}
+
+
 size_t
 SCHEMADOC::READER::AddPiece(const std::string& Piece) {
   if (!Text.empty()) Text += Gap;
@@ -348,8 +383,8 @@ SCHEMADOC::READER::AddPiece(const std::string& Piece) {
 
 
 void
-SCHEMADOC::READER::AddAttributes(const std::vector<SETTING>& New) {
-  for (const SETTING& Attribute : New)
+SCHEMADOC::READER::AddAttributes(const std::vector<ATTRIBUTE>& New) {
+  for (const ATTRIBUTE& Attribute : New)
     if (std::find(Attributes.begin(), Attributes.end(), Attribute) ==
 	Attributes.end())
       Attributes.push_back(Attribute);
@@ -361,6 +396,7 @@ SCHEMADOC::READER::Finish() {
   const size_t Size = Text.size();
   // The record is in these.
   for (OPEN& Outer : Stack) {
+    AddPlace(Outer.Field, Entry.XmlStart, Entry.XmlEnd);
     if (Size > 0 && !Outer.Field.empty())
       Entry.Places.push_back({ Outer.Field, 0, Size, Outer.Kind, 1, false });
     Outer.Start = std::string::npos;
@@ -388,7 +424,7 @@ SCHEMADOC::READER::Finish() {
     AddPiece(Text.substr(Start, Join - Start) + " " +
 	     Text.substr(Join, End - Join));
   }
-  for (const SETTING& Value : Attributes) {
+  for (const ATTRIBUTE& Value : Attributes) {
     auto AddValue = [&](const std::string& Piece, const KIND Kind) {
       const size_t Start = AddPiece(Piece);
       for (const std::string& Field : { Value.Short, Value.Full })
@@ -406,6 +442,9 @@ SCHEMADOC::READER::Finish() {
       AddValue(Words, INLINE);
   }
 
+  if (Type.Storage == IN_PLACE)
+    Type.Arrange(File->substr(Entry.XmlStart, Entry.XmlEnd - Entry.XmlStart),
+		 &Entry);
   if (Text.empty()) Text = " ";
   Entry.Start = Contents->Text.size();
   Contents->Text += Text;
@@ -419,8 +458,10 @@ SCHEMADOC::READER::Finish() {
 // ------------------------------------------------------------- SCHEMADOC
 
 SCHEMADOC::SCHEMADOC(PIDBOBJ DbParent, const char* Name, const SCHEMA& Schema,
-		     const std::set<std::string>& NewRecords)
-  : XMLNORM(DbParent), TypeName(Name), Records(NewRecords) {
+		     const std::set<std::string>& NewRecords,
+		     const STORAGE NewStorage)
+  : XMLNORM(DbParent), TypeName(Name), Storage(NewStorage),
+    Records(NewRecords) {
   std::string Word;
   auto AddKind = [&](const char* Names, const KIND Kind) {
     std::istringstream List(Names);
@@ -447,7 +488,7 @@ SCHEMADOC::QualifiedField(const std::vector<NAME>&) const {
 
 bool
 SCHEMADOC::LeavesOut(const NAME& Attribute) const {
-  return Attribute.Uri == "http://www.w3.org/2001/XMLSchema-instance";
+  return Attribute.Uri == SchemaInstance;
 }
 
 
@@ -470,6 +511,134 @@ SCHEMADOC::MapField(const std::vector<NAME>& Path, bool Attribute,
 }
 
 
+size_t
+SCHEMADOC::ReadTag(const std::string& Xml, size_t At,
+		   std::vector<SETTING>* Found) {
+  static const char* const Blanks = " \t\r\n";
+  At = std::min(Xml.size(), Xml.find_first_of(" \t\r\n/>", At));
+  while (At < Xml.size() && Xml[At] != '>') {
+    if (strchr(" \t\r\n/", Xml[At])) {
+      At++;
+      continue;
+    }
+    SETTING New;
+    const size_t Start = At;
+    At = std::min(Xml.size(), Xml.find('=', At));
+    New.Name = Xml.substr(Start, At - Start);
+    New.Name.resize(std::min(New.Name.size(), New.Name.find_first_of(Blanks)));
+    At = std::min(Xml.size(), Xml.find_first_of("\"'", At));
+    if (At == Xml.size()) break;
+    const size_t End = std::min(Xml.size(), Xml.find(Xml[At], At + 1));
+    New.Value = { At + 1, End };
+    At = std::min(Xml.size(), End + 1);
+    if (New.Name != "xmlns" && New.Name.compare(0, 6, "xmlns:") != 0)
+      Found->push_back(New);
+  }
+  return std::min(Xml.size(), At + 1);
+}
+
+
+std::vector<SCHEMADOC::PART>
+SCHEMADOC::Split(const std::string& Xml) const {
+  std::vector<PART> Result;
+  auto Add = [&](const decltype(PART::Kind) Kind, const size_t Start,
+		 const size_t End, const bool InAttribute) {
+    if (Start < End) Result.push_back({ Kind, { Start, End }, InAttribute });
+  };
+  // A text, with the codes in it.
+  auto AddText = [&](size_t Start, const size_t End, const bool InAttribute) {
+    while (Start < End) {
+      const size_t Code = std::min(End, Xml.find('&', Start));
+      Add(PART::TEXT, Start, Code, InAttribute);
+      Start = (Code < End) ? std::min(End - 1, Xml.find(';', Code)) + 1 : End;
+      Add(PART::CODE, Code, Start, InAttribute);
+    }
+  };
+  // Where Mark has ended.
+  auto Behind = [&](const char* Mark, const size_t At) {
+    const size_t Found = Xml.find(Mark, At);
+    return (Found == std::string::npos) ? Xml.size() : Found + strlen(Mark);
+  };
+
+  for (size_t At = 0; At < Xml.size(); ) {
+    const size_t Tag = std::min(Xml.size(), Xml.find('<', At));
+    AddText(At, Tag, false);
+    At = Tag;
+    if (Tag == Xml.size()) break;
+    if (Xml.compare(Tag, 4, "<!--") == 0) {
+      At = Behind("-->", Tag + 4);
+    } else if (Xml.compare(Tag, 2, "<?") == 0) {
+      At = Behind("?>", Tag);
+    } else if (Xml.compare(Tag, 9, "<![CDATA[") == 0) {
+      const size_t End = std::min(Xml.size(), Xml.find("]]>", Tag));
+      Add(PART::MARKUP, Tag, Tag + 9, false);
+      Add(PART::TEXT, Tag + 9, End, false);
+      At = End;
+      Add(PART::MARKUP, At, std::min(Xml.size(), At + 3), false);
+      At = std::min(Xml.size(), At + 3);
+      continue;
+    } else if (Xml.compare(Tag, 2, "</") == 0) {
+      At = Behind(">", Tag);
+    } else {
+      std::vector<SETTING> Found;
+      At = ReadTag(Xml, Tag, &Found);
+      size_t Next = Tag;
+      for (const SETTING& Setting : Found) {
+	const size_t Colon = Setting.Name.find(':');
+	NAME Name = { "", Setting.Name.substr(Colon + 1) };
+	if (Setting.Name.compare(0, Colon + 1, "xsi:") == 0)
+	  Name.Uri = SchemaInstance;
+	if (LeavesOut(Name)) continue;
+	Add(PART::MARKUP, Next, Setting.Value.first, false);
+	AddText(Setting.Value.first, Setting.Value.second, true);
+	Next = Setting.Value.second;
+      }
+      Add(PART::MARKUP, Next, At, false);
+      continue;
+    }
+    Add(PART::MARKUP, Tag, At, false);
+  }
+  return Result;
+}
+
+
+void
+SCHEMADOC::Arrange(const std::string& Xml, ENTRY* Entry) const {
+  // The record with blanks for its tags, and Cut for its attributes.
+  const char Cut = 1;
+  std::string Texts(Xml.size(), ' ');
+  for (const PART& Part : Split(Xml))
+    if (Part.Kind != PART::MARKUP)
+      for (size_t x = Part.Range.first; x < Part.Range.second; x++)
+	Texts[x] = Part.InAttribute ? Cut : Xml[x];
+
+  for (auto& Field : Entry->InFile) {
+    std::vector<RANGE>& Ranges = Field.second;
+    std::sort(Ranges.begin(), Ranges.end(), [](const RANGE& a, const RANGE& b) {
+      return a.first != b.first ? a.first < b.first : a.second > b.second; });
+    const bool IsAttribute = Field.first.find('@') != std::string::npos;
+    const std::string& From = IsAttribute ? Xml : Texts;
+    const char Ends[] = { ' ', '\t', '\r', '\n', IsAttribute ? ' ' : Cut };
+    std::vector<RANGE> Result;
+    size_t Done = 0;
+    for (const RANGE& Range : Ranges) {
+      // This one is in an element of the same name.
+      if (Range.first < Done) continue;
+      Done = Range.second;
+      for (size_t At = Range.first; At < Done; ) {
+	At = std::min(Done, From.find_first_not_of(Ends, At, sizeof(Ends)));
+	size_t End = IsAttribute ? Done : std::min(Done, From.find(Cut, At));
+	const size_t Next = End;
+	while (End > At && memchr(Ends, From[End-1], sizeof(Ends))) End--;
+	if (At < End) Result.push_back({ At, End });
+	At = Next;
+      }
+    }
+    Ranges.swap(Result);
+  }
+}
+
+
 bool
 SCHEMADOC::ReadFile(const std::string& FileName, CONTENTS* Contents,
 		    std::string* Error) const {
@@ -478,6 +647,12 @@ SCHEMADOC::ReadFile(const std::string& FileName, CONTENTS* Contents,
 		  std::istreambuf_iterator<char>());
   if (!Input) {
     *Error = "cannot read it";
+    return false;
+  }
+  if (Storage == IN_PLACE && (Xml.find('\0') != std::string::npos ||
+			      Xml.compare(0, 2, "\xFF\xFE") == 0 ||
+			      Xml.compare(0, 2, "\xFE\xFF") == 0)) {
+    *Error = "it is in UTF-16. Convert it to UTF-8 first";
     return false;
   }
   std::vector<std::string> Repairs;
@@ -523,6 +698,12 @@ SCHEMADOC::ParseRecords(const RECORD& FileRecord) {
     std::cerr << "Warning: '" << Name
 	      << "': text that is not in a record is not indexed.\n";
 
+  Last = Contents;
+  if (Storage == IN_PLACE) {
+    for (const ENTRY& Entry : Contents->Entries)
+      AddRecord(FileRecord, Entry.XmlStart, Entry.XmlEnd);
+    return;
+  }
   RECORD TextRecord;
   PFILE Output = CreateText(FileRecord, &TextRecord);
   if (!Output) return;
@@ -534,7 +715,6 @@ SCHEMADOC::ParseRecords(const RECORD& FileRecord) {
   }
   for (const ENTRY& Entry : Contents->Entries)
     AddRecord(TextRecord, Entry.Start, Entry.End);
-  Last = Contents;
 }
 
 
@@ -542,7 +722,8 @@ const SCHEMADOC::ENTRY*
 SCHEMADOC::FindEntry(const STRING& PathName, const STRING& FileName,
 		     const GPTYPE Start, const GPTYPE End) {
   STRING Path = PathName, Name = FileName;
-  if (!OriginalFile(&Path, &Name)) return nullptr;
+  const bool InPlace = (Storage == IN_PLACE);
+  if (!InPlace && !OriginalFile(&Path, &Name)) return nullptr;
   Path.Cat(Name);
   const std::string Full = (const CHR*)Path;
   if (!Last || Last->FileName != Full) {
@@ -551,17 +732,82 @@ SCHEMADOC::FindEntry(const STRING& PathName, const STRING& FileName,
     Last.reset();
     if (!ReadFile(Full, Contents.get(), &Error)) return nullptr;
     Last = Contents;
-    std::string().swap(Last->Text);
+    if (!InPlace) std::string().swap(Last->Text);
   }
   const auto Found =
     std::lower_bound(Last->Entries.begin(), Last->Entries.end(), Start,
-		     [](const ENTRY& Entry, const GPTYPE Value) {
-		       return Entry.Start < Value; });
+		     [=](const ENTRY& Entry, const GPTYPE Value) {
+		       return (InPlace ? Entry.XmlStart : Entry.Start) < Value;
+		     });
   // Not if the file has changed since then.
-  if (Found == Last->Entries.end() || Found->Start != Start ||
-      Found->End != End + 1)
+  if (Found == Last->Entries.end() ||
+      (InPlace ? Found->XmlStart : Found->Start) != Start ||
+      (InPlace ? Found->XmlEnd : Found->End) != End + 1)
     return nullptr;
   return &*Found;
+}
+
+
+const SCHEMADOC::ENTRY*
+SCHEMADOC::FindEntry(const RESULT& ResultRecord, std::string* Text) {
+  STRING Path, Name, Record;
+  ResultRecord.GetPathName(&Path);
+  ResultRecord.GetFileName(&Name);
+  const ENTRY* Entry = FindEntry(Path, Name, ResultRecord.GetRecordStart(),
+				 ResultRecord.GetRecordEnd());
+  if (Entry && Storage == IN_PLACE) {
+    *Text = Last->Text.substr(Entry->Start, Entry->End - Entry->Start);
+  } else {
+    ResultRecord.GetRecordData(&Record);
+    *Text = (const CHR*)Record;
+  }
+  return Entry;
+}
+
+
+void
+SCHEMADOC::ReplaceWithSpace(PCHR Data, INT Length) {
+  if (Storage == IN_PLACE)
+    for (const PART& Part : Split(std::string((const char*)Data, (size_t)Length)))
+      if (Part.Kind != PART::TEXT)
+	memset(Data + Part.Range.first, ' ',
+	       Part.Range.second - Part.Range.first);
+  XMLNORM::ReplaceWithSpace(Data, Length);
+}
+
+
+/// What a code such as "&amp;" or "&#233;" stands for. A blank, if the file
+/// itself says what that is.
+static std::string
+ReadCode(const std::string& Code) {
+  static const struct { const char *Code, *Text; } Known[] = {
+    { "&amp;", "&" }, { "&lt;", "<" }, { "&gt;", ">" }, { "&quot;", "\"" },
+    { "&apos;", "'" }
+  };
+  for (const auto& Entry : Known)
+    if (Code == Entry.Code) return Entry.Text;
+  if (Code.compare(0, 2, "&#") != 0) return " ";
+  const bool Hex = Code.size() > 2 && Code[2] == 'x';
+  const unsigned long Letter =
+    strtoul(Code.c_str() + (Hex ? 3 : 2), nullptr, Hex ? 16 : 10);
+  std::string Result;
+  if (Letter > 0 && Letter < 0x110000) AppendUtf8((UINT4)Letter, &Result);
+  return Result.empty() ? " " : Result;
+}
+
+
+void
+SCHEMADOC::FindEscapes(const CHR* Text, const INT Length,
+		       std::vector<TEXTESCAPE>* Escapes) {
+  if (Storage != IN_PLACE) return;
+  const std::string Xml((const char*)Text, (size_t)Length);
+  for (const PART& Part : Split(Xml)) {
+    if (Part.Kind == PART::TEXT) continue;
+    const size_t Size = Part.Range.second - Part.Range.first;
+    Escapes->push_back({ (INT)Part.Range.first, (INT)Size,
+			 (Part.Kind == PART::MARKUP) ? " " :
+			 ReadCode(Xml.substr(Part.Range.first, Size)) });
+  }
 }
 
 
@@ -578,12 +824,21 @@ SCHEMADOC::ParseFields(PRECORD NewRecord) {
     return;
   }
   std::map<std::string, FCT> Places;
-  for (const PLACE& Place : Entry->Places) {
-    if (Place.Start >= Place.End) continue;
+  auto AddPlace = [&](const std::string& Field, const size_t Start,
+		      const size_t End) {
+    if (Start >= End) return;
     FC Fc;
-    Fc.SetFieldStart((GPTYPE)Place.Start);
-    Fc.SetFieldEnd((GPTYPE)Place.End - 1);
-    Places[Place.Field].AddEntry(Fc);
+    Fc.SetFieldStart((GPTYPE)Start);
+    Fc.SetFieldEnd((GPTYPE)End - 1);
+    Places[Field].AddEntry(Fc);
+  };
+  if (Storage == IN_PLACE) {
+    for (const auto& Field : Entry->InFile)
+      for (const RANGE& Range : Field.second)
+	AddPlace(Field.first, Range.first, Range.second);
+  } else {
+    for (const PLACE& Place : Entry->Places)
+      AddPlace(Place.Field, Place.Start, Place.End);
   }
   DFT Fields;
   for (const auto& Place : Places) {
@@ -597,6 +852,29 @@ SCHEMADOC::ParseFields(PRECORD NewRecord) {
 }
 
 
+std::string
+SCHEMADOC::Decoded(const std::string& Xml) const {
+  std::string Result;
+  bool Blank = false;
+  for (const PART& Part : Split(Xml)) {
+    std::string Piece = Xml.substr(Part.Range.first,
+				   Part.Range.second - Part.Range.first);
+    if (Part.Kind == PART::CODE) Piece = ReadCode(Piece);
+    if (Part.Kind == PART::MARKUP || Part.InAttribute) Piece = " ";
+    for (const char c : Piece) {
+      if (strchr(" \t\r\n", c)) {
+	Blank = !Result.empty();
+	continue;
+      }
+      if (Blank) Result += ' ';
+      Blank = false;
+      Result += c;
+    }
+  }
+  return Result;
+}
+
+
 std::vector<std::string>
 SCHEMADOC::GetValues(const RESULT& ResultRecord, const char* Name) const {
   STRLIST Values;
@@ -606,6 +884,7 @@ SCHEMADOC::GetValues(const RESULT& ResultRecord, const char* Name) const {
     STRING Value;
     Values.GetEntry(x, &Value);
     Result.push_back((const CHR*)Value);
+    if (Storage == IN_PLACE) Result.back() = Decoded(Result.back());
     std::replace(Result.back().begin(), Result.back().end(), '\n', ' ');
   }
   return Result;
@@ -614,9 +893,9 @@ SCHEMADOC::GetValues(const RESULT& ResultRecord, const char* Name) const {
 
 std::string
 SCHEMADOC::GetTitle(const RESULT& ResultRecord) {
-  STRING Record;
-  ResultRecord.GetRecordData(&Record);
-  const std::string Text = (const CHR*)Record;
+  std::string Text;
+  // If a file that is searched in place has changed, there is only XML.
+  if (!FindEntry(ResultRecord, &Text) && Storage == IN_PLACE) return "";
   return Text.substr(0, Text.find(Gap));
 }
 
@@ -636,13 +915,8 @@ SCHEMADOC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   if (ElementSet.Equals("B")) {
     Result = Shown(Shortened(GetTitle(ResultRecord), 100), Html);
   } else if (ElementSet.Equals("F") || ElementSet.Equals("S")) {
-    STRING Path, Name, Record;
-    ResultRecord.GetPathName(&Path);
-    ResultRecord.GetFileName(&Name);
-    ResultRecord.GetRecordData(&Record);
-    const std::string Text = (const CHR*)Record;
-    const ENTRY* Entry = FindEntry(Path, Name, ResultRecord.GetRecordStart(),
-				   ResultRecord.GetRecordEnd());
+    std::string Text;
+    const ENTRY* Entry = FindEntry(ResultRecord, &Text);
     if (!Entry) {
       Result = Shown(Text, Html);
     } else if (ElementSet.Equals("F")) {
@@ -667,6 +941,21 @@ SCHEMADOC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	Result += Shown(Value, Html) + (Html ? "<br>\n" : "\n");
       }
     }
+  } else if (Storage == IN_PLACE) {
+    STRING Name = ElementSet;
+    Name.UpperCase();
+    std::string Text;
+    std::vector<RANGE> Ranges;
+    if (const ENTRY* Entry = FindEntry(ResultRecord, &Text))
+      for (const PLACE& Place : Entry->Places)
+	if (Name.Equals(Place.Field.c_str()) && Place.Start < Place.End &&
+	    !Place.Again)
+	  Ranges.push_back({ Place.Start, Place.End });
+    std::sort(Ranges.begin(), Ranges.end());
+    // The same mark between several values as IDB::GetFieldData().
+    for (const RANGE& Range : Ranges)
+      Result += (Result.empty() ? "" : "|") +
+	Shown(Text.substr(Range.first, Range.second - Range.first), Html);
   } else {
     STRING Value;
     Db->GetFieldData(ResultRecord, ElementSet, &Value);
