@@ -329,6 +329,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `JSON`, `JSONL` | [data in JSON](#tables-and-json), or with JSON on every line |
 | `EPUB` | [books](#books-and-word-documents); every chapter is a document |
 | `DOCX` | [Word documents](#books-and-word-documents) |
+| `ODT` | [documents of LibreOffice](#books-and-word-documents) and other OpenDocument files |
 
 The files `doctype/*.doc` say more about some of them.
 
@@ -609,11 +610,19 @@ Iindex -d REPORTS -engine fts5 -t DOCX data/DOCX/harbour-report.docx
 Isearch -d REPORTS heading/money
 ```
 
+So is one of LibreOffice, or of another program that writes OpenDocument files. Use
+`-t ODT` for these. That is meant for texts (`.odt`), but it also reads tables (`.ods`)
+and slides (`.odp`):
+
+```bash
+Iindex -d LETTERS -engine fts5 -t ODT data/ODT/harbour-report.odt
+```
+
 | Field | What is in it |
 |---|---|
 | `TITLE`, `AUTHOR`, `SUBJECT`, `DATE`, `LANGUAGE`, `DESCRIPTION` | what the book or the document says about itself; not all of them have everything |
 | `CHAPTER`, `PUBLISHER`, `IDENTIFIER`, `CONTRIBUTOR` | only in books; the identifier is often the ISBN |
-| `KEYWORDS`, `CATEGORY` | only in Word documents |
+| `KEYWORDS`, `CATEGORY` | not in books; the category only in Word documents |
 | `HEADING` | each heading |
 | `TEXT` | all of the text, without the fields above |
 
@@ -632,12 +641,12 @@ Some things to know:
   you removed. The folder has a copy of the text, so take care who can read it.
 - If the file has changed since, or is gone, `Isearch` still finds its old text
   and says so. Then [replace it](#removing-documents).
-- In Word documents, foot and end notes are at the end of the text. Page
+- In Word and OpenDocument files, foot and end notes are at the end of the text. Page
   headers, comments and deleted text are left out.
 - A book that is locked (DRM), a document with a password and the old `.doc`
   files of Word cannot be read. `Iindex` names each file that it leaves out,
   and why.
-- To put both types in one database, index one of them, and then add the other
+- To put several types in one database, index one of them, and then add the others
   with `-a`.
 
 ## More about indexing

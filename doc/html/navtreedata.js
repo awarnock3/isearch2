@@ -67,15 +67,15 @@ var NAVTREEINDEX =
 "classDFDT.html#a09ae7ae14b9fa5be068a6ea165796cba",
 "classIAFADOC.html",
 "classJSONL.html",
-"classPARA.html",
-"classSTRING.html#a261b7d2e10d9d1bd3d52bad30afd7910",
-"classXMLNORM_1_1PARSER.html#a9d6a8aca964689b20aae0152a9e0c896",
-"defs_8hxx.html#a5f4eb0732ba34af3d0ca75dfaefc3007",
-"functions_p.html",
-"isrch__srch_8cxx.html#a5189100144828825ca4369c28c1261d1",
-"namespaceiindex__prompt.html",
-"structApiSearchMeta.html#ace1b1102c9b6baacacca85df975ce549",
-"unified_8c.html#ae1db3373e1cb4f1763f2a624b9fe5110"
+"classOPSTACK.html#adc452771061cd6e1ffa5c62b2d6dfe75",
+"classSTRING.html#a21efec4fdaf6c7bc96be3c634b4f6b7f",
+"classXMLNORM_1_1PARSER.html#a55f8c6f74e33a02d90e3d3d7913a26c4",
+"defs_8hxx.html#a5a1a17964fe4979e8e49f744a22d6fd4",
+"functions_m.html",
+"isrch__srch_8cxx.html#a3f6d0e9bc173e2d280bc40991764ced3",
+"mergeunit_8hxx.html#ab30d6264624cb6d4e2895be3b21af26f",
+"structApiSearchMeta.html#a565d2b363812f1ff0ca5c3f352ae9114",
+"thesaurus_8hxx.html#a83074951d14cd98adcb97bc38e82d5f8"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
