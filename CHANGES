@@ -43,6 +43,12 @@ Version 2.00
   made a plain list of words out of it.  It no longer crashes when there are
   more than 100 synonyms, or a line of blanks among them, and "seek = find"
   works in both directions.
+- New document type TAXON, for Taxonomic Literature (TL-2) of the Smithsonian.
+  Each author is a document, elements are fields, and attributes are fields with
+  a @: @NUMBER/3.  Other schemas of XML can follow with doctype/schemadoc.hxx
+  and doctype/xsd2table.py (TUTORIAL.md).  RUN ./configure BEFORE make.
+- Common words and single digits are found in the attributes of XML and SGML:
+  PART@NUMBER/3.  INDEX SUCH FILES AGAIN.
 - USMARC: records with very long fields, or without an end, are shown safely;
   they made Isearch write or read outside its memory.
 - USMARC: the first word of every subfield is found; it was indexed together

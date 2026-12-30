@@ -40,5 +40,8 @@ echo "Indexing SIMPLE"
 echo "Indexing XMLNORM"
 "$INDEXER" -d "$DB/xml/tl2-data-v1.2-xml" -t XMLNORM "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
 
+echo "Indexing TAXON"
+"$INDEXER" -d "$DB/xml/tl2-data-v1.2-taxon" -t TAXON "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
+
 echo "Indexing USMARC"
 "$INDEXER" -d "$DB/usmarc/usmarc" -t USMARC "$COLLECTIONS"/usmarc/*.mrc

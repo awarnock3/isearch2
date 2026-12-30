@@ -198,7 +198,7 @@ Isearch -d MAIL patent tapes:-1
 ### Common words
 
 Very common words, such as "the", "and" and "is", and single letters and
-digits are not indexed. Searches ignore them: `-and the patent` finds the same
+digits are not indexed, except in the [attributes](#xml) of XML. Searches ignore them: `-and the patent` finds the same
 as `patent`, and a search for "the" alone finds nothing. In a phrase they
 count, as long as the phrase also has another word: `"the patent office"` finds
 just that. The list is in `src/sw.hxx`. For documents that are not in English,
@@ -270,6 +270,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `HTMLTAG` | web pages, with only a title field |
 | `MARKDOWN` | Markdown; the first heading is the brief record |
 | `XMLNORM` | [XML files](#xml); elements and attributes become fields |
+| `TAXON` | [Taxonomic Literature](#taxonomic-literature) (TL-2) of the Smithsonian; every author is a document |
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
@@ -310,6 +311,10 @@ text. Character references and XML entities are decoded; external entities
 are not fetched. Malformed files are not indexed. Use `-p F` to show the
 original XML, rather than the normalized text.
 
+In attributes, every word counts, also the common ones that searches ignore
+elsewhere: `part@number/3` finds `<part number="3">`. (Index databases again
+that were made before December 30, 2026.)
+
 Field names use local names, not namespace URIs, and the engine treats them
 case-insensitively. Thus different namespaces or XML names differing only in
 case can share a field. Names are normalized in the same way as JSON fields.
@@ -321,6 +326,44 @@ They can be several times larger than the source, especially for deeply nested
 XML. Keep the original files in place and reindex after changing them. Result
 metadata may pair an original XML path with byte offsets into its normalized
 copy; those offsets cannot be used to address the original file.
+
+### Taxonomic Literature
+
+`TAXON` is for the XML files of *Taxonomic Literature*, 2nd edition (TL-2), from
+the Smithsonian Institution Libraries. Each file is a volume. Every author in it
+becomes a document, and so does each index at its end:
+
+```bash
+Iindex -d TL2 -t TAXON tl2-data-v1.2/*.xml
+Isearch -d TL2 name/lehmann
+Isearch -d TL2 -infix '@number/2 and em/veronica'
+```
+
+The fields are the elements of the schema of these files: `NAME` (with what is
+said about the person), `SECTION`, `TITLE` with `NUMBER`, `FULL_TITLE`,
+`SHORT_TITLE` and `NOTES`, `ENTRY` for a line of an index, and `EM` and `SM` for
+words in italics and small capitals. An element also has the text of those in it.
+
+Attributes have a `@` before their name. `@number/819` finds what is in volume
+819 or on page 819, `page@number/819` only the page:
+
+| Field | What it finds |
+|---|---|
+| `@NUMBER` | the number of a volume or a page |
+| `VOLUME@NUMBER`, `PAGE@NUMBER` | only one of them |
+| `@SUPPLEMENTAL_VOLUME` | `yes` or `no` |
+| `@TYPE` | which index it is: `titles` or `names` |
+
+`-p B` shows the name of the author, `-p S` the pieces with their names, and
+`-p F` the author's XML from the original file. Words that were divided at the end of a
+line, such as `Depart-` and `ment`, are found as one word, and also as two.
+
+If a tag has no partner, `Iindex` says so and goes on without that tag. Files
+with other errors in their XML are not indexed. The text that is searched is in
+`TL2.unpacked`; it is smaller than the XML files. Keep these where they are.
+
+For the XML files of another schema, a document type like this one needs only a
+table of names, which `doctype/xsd2table.py` makes out of the schema.
 
 ### Tables and JSON
 

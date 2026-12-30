@@ -159,6 +159,37 @@ FIELDDOC::IsUtf16(const STRING& FileName) {
 }
 
 
+bool
+FIELDDOC::DefineField(const std::string& FieldName) {
+  if (Known.count(FieldName) > 0) return true;
+  const STRING Name = FieldName.c_str();
+  DFD Dfd;
+  if (Db->DfdtGetTotalEntries() >= MaxFields) {
+    // It may be there from an earlier run.
+    bool Found = false;
+    for (INT x = 1; x <= Db->DfdtGetTotalEntries() && !Found; x++) {
+      STRING Old;
+      Db->DfdtGetEntry(x, &Dfd);
+      Dfd.GetFieldName(&Old);
+      Found = Old.Equals(Name);
+    }
+    if (!Found) {
+      if (!TooMany)
+	cout << "Warning: there are more than " << MaxFields
+	     << " different fields. The text of the others, such as "
+	     << Name << ", is only found without the name of the field.\n";
+      TooMany = GDT_TRUE;
+      return false;
+    }
+  } else {
+    Dfd.SetFieldName(Name);
+    Db->DfdtAddEntry(Dfd);
+  }
+  Known.insert(FieldName);
+  return true;
+}
+
+
 void
 FIELDDOC::ParseFields(PRECORD NewRecord) {
   STRING FileName;
@@ -191,32 +222,7 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
   DFT Fields;
   for (const VALUE& Value : Values) {
     if (Value.Length == 0) continue;
-    const STRING Name = Value.Name.c_str();
-    if (Known.count(Value.Name) == 0) {
-      DFD Dfd;
-      if (Db->DfdtGetTotalEntries() >= MaxFields) {
-	// It may be there from an earlier run.
-	bool Found = false;
-	for (INT x = 1; x <= Db->DfdtGetTotalEntries() && !Found; x++) {
-	  STRING Old;
-	  Db->DfdtGetEntry(x, &Dfd);
-	  Dfd.GetFieldName(&Old);
-	  Found = Old.Equals(Name);
-	}
-	if (!Found) {
-	  if (!TooMany)
-	    cout << "Warning: there are more than " << MaxFields
-		 << " different fields. The text of the others, such as "
-		 << Name << ", is only found without the name of the field.\n";
-	  TooMany = GDT_TRUE;
-	  continue;
-	}
-      } else {
-	Dfd.SetFieldName(Name);
-	Db->DfdtAddEntry(Dfd);
-      }
-      Known.insert(Value.Name);
-    }
+    if (!DefineField(Value.Name)) continue;
     FC Place;
     Place.SetFieldStart((GPTYPE)Value.Start);
     Place.SetFieldEnd((GPTYPE)(Value.Start + Value.Length - 1));
@@ -224,7 +230,7 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
     Places.AddEntry(Place);
     DF Field;
     Field.SetFct(Places);
-    Field.SetFieldName(Name);
+    Field.SetFieldName(Value.Name.c_str());
     Fields.AddEntry(Field);
   }
   NewRecord->SetDft(Fields);
@@ -286,8 +292,8 @@ FIELDDOC::GetFull(const RESULT&, const std::string& Text) const {
 }
 
 
-/// The text for a page in HTML, if Html is true.
-static std::string Shown(const std::string& Text, const bool Html) {
+std::string
+FIELDDOC::Shown(const std::string& Text, const bool Html) {
   if (!Html) return Text;
   std::string Result;
   for (const char c : Text) {

@@ -362,6 +362,9 @@ xmltext.o:$(H) $(DOCTYPE_DIR)/xmltext.cxx
 zipdoc.o:$(H) $(DOCTYPE_DIR)/zipdoc.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/zipdoc.cxx
 
+schemadoc.o:$(H) $(DOCTYPE_DIR)/schemadoc.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/schemadoc.cxx
+
 $(LIB):$(BIN_DIR)/$(LIB)
 	@true
 

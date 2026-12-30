@@ -695,6 +695,46 @@ for engine in isearch fts5; do
   assert_contains "$out" 'Ligh&#116;house<br/>keeper' "XMLNORM: full original XML ($engine)"
 done
 
+# Common words count in attributes, such as the 3 of Number="3".
+printf '%s\n' '<r><part n="3" what="the end">harbour</part></r>' > "$PARTS_DIR/attributes.xml"
+printf '%s\n' '<R><PART N="3" WHAT="the end">harbour</PART></R>' > "$PARTS_DIR/attributes.sgml"
+for engine in isearch fts5; do
+  for type in xml sgml; do
+    "$IINDEX" -d "$PARTS_DIR/att" -engine $engine -t ${type}norm "$PARTS_DIR/attributes.$type" >/dev/null 2>&1
+    out=""
+    for word in part@n/3 part@n/4 part@what/the 'part@what/"the end"' part@what/end 3 the "part@n/3 and harbour" "part@n/4 and harbour" "3 and harbour"; do
+      out="$out $("$ISEARCH" -d "$PARTS_DIR/att" -infix -q "$word" 2>/dev/null | sed -n 's/^\([0-9]*\) document.*/\1/p')"
+    done
+    assert_contains "$out." " 1 0 1 1 1 0 0 1 0 1." "Common words count in the attributes of ${type}norm ($engine)"
+  done
+done
+
+# Taxonomic Literature.
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/taxon" -engine $engine -t TAXON data/TAXON/volume.xml 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed\|cannot'; then echo "$out"; out="messages"; else out="quiet"; fi
+  for word in @number/3 page@number/2 volume@number/2 @supplemental_volume/no @type/names @type/index_to_names name/department em/flora full_title/flora number/101 number/3 '"high alps"' author; do
+    out="$out $(hits "$PARTS_DIR/taxon" "$word")"
+  done
+  assert_contains "$out." "quiet 4 1 0 4 1 1 1 1 1 1 0 2 1." "TAXON: elements and attributes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q page@number/2 2>&1)
+  assert_contains "$out" "Moosbrugger, Tobias (1799-1861), Swiss clergyman" "TAXON: the name is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q @type/names 2>&1)
+  assert_contains "$out" "Index To Names, volume 3" "TAXON: the brief record of an index ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q -p F page@number/2 2>&1)
+  assert_contains "$out" "<Author>
+<Name>Moosbrugger" "TAXON: -p F shows the XML of one author ($engine)"
+  assert_contains "$(echo "$out" | grep -c Austrian)." "0." "TAXON: and not that of others ($engine)"
+done
+out=$(python3 doctype/xsd2table.py /dev/stdin <<'EOF'
+<x:schema xmlns:x="http://www.w3.org/2001/XMLSchema"><x:element name="Book" type="BookType"/>
+<x:complexType name="BookType"><x:sequence><x:element name="Text"><x:complexType mixed="true"><x:choice>
+<x:element name="b" type="x:string"/><x:element name="br"><x:complexType/></x:element></x:choice></x:complexType></x:element>
+</x:sequence><x:attribute name="lang"/></x:complexType></x:schema>
+EOF
+)
+assert_contains "$(echo $out)" '{ "Book", SCHEMADOC::GROUP }, { "Text", SCHEMADOC::TEXT }, { "b", SCHEMADOC::INLINE }, { "br", SCHEMADOC::EMPTY }, }, { { "Book", "lang" }, }' "xsd2table.py: the table of a schema"
+
 # Bibliographies.
 for engine in isearch fts5; do
   out=$("$IINDEX" -d "$PARTS_DIR/bib" -engine $engine -t BIBTEX data/BIBTEX/lighthouses.bib 2>&1)
