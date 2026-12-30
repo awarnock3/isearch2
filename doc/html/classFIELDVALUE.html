@@ -123,6 +123,11 @@ Public Types</h2></td></tr>
 , <a class="el" href="#a2ac61239ea3b169bc683c1b5d2f1b49aafe1212b54e4e18503f49d08e54b559da">AREA</a>
  }</td></tr>
 <tr class="memdesc:a2ac61239ea3b169bc683c1b5d2f1b49a"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the values of a field are.  <a href="#a2ac61239ea3b169bc683c1b5d2f1b49a">More...</a><br /></td></tr>
+<tr class="memitem:a127f9568bcc7ba3447211e8471b26a6d" id="r_a127f9568bcc7ba3447211e8471b26a6d"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#a127f9568bcc7ba3447211e8471b26a6d">DATEORDER</a> { <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6daf9982f1d90912c0e13e5145fc81899f5">UNKNOWN</a>
+, <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6da2f11c9e0a218f317fdb56252e0a4705e">DAY_FIRST</a>
+, <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6da813147e75fffae429258203e2f6e63f2">MONTH_FIRST</a>
+ }</td></tr>
+<tr class="memdesc:a127f9568bcc7ba3447211e8471b26a6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which number comes first in a date such as 03/04/2025.  <a href="#a127f9568bcc7ba3447211e8471b26a6d">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -141,6 +146,8 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ad1d4534c3dbc827b9da8dd1a83e2475b" id="r_ad1d4534c3dbc827b9da8dd1a83e2475b"><td class="memItemLeft">static DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#ad1d4534c3dbc827b9da8dd1a83e2475b">Day</a> (const DOUBLE Date, const bool Last)</td></tr>
 <tr class="memitem:a91c073f850edea35e4491032ee635200" id="r_a91c073f850edea35e4491032ee635200"><td class="memItemLeft">static std::vector&lt; <a class="el" href="classFIELDVALUE.html">FIELDVALUE</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a91c073f850edea35e4491032ee635200">ReadAll</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> First=0, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Last=~(<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) 0)</td></tr>
 <tr class="memitem:a74d0ce7c633a20a0e1bee5ac25ddac1d" id="r_a74d0ce7c633a20a0e1bee5ac25ddac1d"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a74d0ce7c633a20a0e1bee5ac25ddac1d">ReadQuery</a> (const std::string &amp;Text, const <a class="el" href="#a2ac61239ea3b169bc683c1b5d2f1b49a">KIND</a> Kind, INT *Relation, DOUBLE *From, DOUBLE *To)</td></tr>
+<tr class="memitem:adeac5366625c3fed7604dfb217070be1" id="r_adeac5366625c3fed7604dfb217070be1"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#adeac5366625c3fed7604dfb217070be1">ReadNumber</a> (const std::string &amp;Text, const char Decimal, DOUBLE *Number)</td></tr>
+<tr class="memitem:ae517f2572f7c262d651ca4e7ba375f34" id="r_ae517f2572f7c262d651ca4e7ba375f34"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#ae517f2572f7c262d651ca4e7ba375f34">ReadDate</a> (const std::string &amp;Text, const <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6d">DATEORDER</a> Order, DOUBLE *Date)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -150,6 +157,27 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A value of a field that is not searched for words: a number, a time, or an area on the map. In the file of the field, they come one after the other, in the order in which the documents were indexed. </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="a127f9568bcc7ba3447211e8471b26a6d" name="a127f9568bcc7ba3447211e8471b26a6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a127f9568bcc7ba3447211e8471b26a6d">&#9670;&#160;</a></span>DATEORDER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6d">FIELDVALUE::DATEORDER</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Which number comes first in a date such as 03/04/2025. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a127f9568bcc7ba3447211e8471b26a6daf9982f1d90912c0e13e5145fc81899f5" name="a127f9568bcc7ba3447211e8471b26a6daf9982f1d90912c0e13e5145fc81899f5"></a>UNKNOWN&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a127f9568bcc7ba3447211e8471b26a6da2f11c9e0a218f317fdb56252e0a4705e" name="a127f9568bcc7ba3447211e8471b26a6da2f11c9e0a218f317fdb56252e0a4705e"></a>DAY_FIRST&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a127f9568bcc7ba3447211e8471b26a6da813147e75fffae429258203e2f6e63f2" name="a127f9568bcc7ba3447211e8471b26a6da813147e75fffae429258203e2f6e63f2"></a>MONTH_FIRST&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a id="a2ac61239ea3b169bc683c1b5d2f1b49a" name="a2ac61239ea3b169bc683c1b5d2f1b49a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2ac61239ea3b169bc683c1b5d2f1b49a">&#9670;&#160;</a></span>KIND</h2>
 
@@ -376,6 +404,76 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Reads the values in a file, or only those of the documents from First to Last. If that is not possible, it says why, and returns none. </p>
+
+</div>
+</div>
+<a id="ae517f2572f7c262d651ca4e7ba375f34" name="ae517f2572f7c262d651ca4e7ba375f34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae517f2572f7c262d651ca4e7ba375f34">&#9670;&#160;</a></span>ReadDate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool FIELDVALUE::ReadDate </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6d">DATEORDER</a></td>          <td class="paramname"><span class="paramname"><em>Order</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *</td>          <td class="paramname"><span class="paramname"><em>Date</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Reads a date as people write it into a number such as 20251222, 202512 or 2025: 2025-12-22, 2025/12/22, 20251222, 22.12.2025, or with the name of the month in English, French, German or Italian. What comes after it, such as the time, is left out. Order is for 03/04/2025 and 03-04-2025, which are no dates if it is UNKNOWN. False if this is no date. </p>
+
+</div>
+</div>
+<a id="adeac5366625c3fed7604dfb217070be1" name="adeac5366625c3fed7604dfb217070be1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adeac5366625c3fed7604dfb217070be1">&#9670;&#160;</a></span>ReadNumber()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool FIELDVALUE::ReadNumber </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Decimal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *</td>          <td class="paramname"><span class="paramname"><em>Number</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Reads a number as people write it, such as "$1,234.50", "1'234", "12 %" or "-3e5". Decimal is '.' or ','; the other one of them is between thousands. False if the text is anything else, such as "12 km" or "1,23,4". </p>
 
 </div>
 </div>

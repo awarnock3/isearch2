@@ -721,6 +721,21 @@ Folded() {
 }
 
 
+std::string
+ToUtf8(const std::string& Text) {
+  for (size_t x = 0; x < Text.size(); ) {
+    const INT Size = Utf8Length(Text.data() + x, Text.size() - x);
+    if (Size == 0) {
+      std::string Result;
+      for (const CHR c : Text) AppendUtf8(Windows1252((UCHR)c), &Result);
+      return Result;
+    }
+    x += (size_t)Size;
+  }
+  return Text;
+}
+
+
 void
 FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
   const std::vector<UINT2>& Table = Folded();

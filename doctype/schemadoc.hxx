@@ -79,10 +79,6 @@ public:
   /// Finds the tags and codes in the XML of a record.
   void FindEscapes(const CHR* Text, const INT Length,
 		   std::vector<TEXTESCAPE>* Escapes) override;
-  /// Reads the XML of a number.
-  DOUBLE ParseNumeric(const CHR* Buffer) override;
-  /// Reads the XML of a date.
-  void ParseDate(const CHR* Buffer, DOUBLE* fStart, DOUBLE* fEnd) override;
   /// Reads the XML of a time from one date to another.
   void ParseDateRange(const CHR* Buffer, DOUBLE* fStart, DOUBLE* fEnd) override;
   /// Reads the XML of an area. Returns 2, the number of its corners, or 0.
@@ -149,7 +145,7 @@ private:
     std::string Text;
     std::vector<ENTRY> Entries;
     std::set<std::string> Unknown;	// names that are not in the schema
-    std::vector<std::string> Wrong;	// numbers and dates that are none
+    std::vector<WRONGVALUE> Wrong;	// numbers and dates that are none
     bool Outside = false;	// there is text that is in no record
   };
   /// Makes CONTENTS from what the XML parser finds.

@@ -160,3 +160,117 @@ TEST_CASE("FIELDVALUE shows values as text", "[fieldvalue]") {
   CHECK(FIELDVALUE::GetKind("text") == FIELDVALUE::WORDS);
   CHECK(FIELDVALUE::GetKind("date-range") == FIELDVALUE::TIME);
 }
+
+namespace {
+
+/// Reads a number as people write it, and writes it, or "" if it is none.
+std::string Number(const char* Text, const char Decimal = '.') {
+  DOUBLE Value;
+  if (!FIELDVALUE::ReadNumber(Text, Decimal, &Value)) return "";
+  CHR Result[40];
+  snprintf(Result, sizeof(Result), "%.10g", Value);
+  return Result;
+}
+
+/// The same for a date.
+std::string Day(const char* Text,
+		const FIELDVALUE::DATEORDER Order = FIELDVALUE::UNKNOWN) {
+  DOUBLE Value;
+  if (!FIELDVALUE::ReadDate(Text, Order, &Value)) return "";
+  CHR Result[40];
+  snprintf(Result, sizeof(Result), "%.10g", Value);
+  return Result;
+}
+
+} // namespace
+
+TEST_CASE("FIELDVALUE reads numbers as people write them", "[fieldvalue]") {
+  CHECK(Number("12") == "12");
+  CHECK(Number(" -12.50 ") == "-12.5");
+  CHECK(Number(".5") == "0.5");
+  CHECK(Number("5.") == "5");
+  CHECK(Number("1.5e-3") == "0.0015");
+  CHECK(Number("00123") == "123");
+  CHECK(Number("1,234,567.89") == "1234567.89");
+  CHECK(Number("1'234'567") == "1234567");
+  CHECK(Number("1\xE2\x80\x99" "234") == "1234");
+  CHECK(Number("12 345") == "12345");
+  CHECK(Number("12\xC2\xA0" "345") == "12345");
+  CHECK(Number("12\xE2\x80\xAF" "345") == "12345");
+  CHECK(Number("12\xA0" "345") == "12345");	// Windows-1252
+  CHECK(Number("$1,200") == "1200");
+  CHECK(Number("-$5") == "-5");
+  CHECK(Number("$-5") == "-5");
+  CHECK(Number("CHF 12.50") == "12.5");
+  CHECK(Number("12 \xE2\x82\xAC") == "12");
+  CHECK(Number("12 %") == "12");
+  CHECK(Number("\xE2\x88\x92" "3") == "-3");
+}
+
+TEST_CASE("FIELDVALUE takes nothing else for a number", "[fieldvalue]") {
+  for (const char* Text : { "", " ", "-", "$", "%", ".", "n/a", "12 km", "1,5",
+	 "1,23,4", "1,2345", "1234,567", "0702 050", "555 1234", "1.2.3", "1e",
+	 "0x10", "inf", "nan", "--5", "-$-5", "$5$", "1e999", "1,234'567", "5 6",
+	 "1-08", "12\n5", "true", "2025-12-22" })
+    CHECK((std::string(Text) + "=" + Number(Text)) == std::string(Text) + "=");
+}
+
+TEST_CASE("FIELDVALUE reads numbers with a comma", "[fieldvalue]") {
+  CHECK(Number("1,5", ',') == "1.5");
+  CHECK(Number("1.234,50", ',') == "1234.5");
+  CHECK(Number("1 234,50 \xE2\x82\xAC", ',') == "1234.5");
+  CHECK(Number("1.234", ',') == "1234");
+  CHECK(Number("1.5", ',') == "");
+  CHECK(Number("1,234,567", ',') == "");
+}
+
+TEST_CASE("FIELDVALUE reads dates as people write them", "[fieldvalue]") {
+  CHECK(Day("2025") == "2025");
+  CHECK(Day("2025.0") == "2025");
+  CHECK(Day("202512") == "202512");
+  CHECK(Day("2025-05:00") == "2025");
+  CHECK(Day("20251222 7:15") == "20251222");
+  CHECK(Day("20251222") == "20251222");
+  CHECK(Day("2025-12") == "202512");
+  CHECK(Day(" 2025-12-22 ") == "20251222");
+  CHECK(Day("2025-12-22T07:00:12Z") == "20251222");
+  CHECK(Day("2025/12/22 00:00:00+00") == "20251222");
+  CHECK(Day("2025/1/5") == "20250105");
+  CHECK(Day("22.12.2025") == "20251222");
+  CHECK(Day("1.2.2025 10:15") == "20250201");
+  CHECK(Day("Dec 22 2025 12") == "20251222");
+  CHECK(Day("December 22nd, 2025") == "20251222");
+  CHECK(Day("22 Dec 2025") == "20251222");
+  CHECK(Day("22-Dec-2025") == "20251222");
+  CHECK(Day("Mon, 22 Dec 2025 07:00:12 GMT") == "20251222");
+  CHECK(Day("Mon Dec 22 2025") == "20251222");
+  CHECK(Day("2025 Dec 22") == "20251222");
+  CHECK(Day("2025 Dec") == "202512");
+  CHECK(Day("December 2025") == "202512");
+  CHECK(Day("mar. 1er f\xC3\xA9vrier 2025") == "20250201");
+  CHECK(Day("22 d\xE9" "cembre 2025") == "20251222");	// Windows-1252
+  CHECK(Day("3. M\xC3\xA4rz 2025") == "20250303");
+  CHECK(Day("3 AO\xC3\x9BT 2025") == "20250803");
+  CHECK(Day("8 agosto 2025") == "20250808");
+}
+
+TEST_CASE("FIELDVALUE does not guess which number is the day", "[fieldvalue]") {
+  CHECK(Day("03/04/2025") == "");
+  CHECK(Day("25/12/2025") == "");
+  CHECK(Day("03/04/2025", FIELDVALUE::DAY_FIRST) == "20250403");
+  CHECK(Day("03/04/2025", FIELDVALUE::MONTH_FIRST) == "20250304");
+  CHECK(Day("3-4-2025", FIELDVALUE::MONTH_FIRST) == "20250304");
+  CHECK(Day("25/12/2025", FIELDVALUE::MONTH_FIRST) == "");
+  // This one is the same everywhere.
+  CHECK(Day("03.04.2025", FIELDVALUE::MONTH_FIRST) == "20250403");
+}
+
+TEST_CASE("FIELDVALUE takes nothing else for a date", "[fieldvalue]") {
+  for (const char* Text : { "", " ", "n/a", "0", "12", "999", "10000", "2025-13",
+	 "2025-02-30", "2025-00-10", "2025/12/0", "31.4.2025", "00/00/2025",
+	 "2025-1985", "1985/1990", "22 Dec", "Dec 22", "Dec", "Dec 25",
+	 "31 Feb 2025", "in the year 2025", "1 Jan to 3 Feb 2025", "1766361600",
+	 "99999999999/9/9", "12/22/25", "12:30", "1234 Main Street", "2025 12 22", "1700.5" })
+    CHECK((std::string(Text) + "=" + Day(Text, FIELDVALUE::DAY_FIRST)) ==
+	  std::string(Text) + "=");
+}
