@@ -20,6 +20,7 @@ var hierarchy =
     [ "CGIAPP", "classCGIAPP.html", null ],
     [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
+    [ "DBLOCK", "classDBLOCK.html", null ],
     [ "DF", "classDF.html", null ],
     [ "DFD", "classDFD.html", null ],
     [ "DFDT", "classDFDT.html", null ],

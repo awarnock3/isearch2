@@ -23,6 +23,7 @@ var annotated_dup =
     [ "COLONDOC", "classCOLONDOC.html", "classCOLONDOC" ],
     [ "CSV", "classCSV.html", "classCSV" ],
     [ "DATERANGE", "classDATERANGE.html", "classDATERANGE" ],
+    [ "DBLOCK", "classDBLOCK.html", "classDBLOCK" ],
     [ "DF", "classDF.html", "classDF" ],
     [ "DFD", "classDFD.html", "classDFD" ],
     [ "DFDT", "classDFDT.html", "classDFDT" ],
