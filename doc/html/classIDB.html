@@ -157,6 +157,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a86ccc36be2e897b899a3712715a4ff39" id="r_a86ccc36be2e897b899a3712715a4ff39"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a86ccc36be2e897b899a3712715a4ff39">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE, const GDT_BOOLEAN Stemming=GDT_FALSE)</td></tr>
 <tr class="memitem:a9c351091eb7d2431d89b0cb37c50474f" id="r_a9c351091eb7d2431d89b0cb37c50474f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9c351091eb7d2431d89b0cb37c50474f">GetDiacritics</a> () const</td></tr>
+<tr class="memitem:af2ce75c1bc9154aa88aba3a5ba8d5e92" id="r_af2ce75c1bc9154aa88aba3a5ba8d5e92"><td class="memItemLeft"><a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a>&#160;</td><td class="memItemRight"><a class="el" href="#af2ce75c1bc9154aa88aba3a5ba8d5e92">GetFolding</a> () const</td></tr>
 <tr class="memitem:aee674bf01c2430e60df58c581115bc32" id="r_aee674bf01c2430e60df58c581115bc32"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee674bf01c2430e60df58c581115bc32">GetStemming</a> () const</td></tr>
 <tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
@@ -1306,6 +1307,24 @@ Friends</h2></td></tr>
 <p>The same, with an entry for each time that it occurs. Numbers, dates and areas are as in <a class="el" href="classFIELDVALUE.html#a8f77bc5855b7bffd4c6dce144f53ab70">FIELDVALUE::GetText()</a>. </p>
 
 <p>Reimplemented from <a class="el" href="classIDBOBJ.html#a429b5ee6eecfd13a1e08bfbd0f3ba71f">IDBOBJ</a>.</p>
+
+</div>
+</div>
+<a id="af2ce75c1bc9154aa88aba3a5ba8d5e92" name="af2ce75c1bc9154aa88aba3a5ba8d5e92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2ce75c1bc9154aa88aba3a5ba8d5e92">&#9670;&#160;</a></span>GetFolding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> IDB::GetFolding </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>What letters are compared as. Older databases do not take the letters with a stroke for those without. </p>
 
 </div>
 </div>

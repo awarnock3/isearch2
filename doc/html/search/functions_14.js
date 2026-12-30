@@ -14,7 +14,7 @@ var searchData=
   ['thesaurus_11',['THESAURUS',['../classTHESAURUS.html#ae734fdca4ab91194d140d5545bf44b45',1,'THESAURUS::THESAURUS(const STRING &amp;DbPathName, const STRING &amp;DbFileName)'],['../classTHESAURUS.html#a9f761152d75cc54a13322618277c65fd',1,'THESAURUS::THESAURUS(const STRING &amp;SourceFileName, const STRING &amp;DbPathName, const STRING &amp;DbFileName)']]],
   ['tokengen_12',['TOKENGEN',['../classTOKENGEN.html#a7d98a6457c1e551032496d85f84531ee',1,'TOKENGEN::TOKENGEN(const STRING &amp;InString)'],['../classTOKENGEN.html#a877aaafde71869cef67fca0af8e8016f',1,'TOKENGEN::TOKENGEN(const TOKENGEN &amp;)=delete']]],
   ['top_13',['Top',['../classGSTACK.html#a4ee1fca0df8c3738dc99dd419469315b',1,'GSTACK']]],
-  ['toutf8_14',['ToUtf8',['../classXMLTEXT.html#ab699b5887e81661ff778616c37c45b8c',1,'XMLTEXT']]],
+  ['toutf8_14',['ToUtf8',['../classXMLTEXT.html#ab699b5887e81661ff778616c37c45b8c',1,'XMLTEXT::ToUtf8()'],['../common_8cxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx'],['../common_8hxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx']]],
   ['transcode_15',['transcode',['../string_8cxx.html#a0eb17bde6e417d3a0c9cbecbced24ece',1,'transcode(char *buffer, const char *const *transarray):&#160;string.cxx'],['../string_8hxx.html#a59a33ac83dad7bcf63520252e103e673',1,'transcode(CHR *buffer, const CHR *const *transarray):&#160;string.hxx']]],
   ['trim_16',['Trim',['../classSTRING.html#a9605163d7a3292bf539e0bd20bb34a71',1,'STRING']]],
   ['trimleading_17',['TrimLeading',['../classSTRING.html#ac145a2e6be34080c37c4941bd4e32692',1,'STRING']]],

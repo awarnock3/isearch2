@@ -19,5 +19,6 @@ var searchData=
   ['writesearchhit_16',['WriteSearchHit',['../api__response_8cxx.html#adb0d32c3ae84188442e3c981f6513269',1,'WriteSearchHit(const INT index, const ApiHit &amp;hit, const bool first):&#160;api_response.cxx'],['../api__response_8hxx.html#a8fc308192c040b5a16bbaeaaad72618f',1,'WriteSearchHit(INT index, const ApiHit &amp;hit, bool first):&#160;api_response.cxx']]],
   ['writetable_17',['WriteTable',['../classTH__PARENT__LIST.html#ac59afd6f3ba8e861949a8d683f5dd58d',1,'TH_PARENT_LIST::WriteTable()'],['../classTH__ENTRY__LIST.html#a84583a7e645d5372f56c6cc07a94d5aa',1,'TH_ENTRY_LIST::WriteTable()']]],
   ['written_18',['Written',['../classTEXTDOC.html#abbb92c5d460e1c93aa7fd1f31a3e7e8d',1,'TEXTDOC']]],
-  ['wrong_19',['WRONG',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4ab211b0daf252382210055339f210b1f2',1,'JSONTEXT']]]
+  ['wrong_19',['WRONG',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4ab211b0daf252382210055339f210b1f2',1,'JSONTEXT']]],
+  ['wrongvalue_20',['WRONGVALUE',['../classXMLNORM.html#a19ea39e3d5143b6c726344b02155d6a0',1,'XMLNORM']]]
 ];

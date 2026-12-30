@@ -43,6 +43,7 @@ var dir_68267d1309a1af8e8297ef4c3efbcdba =
     [ "gstack.hxx", "gstack_8hxx.html", "gstack_8hxx" ],
     [ "hash.cxx", "hash_8cxx.html", null ],
     [ "hash.hxx", "hash_8hxx.html", "hash_8hxx" ],
+    [ "htmlcodes.hxx", "htmlcodes_8hxx.html", null ],
     [ "idb.cxx", "idb_8cxx.html", "idb_8cxx" ],
     [ "idb.hxx", "idb_8hxx.html", "idb_8hxx" ],
     [ "idbobj.hxx", "idbobj_8hxx.html", "idbobj_8hxx" ],

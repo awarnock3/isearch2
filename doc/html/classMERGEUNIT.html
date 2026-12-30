@@ -133,8 +133,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0bf24b1b816f8f78faccb17163d69c3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets how many words to have in memory at a time.  <br /></td></tr>
 <tr class="memitem:a7afeed5ef758d54be14c434c93c57afa" id="r_a7afeed5ef758d54be14c434c93c57afa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7afeed5ef758d54be14c434c93c57afa">SetBlankMarks</a> (const GDT_BOOLEAN Blank)</td></tr>
 <tr class="memdesc:a7afeed5ef758d54be14c434c93c57afa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as <a class="el" href="classINDEX.html#a341298718ebeb27f3a1b17439bf808fb">INDEX::SetBlankMarks()</a>. Before <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a>.  <br /></td></tr>
-<tr class="memitem:a18422d0c3210c4791111f53ebc6c8424" id="r_a18422d0c3210c4791111f53ebc6c8424"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a18422d0c3210c4791111f53ebc6c8424">SetFoldAccents</a> (const GDT_BOOLEAN Fold)</td></tr>
-<tr class="memdesc:a18422d0c3210c4791111f53ebc6c8424"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as <a class="el" href="classINDEX.html#a000d203d0a4e91c79c943a22be441625">INDEX::SetFoldAccents()</a>. Before <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a>.  <br /></td></tr>
+<tr class="memitem:a6080e19e2a18d6564bcef371d61ffe2d" id="r_a6080e19e2a18d6564bcef371d61ffe2d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6080e19e2a18d6564bcef371d61ffe2d">SetFolding</a> (const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold)</td></tr>
+<tr class="memdesc:a6080e19e2a18d6564bcef371d61ffe2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same as <a class="el" href="classINDEX.html#aa5e296c8d47732a334a0efee7d2471ee">INDEX::SetFolding()</a>. Before <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a>.  <br /></td></tr>
 <tr class="memitem:a617ed7ee43c1f67e017675f4b57abc7c" id="r_a617ed7ee43c1f67e017675f4b57abc7c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a> DbParent, <a class="el" href="classFILEMAP.html">FILEMAP</a> *NewMap)</td></tr>
 <tr class="memitem:a54f2592096c80c8364da91360641730b" id="r_a54f2592096c80c8364da91360641730b"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a54f2592096c80c8364da91360641730b">Empty</a> () const</td></tr>
 <tr class="memdesc:a54f2592096c80c8364da91360641730b"><td class="mdescLeft">&#160;</td><td class="mdescRight">True if there are no more entries.  <br /></td></tr>
@@ -416,8 +416,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a18422d0c3210c4791111f53ebc6c8424" name="a18422d0c3210c4791111f53ebc6c8424"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a18422d0c3210c4791111f53ebc6c8424">&#9670;&#160;</a></span>SetFoldAccents()</h2>
+<a id="a6080e19e2a18d6564bcef371d61ffe2d" name="a6080e19e2a18d6564bcef371d61ffe2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6080e19e2a18d6564bcef371d61ffe2d">&#9670;&#160;</a></span>SetFolding()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -426,9 +426,9 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void MERGEUNIT::SetFoldAccents </td>
+          <td class="memname">void MERGEUNIT::SetFolding </td>
           <td>(</td>
-          <td class="paramtype">const GDT_BOOLEAN</td>          <td class="paramname"><span class="paramname"><em>Fold</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a></td>          <td class="paramname"><span class="paramname"><em>Fold</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -439,7 +439,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The same as <a class="el" href="classINDEX.html#a000d203d0a4e91c79c943a22be441625">INDEX::SetFoldAccents()</a>. Before <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a>. </p>
+<p>The same as <a class="el" href="classINDEX.html#aa5e296c8d47732a334a0efee7d2471ee">INDEX::SetFolding()</a>. Before <a class="el" href="#a617ed7ee43c1f67e017675f4b57abc7c">Initialize()</a>. </p>
 
 </div>
 </div>
