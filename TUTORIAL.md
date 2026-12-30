@@ -764,12 +764,17 @@ less than a second for tens of thousands of files.
 - A database from before January 2027 does not know the sizes and times of its
   files yet, so the first run indexes the files you name again.
 
-To do this every hour, put a line like this in your crontab. `flock` makes sure
-that a run does not begin before the last one has ended:
+To do this every hour, put a line like this in your crontab:
 
 ```
-0 * * * * flock -n /tmp/web.lock Iindex -d /srv/isearch/WEB -t HTML -update -merge -r /srv/web
+0 * * * * Iindex -d /srv/isearch/WEB -t HTML -update -merge -r /srv/web
 ```
+
+Only one program at a time can change a database. If the last run has not ended,
+or if someone is using `Iutil` on the database, `Iindex` says so and changes
+nothing. While a database is being changed, there is a file `WEB.lck` next to
+it. If a program was killed and the file is still there, you can ignore it. On
+Windows there is no such lock.
 
 ### Memory and speed
 

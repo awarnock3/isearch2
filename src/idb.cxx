@@ -1422,6 +1422,7 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtMdtGpIndex
       || ext == DbExtDfd
       || ext == DbExtTemp
+      || ext == DbExtLock
       || ext == DbExtIndexQueue1
       || ext == DbExtIndexQueue2
       || ext == DbExtDbInfo

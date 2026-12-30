@@ -91,6 +91,7 @@ const CHR* DbExtMdtSqlite = ".mdb";
 const CHR* DbExtIndexQueue1 = ".iq1";
 const CHR* DbExtIndexQueue2 = ".iq2";
 const CHR* DbExtTemp = ".tmp";
+const CHR* DbExtLock = ".lck";
 const CHR* DbExtDict = ".dic";
 const CHR* DbExtSparse = ".spr";
 const CHR* DbExtCentroid = ".cen";

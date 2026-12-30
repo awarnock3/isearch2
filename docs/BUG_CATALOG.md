@@ -8521,6 +8521,16 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    made the program look in front of the buffer. Lines can now have any length,
    and empty ones are left out. `BUGFIX #6` in source; test in
    `integration_tests.sh`.
+7. **Two programs that changed one database at the same time spoiled it** --
+   nothing kept them apart, and both ended with exit status 0. Confirmed with
+   two runs of `Iindex -a` at once, each with 3,000 documents, and FTS5: a word
+   that is in all documents of the first run was found in 0 of them, and one of
+   the second run in 6,000. With `-update` from cron, that becomes likely. Now
+   `Iindex`, and `Iutil` when it changes something, take a lock first
+   (`src/dblock.cxx`), and the second program ends with a message and exit
+   status 1. The test with 40 programs at once, each trying until it has the
+   lock, gives the right database with both engines. `BUGFIX #7` in source;
+   tests in `tests/src/test_dblock.cxx` and `integration_tests.sh`.
 
 ## src/Isearch.cxx
 

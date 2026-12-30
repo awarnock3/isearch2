@@ -91,6 +91,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "idb.hxx"
 #include "thesaurus.hxx"
 #include "iindex_prompt.hxx"
+#include "dblock.hxx"
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -974,6 +975,12 @@ main(int argc, char** argv) {
     RETURN_ZERO;
   }
 	
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): two programs that changed one
+  // database at the same time spoiled it, without a message. The lock is static
+  // because some errors end the program with exit().
+  static DBLOCK Lock;
+  if (!Lock.TakeOrSay(DBName)) RETURN_ERROR;
+
   // Without a database, the first update makes one.
   if (Update) AppendDb = MDT::Exists(DBName) ? 1 : 0;
 

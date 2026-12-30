@@ -83,6 +83,8 @@ Version 2.00
   or have changed, and removes those that are gone (TUTORIAL.md).
 - Iindex -f no longer deletes the old database if there is no such list of files.
   Names of any length are read from it, and empty lines are left out.
+- Only one program at a time can change a database.  Two at once spoiled it
+  without a message; now the second one says so and changes nothing.
 - After Iindex -a was interrupted, the next run no longer indexes the files of
   that run as well.
 - The help of the programs lists the document types in alphabetical order.

@@ -342,6 +342,15 @@ done
 "$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
 assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
 
+# Two programs that changed a database at the same time spoiled it.
+if command -v flock >/dev/null 2>&1; then
+  out=$(flock "$U/DB.lck" "$IINDEX" -d "$U/DB" -a "$U/docs/kiwi.html" 2>&1; echo "status $?")
+  assert_contains "$out $(found fruit)." "at the moment. Nothing was changed." "Iindex waits for no one"
+  assert_contains "$out $(found fruit)." "status 1 3." "Iindex does not touch a database that is being changed"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -erase 2>&1) $(found fruit)." "3." "Iutil -erase neither"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -vi 2>&1)" "Total number of documents: 3" "Iutil -vi needs no lock"
+fi
+
 # Names in the list can be long, and lines can be empty.
 part=$(printf 'x%.0s' $(seq 190))
 long="$U/$part/$part/$part/$part/$part/$part"

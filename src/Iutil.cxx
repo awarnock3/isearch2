@@ -77,6 +77,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "registry.hxx"
 #include "idb.hxx"
 #include "mdtconvert.hxx"
+#include "dblock.hxx"
 
 /// IDB with a silent IndexingStatus() override; Iutil doesn't index, so it has no progress to report.
 class IDBC : public IDB {
@@ -403,6 +404,14 @@ main(int argc, char** argv) {
     fprintf(stderr," does not exist.\n");
     RETURN_ZERO;
   }
+
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): only one program at a time
+  // may change a database.
+  static DBLOCK Lock, ReplaceLock;
+  const GDT_BOOLEAN Changes = Optimize || Collapse || SetGlobalDoctype ||
+    EraseAll || PathChange || DeleteByKey || UndeleteByKey || Cleanup ||
+    !ConvertMdtTo.Equals("") || !Replace.Equals("");
+  if (Changes && !Lock.TakeOrSay(DBName)) RETURN_ERROR;
 	
   if (!ConvertMdtTo.Equals("")) {
     // Done before the database is opened: it swaps the table's files.
@@ -838,6 +847,7 @@ main(int argc, char** argv) {
       printf("Both databases are the same; replace aborted.\n");
       return 1;
     }
+    if (!ReplaceLock.TakeOrSay(dest)) RETURN_ERROR;
     printf("Replacing ");
     dest.Print();
     printf(" with ");
@@ -858,6 +868,7 @@ main(int argc, char** argv) {
     // for now we move DB.* since there is no good way to
     // get a list of files from IDB.
     RemoveFileName(&dest);
+    Lock.Release();	// its file is not to be moved
 #if !defined(_MSDOS) && !defined (WIN32)
     STRING sourcePattern = source;
     sourcePattern.Cat(".*");
