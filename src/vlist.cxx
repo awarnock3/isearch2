@@ -190,9 +190,15 @@ VLIST::~VLIST() {
   // Disattach from previous node
   if (Prev != nullptr)
     Prev->Next = nullptr;
-  //	Prev = nullptr;	// not necessary
-  // Delete next node
-  if (Next) {
-    delete Next;
+  // BUGFIX #2 (docs/BUG_CATALOG.md#srcvlistcxx): each node deleted the next
+  // one from its own destructor, which needs more stack for every node. With
+  // 200,000 of them the program crashed. Delete them one after the other.
+  VLIST* p = Next;
+  while (p) {
+    VLIST* After = p->Next;
+    p->Next = nullptr;
+    p->Prev = nullptr;
+    delete p;
+    p = After;
   }
 }

@@ -120,39 +120,23 @@ TEST_CASE("TAXON shows records", "[taxon]") {
   CHECK(Db.Present(&Third, 0, "F") == "Mill\n\n3\n\nno\n\n7");
 }
 
-TEST_CASE("TAXON goes on after tags that do not fit", "[taxon]") {
+TEST_CASE("TAXON leaves out files with errors", "[taxon]") {
   SCHEMADB Db;
   TAXON Type(&Db);
-  SECTION("no end tag") {
-    ReadAuthors(&Db, &Type, "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
-    REQUIRE(Db.Records.size() == 1);
-    CHECK(Db.Field(0, "NAME") == "Mill (B.)");
-    CHECK(Db.Field(0, "EM") == "B.");
-    CHECK(Db.Present(&Type, 0, "F") ==
-	  "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
-  }
-  SECTION("no start tag") {
-    ReadAuthors(&Db, &Type, "<Author><Name>Mill</em></Name></Author>");
-    REQUIRE(Db.Records.size() == 1);
-    CHECK(Db.Field(0, "NAME") == "Mill");
-  }
-  SECTION("too many") {
-    std::string Name;
-    for (int x = 0; x < 101; x++) Name += "a</em>";
-    ReadAuthors(&Db, &Type, "<Author><Name>" + Name + "</Name></Author>");
-    CHECK(Db.Records.empty());
-  }
-  SECTION("other errors") {
-    ReadAuthors(&Db, &Type, "<Author><Name>Mill & Son</Name></Author>");
-    CHECK(Db.Records.empty());
-    Db.ReadFile(&Type, "<TL2><Author><Name>Mill</Name></Author>");
-    CHECK(Db.Records.empty());
-    Db.ReadFile(&Type, "");
-    CHECK(Db.Records.empty());
-    Db.ReadFile(&Type, "<!DOCTYPE TL2 [<!ENTITY x SYSTEM \"/etc/passwd\">]>"
+  // As in volume 2. It is for the one who has the file to correct it.
+  ReadAuthors(&Db, &Type, "<Author><Name><em>Mill (<em>B.</em>)</Name></Author>");
+  CHECK(Db.Records.empty());
+  ReadAuthors(&Db, &Type, "<Author><Name>Mill</em></Name></Author>");
+  CHECK(Db.Records.empty());
+  ReadAuthors(&Db, &Type, "<Author><Name>Mill & Son</Name></Author>");
+  CHECK(Db.Records.empty());
+  Db.ReadFile(&Type, "<TL2><Author><Name>Mill</Name></Author>");
+  CHECK(Db.Records.empty());
+  Db.ReadFile(&Type, "");
+  CHECK(Db.Records.empty());
+  Db.ReadFile(&Type, "<!DOCTYPE TL2 [<!ENTITY x SYSTEM \"/etc/passwd\">]>"
 		"<TL2><Author><Name>&x;</Name></Author></TL2>");
-    CHECK(Db.Records.empty());
-  }
+  CHECK(Db.Records.empty());
 }
 
 TEST_CASE("TAXON takes only the names of its schema as fields", "[taxon]") {

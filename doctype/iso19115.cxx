@@ -6,6 +6,8 @@ Description:	Class ISO19115 - metadata about geographic data
 #include <ctype.h>
 
 #include "isearch.hxx"
+#include "date.hxx"
+#include "fieldvalue.hxx"
 #include "iso19115.hxx"
 
 // Made with doctype/xsd2table.py -v from https://data.noaa.gov/resources/iso19139
@@ -404,13 +406,33 @@ static const SCHEMADOC::SCHEMA Schema = {
   "sequenceRule@axisOrder sequenceRule@order timeInterval@factor "
   "timeInterval@radix timeInterval@unit timePosition@calendarEraName "
   "timePosition@frame timePosition@indeterminatePosition tupleList@cs "
-  "tupleList@decimal tupleList@ts"
+  "tupleList@decimal tupleList@ts",
+  // NUMBER
+  "a acceleration angle b bitsPerValue bulge c cloudCoverPercentage "
+  "collectionIdentification compressionGenerationQuantity d decimalMinutes "
+  "degree denominator density dimensionSize distance domainCode "
+  "eastBoundLongitude elevation endAngle endParameter factor "
+  "geometricObjectCount greenwichLongitude groundResolution horizontalAngle "
+  "illuminationAzimuthAngle illuminationElevationAngle inDimension "
+  "integerValue interval inverseFlattening julianReference lower maxLength "
+  "maxValue maximumOccurs maximumValue meanValue measure minValue "
+  "minimumOccurs minimumValue minutes modifiedCoordinate multiplicity "
+  "nominalSpatialResolution northBoundLatitude numberOfDimensions "
+  "numberOfValues offset outDimension peakResponse radius resolution "
+  "scaleFactor scanningResolution seconds semiMajorAxis semiMinorAxis "
+  "sourceDimensions southBoundLatitude speed standardDeviation startAngle "
+  "startParameter targetDimensions timeInterval toneGradation transferSize "
+  "upper verticalAngle volumes weight westBoundLongitude",
+  // DATE
+  "beginPosition date dateOfNextUpdate dateStamp dateTime editionDate "
+  "endPosition expiryDate latestAcceptableDate origin originPosition "
+  "plannedAvailableDateTime realizationEpoch referenceDate "
+  "requestedDateOfCollection time timePosition usageDateTime versionDate"
 };
 
 
 ISO19115::ISO19115(PIDBOBJ DbParent)
-  : SCHEMADOC(DbParent, "ISO19115", Schema, { "MD_Metadata", "MI_Metadata" },
-	      IN_PLACE) {
+  : SCHEMADOC(DbParent, "ISO19115", Schema, { "MD_Metadata", "MI_Metadata" }) {
 }
 
 
@@ -433,6 +455,57 @@ ISO19115::QualifiedField(const std::vector<NAME>& Path) const {
     if (islower((UCHR)Path[x-1].Local[0]))
       return FieldName(Path[x-1].Local) + "." + FieldName(Name);
   return "";
+}
+
+
+std::string
+ISO19115::GetFieldType(const std::string& Field) const {
+  if (Field == "EX_GEOGRAPHICBOUNDINGBOX") return "GPOLY";
+  if (Field == "TIMEPERIOD" || Field == "TIMEINSTANT") return "DATE-RANGE";
+  return SCHEMADOC::GetFieldType(Field);
+}
+
+
+bool
+ISO19115::ReadValue(const std::string& Type, const std::string& Xml,
+		    DOUBLE* Numbers) const {
+  if (Type == "GPOLY") {
+    // In the order of FIELDVALUE.
+    static const char* const Edges[] = {
+      "westBoundLongitude", "northBoundLatitude", "eastBoundLongitude",
+      "southBoundLatitude"
+    };
+    std::string Text;
+    for (INT x = 0; x < 4; x++)
+      if (!FindElement(Xml, Edges[x], &Text, nullptr) ||
+	  !SCHEMADOC::ReadValue("NUM", Text, Numbers + x) ||
+	  Numbers[x] < (x % 2 ? -90 : -360) || Numbers[x] > (x % 2 ? 90 : 360))
+	return false;
+    return Numbers[3] <= Numbers[1];
+  }
+  if (Type != "DATE-RANGE") return SCHEMADOC::ReadValue(Type, Xml, Numbers);
+
+  DOUBLE Date[2];
+  std::string Text;
+  if (FindElement(Xml, "timePosition", &Text, nullptr) &&
+      Xml.find("beginPosition") == std::string::npos &&
+      SCHEMADOC::ReadValue("DATE", Text, Numbers))
+    return true;
+  // An end without a date is "now" or not known.
+  Numbers[0] = 0;
+  Numbers[1] = DATE_PRESENT;
+  bool Found = false;
+  static const char* const Names[] = {
+    "beginPosition", "begin", "endPosition", "end"
+  };
+  for (INT x = 0; x < 4; x++)
+    if (FindElement(Xml, Names[x], &Text, nullptr) &&
+	SCHEMADOC::ReadValue("DATE", Text, Date)) {
+      Numbers[x / 2] = Date[0];
+      Found = true;
+    }
+  return Found && FIELDVALUE::Day(Numbers[0], false) <=
+    FIELDVALUE::Day(Numbers[1], true);
 }
 
 

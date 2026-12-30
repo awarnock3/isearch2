@@ -59,9 +59,9 @@ OBJ= defs.o vlist.o registry.o opobj.o operand.o operator.o termobj.o sterm.o \
         snowball.o snowball_api.o snowball_de.o snowball_en.o snowball_fr.o snowball_it.o attr.o attrlist.o dfd.o \
         dfdt.o dft.o df.o fc.o fct.o tokengen.o strstack.o \
         infix2rpn.o glist.o gstack.o rcache.o merge.o multiterm.o \
-        nfield.o nlist.o intfield.o intlist.o mergeunit.o vidb.o \
+        nfield.o mergeunit.o vidb.o \
         memcntl.o marclib.o marc.o hash.o filemap.o soundex.o \
-        numsearch.o datesearch.o geosearch.o date.o Debug.o Firewall.o \
+        valsearch.o date.o fieldvalue.o Debug.o Firewall.o \
 	thesaurus.o md5.o md5sum.o \
 ###DTOBJ###
 
@@ -73,8 +73,8 @@ H= gdt.h vlist.hxx sw.hxx language.hxx opobj.hxx operand.hxx operator.hxx \
         index.hxx attr.hxx attrlist.hxx dfd.hxx dfdt.hxx dft.hxx \
         df.hxx fc.hxx fct.hxx defs.hxx idbobj.hxx \
         tokengen.hxx strstack.hxx infix2rpn.hxx glist.hxx gstack.hxx \
-        rcache.hxx nfield.hxx nfldmgr.hxx nlist.hxx vidb.hxx \
-        intfield.hxx intlist.hxx merge.hxx hash.hxx mergeunit.hxx \
+        rcache.hxx nfield.hxx fieldvalue.hxx vidb.hxx \
+        merge.hxx hash.hxx mergeunit.hxx \
         memcntl.hxx marclib.hxx marcdefs.hxx marc.hxx soundex.hxx \
         filemap.hxx date.hxx Debug.h Firewall.h thesaurus.hxx md5.hxx \
 ###DTHXX###
@@ -237,14 +237,11 @@ mdtrec.o:$(H) mdtrec.cxx
 index.o:$(H) index.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c index.cxx
 
-numsearch.o:$(H) numsearch.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c numsearch.cxx
+valsearch.o:$(H) valsearch.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c valsearch.cxx
 
-datesearch.o:$(H) datesearch.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c datesearch.cxx
-
-geosearch.o:$(H) geosearch.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c geosearch.cxx
+fieldvalue.o:$(H) fieldvalue.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c fieldvalue.cxx
 
 attr.o:$(H) attr.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c attr.cxx
@@ -294,20 +291,8 @@ rcache.o:$(H) rcache.cxx
 nfield.o: $(H) nfield.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c nfield.cxx
 
-nfldmgr.o: $(H) nfldmgr.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c nfldmgr.cxx
-
-nlist.o: $(H) nlist.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c nlist.cxx
-
 nlatlon.o: $(H) nlatlon.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c nlatlon.cxx
-
-intlist.o: $(H) intlist.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c intlist.cxx
-
-intfield.o: $(H) intfield.cxx
-	$(CC) $(CFLAGS) $(INC) -o $@ -c intfield.cxx
 
 stopword.o: $(H) stopword.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c stopword.cxx

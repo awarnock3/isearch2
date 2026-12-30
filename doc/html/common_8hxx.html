@@ -171,6 +171,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ae88841add360d2188fc6a4021ca2f8be" id="r_ae88841add360d2188fc6a4021ca2f8be"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae88841add360d2188fc6a4021ca2f8be">Utf8Length</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memitem:a180523593fb3688756d36ede6f35b080" id="r_a180523593fb3688756d36ede6f35b080"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a180523593fb3688756d36ede6f35b080">AppendUtf8</a> (const UINT4 Character, std::string *Text)</td></tr>
 <tr class="memdesc:a180523593fb3688756d36ede6f35b080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a character to Text in UTF-8.  <br /></td></tr>
+<tr class="memitem:a001c8d263942865fb5adc7be184a0b69" id="r_a001c8d263942865fb5adc7be184a0b69"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a001c8d263942865fb5adc7be184a0b69">AccentedLetter</a> (const char Sign, const char Letter)</td></tr>
 <tr class="memitem:a73383b68c35c99cc6bccf1abbbe54999" id="r_a73383b68c35c99cc6bccf1abbbe54999"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a73383b68c35c99cc6bccf1abbbe54999">Windows1252</a> (const UCHR Byte)</td></tr>
 <tr class="memitem:a3803c52c4c6130657a4f0add123b95f8" id="r_a3803c52c4c6130657a4f0add123b95f8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a3803c52c4c6130657a4f0add123b95f8">JsonQuoted</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Value)</td></tr>
 <tr class="memitem:a6741289ae02e30564080e0f970463c0f" id="r_a6741289ae02e30564080e0f970463c0f"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a6741289ae02e30564080e0f970463c0f">ReadJsonEscape</a> (const CHR *Digits, const size_t Length, std::string *Text)</td></tr>
@@ -208,6 +209,28 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a001c8d263942865fb5adc7be184a0b69" name="a001c8d263942865fb5adc7be184a0b69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a001c8d263942865fb5adc7be184a0b69">&#9670;&#160;</a></span>AccentedLetter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">UINT4 AccentedLetter </td>
+          <td>(</td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Sign</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char</td>          <td class="paramname"><span class="paramname"><em>Letter</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>A letter with an accent, or 0 if there is no such character. Sign is the accent as TeX writes it, such as "^", "=" or "c" for a cedilla. </p>
+
+</div>
+</div>
 <a id="ac2fa370e560d21ad0412f59f240976a5" name="ac2fa370e560d21ad0412f59f240976a5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac2fa370e560d21ad0412f59f240976a5">&#9670;&#160;</a></span>AddTrailingSlash()</h2>
 
@@ -936,7 +959,7 @@ template&lt;class READ&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>A letter with an accent, or 0 if there is no such character. Sign is the accent as TeX writes it: one of '`^"~=.uvHrckdb. */ UINT4 <a class="el" href="common_8cxx.html#a001c8d263942865fb5adc7be184a0b69">AccentedLetter(const char Sign, const char Letter)</a>; /** The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
+<p>The character that a byte stands for in Windows-1252, which has all the letters of ISO 8859-1 and a few more, such as the French oe. </p>
 
 </div>
 </div>

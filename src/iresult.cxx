@@ -92,14 +92,9 @@ IRESULT::GetHitTable(PFCT HitTableBuffer) const {
 
 void 
 IRESULT::AddToHitTable(const IRESULT& ResultRecord) {
-  FCT Fct;
-  ResultRecord.GetHitTable(&Fct);
-  INT z = Fct.GetTotalEntries();
-  INT x;
-  FC Fc;
-  for (x=1; x<=z; x++) {
-    Fct.GetEntry(x, &Fc);
+  std::vector<FC> Hits;
+  ResultRecord.HitTable->GetAll(&Hits);
+  for (const FC& Fc : Hits)
     HitTable->AddEntry(Fc);
-  }
 }
 #endif

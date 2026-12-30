@@ -40,6 +40,7 @@ var NAVTREE =
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", "functions_vars" ],
+        [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ],
         [ "Enumerator", "functions_eval.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
@@ -63,18 +64,18 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Debug_8cc.html",
-"classDFDT.html#a8fe1574d57f67e4ac9fd4463d2f2c436",
-"classIDB.html#a2cf1c914e67ef67ac73f4c6b3fdd68b8",
-"classIRSET.html#a486d5835bf9b01f8a2a6f3a0f141f613",
-"classNUMERICLIST.html#a418925505a7ca73725052b4a5db416ec",
-"classSOIF.html",
-"classTOKENGEN.html#acead8dfd8355dcb9a89f3f3d253d12fc",
-"defs_8cxx.html#aff0dd6df8aa0c7d8a68b199ebd96608f",
-"fpt_8cxx.html#a15ace1b18677d23cb2caaf577a435cfa",
-"index_8hxx.html#a7c6aac66a820ccb7c6584bb1695fe4e6",
-"mdtconvert_8hxx.html#a267eb1648773150e22b2c8ca18d3e216",
-"string_8hxx.html#a26578b41b899556160d94f9b10cbc4be",
-"structmarc__rec.html"
+"classDFDT.html#a09ae7ae14b9fa5be068a6ea165796cba",
+"classIAFADOC.html",
+"classJSONL.html#a27aa9fa5b4955e1b42d5b4fea5fa7d25",
+"classPARA.html#a2e625cb271fc10f09be585a8834964c5",
+"classSTRING.html#a2634308d5a70719b9bc2f5d651ff7d7e",
+"classXMLNORM_1_1PARSER.html#aa440fc24437bee502b70248a5c8aa0a2",
+"defs_8hxx.html#a5fe111da8b39aae64179ff290fe1cc77",
+"functions_q.html",
+"isrch__srch_8cxx.html#a53a135d152196f1a8397d5e12441a7c5",
+"namespaceiindex__prompt.html#a0c5d355d745eda6a73dabdb541d99f86",
+"structApiTerm.html",
+"usmarc_8cxx.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

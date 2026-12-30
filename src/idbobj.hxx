@@ -73,7 +73,7 @@ struct TEXTESCAPE {
 
 
 // Abstract interface for a database object: the contract INDEX, IRSET,
-// NUMERICFLDMGR, MERGEUNIT, and FILEMAP all program against instead of
+// MERGEUNIT, and FILEMAP all program against instead of
 // depending on the concrete IDB directly. Most methods default to
 // inert no-ops (empty body, GDT_FALSE, or a null/0 return) so a
 // subclass only needs to override what it actually uses; DfdtAddEntry,
@@ -84,7 +84,6 @@ class IDBOBJ {
   friend class INDEX;
   friend class FTSINDEX;
   friend class IRSET;
-  friend class NUMERICFLDMGR;
   friend class MERGEUNIT;
   friend class FILEMAP;
 

@@ -90,5 +90,5 @@ TEST_CASE("TOKENGEN with matched braces returns the group as one token", "[token
 	REQUIRE(Gen.GetTotalEntries() == 2);
 	STRING S;
 	Gen.GetEntry(1, &S);
-	REQUIRE(S == "RECT{40 30 -70 -60");
+	REQUIRE(S == "RECT{40 30 -70 -60}");
 }

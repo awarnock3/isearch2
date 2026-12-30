@@ -115,19 +115,32 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classSCHEMADOC
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a8fac392fff5038c0773e42d1786cb30f" id="r_a8fac392fff5038c0773e42d1786cb30f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8fac392fff5038c0773e42d1786cb30f">READER</a> (const <a class="el" href="classSCHEMADOC.html">SCHEMADOC</a> &amp;NewType, CONTENTS *NewContents)</td></tr>
-<tr class="memdesc:a8fac392fff5038c0773e42d1786cb30f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes what it finds to NewContents.  <br /></td></tr>
-<tr class="memitem:abc421d9d4ab083d401369be121acc803" id="r_abc421d9d4ab083d401369be121acc803"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abc421d9d4ab083d401369be121acc803">~READER</a> ()</td></tr>
-<tr class="memdesc:abc421d9d4ab083d401369be121acc803"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the XML parser.  <br /></td></tr>
-<tr class="memitem:aeffb6cb712921440288f8e05ba64a8a5" id="r_aeffb6cb712921440288f8e05ba64a8a5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aeffb6cb712921440288f8e05ba64a8a5">Read</a> (const std::string &amp;Xml)</td></tr>
-<tr class="memdesc:aeffb6cb712921440288f8e05ba64a8a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads all of the file.  <br /></td></tr>
-<tr class="memitem:ac5365c81e7cbd87621cb111a018ecf71" id="r_ac5365c81e7cbd87621cb111a018ecf71"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#ac5365c81e7cbd87621cb111a018ecf71">GetError</a> () const</td></tr>
-<tr class="memdesc:ac5365c81e7cbd87621cb111a018ecf71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why that was not possible.  <br /></td></tr>
-<tr class="memitem:a5cc2ce5946cd2ff3fda1b83dbfe7d945" id="r_a5cc2ce5946cd2ff3fda1b83dbfe7d945"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a5cc2ce5946cd2ff3fda1b83dbfe7d945">Repair</a> (std::string *Xml, std::vector&lt; std::string &gt; *Repairs) const</td></tr>
+<tr class="memitem:aab43e9a112b935b8f1d9ae1162a1078f" id="r_aab43e9a112b935b8f1d9ae1162a1078f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aab43e9a112b935b8f1d9ae1162a1078f">READER</a> (const <a class="el" href="classSCHEMADOC.html">SCHEMADOC</a> &amp;NewType, const std::string &amp;Xml, CONTENTS *NewContents)</td></tr>
+<tr class="memdesc:aab43e9a112b935b8f1d9ae1162a1078f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes what it finds to NewContents.  <br /></td></tr>
+<tr class="inherit_header pub_methods_classXMLNORM_1_1PARSER"><td colspan="2">Public Member Functions inherited from <a class="el" href="classXMLNORM_1_1PARSER.html">XMLNORM::PARSER</a></td></tr>
+<tr class="memitem:a13a1bcd0817d7cca2b9a8af1a5b3d774 pub_methods_classXMLNORM_1_1PARSER" id="r_a13a1bcd0817d7cca2b9a8af1a5b3d774"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a13a1bcd0817d7cca2b9a8af1a5b3d774">PARSER</a> ()</td></tr>
+<tr class="memdesc:a13a1bcd0817d7cca2b9a8af1a5b3d774 pub_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepares to read one file. It never opens others.  <br /></td></tr>
+<tr class="memitem:a2acaa30e05867def83c624fe2000a8af pub_methods_classXMLNORM_1_1PARSER" id="r_a2acaa30e05867def83c624fe2000a8af"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a2acaa30e05867def83c624fe2000a8af">~PARSER</a> ()</td></tr>
+<tr class="memdesc:a2acaa30e05867def83c624fe2000a8af pub_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the XML parser.  <br /></td></tr>
+<tr class="memitem:a8a4f8b3510afcd9ad315f49cab6577ee pub_methods_classXMLNORM_1_1PARSER" id="r_a8a4f8b3510afcd9ad315f49cab6577ee"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a8a4f8b3510afcd9ad315f49cab6577ee">Read</a> (const std::string &amp;Xml, std::string *Error)</td></tr>
+<tr class="memdesc:a8a4f8b3510afcd9ad315f49cab6577ee pub_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads all of a file. If that is not possible, Error says why.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pro_types_classXMLNORM_1_1PARSER"><td colspan="2">Protected Types inherited from <a class="el" href="classXMLNORM_1_1PARSER.html">XMLNORM::PARSER</a></td></tr>
+<tr class="memitem:a718410f014060e41324f78805ef82542 pro_types_classXMLNORM_1_1PARSER" id="r_a718410f014060e41324f78805ef82542"><td class="memItemLeft">typedef std::vector&lt; std::pair&lt; <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a>, std::string &gt; &gt;&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a718410f014060e41324f78805ef82542">ATTRIBUTES</a></td></tr>
+<tr class="memdesc:a718410f014060e41324f78805ef82542 pro_types_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">The names and values of attributes, as they are in the file.  <br /></td></tr>
+<tr class="inherit_header pro_methods_classXMLNORM_1_1PARSER"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classXMLNORM_1_1PARSER.html">XMLNORM::PARSER</a></td></tr>
+<tr class="memitem:a9d6a8aca964689b20aae0152a9e0c896 pro_methods_classXMLNORM_1_1PARSER" id="r_a9d6a8aca964689b20aae0152a9e0c896"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a9d6a8aca964689b20aae0152a9e0c896">Start</a> (const <a class="el" href="structXMLNORM_1_1NAME.html">NAME</a> &amp;Name, const <a class="el" href="classXMLNORM_1_1PARSER.html#a718410f014060e41324f78805ef82542">ATTRIBUTES</a> &amp;Attributes)=0</td></tr>
+<tr class="memdesc:a9d6a8aca964689b20aae0152a9e0c896 pro_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">A start tag.  <br /></td></tr>
+<tr class="memitem:a55f8c6f74e33a02d90e3d3d7913a26c4 pro_methods_classXMLNORM_1_1PARSER" id="r_a55f8c6f74e33a02d90e3d3d7913a26c4"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#a55f8c6f74e33a02d90e3d3d7913a26c4">GetTagStart</a> () const</td></tr>
+<tr class="memdesc:a55f8c6f74e33a02d90e3d3d7913a26c4 pro_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where the tag begins that was found last, in the file.  <br /></td></tr>
+<tr class="memitem:aee2743ce22e97ebc44270e2e4a8e9aa5 pro_methods_classXMLNORM_1_1PARSER" id="r_aee2743ce22e97ebc44270e2e4a8e9aa5"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="classXMLNORM_1_1PARSER.html#aee2743ce22e97ebc44270e2e4a8e9aa5">GetTagEnd</a> () const</td></tr>
+<tr class="memdesc:aee2743ce22e97ebc44270e2e4a8e9aa5 pro_methods_classXMLNORM_1_1PARSER"><td class="mdescLeft">&#160;</td><td class="mdescRight">Where it has ended.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a8fac392fff5038c0773e42d1786cb30f" name="a8fac392fff5038c0773e42d1786cb30f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fac392fff5038c0773e42d1786cb30f">&#9670;&#160;</a></span>READER()</h2>
+<a id="aab43e9a112b935b8f1d9ae1162a1078f" name="aab43e9a112b935b8f1d9ae1162a1078f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab43e9a112b935b8f1d9ae1162a1078f">&#9670;&#160;</a></span>READER()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -140,100 +153,17 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Xml</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">CONTENTS *</td>          <td class="paramname"><span class="paramname"><em>NewContents</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Writes what it finds to NewContents. </p>
-
-</div>
-</div>
-<a id="abc421d9d4ab083d401369be121acc803" name="abc421d9d4ab083d401369be121acc803"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abc421d9d4ab083d401369be121acc803">&#9670;&#160;</a></span>~READER()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">SCHEMADOC::READER::~READER </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Closes the XML parser. </p>
-
-</div>
-</div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ac5365c81e7cbd87621cb111a018ecf71" name="ac5365c81e7cbd87621cb111a018ecf71"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac5365c81e7cbd87621cb111a018ecf71">&#9670;&#160;</a></span>GetError()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::string SCHEMADOC::READER::GetError </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Why that was not possible. </p>
-
-</div>
-</div>
-<a id="aeffb6cb712921440288f8e05ba64a8a5" name="aeffb6cb712921440288f8e05ba64a8a5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeffb6cb712921440288f8e05ba64a8a5">&#9670;&#160;</a></span>Read()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool SCHEMADOC::READER::Read </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Xml</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Reads all of the file. </p>
-
-</div>
-</div>
-<a id="a5cc2ce5946cd2ff3fda1b83dbfe7d945" name="a5cc2ce5946cd2ff3fda1b83dbfe7d945"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5cc2ce5946cd2ff3fda1b83dbfe7d945">&#9670;&#160;</a></span>Repair()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool SCHEMADOC::READER::Repair </td>
-          <td>(</td>
-          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Xml</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::vector&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>Repairs</em></span>&#160;) const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>After an error: if an end tag is wrong, takes tags out of the file, so that the others fit, and says what they were. False if it is another error. </p>
 
 </div>
 </div>

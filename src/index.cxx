@@ -66,10 +66,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "sw.hxx"
 #include "language.hxx"
 #include "soundex.hxx"
-#include "nfield.hxx"
-#include "nlist.hxx"
-#include "intfield.hxx"
-#include "intlist.hxx"
 #include "attr.hxx"
 #include "attrlist.hxx"
 #include "dfd.hxx"
@@ -368,11 +364,36 @@ INDEX::CreateCentroid(void) {
 #endif
 
 
-// Writes one field-index entry per (field, occurrence) pair found in
-// Record's field-coordinate table (DFT/DF/FCT/FC), appending to that
-// field's on-disk index file. "text" fields store a GP start/end pair;
-// "num"/"date"/"date-range" fields additionally read the field's raw
-// text back via GetIndirectBuffer() and store the parsed value(s).
+/// Has the document type read a value out of the text of a field: a number, one
+/// or two dates, or west, north, east and south. False if there is none.
+static bool
+ParseValue(PDOCTYPE Type, const STRING& FieldName, const STRING& FieldType,
+	   const CHR* Text, DOUBLE* Numbers) {
+  if (!Type) return false;
+  switch (FIELDVALUE::GetKind(FieldType)) {
+  case FIELDVALUE::NUMBER:
+    if (FieldType.CaseEquals("RANGE"))
+      Type->ParseRange(Text, Numbers, Numbers + 1);
+    else
+      Numbers[0] = Numbers[1] = FieldType.CaseEquals("NUM") ?
+	Type->ParseNumeric(Text) : Type->ParseComputed(FieldName, Text);
+    return true;
+  case FIELDVALUE::TIME:
+    if (FieldType.CaseEquals("DATE"))
+      Type->ParseDate(Text, Numbers, Numbers + 1);
+    else
+      Type->ParseDateRange(Text, Numbers, Numbers + 1);
+    return Numbers[0] >= 0 && Numbers[1] >= 0;
+  case FIELDVALUE::AREA:
+    return Type->ParseGPoly(Text, Numbers) == 2;
+  default:
+    return false;
+  }
+}
+
+
+// Writes where the fields of a record are, or their values. The files of the
+// fields stay in the order of the documents.
 void
 INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
 {
@@ -382,21 +403,7 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
   PFILE fp=nullptr;
   std::vector<FC> Fcs;
   GPTYPE gp;
-  CHR *Buffer;
-  INT4 fLen;
-  INT4 Val;
-  DOUBLE fVal;
-  DOUBLE fStartVal, fEndVal;
- 
-  STRING tmp;
-  CHR MyFile[256],tt[256],*p;
-  INT FileVal,k,j;
 
-  PDOCTYPE DocTypePtr;
-  STRING DocType;
-  Record.GetDocumentType(&DocType);
-  DocTypePtr = GetDocTypePtr();
- 
   // BUGFIX #23 (docs/BUG_CATALOG.md#srcindexcxx): a search looks for a place
   // with a binary search, so they have to be in order. The document type can
   // find them in another one, such as subfield i before a in a MARC title, and
@@ -418,181 +425,21 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
       return a.GetFieldStart() < b.GetFieldStart(); });
     for (FC& fc : Entry.second) {
       
-      if (FieldType.CaseEquals("text")) {
-	gp = fc.GetFieldStart() + GpOffset;
-	//	fwrite(&gp, 1, sizeof(GPTYPE), fp);
-	
-	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
-	gp = fc.GetFieldEnd() + GpOffset;
-	
-	//	fwrite(&gp, 1, sizeof(GPTYPE), fp);
-	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
-	
-#ifdef DEBUG
-	printf("FieldName=");
-	FieldName.Print();
-	printf("\nFieldType=");
-	FieldType.Print();
-	printf(", gp(start)=%i, gp(end)=%i\n", gp, gp);
-#endif
-	
-	
-      } else if (FieldType.CaseEquals("num")) {
-	
-	gp = fc.GetFieldStart() + GpOffset;
-	
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-	//	Buffer[fLen] = '\0';
-	fVal = DocTypePtr->ParseNumeric(Buffer);
-	
-	fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	fwrite((char*)&fVal, 1, sizeof(DOUBLE), fp);
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType;
-	cout << ", gp=" << gp;
-	cout << ", Val=" << fVal<< endl;
-#endif
-	
-	delete [] Buffer;
-
-      } else if (FieldType.CaseEquals("date")) {
-
-	gp = fc.GetFieldStart() + GpOffset;
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-	//	Buffer[fLen] = '\0';
-	
-	DocTypePtr->ParseDate(Buffer,&fStartVal,&fEndVal);
-	fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	fwrite((char*)&fStartVal, 1, sizeof(DOUBLE), fp);
-	fwrite((char*)&fEndVal, 1, sizeof(DOUBLE), fp);
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType << endl;
-	cout << "gp=" << gp;
-	cout << ", [" << fStartVal;
-	cout << ", " << fEndVal << "]" << endl;
-#endif
-	
-	delete [] Buffer;
-	
-      } else if (FieldType.CaseEquals("date-range")) {
-	gp = fc.GetFieldStart() + GpOffset;
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-	//	Buffer[fLen] = '\0';
-	
-	DocTypePtr->ParseDateRange(Buffer,&fStartVal,&fEndVal);
-	fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	fwrite((char*)&fStartVal, 1, sizeof(DOUBLE), fp);
-	fwrite((char*)&fEndVal, 1, sizeof(DOUBLE), fp);
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType << endl;
-	cout << "gp=" << gp;
-	cout << ", [" << (INT)fStartVal;
-	cout << ", " << (INT)fEndVal << "]" << endl;
-#endif
-	
-	delete [] Buffer;
-	
-      } else if (FieldType.CaseEquals("range")) {
-	gp = fc.GetFieldStart() + GpOffset;
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-	//	Buffer[fLen] = '\0';
-	
-	DocTypePtr->ParseRange(Buffer,&fStartVal,&fEndVal);
-	fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	fwrite((char*)&fStartVal, 1, sizeof(DOUBLE), fp);
-	fwrite((char*)&fEndVal, 1, sizeof(DOUBLE), fp);
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType << endl;
-	cout << "gp=" << gp;
-	cout << ", [" << fStartVal;
-	cout << ", " << fEndVal << "]" << endl;
-#endif
-	
-	delete [] Buffer;
-	
-      } else if (FieldType.CaseEquals("gpoly")) {
-	gp = fc.GetFieldStart() + GpOffset;
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-
-	DOUBLE vertices[4];
-	INT npairs = DocTypePtr->ParseGPoly(Buffer,vertices);
-
-	if (npairs > 0) {
-	  fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	  fwrite((char*)&npairs, 1, sizeof(INT), fp);
-	  fwrite((char*)vertices, npairs*2, sizeof(DOUBLE), fp);
-	}
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType << endl;
-	cout << "gp=" << gp << ", " << npairs << " points," << endl;
-	cout << "GPOLY = [(" 
-	     << vertices[0] << "," 
-	     << vertices[1] << ") ("
-	     << vertices[2] << ","
-	     << vertices[3] << ")]" << endl;
-#endif
-	delete [] Buffer;
-	
-      } else if (FieldType.CaseEquals("computed")) {
-	gp = fc.GetFieldStart() + GpOffset;
-	fLen = fc.GetFieldEnd() - fc.GetFieldStart() + 1;
-	
-	Buffer = new CHR [fLen+1];
-	GetIndirectBuffer(gp,Buffer,0,fLen);
-	//	Buffer[fLen] = '\0';
-	
-	fVal = DocTypePtr->ParseComputed(FieldName,Buffer);
-	
-	fwrite((char*)&gp, 1, sizeof(GPTYPE), fp);
-	fwrite((char*)&fVal, 1, sizeof(DOUBLE), fp);
-	
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "FieldType=" << FieldType << endl;
-	cout << "gp=" << gp;
-	cout << ", computed value=" << fVal;
-	cout << endl;
-#endif
-	
-	delete [] Buffer;
-	
-      } else {
-	gp = fc.GetFieldStart() + GpOffset;
+      gp = fc.GetFieldStart() + GpOffset;
+      if (FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS) {
 	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
 	gp = fc.GetFieldEnd() + GpOffset;
 	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
-#ifdef DEBUG
-	cout << "FieldName=" << FieldName << endl;
-	cout << "No FieldType";
-	cout << ", gp(start)=" << gp;
-	cout << ", gp(end)=" << gp << endl;
-#endif
+	continue;
       }
-    } 
+      std::string Text((size_t)(fc.GetFieldEnd() - fc.GetFieldStart()) + 2, '\0');
+      GetIndirectBuffer(gp, &Text[0], 0, (INT)Text.size() - 1);
+      FIELDVALUE Value = FIELDVALUE();
+      Value.Gp = gp;
+      if (ParseValue(DocTypePtr, FieldName, FieldType, Text.c_str(),
+		     Value.Numbers))
+	Value.Write(fp, FieldType);
+    }
   }
 }
 
@@ -1118,10 +965,6 @@ INDEX::AddRecordList(PFILE RecordListFp)
   
   // The field files must be complete on disk before they are read back.
   CloseFieldFiles();
-
-  // Now that we're done with the main index we need to sort the numeric
-  // field tables.
-  SortNumericFieldData();
 
   // now, do our *experimental* merge
 
@@ -1972,87 +1815,17 @@ INDEX::Search(const SQUERY& SearchQuery)
 	  }
 	}
 	
-	// process for bounding rectangle
 	GDT_BOOLEAN IsText = GDT_FALSE, Ignored = GDT_FALSE;
 	NewIrset = nullptr;
-	STRINGINDEX x;
-	INT i,tmp;
-	CHR TBuf[256];
-	DOUBLE N,So,E,W;
-	DOUBLE fKey;
-
-	if(FieldType.CaseEquals("gpoly")) {
-	  Term.GetCString(TBuf,256);
-	  tmp=strlen(TBuf);
-	  for(i=0; i<tmp; i++) {
-	    if(TBuf[i]==',')
-	      TBuf[i]=' ';
-	  }
-	  // Old term order
-	  //	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&So,&E,&W);
-
-	  // Now expect canonical term order
-	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&W,&So,&E);
-	  NewIrset=BoundingRectangle(N,So,W,E);
-	  
-	} else if(FieldType.CaseEquals("bounding")) {
-	  Term.GetCString(TBuf,256);
-	  tmp=strlen(TBuf);
-	  for(i=0; i<tmp; i++) {
-	    if(TBuf[i]==',')
-	      TBuf[i]=' ';
-	  }
-	  // We require a different order for bounding box - two corners
- 	  //	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&W,&So,&E);
-	  // New canonical order
-	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&W,&So,&E);
-	  NewIrset=BoundingRectangle(N,So,W,E);
-         
-	} else if(FieldType.CaseEquals("date")) {
-	  if(Attrlist.AttrGetRelation(&Relation)==GDT_FALSE)
-	    Relation=3;
-	  if(Attrlist.AttrGetStructure(&Structure)==GDT_FALSE)
-	    Structure=5;
-	  NewIrset=DoDateSearch(Term,FieldName,Relation,Structure);
-	  
-        } else if(FieldType.CaseEquals("num")) {
-          if(Attrlist.AttrGetRelation(&Relation)==GDT_FALSE)
-            Relation=3;
-          Term.GetCString(TBuf,256);
-          fKey=atof(TBuf);
-          NewIrset=NumericSearch(fKey,FieldName,Relation);
-          
-        } else if(FieldType.CaseEquals("computed")) {
-          if(Attrlist.AttrGetRelation(&Relation)==GDT_FALSE)
-            Relation=3;
-          Term.GetCString(TBuf,256);
-          fKey=atof(TBuf);
-          NewIrset=NumericSearch(fKey,FieldName,Relation);
-          
-	} else if(FieldType.CaseEquals("date-range")) {
-	  if(Attrlist.AttrGetRelation(&Relation)==GDT_FALSE)
-	    Relation=3;
-	  if(Attrlist.AttrGetStructure(&Structure)==GDT_FALSE)
-	    Structure=5;
-	  NewIrset=DoDateSearch(Term,FieldName,Relation,Structure);
-	  
-	  //	} else if((x=Term.Search("RECT{"))>0 || FieldName=="BOUNDING"){
-	} else if((x=spTerm.Search("RECT{"))>0 || FieldName=="BOUNDING"){
-	  if(FieldName!="BOUNDING"){
-	    x+=5;
-	    Term.EraseBefore(x);
-	    x=Term.Search('}');
-	    if(x)
-	      Term.EraseAfter(x-1);
-	  }
-	  Term.GetCString(TBuf,256);
-	  tmp=strlen(TBuf);
-	  for(i=0; i<tmp; i++) {
-	    if (TBuf[i]==',')
-	      TBuf[i]=' ';
-	  }
-	  sscanf(TBuf,"%lf %lf %lf %lf",&N,&So,&W,&E);
-	  NewIrset=BoundingRectangle(N,So,W,E);
+	if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
+	  if (!Attrlist.AttrGetRelation(&Relation))
+	    Relation = ZRelEQ;
+	  NewIrset = ValueSearch(Term, FieldName, Relation);
+	} else if (FieldName == "BOUNDING" || FieldType.CaseEquals("bounding")) {
+	  // This stands for all fields with areas.
+	  NewIrset = AreaSearch(Term, "");
+	} else if (spTerm.Search("RECT{") > 0) {
+	  NewIrset = AreaSearch(Term, FieldName);
 	} else {
 	  IsText = GDT_TRUE;
 	  if(Attrlist.GetValue(Bib1AttributeSet,2,&Relation)==GDT_FALSE)
@@ -2500,22 +2273,6 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
 }
 
 
-// relations: 3 equals, 1 less than, 2 less than/equals, 5 greater than
-// 4 greater than or equals,  6 not equals
-PIRSET 
-INDEX::TermSearch(DOUBLE QueryTerm, const STRING& FieldName)
-{
-  return(NumericSearch(QueryTerm,FieldName,3));
-}
-
-
-PIRSET 
-INDEX::TermSearch(DOUBLE QueryTerm, const STRING& FieldName, INT4 Relation)
-{
-  return(NumericSearch(QueryTerm,FieldName,Relation));
-}
-
-
 PIRSET 
 INDEX::TermSearch(const STRING& QueryTerm, const STRING& FieldName)
 {
@@ -2625,6 +2382,8 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   if (FieldType.GetLength() == 0)
     FieldType = "TEXT";
   QueryTerm = Query;
+  if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS)
+    return ValueSearch(QueryTerm, FieldName, Relation);
   if (FieldType.CaseEquals("TEXT")) {
     if (MarksAreBlank) {
       std::string Text = (const char*)QueryTerm;
@@ -2651,15 +2410,6 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   if(fx){
     Parent->ffclose(fx);
     return(MultiTermSearch(QueryTerm, FieldName, Relation));
-  }
-  
-  if(FieldType!="TEXT"){
-    DOUBLE fKey;
-    CHR TmpBuf[256];
-    QueryTerm.GetCString(TmpBuf,256);
-    fKey=atof(TmpBuf);
-    return(NumericSearch(fKey,FieldName,Relation));
-    
   }
   
   PFILE fpi = Parent->ffopen(IndexFileName, "rb");
@@ -3069,406 +2819,52 @@ INDEX::DumpIndex(INT DebugSkip) {
 }
 
 
+// BUGFIX #26 (docs/BUG_CATALOG.md#srcindexcxx): a word of 32 bytes or more was
+// read beyond the end of the buffer, and Iutil -gilsindex crashed. A word in
+// several parts of the index was written once for each.
 void
 INDEX::WriteWords(FILE* fp)
 {
-	
-  STRING CheckName,TmpIndexFileName;
-  FILE *fx=nullptr;
-  INT kk;
-  CHR buf[256];
-  PFILE fpd=nullptr;
-  GPTYPE gp;
-  MDTREC mdtrec;
-  INT x, y, j;
-  CHR Buffer[StringCompLength+1], Term[StringCompLength+1];
-  STRING FileName;
-	
-  Parent->ComposeDbFn(&CheckName, ".num");
-	
-  fx = Parent->ffopen(CheckName,"r");
-  if (fx) {
-    if (!fgets(buf,256,fx)) {
-      Parent->ffclose(fx);
-      IndexNum=1;
-    } else {
-      Parent->ffclose(fx);
-      IndexNum=atoi(buf);
-    }
-  } else
-    IndexNum=1;
-
-  char lastWord[255];
-  lastWord[0] = '\0';
-  int count = 0;
-	
-  for(kk=1; kk<=IndexNum; kk++) {
-		
-    TmpIndexFileName=IndexFileName;
-    if (IndexNum > 1) {
-      snprintf(buf, sizeof(buf), ".%d",kk);
-      TmpIndexFileName.Cat(buf);
-    }
-
-    PFILE fpi = Parent->ffopen(TmpIndexFileName, "rb");
-    if (!fpi) {
-      perror(TmpIndexFileName);
+  std::map<std::string, INT> Words;
+  const INT Parts = std::max(ReadPartCount(), 1);
+  for (INT Part = 1; Part <= Parts; Part++) {
+    const STRING Name = Parts > 1 ? PartName(Part) : IndexFileName;
+    PFILE Index = Parent->ffopen(Name, "rb");
+    if (!Index) {
+      perror(Name);
       EXIT_ERROR;
     }
-
-    Term[0] = '\0';
-    y = 0;
-    while (Parent->GpFread(&gp, 1, sizeof(GPTYPE), fpi) > 0) {
-      Parent->GetMainMdt()->GetMdtRecord(gp, &mdtrec);
-      mdtrec.GetFullFileName(&FileName);
-      if (FileName.GetLength() > 0) {
-	fpd = fopen(FileName, "rb");
-	if (!fpd) {
-	  perror(FileName);
-	  EXIT_ERROR;
-	}
-      } else {
-	EXIT_ERROR;
-      }
-
-      y++;
-      Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
-      x = fread(Buffer, 1, StringCompLength, fpd);
-      fclose(fpd);
-      if (AccentsAreFolded) {
-	bool InWord;
-	GPTYPE Place;
-	GetKey(gp, 0, Buffer, &InWord, &Place);
-      }
-			
-      // Wipe the rest of the buffer clean
-      for (j=x; j<StringCompLength; j++) {
-	Buffer[j] = ' ';
-      }
-			
-      // convert all non-alphas to spaces.  If we add phrase
-      // searching, this should be eliminated.
-      /*
-	for (j=0; j<StringCompLength; j++) {
-	if (!isalnum(Buffer[j])) {
-	Buffer[j] = ' ';
-	}
-	}
-      */
-      BufferClean(Buffer, MarksAreBlank);
-			
-      //star if the current entry is out of order.
-      if( (StrNCaseCmp(Term, Buffer, StringCompLength)) > 0) {
-	//printf("(*)");
-      }
-			
-      // store current term for comparison next time
-      memcpy(Term, Buffer, StringCompLength);
-			
-      char* p = Buffer;
-      while ( ! isspace(*p) ) {
-	*p = tolower(*p);
-	p++;
-      }
-      *p = '\0';
-      if (strcmp(Buffer, lastWord) == 0) {
-	count++;
-      } else {
-	if (lastWord[0] != '\0') {
-	  // output word and frequency
-	  fprintf(fp, "    <word freq=\"%i\">%s</word>\n",
-		  count, lastWord);
-	}
-	count = 1;
-	strcpy(lastWord, Buffer);
-      }
+    GPTYPE Gp, Place;
+    CHR Buffer[StringCompLength+1];
+    bool InWord;
+    while (Parent->GpFread(&Gp, 1, sizeof(GPTYPE), Index) == sizeof(GPTYPE)) {
+      if (!GetKey(Gp, 0, Buffer, &InWord, &Place)) continue;
+      Buffer[StringCompLength] = '\0';
+      std::string Word(Buffer, strcspn(Buffer, " "));
+      // A long word may end in the middle of a letter.
+      size_t Last = Word.size();
+      while (Last > 0 && ((UCHR)Word[Last-1] & 0xC0) == 0x80) Last--;
+      if (Last > 0 && (UCHR)Word[Last-1] >= 0xC0 &&
+	  Utf8Length(Word.data() + Last - 1, Word.size() - Last + 1) <= 0)
+	Word.resize(Last - 1);
+      for (char& c : Word) c = (char)tolower((UCHR)c);
+      if (!Word.empty()) Words[Word]++;
     }
-    fclose(fpi);
+    fclose(Index);
   }
-  // output word and frequency
-  fprintf(fp, "    <word freq=\"%i\">%s</word>\n",
-	  count, lastWord);
+  for (const auto& Word : Words)
+    fprintf(fp, "    <word freq=\"%i\">%s</word>\n", Word.second,
+	    Word.first.c_str());
 }
 
 
-void 
-INDEX::WriteCentroid(FILE* fp) 
+void
+INDEX::WriteCentroid(FILE* fp)
 {
-
   fprintf(fp, "  <centroid>\n");
-
   WriteWords(fp);
-
-  STRING CheckName;
-  FILE *fx=nullptr;
-  CHR buf[256];
-
-  // Once the word centroid is written, dump out the numeric centroids
-  // The easiest way is to walk through the DFD file, get the field
-  // names and field types, then open the file containing the values
-  INT xx,FieldCount,FieldExt;
-  STRING FieldName,FieldType;
-  FILE *fy;
-  CHR *fname,*ftype;
-
-  Parent->ComposeDbFn(&CheckName, ".dfd");
-  fx = Parent->ffopen(CheckName,"r");
-  if (fx) {
-    if (!fgets(buf,256,fx)) {
-      Parent->ffclose(fx);
-      return;
-    }
-    FieldCount=atoi(buf);
-  } else {
-    return;
-  }
-
-  for (xx=0;xx<FieldCount;xx++) {
-    // Read 8 lines per entry
-    if (!fgets(buf,256,fx)) break; // Field number is first
-    FieldExt = atoi(buf);
-    if (!fgets(buf,256,fx)) break;
-    if (!fgets(buf,256,fx)) break;
-    if (!fgets(buf,256,fx)) break;
-    if (!fgets(buf,256,fx)) break; // Field Name
-    buf[strlen(buf)-1] = '\0';
-    FieldName = buf;
-    if (!fgets(buf,256,fx)) break;
-    if (!fgets(buf,256,fx)) break;
-    if (!fgets(buf,256,fx)) break; // Field type
-    buf[strlen(buf)-1] = '\0';
-    FieldType = buf;
-    fname = FieldName.NewCString();
-    ftype = FieldType.NewCString();
-    // Skip the separate nested fields - just take the basic ones
-    if (!strstr(fname,"METADATA_")) {
-      if ((FieldType.Equals("NUM")) 
-	  || (FieldType.Equals("COMPUTED"))) {
-	DOUBLE MaxVal,MinVal;
-	NUMERICLIST NumList;
-
-	snprintf(buf, sizeof(buf), ".%03d",FieldExt);
-	Parent->ComposeDbFn(&CheckName, buf);
-	NumList.SetFileName(CheckName);
-	NumList.LoadTable(0,-1,VAL_BLOCK);
-	INT4 Count = NumList.GetCount();
-
-	// For this centroid, it makes no sense to try to build a
-	// histogram, since we have no idea what kind of bins or 
-	// spacing to create.  Maybe someday we will get clever.
-	MaxVal = NumList.GetMaxValue();
-	MinVal = NumList.GetMinValue();
-	// output word and frequency
-	fprintf(fp, "    <field name =\"%s\" type=\"%s\">\n",
-		fname, ftype);
-	fprintf(fp, "      <maximum>%.2f</maximum>\n",
-		MaxVal);
-	fprintf(fp, "      <minimum>%.2f</minimum>\n",
-		MinVal);
-	fprintf(fp, "    </field>\n");
-
-      } else if (FieldType.Equals("DATE")) {
-
-	DOUBLE MaxVal,MinVal;
-	INT iMaxVal,iMinVal;
-	SRCH_DATE DateMaxVal, DateMinVal;
-	INTERVALLIST IntList;
-
-	// Set up arrays to hold the dates, date ranges and spatial 
-	// centroids. The centroids are really histograms, so we need to 
-	// track counts.  For dates, we will start at 1800 and come forward
-	// 250 years, to 2050.  If this leads to a Y2050 problem, it will
-	// be because some fool is still using this software in 2050.
-	
-	INT StartYear=1800;
-	INT HistLength = 250;
-
-#if defined(WIN32) || defined (SGI_CC)
-	INT YearHist[250];
-#else
-	INT YearHist[HistLength];
-#endif
-	INT i;
-	for (i=0;i<HistLength;i++)
-	  YearHist[i] = 0;
-
-	snprintf(buf, sizeof(buf), ".%03d",FieldExt);
-	Parent->ComposeDbFn(&CheckName, buf);
-	IntList.SetFileName(CheckName);
-	IntList.LoadTable(0,-1,START_BLOCK);
-
-	INT4 Count = IntList.GetCount();
-	for(INT4 x=0; x<Count; x++) {
-	  MinVal = IntList.GetStartValue(x);
-	  MaxVal = IntList.GetEndValue(x);
-	  DateMinVal = MinVal;
-	  DateMinVal.TrimToYear();
-	  DateMaxVal = MaxVal;
-	  DateMaxVal.TrimToYear();
-	  iMinVal = (INT)(DateMinVal.GetValue() - StartYear);
-	  if (iMinVal >= 0) {
-	    iMaxVal = (INT)(DateMaxVal.GetValue() - StartYear);
-	    if (iMaxVal > (INT)(StartYear+HistLength))
-	      iMaxVal = (INT)(StartYear+HistLength);
-	    for (i=iMinVal;i<=iMaxVal;i++)
-	      YearHist[i]++;
-	  }
-	}
-
-	fprintf(fp, "    <field name =\"%s\" type=\"%s\">\n",
-		fname, ftype);
-	for (i=0;i<HistLength;i++)
-	  if (YearHist[i] > 0)
-	    fprintf(fp, "      <year freq=\"%d\">%d</year>\n",
-		    YearHist[i],i+(INT)StartYear);
-	fprintf(fp, "    </field>\n");
-
-      } else if (FieldType.Equals("DATE-RANGE")) {
-	DOUBLE MaxVal,MinVal;
-	INT iMaxVal,iMinVal;
-	SRCH_DATE DateMaxVal, DateMinVal;
-	INTERVALLIST IntList;
-
-	// Set up arrays to hold the dates, date ranges and spatial 
-	// centroids. The centroids are really histograms, so we need to 
-	// track counts.  For dates, we will start at 1800 and come forward
-	// 250 years, to 2050.  If this leads to a Y2050 problem, it will
-	// be because some fool is still using this software in 2050.
-	
-	INT StartYear=1800;
-	INT HistLength = 250;
-
-#if defined(WIN32) || defined (SGI_CC)
-	INT YearHist[250];
-#else
-	INT YearHist[HistLength];
-#endif
-	INT i;
-	for (i=0;i<HistLength;i++)
-	  YearHist[i] = 0;
-
-	snprintf(buf, sizeof(buf), ".%03d",FieldExt);
-	Parent->ComposeDbFn(&CheckName, buf);
-	IntList.SetFileName(CheckName);
-	IntList.LoadTable(0,-1,START_BLOCK);
-
-	INT4 Count = IntList.GetCount();
-	for(INT4 x=0; x<Count; x++) {
-	  MinVal = IntList.GetStartValue(x);
-	  MaxVal = IntList.GetEndValue(x);
-	  DateMinVal = MinVal;
-	  DateMinVal.TrimToYear();
-	  DateMaxVal = MaxVal;
-	  DateMaxVal.TrimToYear();
-	  iMinVal = (INT)(DateMinVal.GetValue() - StartYear);
-	  if (iMinVal >= 0) {
-	    iMaxVal = (INT)(DateMaxVal.GetValue() - StartYear);
-	    if (iMaxVal > (INT)(StartYear+HistLength))
-	      iMaxVal = (INT)(StartYear+HistLength);
-	    for (i=iMinVal;i<=iMaxVal;i++)
-	      YearHist[i]++;
-	  }
-	}
-
-	fprintf(fp, "    <field name =\"%s\" type=\"%s\">\n",
-		fname, ftype);
-	for (i=0;i<HistLength;i++)
-	  if (YearHist[i] > 0)
-	    fprintf(fp, "      <year freq=\"%d\">%d</year>\n",
-		    YearHist[i],i+(INT)StartYear);
-	fprintf(fp, "    </field>\n");
-
-      } else if (FieldType.Equals("RANGE")) {
-	DOUBLE MaxVal,MinVal;
-	INTERVALLIST IntList;
-
-	snprintf(buf, sizeof(buf), ".%03d",FieldExt);
-	Parent->ComposeDbFn(&CheckName, buf);
-	IntList.SetFileName(CheckName);
-	IntList.LoadTable(0,-1,START_BLOCK);
-
-	INT4 Count = IntList.GetCount();
-	MinVal = IntList.GetStartMinValue();
-	MaxVal = IntList.GetEndMaxValue();
-
-	// output word and frequency
-	fprintf(fp, "    <field name =\"%s\" type=\"%s\">\n",
-		fname, ftype);
-	fprintf(fp, "      <maximum %.2f</maximum>\n",
-		MaxVal);
-	fprintf(fp, "      <minimum >%.2f</minimum>\n",
-		MinVal);
-	fprintf(fp, "    </field>\n");
-
-      } else if (FieldType.Equals("GPOLY")) {
-	GPTYPE GpS;
-	snprintf(buf, sizeof(buf), ".%03d",FieldExt);
-	Parent->ComposeDbFn(&CheckName, buf);
-	PFILE Fp = Parent->ffopen(CheckName, "rb");
-
-	if (!Fp) {
-	  perror(CheckName);
-	  EXIT_ERROR;
-	}
-
-	INT Lat;
-	INT Histogram[360][180];
-	for (Lat=-90;Lat<90;Lat++) {
-	  for (INT Lon=-180;Lon<180;Lon++) {
-	    Histogram[Lon+180][Lat+90] = 0;
-	  }
-	}
-
-	INT iNorth,iSouth,iEast,iWest;
-
-	DOUBLE Vertices[4];
-	INT npts;
-	while (!feof(Fp)) {
-	  Parent->GpFread(&GpS, 1, sizeof(GPTYPE), Fp);
-	  if (fread(&npts,1,sizeof(INT), Fp) != sizeof(INT)) {
-	    break;
-	  }
-	  if (fread(Vertices, sizeof(DOUBLE), 4, Fp) != 4) {
-	    break;
-	  }
-
-	  iWest  = (INT)Vertices[0];
-	  iNorth = (INT)Vertices[1];
-	  iEast  = (INT)Vertices[2];
-	  iSouth = (INT)Vertices[3];
-
-	  for (Lat=iSouth;Lat<iNorth;Lat++) {
-	    for (INT Lon=iWest;Lon<iEast;Lon++) {
-	      Histogram[Lon+180][Lat+90]++;
-	    }
-	  }
-	}
-
-	fprintf(fp, "    <field name =\"%s\" type=\"%s\">\n",
-		fname, ftype);
-	for (Lat=iSouth;Lat<iNorth;Lat++) {
-	  for (INT Lon=iWest;Lon<iEast;Lon++) {
-	    fprintf(fp, "      <coordinate_bin freq=\"%d\">\n",Histogram[Lon+180][Lat+90]);
-	    fprintf(fp, "        <longitude>%d</longitide>\n",Lon+180);
-	    fprintf(fp, "        <latitude>%d</latitude>\n",Lat+90);
-	    fprintf(fp, "      </coordinate_bin>\n");
-	  }
-	}
-	fprintf(fp, "    </field>\n");
-	//      cout << "Field #" << FieldExt << " is " << FieldName 
-	// << ", type " 
-	//	   << FieldType << endl;
-      }
-    }
-    delete [] fname;
-    delete [] ftype;
-  }
-  
-  Parent->ffclose(fx);
-
-  // Close off the centroid box
+  WriteValues(fp);
   fprintf(fp, "  </centroid>\n");
-
 }
 
 

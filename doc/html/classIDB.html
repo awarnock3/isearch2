@@ -164,7 +164,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a14de534bb02fb6b119ef6f0f68dfef5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file with the places of a field, such as db.003.  <br /></td></tr>
 <tr class="memitem:ac3a361346c4f0fb97d7d3ea3a8015131" id="r_ac3a361346c4f0fb97d7d3ea3a8015131"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ac3a361346c4f0fb97d7d3ea3a8015131">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a7ace0a525415f845f79a26eafdfda279" id="r_a7ace0a525415f845f79a26eafdfda279"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7ace0a525415f845f79a26eafdfda279">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const</td></tr>
-<tr class="memdesc:a7ace0a525415f845f79a26eafdfda279"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with each occurrence of the field as an entry of a list.  <br /></td></tr>
 <tr class="memitem:a0366e05dcb944598c903f49b2eb9de17" id="r_a0366e05dcb944598c903f49b2eb9de17"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a0366e05dcb944598c903f49b2eb9de17">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:adf05f574beccd6e454c30e4fd9fc01d5" id="r_adf05f574beccd6e454c30e4fd9fc01d5"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#adf05f574beccd6e454c30e4fd9fc01d5">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, DOUBLE *Buffer) const</td></tr>
 <tr class="memdesc:adf05f574beccd6e454c30e4fd9fc01d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of a number field in a document.  <br /></td></tr>
@@ -1136,7 +1135,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>The content of a field of this type in a document, as text. False if the document does not have the field. </p>
+<p>The content of a field in a document, as text. False if the document does not have the field. The type is not used. </p>
 
 <p>Reimplemented from <a class="el" href="classIDBOBJ.html#ab640073667c4b3b7e00bf3b09c60605e">IDBOBJ</a>.</p>
 
@@ -1304,8 +1303,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>The same, with each occurrence of the field as an entry of a list. </p>
+<p>The same, with an entry for each time that it occurs. Numbers, dates and areas are as in <a class="el" href="classFIELDVALUE.html#a8f77bc5855b7bffd4c6dce144f53ab70">FIELDVALUE::GetText()</a>. </p>
 
 <p>Reimplemented from <a class="el" href="classIDBOBJ.html#a429b5ee6eecfd13a1e08bfbd0f3ba71f">IDBOBJ</a>.</p>
 

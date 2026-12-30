@@ -1,7 +1,7 @@
 var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
 [
     [ "bibtex.cxx", "bibtex_8cxx.html", null ],
-    [ "bibtex.hxx", "bibtex_8hxx.html", null ],
+    [ "bibtex.hxx", "bibtex_8hxx.html", "bibtex_8hxx" ],
     [ "colondoc.cxx", "colondoc_8cxx.html", "colondoc_8cxx" ],
     [ "colondoc.hxx", "colondoc_8hxx.html", "colondoc_8hxx" ],
     [ "csv.cxx", "csv_8cxx.html", null ],
@@ -77,7 +77,7 @@ var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
     [ "usmarc.hxx", "usmarc_8hxx.html", "usmarc_8hxx" ],
     [ "uspat.cxx", "uspat_8cxx.html", "uspat_8cxx" ],
     [ "uspat.hxx", "uspat_8hxx.html", "uspat_8hxx" ],
-    [ "xmlnorm.cxx", "xmlnorm_8cxx.html", null ],
+    [ "xmlnorm.cxx", "xmlnorm_8cxx.html", "xmlnorm_8cxx" ],
     [ "xmlnorm.hxx", "xmlnorm_8hxx.html", "xmlnorm_8hxx" ],
     [ "xmltext.cxx", "xmltext_8cxx.html", "xmltext_8cxx" ],
     [ "xmltext.hxx", "xmltext_8hxx.html", "xmltext_8hxx" ],

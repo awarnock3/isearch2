@@ -14,7 +14,8 @@ GROUP and EMPTY counts that is true for one of them.
 
 With -v, an element with text whose name begins with a capital is a VALUE: only
 the value of the element around it. That is so in the schemas of ISO and GML,
-as in <title><CharacterString>...</CharacterString></title>.
+as in <title><CharacterString>...</CharacterString></title>. Then there are also
+lists of the elements that have a NUMBER or a DATE in them.
 """
 
 import sys
@@ -24,6 +25,11 @@ import xml.etree.ElementTree as ET
 XS = "{http://www.w3.org/2001/XMLSchema}"
 CONTENT = ("sequence", "choice", "all", "group", "complexContent",
            "simpleContent", "any")
+
+
+NUMBERS = {"decimal", "double", "float", "integer", "int", "long", "short",
+           "nonNegativeInteger", "positiveInteger"}
+DATES = {"date", "dateTime", "gYearMonth", "gYear"}
 
 
 def local(name):
@@ -70,6 +76,48 @@ def main():
                          for x in own(kind, "extension")), None)
         return seen
 
+    def simple_class(name, seen=()):
+        """NUMBER or DATE, if that is what a type of a value is."""
+        name = local(name or "")
+        if name in types and name not in seen:
+            seen += (name,)
+            node = types[name]
+            parts = [x.get("base") for tag in ("restriction", "extension")
+                     for x in own(node, tag)]
+            for union in own(node, "union"):
+                parts += union.get("memberTypes", "").split()
+            found = {simple_class(x, seen) for x in parts if x}
+            # A position in time can also be the name of an era.
+            return ("DATE" if "DATE" in found else
+                    "NUMBER" if found == {"NUMBER"} else "OTHER")
+        return ("NUMBER" if name in NUMBERS else
+                "DATE" if name in DATES else "OTHER")
+
+    def value_class(node):
+        """The same for an element with a value or with a type of a value in
+        it, and None for one with other elements."""
+        kind = node.find(XS + "complexType")
+        if kind is None:
+            kind = types.get(local(node.get("type", "")))
+        if kind is None or kind.tag == XS + "simpleType":
+            return simple_class(node.get("type"))
+        chain = bases(kind)
+        if any(True for x in chain for _ in own(x, "simpleContent")):
+            return simple_class(node.get("type"))
+        inside = [local(x.get("ref") or "") for y in chain
+                  for x in own(y, "element")]
+        if not inside or any(x not in tops or not x[0].isupper()
+                             for x in inside):
+            return None
+        found = {value_class(tops[x]) for x in inside}
+        if found <= {None}:
+            return None
+        return found.pop() if len(found) == 1 else "OTHER"
+
+    tops = {node.get("name"): node for root in roots
+            for node in root.findall(XS + "element")}
+    classes = {}
+
     # Attributes in a group are those that many elements have.
     for root in roots:
         for group in root.findall(XS + "attributeGroup"):
@@ -80,6 +128,7 @@ def main():
             name = node.get("name")
             if not name:
                 continue
+            classes.setdefault(name, set()).add(value_class(node))
             kind = node.find(XS + "complexType")
             named = local(node.get("type", ""))
             if kind is None:
@@ -121,7 +170,12 @@ def main():
     print("static const SCHEMADOC::SCHEMA Schema = {")
     for kind in ("GROUP", "TEXT", "INLINE", "VALUE", "EMPTY"):
         show(kind, [x for x in kinds if kinds[x] == kind], ",")
-    show("Attributes", attributes, "")
+    show("Attributes", attributes, "," if values else "")
+    if values:
+        for kind in ("NUMBER", "DATE"):
+            show(kind, [x for x in kinds if kinds[x] != "VALUE" and
+                        classes[x] - {None} == {kind}],
+                 "," if kind == "NUMBER" else "")
     print("};")
 
 
