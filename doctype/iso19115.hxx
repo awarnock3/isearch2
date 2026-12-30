@@ -18,6 +18,9 @@ Description:	Class ISO19115 - metadata about geographic data
 // except the type of a value, such as <CharacterString>. A property with a
 // value also has a field with the property around it: citation.title is the title
 // of the data, and thesaurusName.title that of a list of keywords.
+//
+// TimePeriod is the time from its beginPosition to its endPosition, and
+// EX_GeographicBoundingBox is an area on the map.
 class ISO19115 : public SCHEMADOC {
 public:
   /// A document type for these files.
@@ -31,6 +34,11 @@ protected:
   /// Also leaves out in which list a code is explained. That is the same for
   /// each code of a kind.
   bool LeavesOut(const NAME& Attribute) const override;
+  /// Also knows times and areas.
+  std::string GetFieldType(const std::string& Field) const override;
+  /// Also reads times and areas.
+  bool ReadValue(const std::string& Type, const std::string& Xml,
+		 DOUBLE* Numbers) const override;
 };
 
 typedef ISO19115* PISO19115;

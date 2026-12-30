@@ -1,4 +1,5 @@
 #include "schemadb.hxx"
+#include "fieldvalue.hxx"
 #include "iso19115.hxx"
 
 namespace {
@@ -24,6 +25,32 @@ std::string Metadata(const std::string& Contents, const std::string& More = "",
     "xmlns:c=\"http://www.isotc211.org/2005/gco\">" + Contents +
     "<g:identificationInfo><g:MD_DataIdentification>" + More +
     "</g:MD_DataIdentification></g:identificationInfo></g:" + Root + ">";
+}
+
+/// The numbers that a field of this type has for a piece of XML, or "".
+std::string Value(ISO19115* Type, const char* FieldType, const std::string& Xml) {
+  FIELDVALUE Value = FIELDVALUE();
+  if (std::string(FieldType) == "GPOLY") {
+    if (Type->ParseGPoly(Xml.c_str(), Value.Numbers) != 2) return "";
+  } else {
+    if (std::string(FieldType) == "DATE")
+      Type->ParseDate(Xml.c_str(), Value.Numbers, Value.Numbers + 1);
+    else
+      Type->ParseDateRange(Xml.c_str(), Value.Numbers, Value.Numbers + 1);
+    if (Value.Numbers[0] < 0) return "";
+  }
+  return Value.GetText(FieldType);
+}
+
+/// A box in degrees.
+std::string Box(const char* West, const char* East, const char* South,
+		const char* North) {
+  auto Edge = [](const std::string& Name, const char* Value) {
+    return "<g:" + Name + "><c:Decimal>" + Value + "</c:Decimal></g:" + Name +
+      ">\n"; };
+  return "<g:EX_GeographicBoundingBox>" + Edge("westBoundLongitude", West) +
+    Edge("eastBoundLongitude", East) + Edge("southBoundLatitude", South) +
+    Edge("northBoundLatitude", North) + "</g:EX_GeographicBoundingBox>";
 }
 
 } // namespace
@@ -52,7 +79,8 @@ TEST_CASE("ISO19115 tells properties of the same name apart", "[iso19115]") {
   CHECK(Db.Field(0, "CITATION.TITLE") == "Tides at Fernhill");
   CHECK(Db.Field(0, "THESAURUSNAME.TITLE") == "Harbour Words");
   CHECK(Db.Field(0, "CONTACT.ROLE") == "owner");
-  CHECK(Db.Field(0, "DATE.DATE") == "1986-02-01");
+  // A date is found by its value, and the place is only where that is.
+  CHECK(Db.Field(0, "DATE.DATE") == "<c:Date>1986-02-01</c:Date>");
   // Only for those with a value.
   CHECK(Db.Field(0, "IDENTIFICATIONINFO.CITATION") == "");
 }
@@ -156,4 +184,66 @@ TEST_CASE("ISO19115 finds each record in a file", "[iso19115]") {
   CHECK(Db.Present(&Type, 1, "F") == Metadata("", Keywords, "MI_Metadata"));
   Db.ReadFile(&Type, "<metadata><idinfo/></metadata>");
   CHECK(Db.Records.empty());
+}
+
+TEST_CASE("ISO19115 has fields with numbers, dates and areas", "[iso19115]") {
+  SCHEMADB Db;
+  ISO19115 Type(&Db);
+  const std::string Extent = "<g:extent><g:EX_Extent><g:geographicElement>" +
+    Box("-10", "30.5", "&#x2d;35", "60") + "</g:geographicElement>"
+    "</g:EX_Extent></g:extent>";
+  Db.ReadFile(&Type, Metadata("<g:dateStamp><c:Date>2026-12-30</c:Date>"
+			      "</g:dateStamp>", Title + Extent));
+  REQUIRE(Db.Records.size() == 1);
+  STRING FieldType;
+  auto TypeOf = [&](const char* Name) {
+    Db.FieldTypes.GetValue(Name, &FieldType);
+    return std::string((const CHR*)FieldType);
+  };
+  CHECK(TypeOf("DATESTAMP") == "DATE");
+  CHECK(TypeOf("DATE.DATE") == "DATE");
+  CHECK(TypeOf("NORTHBOUNDLATITUDE") == "NUM");
+  CHECK(TypeOf("GEOGRAPHICELEMENT.NORTHBOUNDLATITUDE") == "NUM");
+  CHECK(TypeOf("EX_GEOGRAPHICBOUNDINGBOX") == "GPOLY");
+  CHECK(TypeOf("TITLE") == "");
+  CHECK(Type.ParseNumeric(Db.Field(0, "SOUTHBOUNDLATITUDE").c_str()) == -35);
+  CHECK(Value(&Type, "GPOLY", Db.Field(0, "EX_GEOGRAPHICBOUNDINGBOX")) ==
+	"60 -35 -10 30.5");
+}
+
+TEST_CASE("ISO19115 reads times", "[iso19115]") {
+  SCHEMADB Db;
+  ISO19115 Type(&Db);
+  auto Period = [&](const std::string& Begin, const std::string& End) {
+    return Value(&Type, "DATE-RANGE", "<t:TimePeriod t:id=\"t\">"
+		 "<t:beginPosition>" + Begin + "</t:beginPosition>" + End +
+		 "</t:TimePeriod>");
+  };
+  CHECK(Period("1985-01-16T12:00:00Z", "<t:endPosition>2016-12</t:endPosition>")
+	== "1985-01-16/2016-12");
+  CHECK(Period("1985", "<t:endPosition indeterminatePosition=\"now\"/>") ==
+	"1985/present");
+  CHECK(Period("", "<t:endPosition>1990</t:endPosition>") == "/1990");
+  // The same year is not before one of its days.
+  CHECK(Period("1985-05-03", "<t:endPosition>1985</t:endPosition>") ==
+	"1985-05-03/1985");
+  CHECK(Period("1985", "<t:endPosition>1984</t:endPosition>") == "");
+  CHECK(Period("", "") == "");
+  CHECK(Value(&Type, "DATE-RANGE", "<t:TimeInstant><t:timePosition>1985-02-03"
+	      "</t:timePosition></t:TimeInstant>") == "1985-02-03");
+  CHECK(Value(&Type, "DATE", "<c:Date>1985-02</c:Date>") == "1985-02");
+  CHECK(Value(&Type, "DATE", "<c:Date>1985-13</c:Date>") == "");
+  CHECK(Value(&Type, "DATE", "<c:Date>unknown</c:Date>") == "");
+}
+
+TEST_CASE("ISO19115 leaves out areas that are none", "[iso19115]") {
+  SCHEMADB Db;
+  ISO19115 Type(&Db);
+  CHECK(Value(&Type, "GPOLY", Box("170", "-170", "-5", "5")) == "5 -5 170 -170");
+  CHECK(Value(&Type, "GPOLY", Box("0", "10", "5", "-5")) == "");
+  CHECK(Value(&Type, "GPOLY", Box("0", "10", "5", "95")) == "");
+  CHECK(Value(&Type, "GPOLY", Box("0", "east", "5", "9")) == "");
+  Db.ReadFile(&Type, Metadata("<g:dateStamp><c:Date>soon</c:Date></g:dateStamp>"));
+  REQUIRE(Db.Records.size() == 1);
+  CHECK(Db.Field(0, "DATESTAMP") == "");
 }

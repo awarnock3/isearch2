@@ -160,7 +160,7 @@ FIELDDOC::IsUtf16(const STRING& FileName) {
 
 
 bool
-FIELDDOC::DefineField(const std::string& FieldName) {
+FIELDDOC::DefineField(const std::string& FieldName, const std::string& Type) {
   if (Known.count(FieldName) > 0) return true;
   const STRING Name = FieldName.c_str();
   DFD Dfd;
@@ -183,6 +183,13 @@ FIELDDOC::DefineField(const std::string& FieldName) {
     }
   } else {
     Dfd.SetFieldName(Name);
+    if (!Type.empty()) {
+      // If the field is there from an earlier run, it stays what it was.
+      STRING Old;
+      Db->FieldTypes.AddEntry((FieldName + "=" + Type).c_str());
+      Db->FieldTypes.GetValue(Name, &Old);
+      if (Old.GetLength() > 0) Dfd.SetFieldType(Old);
+    }
     Db->DfdtAddEntry(Dfd);
   }
   Known.insert(FieldName);

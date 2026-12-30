@@ -20,7 +20,11 @@ static const SCHEMADOC::SCHEMA Schema = {
   // EMPTY
   "Table br",
   // Attributes
-  "Index@Type Page@Number Volume@Number Volume@supplemental_volume"
+  "Index@Type Page@Number Volume@Number Volume@supplemental_volume",
+  // NUMBER
+  "",
+  // DATE
+  ""
 };
 
 

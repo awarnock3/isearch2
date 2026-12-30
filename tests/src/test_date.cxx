@@ -128,3 +128,20 @@ TEST_CASE("DATERANGE Contains is true at the exact boundaries", "[date]") {
 	REQUIRE(r.Contains(SRCH_DATE(2020.0)) == GDT_TRUE);
 	REQUIRE(r.Contains(SRCH_DATE(2025.0)) == GDT_TRUE);
 }
+
+TEST_CASE("SRCH_DATE reads dates with dashes and with a time", "[date]") {
+	// BUGFIX #4 (docs/BUG_CATALOG.md#srcdatecxx): "1986-02-01" was the
+	// year 1986.
+	REQUIRE(SRCH_DATE("1986-02-01").GetValue() == 19860201.0);
+	REQUIRE(SRCH_DATE("1986-02").GetValue() == 198602.0);
+	REQUIRE(SRCH_DATE("1986-02").GetPrecision() == MONTH_PREC);
+	REQUIRE(SRCH_DATE("1986").GetPrecision() == YEAR_PREC);
+	REQUIRE(SRCH_DATE("19860201").GetValue() == 19860201.0);
+	REQUIRE(SRCH_DATE(" 1986-02-01T10:30:00Z").GetValue() == 19860201.0);
+	REQUIRE(SRCH_DATE("1986-02-01Z").GetValue() == 19860201.0);
+	REQUIRE(SRCH_DATE("1986-02-01+01:00").GetValue() == 19860201.0);
+	REQUIRE(SRCH_DATE("1986-05:00").GetValue() == 1986.0);
+	for (const char* Text : { "", "86", "1986-13", "1986-00", "1986-02-32",
+				  "19861301", "1986x", "unknown" })
+		REQUIRE(SRCH_DATE(Text).IsValidDate() == GDT_FALSE);
+}

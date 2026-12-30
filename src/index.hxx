@@ -58,7 +58,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "rset.hxx"
 #include "irset.hxx"
 #include "rcache.hxx"
-#include "intlist.hxx"
+#include "fieldvalue.hxx"
 #include "date.hxx"
 #include "thesaurus.hxx"
 
@@ -135,9 +135,6 @@ public:
   INDEX(const PIDBOBJ DbParent, const STRING& NewFileName);
 //int MemIndexCompare(PGPTYPE x, PGPTYPE y);
 //void AddRecord(const RECORD& NewRecord);
-  /// Sorts the values of all number and date fields and writes them to
-  /// their files again, so that they can be searched.
-  void        SortNumericFieldData();
   /// Writes where the fields of a record are, and the values of number and
   /// date fields, to the files of the fields. GpOffset is added to each
   /// position.
@@ -175,64 +172,27 @@ public:
   /// Finds words that sound like SearchTerm. See soundex.hxx.
   PIRSET      SoundexSearch(const STRING& SearchTerm, const STRING& FieldName);
 
-  // Date Searching Routines
-  /// Searches a date field, with Strict as false.
-  PIRSET DoDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
-		      INT4 Relation, INT4 Structure);
-  /// Searches a date field. Structure says whether QueryTerm is a date or a
-  /// range of dates, and Relation how the dates in the field are to relate
-  /// to it, such as ZRelBefore. Strict is not used. The result is null if
-  /// the field is not a date field.
-  PIRSET DoDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
-		      INT4 Relation, INT4 Structure, GDT_BOOLEAN Strict);
-  /// The same for a range of dates. For ZRelOverlaps, it only looks for
-  /// dates that begin after the start of the range.
-  PIRSET DateRangeSearch(const STRING& QueryTerm, const STRING& FieldName, 
-			 INT4 Relation, GDT_BOOLEAN Strict);
-  /// The same for one date.
-  PIRSET SingleDateSearch(const STRING& QueryTerm, const STRING& FieldName, 
-			  INT4 Relation, GDT_BOOLEAN Strict);
-  PIRSET SingleDateSearchBefore(const SRCH_DATE& QueryDate, 
-				const STRING& FieldName, 
-				IntBlock FindBlock,
-				GDT_BOOLEAN EndpointFlag);
-  /// Finds dates before DateY among those that are only a year. FindBlock
-  /// says whether to look at the first or the last day of a range, and
-  /// EndpointFlag whether DateY itself counts.
-  PIRSET YSearchBefore(const SRCH_DATE& DateY, const STRING& FieldName,
-		       IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  /// The same for a year and month.
-  PIRSET YMSearchBefore(const SRCH_DATE& DateYM, const STRING& FieldName,
-			IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  /// The same for a year, month and day.
-  PIRSET YMDSearchBefore(const SRCH_DATE& QueryDate, const STRING& FieldName,
-			 IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  PIRSET SingleDateSearchAfter(const SRCH_DATE& QueryDate, 
-			       const STRING& FieldName, 
-			       IntBlock FindBlock,
-			       GDT_BOOLEAN EndpointFlag);
-  /// Finds dates after DateYMD among those with year, month and day.
-  /// FindBlock and EndpointFlag are as for YSearchBefore().
-  PIRSET YMDSearchAfter(const SRCH_DATE& DateYMD, const STRING& FieldName,
-			IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  /// The same for a year and month.
-  PIRSET YMSearchAfter(const SRCH_DATE& DateYM, const STRING& FieldName,
-		       IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  /// The same for only a year.
-  PIRSET YSearchAfter(const SRCH_DATE& DateY, const STRING& FieldName,
-		      IntBlock FindBlock, GDT_BOOLEAN EndpointFlag);
-  /// Finds dates inside a range. FindBlock and EndpointFlag are as for
-  /// YSearchBefore().
-  PIRSET DateRangeSearchContains(const DATERANGE& QueryDate, 
-				 const STRING& FieldName,
-				 IntBlock FindBlock,
-				 GDT_BOOLEAN EndpointFlag);
-  // This searches indexes of intervals
-  /// Finds the documents whose date relates to fKey as Relation says. The
-  /// other date searches use it.
-  PIRSET DateSearch(const DOUBLE fKey, const STRING& FieldName, 
-			INT4 Relation, IntBlock FindBlock);
-
+  // Numbers, dates and areas
+  /// Searches a field of numbers, dates or areas for what a query says, such as
+  /// "7.5", ">=1985-02" or "1985..1990". See FIELDVALUE::ReadQuery(). Relation
+  /// counts if there is no sign in it. If QueryTerm is no such value, it says
+  /// so, and the result is empty.
+  PIRSET ValueSearch(const STRING& QueryTerm, const STRING& FieldName,
+		     INT4 Relation);
+  /// Finds the documents with a number or date in the field that relates as
+  /// Relation says to the one from From to To. Dates are days, such as
+  /// 19850101. The result is empty if the field has something else.
+  PIRSET NumericSearch(const DOUBLE From, const DOUBLE To,
+		       const STRING& FieldName, const INT4 Relation);
+  /// Finds the documents with an area that has a place in common with
+  /// QueryTerm, which is RECT{north south west east}. Without a FieldName, it
+  /// looks in all fields that have areas.
+  PIRSET AreaSearch(const STRING& QueryTerm, const STRING& FieldName);
+  /// The same with the edges as numbers. West is more than East if the area
+  /// goes across the line where the date changes.
+  PIRSET BoundingRectangle(const DOUBLE North, const DOUBLE South,
+			   const DOUBLE West, const DOUBLE East,
+			   const STRING& FieldName = "");
 
   // Text Searching
   /// Finds a word in a field, or everywhere if FieldName is empty.
@@ -245,12 +205,6 @@ public:
   /// The same for an index that is still in more than one part.
   PIRSET MultiTermSearch(const STRING& SearchTerm, 
 			 const STRING& FieldName, INT4 Relation);
-  /// Finds a number in a field.
-  PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName);
-  /// Finds the documents whose number in the field relates to QueryTerm as
-  /// Relation says.
-  PIRSET TermSearch(DOUBLE QueryTerm, const STRING& FieldName, 
-		    INT4 Relation);
   /// Whether a dash, a curly quote or another such mark ends Offset bytes
   /// after a global position.
   GDT_BOOLEAN MarkBefore(const GPTYPE gp, const INT4 Offset);
@@ -259,25 +213,6 @@ public:
   /// Place, if there is one, gets the global position of the text.
   INT    Match(const CHR *QueryTerm, const INT TermLength, const GPTYPE gp, 
 	       const INT4 Offset=0, GPTYPE* Place=nullptr);
-
-  // Numeric Searching
-  // This searches indexes of single numeric values
-  /// Finds the documents whose number in the field relates to fKey as
-  /// Relation says. The other number searches use it. If it is a text
-  /// field, the result is empty.
-  PIRSET NumericSearch(const DOUBLE fKey, const STRING& FieldName, 
-		       INT4 Relation);
-  // This searches indexes of intervals
-  /*  PIRSET NumericSearch(const DOUBLE fKey, const STRING& FieldName, 
-      INT4 Relation, IntBlock FindBlock);
-  */
-  // These two support geo-spatial searching
-  PIRSET Interval(DOUBLE WestLongitude, DOUBLE EastLongitude,
-		  DOUBLE SouthLatitude, DOUBLE NorthLatitude);
-  PIRSET BoundingRectangle(DOUBLE NorthBC,
-			   DOUBLE SouthBC,
-			   DOUBLE WestBC,
-			   DOUBLE EastBC);
 
   /// Whether AddRecordList() merges the parts of the index at the end.
   void   SetMergeStatus(GDT_BOOLEAN a) { MergeStatus=a; }
@@ -358,6 +293,13 @@ private:
   std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
   /// Writes each word and how often it occurs, for WriteCentroid().
   virtual void WriteWords(FILE* fp);
+  /// Writes which values there are in the fields of numbers, dates and areas,
+  /// for WriteCentroid().
+  void WriteValues(FILE* Fp) const;
+  /// All values of a field. None if it has words.
+  std::vector<FIELDVALUE> FieldValues(const STRING& FieldName) const;
+  /// The documents that have these places in them, each one once.
+  PIRSET RecordsAt(std::vector<GPTYPE> Places);
   // One open field file during indexing (see GetFieldFile()).
   struct FIELDFILE {
     STRING Name;

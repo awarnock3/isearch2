@@ -43,7 +43,10 @@ Author:		Archie Warnock (warnock@clark.net), A/WWW Enterprises
 // ISEARCH2-CLEANUP: processed 2026-08-07
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
+#include <algorithm>
 #include <stdlib.h>
+#include <string.h>
+#include <string>
 #include <time.h>
 
 #include "defs.hxx"
@@ -80,15 +83,13 @@ SRCH_DATE::SRCH_DATE(const DOUBLE FloatVal)
 
 SRCH_DATE::SRCH_DATE(const STRING& StringVal)
 {
-  d_date = StringVal.GetFloat();
-  SetPrecision();
+  Read((const char*)StringVal);
 }
 
 
 SRCH_DATE::SRCH_DATE(const CHR* CStringVal)
 {
-  d_date = atof(CStringVal);
-  SetPrecision();
+  Read(CStringVal);
 }
 
 
@@ -102,6 +103,45 @@ SRCH_DATE::SRCH_DATE(const LONG LongVal)
 SRCH_DATE::SRCH_DATE(const INT IntVal)
 {
   d_date = (DOUBLE)IntVal;
+  SetPrecision();
+}
+
+
+
+// BUGFIX #4 (docs/BUG_CATALOG.md#srcdatecxx): this was atof(), so "1986-02-01"
+// was the year 1986, and the 45th of month 13 was a date.
+void
+SRCH_DATE::Read(const char* Text)
+{
+  d_date = DATE_ERROR;
+  d_prec = BAD_DATE;
+  const std::string Value = Text;
+  auto Digits = [&](const size_t At, const size_t Count) {
+    return Value.size() >= At + Count &&
+      std::all_of(Value.begin() + At, Value.begin() + At + Count,
+		  [](const char c) { return c >= '0' && c <= '9'; });
+  };
+  // Such as -05:00.
+  auto IsZone = [&](const size_t At) {
+    return Digits(At + 1, 2) && Value[At] == '-' && At + 3 < Value.size() &&
+      Value[At+3] == ':';
+  };
+  size_t At = std::min(Value.size(), Value.find_first_not_of(" \t\r\n"));
+  if (!Digits(At, 4)) return;
+  LONG Date = atol(Value.substr(At, 4).c_str());
+  At += 4;
+  const size_t Dash = (At < Value.size() && Value[At] == '-') ? 1 : 0;
+  for (INT x = 0; x < 2 && Digits(At + Dash, 2) &&
+	 (Dash == 0 || Value[At] == '-') && !IsZone(At); x++) {
+    const LONG Part = atol(Value.substr(At + Dash, 2).c_str());
+    if (Part < 1 || Part > (x == 0 ? 12 : 31)) return;
+    Date = Date * 100 + Part;
+    At += Dash + 2;
+  }
+  // The time, or the zone, or the ".0" of a number.
+  if (At < Value.size() && !strchr("TZ+ \t\r\n.", Value[At]) && !IsZone(At))
+    return;
+  d_date = (DOUBLE)Date;
   SetPrecision();
 }
 

@@ -179,6 +179,42 @@ both words have to be in that field.
 
 With other databases `near` gives an error message.
 
+### Numbers, dates and areas
+
+Some fields have numbers, dates or areas on a map in them instead of words. Which
+ones these are depends on the document type. Only `ISO19115` has them now; see
+[Geographic metadata](#geographic-metadata). In these fields you can search for a
+value, for less or more than that, and for what is between two values:
+
+| Query | What it finds |
+|---|---|
+| `dateStamp/2020` | any day in 2020 |
+| `'dateStamp/>=2020-05'` | from May 2020 on; also `>`, `<` and `<=` |
+| `extent.beginPosition/1985..1990` | from the start of 1985 to the end of 1990 |
+| `timePeriod/2001-09` | times that have a day in September 2001 in them |
+| `'northBoundLatitude/<0'` | numbers below zero |
+| `'RECT{50 40 -10 20}'` | areas that have a place in common with this one |
+
+Put the query in quotes, so that the shell does not take `<`, `>` and `{` for its own.
+
+A date is a year, a month such as `2020-05` or `202005`, or a day such as
+`2020-05-31`. `now` is today. One side of `..` can be left out: `..1990`.
+
+The four numbers of `RECT` are the edges in the north, the south, the west and the
+east, in degrees. South and west are negative. If the area goes across the line where
+the date changes, west is the larger number: `RECT{10 -10 170 -170}`. `RECT` looks in
+all fields that have areas; with a field before it, only in that one.
+
+These go together with words:
+
+```bash
+Isearch -d GEO -infix 'keyword/salinity and RECT{50 40 -10 20} and timePeriod/>=2015'
+```
+
+If a field has several values, one of them is enough. Two conditions in a query can be
+true for different values: `eastBoundLongitude/<0 and northBoundLatitude/>50` can find
+a document with two areas. `RECT` always compares whole areas.
+
 ### Order and scores
 
 The best match has a score of 100, and the others are measured against it.
@@ -359,9 +395,11 @@ Attributes have a `@` before their name. `@number/819` finds what is in volume
 `-p F` the author's XML from the original file. Words that were divided at the end of a
 line, such as `Depart-` and `ment`, are found as one word, and also as two.
 
-If a tag has no partner, `Iindex` says so and goes on without that tag. Files
-with other errors in their XML are not indexed. The text that is searched is in
-`TL2.unpacked`; it is smaller than the XML files. Keep these where they are.
+A file with an error in its XML is not indexed. `Iindex` says which line it is in, so
+that it can be corrected. In version 1.2 of the files, that is volume 2.
+
+The text that is searched is in `TL2.unpacked`; it is smaller than the XML files.
+Keep these where they are.
 
 For the XML files of another schema, a document type like this one needs only a
 table of names, which `doctype/xsd2table.py` makes out of the schema.
@@ -406,8 +444,25 @@ again. Only `-engine fts5` reads the codes in the text: letters such as `&#233;`
 and phrases with a code in them, such as "Earth's surface" when it is written
 `Earth&#39;s surface`. The other engine finds the words around the code.
 
-Numbers and dates are found as words: `extent.beginPosition/1985` finds what
-begins in that year, but there is no search for a range or an area on the map yet.
+Dates, numbers and areas are found by their value, not as words. See
+[Numbers, dates and areas](#numbers-dates-and-areas):
+
+| Field | What it has |
+|---|---|
+| `dateStamp`, `extent.beginPosition` and others with a date | dates |
+| `timePeriod` | the time from its `beginPosition` to its `endPosition`. If the end is not known, it goes on |
+| `northBoundLatitude`, `distance`, `minimumValue` and others with a number | numbers |
+| `EX_GeographicBoundingBox` | areas |
+
+```bash
+Isearch -d GEO 'RECT{50 40 -10 20}'
+Isearch -d GEO -infix 'timePeriod/1985..1990 and title/temperature'
+```
+
+If the text in such a field is no number or date, `Iindex` says so, and it is only
+found as words, without the name of the field.
+
+A file with an error in its XML is not indexed. `Iindex` says which line it is in.
 
 ISO 19115-3 is another, newer form of XML. Its files are read, but some of their
 elements are not in the table, and Iindex says which.
