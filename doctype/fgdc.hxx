@@ -19,10 +19,6 @@ public:
                    std::vector<TEXTESCAPE>* Escapes) override;
   DOUBLE ParseNumeric(const CHR* Buffer) override;
   INT ParseGPoly(const CHR* Buffer, DOUBLE Vertices[]) override;
-  void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-               PSTRING StringBuffer) override;
-  void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-               const STRING& RecordSyntax, PSTRING StringBuffer) override;
 
 protected:
   std::string MapField(const std::vector<NAME>& Path, bool Attribute,

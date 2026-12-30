@@ -346,6 +346,9 @@ for engine in isearch fts5; do
   rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90; map c Gamma -100
   "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
   assert_contains "$(maps 'westbc/<-85')" "2 document(s)" "FGDC: a search for numbers ($engine)"
+  map a 'Oil &amp; gas' -80
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$("$ISEARCH" -d "$U/MAPS" -q -p B oil 2>&1 </dev/null)" "Oil & gas" "FGDC: the title without codes of XML ($engine)"
   map a Longer -120; rm "$U/maps/b.xml"; map d Delta -110
   assert_contains "$(maps title/gamma)" "with Iindex -update" "FGDC: a changed file stops the search ($engine)"
   "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1

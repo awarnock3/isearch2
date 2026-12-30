@@ -504,6 +504,8 @@ Isearch -d MAPS 'westbc/<-85'
 others such as `srcscale`, are numbers. Dates such as `pubdate` are words here:
 `pubdate/1999*` finds the year.
 
+`-p S` shows a record with these names, and `-p F` its XML.
+
 The files are searched as they are, without a copy. If one of them has changed or
 is gone, every search in the database stops with a message, until the database is
 brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of

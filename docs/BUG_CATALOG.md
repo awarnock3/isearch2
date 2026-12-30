@@ -6053,6 +6053,17 @@ correctly erroring on a missing closing tag (`BUGFIX #1`/`#2`);
 `LoadFieldTable` not crashing on an empty FIELDTYPE file (`BUGFIX #5`)
 while still loading real entries correctly.
 
+The entries above are about the file of the old `FGDC`, which is no longer here.
+The next one is about the new one of 30 December 2026, a `SCHEMADOC`:
+
+6. **Titles and values were shown with the codes of XML** -- `FGDC::Present()` gave
+   back the bytes of the file: `Water &amp; Power of &#233;t&#233;` in a list of
+   results, where `ISO19115` and `XMLNORM` have `Water & Power of été`. The web
+   pages showed the codes too. `-p S` listed each group with all its XML, so most
+   values came three or four times. Fixed by leaving it to `SCHEMADOC::Present()`:
+   each value once, with its name, as readable text. `F` is still the XML as it is
+   in the file. Test in `tests/doctype/test_xmlnorm.cxx`.
+
 ## doctype/fgdcsite.cxx
 
 `class FGDCSITE` (`: public SGMLTAG`) is a locator/directory record for

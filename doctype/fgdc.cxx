@@ -405,18 +405,6 @@ FGDC::FindEscapes(const CHR* Text, INT Length,
   }
 }
 
-void
-FGDC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
-              PSTRING StringBuffer) {
-  DOCTYPE::Present(ResultRecord, ElementSet, StringBuffer);
-}
-
-void
-FGDC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
-              const STRING& RecordSyntax, PSTRING StringBuffer) {
-  DOCTYPE::Present(ResultRecord, ElementSet, RecordSyntax, StringBuffer);
-}
-
 std::string
 FGDC::MapField(const std::vector<NAME>& Path, bool Attribute,
                bool FullPath) const {
