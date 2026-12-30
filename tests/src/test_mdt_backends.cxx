@@ -375,6 +375,10 @@ TEST_CASE("A SQLite table knows the files of its documents", "[mdtb]") {
 		CHECK(Files["/data/b.txt"].Documents == 1);
 		CHECK(Files["/books/c.epub"].Documents == 1);
 		CHECK(Files["/data/bad.xml"].Documents == 0);
+		std::set<std::string> Names;
+		m->GetFilesOfType("uspat", &Names);
+		CHECK(Names == std::set<std::string>{"/books/c.epub", "/data/a.txt",
+						     "/data/b.txt"});
 
 		m->ForgetFiles({"/data/a.txt", "/books/c.epub", "/data/not-there"});
 		REQUIRE(m->GetFiles(&Files));
@@ -390,6 +394,15 @@ TEST_CASE("A SQLite table knows the files of its documents", "[mdtb]") {
 		const STRING Other = NewStem();
 		std::unique_ptr<MDT> m(OpenKind(Flat, Other));
 		CHECK_FALSE(m->GetFiles(&Files));
+		m->AddEntry(Rec("1", 0, 0, 9));
+		MDTREC Old = Rec("2", 10, 0, 9, "/data/", "old.txt");
+		Old.SetDeleted(GDT_TRUE);
+		m->AddEntry(Old);
+		std::set<std::string> Names;
+		m->GetFilesOfType("SIMPLE", &Names);
+		CHECK(Names.empty());
+		m->GetFilesOfType("uspat", &Names);
+		CHECK(Names.size() == 1);
 		m.reset();
 		RemoveFiles(Other);
 	}

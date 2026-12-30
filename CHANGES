@@ -55,6 +55,11 @@ Version 2.00
 - ISO19115: numbers, dates and areas are searched by value: DATESTAMP/>=2020,
   EXTENT.BEGINPOSITION/1985..1990 and RECT{north south west east}.
   INDEX SUCH FILES AGAIN.
+- Document type FGDC again, for geographic metadata after FGDC-STD-001-1998 in
+  XML.  Elements are fields, with numbers and areas: WESTBC/<-85 and
+  BOUNDING/RECT{north south west east}.  The files are not copied.  If one
+  changes, searches stop with a message until Iindex -update has run.
+  RUN ./configure BEFORE make.
 - The searches for numbers, dates and areas are new.  The old ones, for document
   types that are no longer supported, found nothing after a second run of
   Iindex -a or after Iutil -c.

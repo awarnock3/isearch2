@@ -238,6 +238,7 @@ VIDB::IsDbVirtual(void) {
 IRSET*
 VIDB::Search(const SQUERY& SearchQuery) 
 {
+  LastSearchError = "";
 
   STRING GlobalDoctype;
   IRSET *RsetPtr, **RsetPtrs;
@@ -251,6 +252,14 @@ VIDB::Search(const SQUERY& SearchQuery)
   // Bail out if no databases
   if (c_dbcount <= 0)
     return RsetPtr;
+  for (INT i = 0; i < c_dbcount; ++i) {
+    STRING Error;
+    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
+      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
+      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
+      return nullptr;
+    }
+  }
 
   //  GetGlobalDocType(&GlobalDoctype);
   Query = SearchQuery;
@@ -308,6 +317,15 @@ VIDB::Search(const SQUERY& SearchQuery)
     delete [] DoctypePtrs;
   if (RsetPtrs)
     delete [] RsetPtrs;
+  for (INT i = 0; i < c_dbcount; ++i) {
+    STRING Error;
+    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
+      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
+      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
+      delete RsetPtr;
+      return nullptr;
+    }
+  }
   //  printf("Got %d hits\n",n_hits);
   return RsetPtr;
 }
@@ -316,6 +334,7 @@ VIDB::Search(const SQUERY& SearchQuery)
 IRSET*
 VIDB::AndSearch(const SQUERY& SearchQuery) 
 {
+  LastSearchError = "";
 
   STRING GlobalDoctype;
   IRSET *RsetPtr, **RsetPtrs;
@@ -328,6 +347,14 @@ VIDB::AndSearch(const SQUERY& SearchQuery)
   // Bail out if no databases
   if (c_dbcount <= 0)
     return RsetPtr;
+  for (INT i = 0; i < c_dbcount; ++i) {
+    STRING Error;
+    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
+      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
+      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
+      return nullptr;
+    }
+  }
 
   //  GetGlobalDocType(&GlobalDoctype);
   Query = SearchQuery;
@@ -376,6 +403,15 @@ VIDB::AndSearch(const SQUERY& SearchQuery)
     delete [] DoctypePtrs;
   if (RsetPtrs)
     delete [] RsetPtrs;
+  for (INT i = 0; i < c_dbcount; ++i) {
+    STRING Error;
+    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
+      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
+      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
+      delete RsetPtr;
+      return nullptr;
+    }
+  }
   //  printf("Got %d hits\n",n_hits);
   return RsetPtr;
 }

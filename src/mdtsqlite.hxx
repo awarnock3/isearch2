@@ -45,6 +45,8 @@ public:
 	void FlipIndexBytes() override;
 	void FlushMDTIndexes() override;
 	GDT_BOOLEAN GetFiles(INDEXEDFILES* Files) override;
+	void GetFilesOfType(const STRING& DocType,
+			    std::set<std::string>* Names) override;
 	void SetFiles(const INDEXEDFILES& Files) override;
 	void ForgetFiles(const std::set<std::string>& Names) override;
 	/// Saves what has changed and closes the file. A file made here in
