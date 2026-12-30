@@ -161,6 +161,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a000d203d0a4e91c79c943a22be441625" id="r_a000d203d0a4e91c79c943a22be441625"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a000d203d0a4e91c79c943a22be441625">SetFoldAccents</a> (const GDT_BOOLEAN Fold)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
+<tr class="memitem:ad2413cda5395c7c5ec57763de8e9d982" id="r_ad2413cda5395c7c5ec57763de8e9d982"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad2413cda5395c7c5ec57763de8e9d982">HasWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
 <tr class="memitem:a3e735b0c6281c31926131feda7543b16" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
 <tr class="memdesc:a3e735b0c6281c31926131feda7543b16"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
 <tr class="memitem:a1f7d89c5fc9b3ef6ceb3065465106049" id="r_a1f7d89c5fc9b3ef6ceb3065465106049"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a1f7d89c5fc9b3ef6ceb3065465106049">GetDocTypePtr</a> ()</td></tr>
@@ -492,6 +493,28 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The document type that is asked how to read numbers and dates. </p>
+
+</div>
+</div>
+<a id="ad2413cda5395c7c5ec57763de8e9d982" name="ad2413cda5395c7c5ec57763de8e9d982"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2413cda5395c7c5ec57763de8e9d982">&#9670;&#160;</a></span>HasWords()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool INDEX::HasWords </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Term</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldName</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether a search for Term in this field, or everywhere if FieldName is empty, looks for words, and not for a number, a date or an area. </p>
 
 </div>
 </div>
