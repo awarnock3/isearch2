@@ -1466,6 +1466,18 @@ INDEX::CountsEveryWord(const STRING& FieldName) {
 }
 
 
+bool
+INDEX::HasWords(const STRING& Term, const STRING& FieldName) const {
+  STRING FieldType, Upper = Term;
+  if (FieldName.GetLength() > 0)
+    Parent->FieldTypes.GetValue(FieldName, &FieldType);
+  Upper.UpperCase();
+  return FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS &&
+    !FieldName.CaseEquals("BOUNDING") && !FieldType.CaseEquals("bounding") &&
+    Upper.Search("RECT{") == 0;
+}
+
+
 // Sorts global pointers in increasing order. A broad search has tens of
 // millions of them. Large lists are sorted by 11 bits at a time, from the
 // lowest, leaving out the bits that are the same in all of them.

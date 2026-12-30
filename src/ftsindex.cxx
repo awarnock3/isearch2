@@ -576,6 +576,13 @@ FTSINDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
       MarkForms(&Value, Attributes);
       Terms[x] = Text(Value);
       Attributes.AttrGetFieldName(&Fields[x]);
+      // BUGFIX #1 (docs/BUG_CATALOG.md#srcftsindexcxx): a date beside NEAR
+      // was refused with an unreadable message, and with an area, the word
+      // was left out.
+      if (Ok && !HasWords(Value, Fields[x])) {
+	*Error = "NEAR is for words, not for numbers, dates and areas.";
+	Ok = GDT_FALSE;
+      }
       if (Attributes.AttrGetRightTruncation())
 	Terms[x] += '*';
       if (!Terms[x].empty() && Terms[x][0] == NearMark) {
@@ -587,12 +594,12 @@ FTSINDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
 	Parts += NearSeparator + Terms[x];
       }
     }
-    if (Fields[0].GetLength() > 0 && Fields[1].GetLength() > 0 &&
+    if (Ok && Fields[0].GetLength() > 0 && Fields[1].GetLength() > 0 &&
 	!Fields[0].CaseEquals(Fields[1])) {
       *Error = "The words beside a NEAR must be in the same field.";
       Ok = GDT_FALSE;
-      continue;
     }
+    if (!Ok) continue;
     // The first term becomes the group. "title/patent near office" looks for
     // both in the title.
     delete Done.back();
