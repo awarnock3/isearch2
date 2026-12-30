@@ -415,22 +415,6 @@ SCHEMADOC::FindElement(const std::string& Xml, const std::string& Name,
 }
 
 
-DOUBLE
-SCHEMADOC::ParseNumeric(const CHR* Buffer) {
-  DOUBLE Result = 0;
-  return ReadValue("NUM", (const char*)Buffer, &Result) ? Result : 0;
-}
-
-
-void
-SCHEMADOC::ParseDate(const CHR* Buffer, DOUBLE* fStart, DOUBLE* fEnd) {
-  DOUBLE Dates[2];
-  const bool Good = ReadValue("DATE", (const char*)Buffer, Dates);
-  *fStart = Good ? Dates[0] : DATE_ERROR;
-  *fEnd = Good ? Dates[1] : DATE_ERROR;
-}
-
-
 void
 SCHEMADOC::ParseDateRange(const CHR* Buffer, DOUBLE* fStart, DOUBLE* fEnd) {
   DOUBLE Dates[2];
@@ -509,9 +493,9 @@ SCHEMADOC::ParseRecords(const RECORD& FileRecord) {
       std::cerr << "Warning: '" << Name << "': " << Unknown.c_str()
 		<< " is not in the schema of " << TypeName.c_str()
 		<< ". Its text is only found without the name of a field.\n";
-  for (const std::string& Wrong : Contents->Wrong)
-    std::cerr << "Warning: '" << Name << "': " << Wrong.c_str()
-	      << " is no value for that field. It is only found as words, "
+  for (const WRONGVALUE& Wrong : Contents->Wrong)
+    std::cerr << "Warning: '" << Name << "': \"" << Wrong.second.c_str()
+	      << "\" in " << Wrong.first.c_str() << " is no value for that field. It is only found as words, "
 		 "without the name of a field.\n";
   if (Contents->Outside)
     std::cerr << "Warning: '" << Name

@@ -364,6 +364,13 @@ JSON::FindValues(const STRING&, const std::string& Text,
 }
 
 
+bool
+JSON::ReadValue(const std::string& Type, const std::string& Text,
+		DOUBLE* Numbers) const {
+  return FIELDDOC::ReadValue(Type, Decoded(Text.data(), Text.size()), Numbers);
+}
+
+
 void
 JSON::ReplaceWithSpace(PCHR data, INT length) {
   JSONTEXT Json(data, (size_t)length);

@@ -677,6 +677,47 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# Numbers and dates in tables, JSON, BibTeX and XML.
+printf '%s\n' 'Item;Price;Sold' 'chair;1.234,50;22.12.2025' 'table;80 EUR;3 mars 2024' 'lamp;n/a;2024-07-01' > "$PARTS_DIR/shop.csv"
+printf '%s\n' 'Item;Price;Sold' 'mirror;99,90;2023' > "$PARTS_DIR/shop2.csv"
+printf '%s\n' 'item,sold' 'pen,03/04/2025' > "$PARTS_DIR/slash.csv"
+printf '%s\n' '<r><price cur="7">1,200</price><price>30</price><sold>2024-05-01</sold></r>' > "$PARTS_DIR/shop.xml"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/shop"
+  out=$("$IINDEX" -d "$DB" -engine $engine -t CSV -o numbers=price -o dates=Sold -o decimal=comma "$PARTS_DIR/shop.csv" 2>&1)
+  assert_contains "$out" '1 of 3 values of PRICE are no numbers, such as "n/a"' "CSV: says which values are no numbers ($engine)"
+  out="$(hits "$DB" 'price/>1000') $(hits "$DB" price/80) $(hits "$DB" price/0) $(hits "$DB" 'sold/2024') $(hits "$DB" 'sold/>=2024-07') $(hits "$DB" n/a)"
+  assert_contains "$out." "1 1 0 2 2 0." "CSV: fields with numbers and dates ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q -infix 'price/<100 and sold/2024' 2>&1; "$ISEARCH" -d "$DB" -q -p PRICE chair 2>&1)
+  assert_contains "$out" "table" "CSV: a number and a date in one query ($engine)"
+  assert_contains "$out" "1.234,50" "CSV: -p shows a number as it is in the file ($engine)"
+  "$IINDEX" -d "$DB" -a -t CSV "$PARTS_DIR/shop2.csv" >/dev/null 2>&1
+  out="$(hits "$DB" 'price/80..100') $(hits "$DB" 'sold/<2024') $(hits "$DB" 'price/>1000')"
+  assert_contains "$out." "2 1 1." "CSV: numbers and dates after Iindex -a without the options ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/wlakes" -engine $engine -t CSV data/CSV/lakes.csv >/dev/null 2>&1
+  out=$("$IINDEX" -d "$PARTS_DIR/wlakes" -a -t CSV -o numbers=AREA data/CSV/lakes.csv 2>&1)
+  assert_contains "$out" "AREA is not searched for numbers in this database" "CSV: a field with words stays one ($engine)"
+  assert_contains "$(hits "$PARTS_DIR/wlakes" area/536)." "2." "CSV: its words are still found ($engine)"
+  out=$("$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o numbers=cost "$PARTS_DIR/slash.csv" 2>&1)
+  assert_contains "$out" "Use -o dateorder=dmy or mdy" "CSV: does not guess what 03/04/2025 is ($engine)"
+  assert_contains "$out" "no document has a field COST" "CSV: says that there is no such field ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/slash" -engine $engine -t CSV -o dates=sold -o dateorder=dmy "$PARTS_DIR/slash.csv" >/dev/null 2>&1
+  assert_contains "$(hits "$PARTS_DIR/slash" sold/2025-04-03)." "1." "CSV: -o dateorder ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/mixed" -engine $engine -t CSV -o numbers=price "$PARTS_DIR/shop2.csv" >/dev/null 2>&1
+  echo '{"price": "cheap"}' > "$PARTS_DIR/cheap.json"
+  out=$("$IINDEX" -d "$PARTS_DIR/mixed" -a -t JSON "$PARTS_DIR/cheap.json" 2>&1)
+  assert_contains "$out" 'are no numbers, such as "cheap"' "JSON: says so too in a database of tables ($engine)"
+  "$IINDEX" -d "$PARTS_DIR/nbooks" -engine $engine -t JSON -o records=books -o numbers=year data/JSON/books.json >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nevents" -engine $engine -t JSONL -o dates=time data/JSON/events.jsonl >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nbib" -engine $engine -t BIBTEX -o numbers=year data/BIBTEX/lighthouses.bib >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/nxml" -engine $engine -t XMLNORM -o numbers=price,price@cur -o dates=sold "$PARTS_DIR/shop.xml" >/dev/null 2>&1
+  "$IINDEX" -d "$PARTS_DIR/ndocx" -engine $engine -t DOCX -o dates=date data/DOCX/harbour-report.docx >/dev/null 2>&1
+  out="$(hits "$PARTS_DIR/nbooks" 'year/>=1880') $(hits "$PARTS_DIR/nevents" time/2026-12) $(hits "$PARTS_DIR/nbib" 'year/<=1987')"
+  assert_contains "$out." "2 3 1." "JSON, JSONL and BIBTEX: numbers and dates ($engine)"
+  out="$(hits "$PARTS_DIR/nxml" price/1200) $(hits "$PARTS_DIR/nxml" 'price/<50') $(hits "$PARTS_DIR/nxml" price@cur/7) $(hits "$PARTS_DIR/nxml" sold/2024-05) $(hits "$PARTS_DIR/ndocx" 'date/2026-12')"
+  assert_contains "$out." "1 1 1 1 1." "XMLNORM and DOCX: numbers and dates ($engine)"
+done
+
 # The help lists the document types in alphabetical order.
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)

@@ -4422,6 +4422,14 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    same. The functions for single numbers and dates searched the sorted values
    for a position. Fixed: all of them read the values of the document with
    `FIELDVALUE::ReadAll()`. See `BUGFIX #9` in source.
+10. **Work at the end of a run went to the wrong document type** --
+   `IDB::Index()` called `AfterIndexing()` only for the type of the whole
+   database, which is that of its first run, and not for those of the files it
+   had just read. No type did anything there, so nobody could notice. It showed
+   when `FIELDDOC` began to report there which values are no numbers: after
+   `Iindex -a -t JSON` for a database of tables, there was no message. Fixed by
+   calling it for each type that was used. See `BUGFIX #10` in source; a test is
+   in `integration_tests.sh`.
 
 ## src/vidb.hxx
 

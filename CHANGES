@@ -64,6 +64,9 @@ Version 2.00
   Letters written as codes are only found with the FTS5 engine, files in UTF-16
   are not indexed, and a tag divides words (TUTORIAL.md).  INDEX AGAIN.
 - Documents with 100,000 fields or more of one name are indexed quickly.
+- Fields with numbers and dates in tables, JSON, BibTeX, XML, books and Word
+  documents: Iindex -o numbers=PRICE -o dates=SOLD.  PRICE/>100 and
+  SOLD/2025-01..2025-06 then work (TUTORIAL.md).
 - The help of the programs lists the document types in alphabetical order.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:

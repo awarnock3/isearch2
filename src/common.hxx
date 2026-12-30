@@ -198,6 +198,9 @@ inline GDT_BOOLEAN IsAlnum(int c) {
 /// Ends says that nothing follows Text, so that no character can be cut off.
 void        BlankMarks(CHR* Text, const size_t Length,
 		       const GDT_BOOLEAN Ends = GDT_FALSE);
+/// Text in UTF-8. If it is not that already, as in the files of older programs, it
+/// is taken for Windows-1252.
+std::string ToUtf8(const std::string& Text);
 /// Adds Text to Result with its letters as they are compared: without accents,
 /// capitals as small letters unless they are ASCII, and "ss" for a sharp s. The
 /// result is UTF-8. Bytes that are none are taken for Windows-1252.

@@ -54,6 +54,8 @@ protected:
   typedef std::pair<size_t, size_t> RANGE;
   /// The names of fields, and where these are in a record.
   typedef std::map<std::string, std::vector<RANGE> > FIELDS;
+  /// The name of a field, and a text in it that is not of its type.
+  typedef std::pair<std::string, std::string> WRONGVALUE;
   /// A piece of the XML of a record as it is in the file.
   struct PART {
     enum { MARKUP, TEXT, CODE } Kind;	// CODE is one such as "&amp;"
@@ -105,12 +107,9 @@ protected:
                                bool Attribute, bool FullPath) const;
   /// Whether an attribute says nothing about the document. Here, that is none.
   virtual bool LeavesOut(const NAME& Attribute) const;
-  /// What a field is searched for: NUM, DATE and so on, or "" for words. Here,
-  /// that is always words.
-  virtual std::string GetFieldType(const std::string& Field) const;
   /// Reads a value of such a type out of its XML. False if it is none.
-  virtual bool ReadValue(const std::string& Type, const std::string& Xml,
-			 DOUBLE* Numbers) const;
+  bool ReadValue(const std::string& Type, const std::string& Xml,
+		 DOUBLE* Numbers) const override;
 
   /// What is in the file. FileName is that of the original.
   void FindValues(const STRING& FileName, const std::string& Text,
@@ -137,7 +136,7 @@ protected:
   /// their ends and the attributes in them. Wrong gets the values that are not
   /// of the type of their field.
   void Arrange(const std::string& Xml, FIELDS* Fields,
-	       std::vector<std::string>* Wrong) const;
+	       std::vector<WRONGVALUE>* Wrong) const;
   /// Gives a record its fields.
   void SetFields(const FIELDS& Fields, PRECORD Record);
 

@@ -1111,6 +1111,7 @@ IDB::Index() {
   GDocTypePtr = DocTypeReg->GetDocTypePtr(GDocType);
   GDocTypePtr->LoadFieldTable();
   
+  std::set<PDOCTYPE> Used;
   do {
     s.FGet(fp, 3);
     if (s == "#") {
@@ -1121,6 +1122,7 @@ IDB::Index() {
 	SetGDocType = GDT_FALSE;
       }
       DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
+      Used.insert(DocTypePtr);
       DocTypePtr->AddFieldDefs();
       if (Record.GetRecordEnd() == 0) {
 	DocTypePtr->ParseRecords(Record);
@@ -1153,7 +1155,9 @@ IDB::Index() {
   StrUnlink(IqFn);
   TotalRecordsQueued = 0;
   MainFpt.CloseAll();
-  DoctypePtr->AfterIndexing();
+  // BUGFIX #10 (docs/BUG_CATALOG.md#srcidbhxx): this was done only for the type
+  // of the whole database, which can be another one than those of these files.
+  for (const PDOCTYPE Type : Used) Type->AfterIndexing();
   SetDbState(IsearchDbStateReady);
 }
 
