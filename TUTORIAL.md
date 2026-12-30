@@ -795,6 +795,8 @@ Iindex -d LOIS -language fr lois/*.txt
 **Accents.** You can type them or leave them out, in small letters or capitals:
 `ete`, `été` and `ÉTÉ` find the same documents. The letters œ, æ and ß are found
 as `oe`, `ae` and `ss`, so `coeur` finds "cœur" and `strasse` finds "Straße".
+Letters with a stroke are found without it: `lodz` finds "Łódź", and `soren` finds
+"Søren". The Icelandic ð and þ are `d` and `th`.
 Only `ue` does not stand for ü: to find "München", type `munchen`, not
 `muenchen`.
 

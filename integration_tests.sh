@@ -734,6 +734,24 @@ assert_contains "$out" "accented letters that are written as codes" "HTML: says 
 out="$(hits "$PARTS_DIR/codes" nbsp)$(hits "$PARTS_DIR/codes" vu)$(hits "$PARTS_DIR/codes" unknown)"
 assert_contains "$out." "011." "HTML: the names of codes are no words (isearch)"
 
+# Letters with a stroke.
+printf 'Kowalski z \305\201odzi, \305\201\303\263d\305\272. S\303\270ren \303\230rsted, \303\236ingvellir.\n' > "$PARTS_DIR/stroke1.txt"
+printf 'Lodz, Soren \330rsted in ISO 8859-1.\n' > "$PARTS_DIR/stroke2.txt"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/stroke"
+  "$IINDEX" -d "$DB" -engine $engine "$PARTS_DIR/stroke1.txt" "$PARTS_DIR/stroke2.txt" >/dev/null 2>&1
+  out=""
+  for word in lodz Łódź ŁÓDŹ 'lodz*' 'łodz*' soren søren orsted '"soren orsted"' '"søren ørsted"' thingvellir; do
+    out="$out$(hits "$DB" "$word")"
+  done
+  assert_contains "$out." "22222222221." "Letters with a stroke ($engine)"
+  "$IINDEX" -d "$DB" -a "$PARTS_DIR/one.txt" >/dev/null 2>&1
+  "$IUTIL" -d "$DB" -optimize >/dev/null 2>&1
+  assert_contains "$(hits "$DB" lodz)$(hits "$DB" ørsted)." "22." "Letters with a stroke, in a database with several parts ($engine)"
+  "$IINDEX" -d "$DB" -engine $engine -diacritics "$PARTS_DIR/stroke1.txt" >/dev/null 2>&1
+  assert_contains "$(hits "$DB" soren)$(hits "$DB" søren)." "01." "Letters with a stroke, with -diacritics ($engine)"
+done
+
 # The help lists the document types in alphabetical order.
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)

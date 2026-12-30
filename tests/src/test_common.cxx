@@ -326,11 +326,30 @@ TEST_CASE("FoldLetters leaves out accents and makes small letters", "[common]") 
 	for (const auto& Case : Cases) {
 		std::string Result = "x";
 		CAPTURE(Case.first);
-		FoldLetters(Case.first.data(), Case.first.size(), &Result);
+		FoldLetters(Case.first.data(), Case.first.size(), FOLD_ACCENTS, &Result);
 		CHECK(Result == "x" + Case.second);
 	}
 	CHECK(IsAscii("caf", 3));
 	CHECK(!IsAscii("caf\xE9", 4));
+}
+
+TEST_CASE("FoldLetters leaves out strokes, unless the database is older", "[common]") {
+	const std::pair<std::string, std::string> Cases[] = {
+		{ "\xC5\x81\xC3\xB3" "d\xC5\xBA w\xC5\x82oski", "lodz wloski" },
+		{ "S\xC3\xB8ren \xC3\x98rsted s\xF8ren", "Soren orsted soren" },
+		{ "\xC4\x90or\xC4\x91" "e \xC3\xB0", "dorde d" },
+		{ "\xC3\x9Eingvellir \xFEing", "thingvellir thing" },
+		{ "\xC4\xA6" "a\xC4\xA7 \xC5\xA6\xC5\xA7 \xC4\xB1", "hah tt i" },
+		{ "stra\xC3\x9F" "e", "strasse" } };
+	for (const auto& Case : Cases) {
+		std::string Result;
+		CAPTURE(Case.first);
+		FoldLetters(Case.first.data(), Case.first.size(), FOLD_STROKES, &Result);
+		CHECK(Result == Case.second);
+	}
+	std::string Old;
+	FoldLetters("\xC3\x9E\xC3\xB8", 4, FOLD_ACCENTS, &Old);
+	CHECK(Old == "\xC3\xBE\xC3\xB8");
 }
 
 TEST_CASE("FoldedKey reads as much of a file as it needs", "[common]") {
@@ -339,9 +358,10 @@ TEST_CASE("FoldedKey reads as much of a file as it needs", "[common]") {
 			const size_t Length = std::min(Text.size(), (size_t)Bytes);
 			memcpy(Buffer, Text.data(), Length);
 			return (INT)Length;
-		});
+		}, FOLD_STROKES);
 	};
 	CHECK(Key("") == "");
+	CHECK(Key("\xC5\x81\xC3\xB3" "d\xC5\xBA") == "lodz");
 	CHECK(Key("caf\xC3\xA9\xE2\x80\x9D") == "cafe   ");
 	// 500 accents on the first letter
 	std::string Text = "a", Accents;

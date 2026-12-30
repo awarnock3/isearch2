@@ -507,7 +507,7 @@ INDEX::CloseFieldFiles()
 
 void
 INDEX::KeepText(const RECORD& Record, const CHR* Text, const INT Length) {
-  if (!AccentsAreFolded || CodesSeen)
+  if (!Folding || CodesSeen)
     return;
   std::vector<TEXTESCAPE> Escapes;
   Parent->FindEscapes(Record, Text, Length, &Escapes);
@@ -532,8 +532,8 @@ INDEX::KeepText(const RECORD& Record, const CHR* Text, const INT Length) {
 // Words, the positions of its words, move. Places gets where they were. Returns
 // the new length.
 static INT
-FoldRecord(const INT Length, GPTYPE* Words, const INT WordCount,
-	   UINT4* MemorySize, std::vector<TEXTPLACE>* Places) {
+FoldRecord(const INT Length, const LETTERFOLD Fold, GPTYPE* Words,
+	   const INT WordCount, UINT4* MemorySize, std::vector<TEXTPLACE>* Places) {
   const CHR* const Text = MemoryData + MemoryDataLength;
   const GPTYPE Base = (GPTYPE)MemoryDataLength;
   const GPTYPE FirstShift = Places->back().Shift;
@@ -542,7 +542,7 @@ FoldRecord(const INT Length, GPTYPE* Words, const INT WordCount,
   size_t Next = 0;
   for (INT x = 0; x < WordCount; x++) {
     const size_t Word = (size_t)(Words[x] - Base);
-    FoldLetters(Text + Next, Word - Next, &Result);
+    FoldLetters(Text + Next, Word - Next, Fold, &Result);
     Next = Word;
     Words[x] = Base + Result.size();
     // A position in the file is FirstShift more than one in the text as it was.
@@ -550,7 +550,7 @@ FoldRecord(const INT Length, GPTYPE* Words, const INT WordCount,
     if (Shift != Places->back().Shift)
       Places->push_back({ Words[x], Shift });
   }
-  FoldLetters(Text + Next, (size_t)Length - Next, &Result);
+  FoldLetters(Text + Next, (size_t)Length - Next, Fold, &Result);
   if (Result.size() + MemoryDataLength >= *MemorySize) {
     *MemorySize = (UINT4)(Result.size() + MemoryDataLength + 1);
     CHR* const Larger = new CHR[*MemorySize];
@@ -740,11 +740,11 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  }
 	  CHR After[StringCompLength + 1];
 	  INT AfterLength = (INT)fread(After, 1, StringCompLength, DataFp);
-	  if (AccentsAreFolded && !IsAscii(After, AfterLength)) {
+	  if (Folding && !IsAscii(After, AfterLength)) {
 	    const FOFF Behind = (FOFF)(record.GetRecordStart() + DataFileSize);
 	    const std::string Key = FoldedKey([&](CHR* Text, const INT Bytes) {
 	      Fseek64(DataFp, Behind, SEEK_SET);
-	      return (INT)fread(Text, 1, Bytes, DataFp); });
+	      return (INT)fread(Text, 1, Bytes, DataFp); }, Folding);
 	    AfterLength = (INT)Key.size();
 	    memcpy(After, Key.data(), Key.size());
 	  }
@@ -753,7 +753,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	  // quote in UTF-8 was part of the word next to it.
 	  if (MarksAreBlank) {
 	    BlankMarks(MemoryData + MemoryDataLength, DataFileSize,
-		       AccentsAreFolded);
+		       Folding ? GDT_TRUE : GDT_FALSE);
 	    BlankMarks(After, AfterLength);
 	  }
 	  InFile.assign(MemoryData + MemoryDataLength, DataFileSize);
@@ -901,9 +901,9 @@ INDEX::AddRecordList(PFILE RecordListFp)
 
 	  if (NextInFile >= 0 && NextInFile != (FOFF)record.GetRecordStart())
 	    Breaks.push_back(LastEnd);
-	  if (AccentsAreFolded &&
+	  if (Folding &&
 	      !IsAscii(MemoryData + MemoryDataLength, DataFileSize))
-	    MemoryDataLength += FoldRecord((INT)DataFileSize,
+	    MemoryDataLength += FoldRecord((INT)DataFileSize, Folding,
 					   MemoryIndex + MemoryIndexLength,
 					   GpListSize, &DataMemorySize, &Places);
 	  else
@@ -1071,7 +1071,7 @@ INDEX::MergeParts(const INT First, const INT Last, const STRING& OutName,
   for (i=0; i<Count && Good; i++) {
     Units[i].SetLoadLimit(Limit);
     Units[i].SetBlankMarks(MarksAreBlank);
-    Units[i].SetFoldAccents(AccentsAreFolded);
+    Units[i].SetFolding(Folding);
     Good = Units[i].Initialize(PartName(First + i), Parent, &Map);
     if (Good && !Units[i].Empty())
       Heap.push_back(i);
@@ -1237,7 +1237,7 @@ struct STOPHASH {
 	  Words.push_back(Word);
 	  if (FoldAccents && !IsAscii(Word.data(), Word.size())) {
 	    std::string Folded;
-	    FoldLetters(Word.data(), Word.size(), &Folded);
+	    FoldLetters(Word.data(), Word.size(), FOLD_ACCENTS, &Folded);
 	    Words.push_back(Folded);
 	  }
 	}
@@ -2137,8 +2137,8 @@ INDEX::SoundexSearch(const STRING& QueryTerm, const STRING& FieldName) {
 
 
 void
-INDEX::SetFoldAccents(const GDT_BOOLEAN Fold) {
-  AccentsAreFolded = Fold;
+INDEX::SetFolding(const LETTERFOLD Fold) {
+  Folding = Fold;
   if (Fold) MarksAreBlank = GDT_TRUE;
 }
 
@@ -2146,11 +2146,12 @@ INDEX::SetFoldAccents(const GDT_BOOLEAN Fold) {
 std::string
 INDEX::Comparable(std::string Text) const {
   if (MarksAreBlank)
-    BlankMarks(&Text[0], Text.size(), AccentsAreFolded);
-  if (!AccentsAreFolded || IsAscii(Text.data(), Text.size()))
+    BlankMarks(&Text[0], Text.size(),
+	       Folding ? GDT_TRUE : GDT_FALSE);
+  if (!Folding || IsAscii(Text.data(), Text.size()))
     return Text;
   std::string Result;
-  FoldLetters(Text.data(), Text.size(), &Result);
+  FoldLetters(Text.data(), Text.size(), Folding, &Result);
   return Result;
 }
 
@@ -2160,7 +2161,7 @@ INDEX::GetKey(const GPTYPE Gp, const INT Offset, CHR* Buffer, bool* InWord,
 	      GPTYPE* Place) {
   *InWord = false;
   *Place = Gp + Offset;
-  if (!AccentsAreFolded) {
+  if (!Folding) {
     if (!GetIndirectBuffer(Gp, Buffer, Offset))
       return GDT_FALSE;
     BufferClean(Buffer, MarksAreBlank);
@@ -2223,7 +2224,7 @@ INDEX::GetKey(const GPTYPE Gp, const INT Offset, CHR* Buffer, bool* InWord,
       Text.append(Buffer, Length);
     else
       Text += FoldedKey([&](CHR* Raw, const INT Bytes) {
-	return GetIndirectBuffer(Gp, Raw, 0, Bytes); });
+	return GetIndirectBuffer(Gp, Raw, 0, Bytes); }, Folding);
   }
   Text.resize(StringCompLength + 1);
   memcpy(Buffer, Text.data(), StringCompLength + 1);
@@ -2370,7 +2371,7 @@ INDEX::EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd, const INT Length) {
     return GDT_FALSE;
   const GPTYPE Bytes = RecordEnd - Gp + 1;
   // Few letters have more than 5 bytes for each one that is compared.
-  if (!AccentsAreFolded || Bytes >= (GPTYPE)5 * Length)
+  if (!Folding || Bytes >= (GPTYPE)5 * Length)
     return Bytes >= (GPTYPE)Length ? GDT_TRUE : GDT_FALSE;
   std::string Raw((size_t)Bytes + 1, '\0');
   const INT Got = GetIndirectBuffer(Gp, &Raw[0], 0, (INT)Bytes);
@@ -2799,7 +2800,7 @@ INDEX::DumpIndex(INT DebugSkip) {
       Fseek64(fpd, (FOFF)(gp - mdtrec.GetGlobalFileStart()), SEEK_SET);
       x = fread(Buffer, 1, StringCompLength, fpd);
       fclose(fpd);
-      if (AccentsAreFolded) {
+      if (Folding) {
 	bool InWord;
 	GPTYPE Place;
 	GetKey(gp, 0, Buffer, &InWord, &Place);

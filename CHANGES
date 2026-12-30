@@ -71,6 +71,10 @@ Version 2.00
   &#233;, are read as letters with the FTS5 engine: "cafe" finds caf&eacute;.
   With both engines, the names of codes such as &nbsp; are no longer words.
   INDEX SUCH FILES AGAIN.
+- The letters with a stroke of Polish, Danish, Norwegian, Croatian and others are
+  found without it: "lodz" finds the Polish city.  So are the Icelandic eth and
+  thorn, as "d" and "th".  Older databases stay as they are.  INDEX AGAIN to use
+  it.
 - TAGLIST: a phrase that begins with a common word is found at the start of a
   title, with the FTS5 engine.  INDEX AGAIN.
 - The help of the programs lists the document types in alphabetical order.

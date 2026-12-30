@@ -738,8 +738,27 @@ ToUtf8(const std::string& Text) {
 }
 
 
+/// The ASCII letters for one that has a stroke, or that is written like that, or
+/// null. Unicode does not take these for letters with an accent.
+static const char*
+WithoutStroke(const UINT4 Character) {
+  switch (Character) {
+    case 0xD0: case 0xF0:			// eth
+    case 0x110: case 0x111: return "d";
+    case 0xD8: case 0xF8: return "o";
+    case 0xDE: case 0xFE: return "th";		// thorn
+    case 0x126: case 0x127: return "h";
+    case 0x131: return "i";			// without a dot
+    case 0x141: case 0x142: return "l";
+    case 0x166: case 0x167: return "t";
+    default: return nullptr;
+  }
+}
+
+
 void
-FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
+FoldLetters(const CHR* Text, const size_t Length, const LETTERFOLD Fold,
+	    std::string* Result) {
   const std::vector<UINT2>& Table = Folded();
   for (size_t x = 0; x < Length; ) {
     const UCHR First = (UCHR)Text[x];
@@ -758,7 +777,10 @@ FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
       for (size_t n = 1; n < Bytes; n++)
 	Character = (Character << 6) | ((UCHR)Text[x+n] & 0x3F);
     }
-    switch (Character) {
+    const char* const Plain =
+      (Fold == FOLD_STROKES) ? WithoutStroke(Character) : nullptr;
+    if (Plain) *Result += Plain;
+    else switch (Character) {
       case 0x152: case 0x153: *Result += "oe"; break;
       case 0xC6: case 0xE6: *Result += "ae"; break;
       case 0xDF: case 0x1E9E: *Result += "ss"; break;

@@ -204,17 +204,27 @@ void        BlankMarks(CHR* Text, const size_t Length,
 /// Text in UTF-8. If it is not that already, as in the files of older programs, it
 /// is taken for Windows-1252.
 std::string ToUtf8(const std::string& Text);
+/// What letters are compared as in a database. The databases made before
+/// December 31, 2026 have no more than FOLD_ACCENTS.
+enum LETTERFOLD {
+  FOLD_NOTHING,			// as they are
+  FOLD_ACCENTS,			// without accents, and "oe", "ae" and "ss" for
+				// the letters that stand for these two
+  FOLD_STROKES			// the same, and the letters with a stroke, as in
+				// Polish and Danish, as those without
+};
 /// Adds Text to Result with its letters as they are compared: without accents,
 /// capitals as small letters unless they are ASCII, and "ss" for a sharp s. The
-/// result is UTF-8. Bytes that are none are taken for Windows-1252.
+/// result is UTF-8. Bytes that are none are taken for Windows-1252. Fold is not
+/// FOLD_NOTHING.
 void        FoldLetters(const CHR* Text, const size_t Length,
-			std::string* Result);
+			const LETTERFOLD Fold, std::string* Result);
 /// The first StringCompLength bytes of a text after BlankMarks() and
 /// FoldLetters(), or fewer at the end of its file. Read(Buffer, Bytes) reads the
 /// text from its start, as many bytes as Bytes says, and returns how many there
 /// were.
 template <class READ> std::string
-FoldedKey(READ Read) {
+FoldedKey(READ Read, const LETTERFOLD Fold) {
   std::string Text, Result;
   // An accent can take bytes of its own, so this may need any number of them.
   // What is cut off at the end is not in the part that counts.
@@ -224,7 +234,7 @@ FoldedKey(READ Read) {
     if (Length <= 0) return "";
     BlankMarks(&Text[0], (size_t)Length, GDT_TRUE);
     Result.clear();
-    FoldLetters(Text.data(), (size_t)Length, &Result);
+    FoldLetters(Text.data(), (size_t)Length, Fold, &Result);
     if (Length < Bytes || Result.size() >= (size_t)StringCompLength + 4 ||
 	Bytes > 1000000)
       break;
