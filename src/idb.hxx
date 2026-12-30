@@ -59,8 +59,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "rcache.hxx"
 #include "dtreg.hxx"
 #include "index.hxx"
-#include "nlist.hxx"
-#include "intlist.hxx"
 #include "date.hxx"
 
 #ifdef DICTIONARY
@@ -205,12 +203,14 @@ public:
     void        DfdtGetFileName(const STRING& FieldName, 
 				STRING *StringBuffer) const;
     //	void GetRecordData(const RESULT& ResultRecord, PSTRING StringBuffer) const;
-    /// The content of a field of this type in a document, as text. False if
-    /// the document does not have the field.
+    /// The content of a field in a document, as text. False if the document
+    /// does not have the field. The type is not used.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     const STRING& FieldType,
 			     STRING* StringBuffer) const;
+    /// The same, with an entry for each time that it occurs. Numbers, dates and
+    /// areas are as in FIELDVALUE::GetText().
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     STRLIST* StrlistBuffer) const;
@@ -373,6 +373,11 @@ private:
     /// Opens the index with the engine that the settings name. It ends the
     /// program if this version does not know it.
     void        OpenIndex();
+    /// The values of a field in a document. None if the field has words.
+    /// FieldType gets its type.
+    std::vector<FIELDVALUE> GetValues(const RESULT& ResultRecord,
+				      const STRING& FieldName,
+				      STRING* FieldType) const;
     //    MDT*        GetMainMdt() { return MainMdt; }
     //    DFDT*       GetMainDfdt() { return MainDfdt; }
 

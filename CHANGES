@@ -43,6 +43,30 @@ Version 2.00
   made a plain list of words out of it.  It no longer crashes when there are
   more than 100 synonyms, or a line of blanks among them, and "seek = find"
   works in both directions.
+- New document type TAXON, for Taxonomic Literature (TL-2) of the Smithsonian.
+  Each author is a document, elements are fields, and attributes are fields with
+  a @: @NUMBER/3.  Other schemas of XML can follow with doctype/schemadoc.hxx
+  and doctype/xsd2table.py (TUTORIAL.md).  RUN ./configure BEFORE make.
+- New document type ISO19115, for geographic metadata after ISO 19115 and 19115-2
+  in the XML of ISO 19139.  Elements are fields; citation.title/ is the title of
+  the data (TUTORIAL.md).  The files are not copied.  RUN ./configure BEFORE make.
+- ISO19115: numbers, dates and areas are searched by value: DATESTAMP/>=2020,
+  EXTENT.BEGINPOSITION/1985..1990 and RECT{north south west east}.
+  INDEX SUCH FILES AGAIN.
+- The searches for numbers, dates and areas are new.  The old ones, for document
+  types that are no longer supported, found nothing after a second run of
+  Iindex -a or after Iutil -c.
+- RECT{...} works together with "and" and "or".
+- TAXON and ISO19115 leave out files with errors in their XML, with a message
+  that says in which line.  INDEX SUCH FILES AGAIN.
+- XMLNORM no longer copies files to .unpacked; it searches them where they are.
+  Letters written as codes are only found with the FTS5 engine, files in UTF-16
+  are not indexed, and a tag divides words (TUTORIAL.md).  INDEX AGAIN.
+- Documents with 100,000 fields or more of one name are indexed quickly.
+- The help of the programs lists the document types in alphabetical order.
+- Iutil -gilsindex no longer crashes when a word has 32 letters or more.
+- Common words and single digits are found in the attributes of XML and SGML:
+  PART@NUMBER/3.  INDEX SUCH FILES AGAIN.
 - USMARC: records with very long fields, or without an end, are shown safely;
   they made Isearch write or read outside its memory.
 - USMARC: the first word of every subfield is found; it was indexed together

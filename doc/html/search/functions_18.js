@@ -1,9 +1,8 @@
 var searchData=
 [
-  ['ymdsearchafter_0',['YMDSearchAfter',['../classINDEX.html#a182ed8c30fbc212a6e87bfcd677533e3',1,'INDEX']]],
-  ['ymdsearchbefore_1',['YMDSearchBefore',['../classINDEX.html#a3a51cd52911c8b5dc46bfd7ce7f41f4d',1,'INDEX']]],
-  ['ymsearchafter_2',['YMSearchAfter',['../classINDEX.html#a013085b53587f23b1e9b75381158cacf',1,'INDEX']]],
-  ['ymsearchbefore_3',['YMSearchBefore',['../classINDEX.html#a02daefb0728e22e09e93631c5123fc35',1,'INDEX']]],
-  ['ysearchafter_4',['YSearchAfter',['../classINDEX.html#a573acbe631d111571abbe3cd91fabfd6',1,'INDEX']]],
-  ['ysearchbefore_5',['YSearchBefore',['../classINDEX.html#ac847f25f043ba29c0f4bb25597b5f1aa',1,'INDEX']]]
+  ['x2c_0',['x2c',['../cgi-util_8cxx.html#a9c7fbf158ba489198c2f53db1c5b8795',1,'x2c(PCHR what):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a597fca585b4a780cc62ea5487f947f91',1,'x2c(PCHR p):&#160;cgi-util.cxx']]],
+  ['xmlbail_1',['XmlBail',['../zpresent_8cxx.html#a89dd281c7911a38839cc6c6c991324a4',1,'zpresent.cxx']]],
+  ['xmlcleanup_2',['XmlCleanup',['../classSTRING.html#a6bd157a129329dfa37f1816891741a38',1,'STRING']]],
+  ['xmlnorm_3',['XMLNORM',['../classXMLNORM.html#a951d150ad86f5ba730bb0ba3af13781f',1,'XMLNORM']]],
+  ['xmltext_4',['XMLTEXT',['../classXMLTEXT.html#a9585406f803e78d98abf94389493bc4f',1,'XMLTEXT']]]
 ];

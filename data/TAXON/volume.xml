@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made up for Isearch, in the form of the volumes of "Taxonomic Literature"
+     (TL-2). None of these people or books are real. -->
+<TL2 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="taxonomic-literature.xsd">
+<Volume Number="3" supplemental_volume="no">
+<Pages>
+<Page Number="1">
+<Authors>
+<Author>
+<Name>Farnleitner, Adele (1801-1877), Austrian botanist at Graz; worked for the Depart-
+<br/>ment of Mosses. (<em>Farnl.</em>).</Name>
+<Sections>
+<Section><sm>HERBARIUM</sm> and <sm>TYPES</sm>: 4000 mosses at GZU; duplicates at W.</Section>
+<Section><sm>EPONYMY</sm>: <em>Farnleitnera</em> Moosbrugger (1850).</Section>
+</Sections>
+<Titles>
+<Title>
+<Number>101.</Number>
+<Full_Title><em>Die Laubmoose der Steiermark</em>, mit einem Anhang über Flechten. Graz
+<br/>(Verlag Grünwald) 1832. Oct.</Full_Title>
+<Short_Title>(<em>Laubm. Steierm.</em>).</Short_Title>
+<Notes><em>Publ</em>.: Mar 1832, p. [i-iv], [1]-212, <em>pl. 1-8</em>.
+<br/><Table/>
+<br/>Written with her co-
+<br/>author, T. Moosbrugger. <em>Copy</em>: GZU.</Notes>
+</Title>
+<Title>
+<Number>102.</Number>
+<Full_Title><em>Flora of the high Alps</em>. London (Fernhill &amp; Sons) 1840. Qu.</Full_Title>
+</Title>
+</Titles>
+</Author>
+</Authors>
+</Page>
+<Page Number="2">
+<Authors>
+<Author>
+<Name>Moosbrugger, Tobias (1799-1861), Swiss clergyman and collector of lichens. (<em>Moosbr.</em>).</Name>
+<Sections>
+<Section><sm>HERBARIUM</sm> and <sm>TYPES</sm>: G. See also <em>Farnleitner</em>, no. 101.</Section>
+</Sections>
+</Author>
+</Authors>
+</Page>
+</Pages>
+<Indexes>
+<Index Type="Index_To_Titles">
+<Entries>
+<Entry>Flora high Alps (Farnl.) 102</Entry>
+<Entry>Laubm. Steierm. (Farnl.) 101</Entry>
+</Entries>
+</Index>
+<Index Type="Index_To_Names">
+<Entries>
+<Entry>Farnleitner, A. 101, 102</Entry>
+<Entry>Moosbrugger, T. 101; <em>see</em> Farnleitner, A.</Entry>
+</Entries>
+</Index>
+</Indexes>
+</Volume>
+</TL2>

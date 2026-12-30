@@ -144,6 +144,31 @@ OS=$(OSNAME)_$(OSVER)
 # all: isearch isearch-cgi isearch-tui done
 all: isearch isearch-cgi done
 
+.PHONY: help
+help:
+	@echo "Usage: make [target] [VARIABLE=value]"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all          Build the engine and CGI tools (default)"
+	@echo "  isearch      Build the engine and command-line tools"
+	@echo "  isearch-cgi  Build the engine and CGI tools"
+	@echo "  isearch-tui  Build the optional terminal UI"
+	@echo "  build        Clean the configured build and rebuild all"
+	@echo "  install      Install executables (override with INSTALL=path)"
+	@echo "  clean        Remove build artifacts"
+	@echo "  realclean    Remove build artifacts and configuration outputs"
+	@echo "  distclean    Remove build artifacts and configuration outputs"
+	@echo "  binclean     Remove binaries and the engine library"
+	@echo "  tests        Build and run the unit tests"
+	@echo "  tests-asan   Build and run unit tests with sanitizers"
+	@echo "  smoke-test   Build and check indexing and search"
+	@echo "  mcp-test     Build and run MCP server tests"
+	@echo "  docs         Generate source HTML documentation"
+	@echo "  dist         Clean and create a source distribution"
+	@echo "  srcdist      Clean and archive the source tree"
+	@echo "  bindist      Strip and archive built binaries"
+	@echo "  help         Show this help"
+
 isearch::
 	`if [ ! -f src/conf.h ] ; \
 		then echo ./configure ; \
@@ -183,7 +208,8 @@ clean:
 
 realclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
-		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
+		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core \
+		config.mk config.log config.status config.cache \
 		$(BIN_DIR)/Iget Makefile.all
 	-cd $(SRC_DIR) && $(MAKE) -i realclean
 	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
@@ -192,7 +218,8 @@ realclean:
 
 distclean:
 	$(RM) *~ $(BIN_DIR)/Iindex $(BIN_DIR)/Isearch $(BIN_DIR)/Iutil \
-		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core config.* \
+		$(BIN_DIR)/libIsearch.a $(BIN_DIR)/core \
+		config.mk config.log config.status config.cache \
 		$(BIN_DIR)/Iget Makefile.all
 	-cd $(SRC_DIR) && $(MAKE) -i distclean
 	-cd $(DOCTYPE_DIR) && $(MAKE) -i clean
@@ -287,7 +314,7 @@ TEST_CXXFLAGS_ASAN := $(TEST_CXXFLAGS) -fsanitize=address,undefined -g
 # as each file's turn adds tests that need more of the engine; compiled
 # separately from the production build (tests/obj/, TEST_CXXFLAGS) so the
 # two builds never fight over the same .o.
-TEST_ENGINE_SRCS := src/fc.cxx src/fct.cxx src/vlist.cxx src/df.cxx src/dft.cxx src/string.cxx src/common.cxx src/record.cxx src/rcache.cxx src/irset.cxx src/operand.cxx src/opobj.cxx src/rset.cxx src/result.cxx src/iresult.cxx src/attr.cxx src/attrlist.cxx src/mdtrec.cxx src/mdt.cxx src/mdtsqlite.cxx src/mdtconvert.cxx src/dfd.cxx src/dfdt.cxx src/strlist.cxx src/defs.cxx src/opstack.cxx src/filemap.cxx src/hash.cxx src/termobj.cxx src/memcntl.cxx src/operator.cxx src/sterm.cxx src/marclib.cxx src/md5.cxx src/md5sum.cxx src/merge.cxx src/registry.cxx src/fprec.cxx src/reclist.cxx src/fpt.cxx src/nfield.cxx src/date.cxx src/intfield.cxx src/soundex.cxx src/squery.cxx src/mergeunit.cxx src/index.cxx src/ftsindex.cxx src/stem.cxx src/stemfts.cxx src/numsearch.cxx src/datesearch.cxx src/geosearch.cxx src/multiterm.cxx src/tokengen.cxx src/thesaurus.cxx src/nlist.cxx src/intlist.cxx src/strstack.cxx src/infix2rpn.cxx src/glist.cxx src/marc.cxx src/gstack.cxx src/nfldmgr.cxx src/nlatlon.cxx src/stopword.cxx src/vidb.cxx src/idb.cxx src/dtreg.cxx src/iindex_prompt.cxx
+TEST_ENGINE_SRCS := src/fc.cxx src/fct.cxx src/vlist.cxx src/df.cxx src/dft.cxx src/string.cxx src/common.cxx src/record.cxx src/rcache.cxx src/irset.cxx src/operand.cxx src/opobj.cxx src/rset.cxx src/result.cxx src/iresult.cxx src/attr.cxx src/attrlist.cxx src/mdtrec.cxx src/mdt.cxx src/mdtsqlite.cxx src/mdtconvert.cxx src/dfd.cxx src/dfdt.cxx src/strlist.cxx src/defs.cxx src/opstack.cxx src/filemap.cxx src/hash.cxx src/termobj.cxx src/memcntl.cxx src/operator.cxx src/sterm.cxx src/marclib.cxx src/md5.cxx src/md5sum.cxx src/merge.cxx src/registry.cxx src/fprec.cxx src/reclist.cxx src/fpt.cxx src/nfield.cxx src/date.cxx src/fieldvalue.cxx src/soundex.cxx src/squery.cxx src/mergeunit.cxx src/index.cxx src/ftsindex.cxx src/stem.cxx src/stemfts.cxx src/valsearch.cxx src/multiterm.cxx src/tokengen.cxx src/thesaurus.cxx src/strstack.cxx src/infix2rpn.cxx src/glist.cxx src/marc.cxx src/gstack.cxx src/nlatlon.cxx src/stopword.cxx src/vidb.cxx src/idb.cxx src/dtreg.cxx src/iindex_prompt.cxx
 TEST_ENGINE_OBJS      := $(patsubst src/%.cxx,tests/obj/%.o,$(TEST_ENGINE_SRCS))
 TEST_ENGINE_OBJS_ASAN := $(patsubst src/%.cxx,tests/obj-asan/%.o,$(TEST_ENGINE_SRCS))
 
@@ -302,7 +329,7 @@ TEST_ENGINE_CGI_OBJS_ASAN := $(patsubst Isearch-cgi/%.cxx,tests/obj-asan/cgi-%.o
 # 53, is the first file in that directory to reach TEST_ENGINE_SRCS --
 # every later doctype/*.cxx turn should add itself to
 # TEST_ENGINE_DOCTYPE_SRCS below rather than inventing a new list).
-TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/fielddoc.cxx doctype/csv.cxx doctype/json.cxx doctype/jsonl.cxx doctype/zipfile.cxx doctype/xmltext.cxx doctype/zipdoc.cxx doctype/epub.cxx doctype/docx.cxx doctype/sgmlnorm.cxx doctype/xmlnorm.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
+TEST_ENGINE_DOCTYPE_SRCS := doctype/doctype.cxx doctype/fielddoc.cxx doctype/csv.cxx doctype/json.cxx doctype/jsonl.cxx doctype/zipfile.cxx doctype/xmltext.cxx doctype/zipdoc.cxx doctype/epub.cxx doctype/docx.cxx doctype/sgmlnorm.cxx doctype/xmlnorm.cxx doctype/schemadoc.cxx doctype/taxon.cxx doctype/iso19115.cxx doctype/sgmltag.cxx doctype/colondoc.cxx doctype/mailfolder.cxx doctype/medline.cxx doctype/bibtex.cxx doctype/emacsinfo.cxx doctype/filename.cxx doctype/filmline.cxx doctype/firstline.cxx doctype/ftp.cxx doctype/html.cxx doctype/htmltag.cxx doctype/iafadoc.cxx doctype/listdigest.cxx doctype/maildigest.cxx doctype/marcdump.cxx doctype/markdown.cxx doctype/memodoc.cxx doctype/oneline.cxx doctype/para.cxx doctype/referbib.cxx doctype/simple.cxx doctype/soif.cxx doctype/taglist.cxx doctype/usmarc.cxx doctype/uspat.cxx
 TEST_ENGINE_DOCTYPE_OBJS      := $(patsubst doctype/%.cxx,tests/obj/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 TEST_ENGINE_DOCTYPE_OBJS_ASAN := $(patsubst doctype/%.cxx,tests/obj-asan/doctype-%.o,$(TEST_ENGINE_DOCTYPE_SRCS))
 

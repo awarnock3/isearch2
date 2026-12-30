@@ -148,6 +148,9 @@ public:
   ~SRCH_DATE();
 
 private:
+  /// Reads a date such as 1986, 1986-02, 1986-02-01 or 19860201. What is after
+  /// it, such as "T12:00:00Z", does not count.
+  void        Read(const char* Text);
   // Methods
   /// Works out from the size of the number whether it is a year, a month or
   /// a day.

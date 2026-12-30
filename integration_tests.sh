@@ -677,6 +677,13 @@ assert_contains "$out $(hits "$PARTS_DIR/books" durrenmatt)" "1 1 1" "JSON: lett
 out=$("$ISEARCH" -d "$PARTS_DIR/books" -q durrenmatt 2>&1)
 assert_contains "$out" "Der Richter und sein Henker" "JSON: the title is the brief record"
 
+# The help lists the document types in alphabetical order.
+for program in "$ISEARCH" "$IINDEX"; do
+  types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
+  if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 35" "$(basename "$program"): document types in alphabetical order"
+done
+
 # Generic XML.
 printf '%s\n' '<r><alpha>sunflower</alpha><beta>moonlight</beta><title lang="en">Ligh&#116;house<br/>keeper</title></r>' > "$PARTS_DIR/generic.xml"
 for engine in isearch fts5; do
@@ -690,9 +697,138 @@ for engine in isearch fts5; do
   for word in alpha/sunflower beta/moonlight title/lighthouse title/keeper title@lang/en; do
     out="$out $(hits "$PARTS_DIR/xml" "$word")"
   done
-  assert_contains "$out" "quiet 1 1 1 1 1" "XMLNORM: fields and decoded text ($engine)"
+  # Only FTS5 reads "&#116;" as a letter.
+  want=1; [ "$engine" = isearch ] && want=0
+  assert_contains "$out" "quiet 1 1 $want 1 1" "XMLNORM: fields, tags and codes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p title sunflower 2>&1)
+  assert_contains "$out" 'Lighthouse keeper' "XMLNORM: -p title shows text without tags ($engine)"
+  if [ -e "$PARTS_DIR/xml.unpacked" ]; then out="a copy"; else out="no copy"; fi
+  assert_contains "$out" "no copy" "XMLNORM: the file is not copied ($engine)"
   out=$("$ISEARCH" -d "$PARTS_DIR/xml" -q -p F sunflower 2>&1)
   assert_contains "$out" 'Ligh&#116;house<br/>keeper' "XMLNORM: full original XML ($engine)"
+done
+printf '<r>\n<p>harbour<p>\n</r>\n' > "$PARTS_DIR/wrong.xml"
+out=$("$IINDEX" -d "$PARTS_DIR/xml" -t XMLNORM "$PARTS_DIR/wrong.xml" "$PARTS_DIR/generic.xml" 2>&1)
+assert_contains "$out" "wrong.xml': mismatched tag at line 3" "XMLNORM: says which file has an error"
+assert_contains "$(hits "$PARTS_DIR/xml" harbour) $(hits "$PARTS_DIR/xml" sunflower)" "0 1" "XMLNORM: leaves out only that file"
+
+# Common words count in attributes, such as the 3 of Number="3".
+printf '%s\n' '<r><part n="3" what="the end">harbour</part></r>' > "$PARTS_DIR/attributes.xml"
+printf '%s\n' '<R><PART N="3" WHAT="the end">harbour</PART></R>' > "$PARTS_DIR/attributes.sgml"
+for engine in isearch fts5; do
+  for type in xml sgml; do
+    "$IINDEX" -d "$PARTS_DIR/att" -engine $engine -t ${type}norm "$PARTS_DIR/attributes.$type" >/dev/null 2>&1
+    out=""
+    for word in part@n/3 part@n/4 part@what/the 'part@what/"the end"' part@what/end 3 the "part@n/3 and harbour" "part@n/4 and harbour" "3 and harbour"; do
+      out="$out $("$ISEARCH" -d "$PARTS_DIR/att" -infix -q "$word" 2>/dev/null | sed -n 's/^\([0-9]*\) document.*/\1/p')"
+    done
+    assert_contains "$out." " 1 0 1 1 1 0 0 1 0 1." "Common words count in the attributes of ${type}norm ($engine)"
+  done
+done
+
+# Taxonomic Literature.
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/taxon" -engine $engine -t TAXON data/TAXON/volume.xml 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed\|cannot'; then echo "$out"; out="messages"; else out="quiet"; fi
+  for word in @number/3 page@number/2 volume@number/2 @supplemental_volume/no @type/names @type/index_to_names name/department em/flora full_title/flora number/101 number/3 '"high alps"' author; do
+    out="$out $(hits "$PARTS_DIR/taxon" "$word")"
+  done
+  assert_contains "$out." "quiet 4 1 0 4 1 1 1 1 1 1 0 2 1." "TAXON: elements and attributes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q page@number/2 2>&1)
+  assert_contains "$out" "Moosbrugger, Tobias (1799-1861), Swiss clergyman" "TAXON: the name is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q @type/names 2>&1)
+  assert_contains "$out" "Index To Names, volume 3" "TAXON: the brief record of an index ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/taxon" -q -p F page@number/2 2>&1)
+  assert_contains "$out" "<Author>
+<Name>Moosbrugger" "TAXON: -p F shows the XML of one author ($engine)"
+  assert_contains "$(echo "$out" | grep -c Austrian)." "0." "TAXON: and not that of others ($engine)"
+done
+out=$(python3 doctype/xsd2table.py /dev/stdin <<'EOF'
+<x:schema xmlns:x="http://www.w3.org/2001/XMLSchema"><x:element name="Book" type="BookType"/>
+<x:complexType name="BookType"><x:sequence><x:element name="Text"><x:complexType mixed="true"><x:choice>
+<x:element name="b" type="x:string"/><x:element name="br"><x:complexType/></x:element></x:choice></x:complexType></x:element>
+</x:sequence><x:attribute name="lang"/><x:attributeGroup ref="All"/></x:complexType>
+<x:attributeGroup name="All"><x:attribute name="id"/></x:attributeGroup></x:schema>
+EOF
+)
+assert_contains "$(echo $out)" '// GROUP "Book", // TEXT "Text", // INLINE "b", // VALUE "", // EMPTY "br", // Attributes "*@id Book@lang" };' "xsd2table.py: the table of a schema"
+
+# Geographic metadata.
+for engine in isearch fts5; do
+  out=$("$IINDEX" -d "$PARTS_DIR/iso" -engine $engine -t ISO19115 data/ISO19115/harbour.xml 2>&1)
+  if echo "$out" | grep -qi 'warning\|not indexed\|cannot'; then echo "$out"; out="messages"; else out="quiet"; fi
+  for word in title/harbour title/keywords citation.title/keywords thesaurusname.title/keywords keyword/tides contact.individualname/linden contact.role/originator '@codelistvalue/originator' distance@uom/m datestamp/2026-12-30 characterstring/tides storms gmxcodelists; do
+    out="$out $(hits "$PARTS_DIR/iso" "$word")"
+  done
+  assert_contains "$out." "quiet 1 1 0 1 1 1 0 1 1 1 0 1 0." "ISO19115: elements and attributes ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/iso" -q tides 2>&1)
+  assert_contains "$out" "Tide Gauge at Fernhill Harbour, 1985-2026" "ISO19115: the title of the data is the brief record ($engine)"
+  out=$("$ISEARCH" -d "$PARTS_DIR/iso" -q -p S tides 2>&1)
+  assert_contains "$out" "CONTACT.INDIVIDUALNAME: Ada Linden" "ISO19115: -p S shows the values with their names ($engine)"
+  out=$(ls -d "$PARTS_DIR/iso.unpacked" 2>/dev/null)
+  assert_contains "($out)" "()" "ISO19115: the files are not copied ($engine)"
+done
+
+# Numbers, dates and areas. The second and third document are added later.
+# iso_file NAME DATE BEGIN END WEST EAST SOUTH NORTH
+iso_file() {
+  cat > "$PARTS_DIR/iso-$1.xml" <<EOF
+<gmd:MD_Metadata xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:gco="http://www.isotc211.org/2005/gco"
+ xmlns:gml="http://www.opengis.net/gml/3.2">
+<gmd:dateStamp><gco:Date>$2</gco:Date></gmd:dateStamp>
+<gmd:identificationInfo><gmd:MD_DataIdentification>
+<gmd:citation><gmd:CI_Citation><gmd:title><gco:CharacterString>Gauge $1</gco:CharacterString></gmd:title></gmd:CI_Citation></gmd:citation>
+<gmd:extent><gmd:EX_Extent>
+<gmd:geographicElement><gmd:EX_GeographicBoundingBox>
+<gmd:westBoundLongitude><gco:Decimal>$5</gco:Decimal></gmd:westBoundLongitude>
+<gmd:eastBoundLongitude><gco:Decimal>$6</gco:Decimal></gmd:eastBoundLongitude>
+<gmd:southBoundLatitude><gco:Decimal>$7</gco:Decimal></gmd:southBoundLatitude>
+<gmd:northBoundLatitude><gco:Decimal>$8</gco:Decimal></gmd:northBoundLatitude>
+</gmd:EX_GeographicBoundingBox></gmd:geographicElement>
+<gmd:temporalElement><gmd:EX_TemporalExtent><gmd:extent><gml:TimePeriod gml:id="t">
+<gml:beginPosition>$3</gml:beginPosition><gml:endPosition>$4</gml:endPosition>
+</gml:TimePeriod></gmd:extent></gmd:EX_TemporalExtent></gmd:temporalElement>
+</gmd:EX_Extent></gmd:extent>
+</gmd:MD_DataIdentification></gmd:identificationInfo>
+</gmd:MD_Metadata>
+EOF
+}
+iso_file one 2020-05-01 1985 1990-06 170 -170 -20 -10
+iso_file two 2020-05-20 1995-03-02T12:00:00Z 2001 -10 30 35 60
+iso_file three 2021 2005 2006 0 5.5 45 46
+sed 's,</gmd:title>,</gmd:Title>,' "$PARTS_DIR/iso-one.xml" > "$PARTS_DIR/iso-wrong.xml"
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/values-$engine"
+  "$IINDEX" -d "$DB" -engine $engine -t ISO19115 "$PARTS_DIR/iso-one.xml" >/dev/null 2>&1
+  # A field with one value was not found, and after -a nothing was.
+  assert_contains "$(hits "$DB" datestamp/2020)." "1." "Numbers and dates: one value ($engine)"
+  out=$("$IINDEX" -d "$DB" -a -t ISO19115 "$PARTS_DIR/iso-wrong.xml" "$PARTS_DIR/iso-two.xml" "$PARTS_DIR/iso-three.xml" 2>&1)
+  assert_contains "$out" "iso-wrong.xml': mismatched tag at line 5" "ISO19115: a file with an error is left out with a message ($engine)"
+  out="$(hits "$DB" gauge)"
+  for query in datestamp/2020 'datestamp/>=2020-05-20' 'datestamp/<2020-05-20' 'datestamp/>2021' 'datestamp/2020-05-10..' \
+      timeperiod/1990..1996 'extent.endposition/<=2001' 'northboundlatitude/<0' eastboundlongitude/5.5 eastboundlongitude/5..30 \
+      'rect{50 40 0 10}' 'ex_geographicboundingbox/rect{0,-15,-175,-172}' 'rect{0 -15 175 175}' 'rect{0 -5 -180 180}'; do
+    out="$out $(hits "$DB" "$query")"
+  done
+  assert_contains "$out." "3 2 2 1 0 2 2 2 1 1 2 2 1 1 0." "Numbers, dates and areas ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q -infix 'RECT{50 40 0 10} and datestamp/>=2021' 2>&1)
+  assert_contains "$out" "Gauge three" "Areas: with \"and\" ($engine)"
+  assert_contains "$(echo "$out" | grep -c Gauge)." "1." "Areas: with \"and\", only that one ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q datestamp/soon 2>&1)
+  assert_contains "$out" 'Field DATESTAMP has dates, and "soon" is none' "Dates: a message if it is none ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q 'RECT{40 50 0 10}' 2>&1)
+  assert_contains "$out" 'is no area' "Areas: a message if it is none ($engine)"
+  "$IUTIL" -d "$DB" -del "$("$IUTIL" -d "$DB" -v | sed -n 's/.*\[\(.*\)\].*iso-one.*/\1/p')" >/dev/null 2>&1
+  out="$(hits "$DB" datestamp/2020) $(hits "$DB" 'rect{0 -15 -175 -172}')"
+  "$IUTIL" -d "$DB" -c >/dev/null 2>&1
+  for query in datestamp/2020 'rect{0 -15 -175 -172}' eastboundlongitude/5.5 timeperiod/1999 datestamp/2021; do
+    out="$out $(hits "$DB" "$query")"
+  done
+  assert_contains "$out." "1 0 1 0 1 1 1." "Numbers and dates: after Iutil -del and -c ($engine)"
+  "$IUTIL" -d "$DB" -gilsindex >/dev/null 2>&1
+  out=$(tr -d ' \n' < "$DB.gils")
+  assert_contains "$out" '<fieldname="EASTBOUNDLONGITUDE"type="NUM"><maximum>30.00</maximum><minimum>5.50</minimum></field>' "Iutil -gilsindex: the values of a field ($engine)"
+  assert_contains "$out" '<yearfreq="1">2001</year><yearfreq="1">2005</year>' "Iutil -gilsindex: the years ($engine)"
 done
 
 # Bibliographies.

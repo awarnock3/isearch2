@@ -217,6 +217,9 @@ TOKENGEN::nexttoken(char *input, STRING *token)
       } while (*input != '}' && *input);
 
       if (*input == '}') {
+	// BUGFIX #3 (docs/BUG_CATALOG.md#srctokengencxx): without its end, the
+	// parser of "and" and "or" could not read it again.
+	*token += *input;
 	input++;
 	istoken = 1;
       }	else {

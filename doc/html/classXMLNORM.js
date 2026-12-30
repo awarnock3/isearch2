@@ -1,11 +1,26 @@
 var classXMLNORM =
 [
     [ "NAME", "structXMLNORM_1_1NAME.html", "structXMLNORM_1_1NAME" ],
+    [ "PART", "structXMLNORM_1_1PART.html", "structXMLNORM_1_1PART" ],
+    [ "SETTING", "structXMLNORM_1_1SETTING.html", "structXMLNORM_1_1SETTING" ],
+    [ "PARSER", "classXMLNORM_1_1PARSER.html", "classXMLNORM_1_1PARSER" ],
+    [ "READER", "classXMLNORM_1_1READER.html", "classXMLNORM_1_1READER" ],
+    [ "FIELDS", "classXMLNORM.html#a28c7e2c9cfc8e71172fc6e7bfad4295f", null ],
+    [ "RANGE", "classXMLNORM.html#a5d69f742445e346abe3d9df6190f312f", null ],
     [ "XMLNORM", "classXMLNORM.html#a951d150ad86f5ba730bb0ba3af13781f", null ],
+    [ "Arrange", "classXMLNORM.html#a7e6b338f8e8f1f7dbf352c6142ba2f5e", null ],
+    [ "Decoded", "classXMLNORM.html#a6493b69d64cb902b9fc04a99e2643272", null ],
+    [ "FindEscapes", "classXMLNORM.html#a94aa9a691919cb6ceb8f44b8750cd11f", null ],
+    [ "FindTitle", "classXMLNORM.html#a7bcc150351a2c7389020955046ca35bc", null ],
+    [ "FindValues", "classXMLNORM.html#a07f2ecfeb4cd00090a47c6b013e670ab", null ],
+    [ "GetFieldType", "classXMLNORM.html#ad6fcaeedbecb3f215a169c42de76d77f", null ],
+    [ "GetFull", "classXMLNORM.html#a94d484d6fdd7d69a19a70b80c2c8fc6d", null ],
+    [ "LeavesOut", "classXMLNORM.html#a584d523adeb043cc5f534ecb41207574", null ],
     [ "MapField", "classXMLNORM.html#a8c48758b6f66603f7006f36fee31a3bf", null ],
     [ "ParseFields", "classXMLNORM.html#a6a6742ede8191e8087ba14249da9e203", null ],
     [ "ParseRecords", "classXMLNORM.html#a76db71217869237431bb208891ff327e", null ],
-    [ "Present", "classXMLNORM.html#a9a246e8b03a0502c3f6c645b918cbd2b", null ],
-    [ "Present", "classXMLNORM.html#ab86df4ee3d90b17cb060133c2c351135", null ],
-    [ "ReplaceWithSpace", "classXMLNORM.html#a48c6697f6c97249ec482426087c6d1eb", null ]
+    [ "ReadValue", "classXMLNORM.html#a805fe2f93d3a267d3f86c7bbbafd7e21", null ],
+    [ "ReplaceWithSpace", "classXMLNORM.html#a48c6697f6c97249ec482426087c6d1eb", null ],
+    [ "SetFields", "classXMLNORM.html#a3c25c003380501a9800b30d9a6168dde", null ],
+    [ "Split", "classXMLNORM.html#a7cfa34c3eb62d20ff69592f07b2bd972", null ]
 ];

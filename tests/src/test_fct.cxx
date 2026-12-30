@@ -187,3 +187,18 @@ TEST_CASE("FCT GetAll returns every entry in order", "[fct]") {
 		REQUIRE(All[i].GetFieldEnd() == (GPTYPE)(10 * i + 5));
 	}
 }
+
+TEST_CASE("FCT with very many entries is copied and deleted", "[fct]") {
+	// Copying took a time that grew with the square of their number, and
+	// deleting crashed: BUGFIX #3, and src/vlist.cxx BUGFIX #2.
+	const int Total = 500000;
+	FCT Table, Copy;
+	for (int i = 0; i < Total; i++) Table.AddEntry(MakeFc(2 * i, 2 * i + 1));
+	Copy = Table;
+	std::vector<FC> All;
+	Copy.GetAll(&All);
+	REQUIRE(All.size() == (size_t)Total);
+	REQUIRE(All.front().GetFieldStart() == 0);
+	REQUIRE(All.back().GetFieldEnd() == (GPTYPE)(2 * Total - 1));
+	REQUIRE(Table.GetTotalEntries() == Total);
+}

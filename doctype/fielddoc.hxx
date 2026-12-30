@@ -88,6 +88,13 @@ protected:
   /// Text on one line, and no longer than Length bytes and "...".
   static std::string Shortened(std::string Text, const size_t Length);
 
+  /// Text for a page in HTML, if Html is true, and otherwise as it is.
+  static std::string Shown(const std::string& Text, const bool Html);
+
+  /// Puts a field into the table of the database, unless it is there. False if
+  /// there are too many fields. Type is NUM, DATE and so on, or "" for one that
+  /// is searched for words.
+  bool DefineField(const std::string& FieldName, const std::string& Type = "");
   /// Text as the name of a field: in capitals, with "_" for each character that
   /// cannot be in the name of a field in a query.
   static std::string FieldName(const std::string& Text);

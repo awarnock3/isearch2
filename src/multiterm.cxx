@@ -65,10 +65,6 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "strlist.hxx"
 #include "common.hxx"
 #include "soundex.hxx"
-#include "nfield.hxx"
-#include "nlist.hxx"
-#include "intfield.hxx"
-#include "intlist.hxx"
 #include "attr.hxx"
 #include "attrlist.hxx"
 #include "dfd.hxx"
@@ -148,21 +144,6 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
   fclose(fx);
   IndexNum=atoi(buf);
 
-  // Check to see if we are searching a text field.  If not, bail out
-  // to the numeric searching code (which does `not need the *.inx* files)
-  Parent->FieldTypes.GetValue(FieldName,&FieldType);
-
-  if (FieldType.GetLength() == 0)
-    FieldType = "TEXT";
-
-  if (FieldType!="TEXT"){
-    DOUBLE fKey;
-    CHR TmpBuf[256];
-    QueryTerm.GetCString(TmpBuf,256);
-    fKey=atof(TmpBuf);
-    return(NumericSearch(fKey,FieldName,Relation));
-  }
-
   // The field's table and what is held of it. It is the same one for every
   // chunk, so it is opened and read once.
   struct CLOSEFILE { void operator()(FILE* f) const { fclose(f); } };
@@ -207,7 +188,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     GDT_BOOLEAN hit;
     z = 0;
     
-    const SEARCHTERM Prepared = PrepareTerm(QueryTerm);
+    const SEARCHTERM Prepared =
+      PrepareTerm(QueryTerm, CountsEveryWord(FieldName));
     OrigTerm = Prepared.Text.c_str();
     OrigTermLength = (INT)Prepared.Text.size();
     
