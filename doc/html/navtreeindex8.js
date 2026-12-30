@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"functions_p.html":[1,3,0,15],
 "functions_q.html":[1,3,0,16],
 "functions_r.html":[1,3,0,17],
 "functions_rela.html":[1,3,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "isrch__srch_8cxx.html#a244f0c5647959db4c5a9a0f31427d6ca":[2,0,1,20,13],
 "isrch__srch_8cxx.html#a3f6d0e9bc173e2d280bc40991764ced3":[2,0,1,20,14],
 "isrch__srch_8cxx.html#a43332d2b03192161609b3f8f012e27fb":[2,0,1,20,22],
-"isrch__srch_8cxx.html#a50168fdbaa52d4a0b1c287d476050f12":[2,0,1,20,1],
-"isrch__srch_8cxx.html#a5189100144828825ca4369c28c1261d1":[2,0,1,20,4]
+"isrch__srch_8cxx.html#a50168fdbaa52d4a0b1c287d476050f12":[2,0,1,20,1]
 };

@@ -818,6 +818,12 @@ for engine in isearch fts5; do
   assert_contains "$out" 'Field DATESTAMP has dates, and "soon" is none' "Dates: a message if it is none ($engine)"
   out=$("$ISEARCH" -d "$DB" -q 'RECT{40 50 0 10}' 2>&1)
   assert_contains "$out" 'is no area' "Areas: a message if it is none ($engine)"
+  if [ $engine = fts5 ]; then
+    for query in 'RECT{50 40 0 10} near gauge' 'gauge near datestamp/2021'; do
+      out=$("$ISEARCH" -d "$DB" -q -infix "$query" 2>&1)
+      assert_contains "$out" 'NEAR is for words' "Isearch -infix '$query': refused"
+    done
+  fi
   "$IUTIL" -d "$DB" -del "$("$IUTIL" -d "$DB" -v | sed -n 's/.*\[\(.*\)\].*iso-one.*/\1/p')" >/dev/null 2>&1
   out="$(hits "$DB" datestamp/2020) $(hits "$DB" 'rect{0 -15 -175 -172}')"
   "$IUTIL" -d "$DB" -c >/dev/null 2>&1

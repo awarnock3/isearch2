@@ -9894,6 +9894,15 @@ sound — every `fopen()`/`fread()` result is already checked, and
 `make tests`/`make tests-asan` pass clean (730 test cases, 2825
 assertions).
 
+## src/ftsindex.cxx
+
+1. **`near` beside a date or an area** -- `near` is for words, but a number, a date
+   or an area could stand beside it. `dateStamp/2020 near dateStamp/2021` was
+   refused with a message full of control characters, and `RECT{50 40 -10 20} near
+   wind` found the areas and left out the word without saying so. Confirmed with the
+   200 files of ISO 19115. Fixed: `PrepareQuery()` refuses such a query, with
+   "NEAR is for words, not for numbers, dates and areas."
+
 ## src/valsearch.cxx
 
 All searches for numbers, dates and areas, in place of `numsearch.cxx`,

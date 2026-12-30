@@ -277,6 +277,9 @@ public:
   /// of XML and SGML, whose fields have a @ in their names, such as
   /// `VOLUME@NUMBER`: "3" says all there is to say there.
   static GDT_BOOLEAN CountsEveryWord(const STRING& FieldName);
+  /// Whether a search for Term in this field, or everywhere if FieldName is
+  /// empty, looks for words, and not for a number, a date or an area.
+  bool   HasWords(const STRING& Term, const STRING& FieldName) const;
   /// The document type that is asked how to read numbers and dates.
   void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
                           DocTypePtr = NewDocTypePtr; }

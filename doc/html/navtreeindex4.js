@@ -1,5 +1,6 @@
 var NAVTREEINDEX4 =
 {
+"classPARA.html":[1,0,99],
 "classPARA.html#a2e625cb271fc10f09be585a8834964c5":[1,0,99,1],
 "classPARA.html#a9c47634d69c53af3e4bf9aa6f0a51942":[1,0,99,2],
 "classPARA.html#ae8a417d1ce5a259fb6aacb7bd23e25ce":[1,0,99,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX4 =
 "classSTRING.html#a1f516dd02af5db05196b40d2e425e7d4":[1,0,121,23],
 "classSTRING.html#a21efec4fdaf6c7bc96be3c634b4f6b7f":[1,0,121,7],
 "classSTRING.html#a23329b76d6ec7e50bcaeb9c65a65462c":[1,0,121,29],
-"classSTRING.html#a25c9e9d139d145f2fb6a6912bfee7ba7":[1,0,121,49],
-"classSTRING.html#a261b7d2e10d9d1bd3d52bad30afd7910":[1,0,121,42]
+"classSTRING.html#a25c9e9d139d145f2fb6a6912bfee7ba7":[1,0,121,49]
 };
