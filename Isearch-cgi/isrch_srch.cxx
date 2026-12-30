@@ -766,10 +766,14 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   // the query tokenizes to zero real search terms. Fixed the same way
   // Isearch.cxx was: check and bail before dereferencing.
   if (!pirset) {
+    STRING Error;
+    pdb->GetSearchError(&Error);
+    const CHR* Message = Error.GetLength() ? (const CHR*)Error :
+      "Unable to process query.";
     if (JsonOutput) {
-      PrintJsonError("Unable to process query.");
+      PrintJsonError(Message);
     } else {
-      cout << "<B>Unable to process query.</B>" << endl;
+      cout << "<B>" << Message << "</B>" << endl;
     }
     delete pdb;
     return -1;

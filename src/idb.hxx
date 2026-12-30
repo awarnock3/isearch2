@@ -114,6 +114,8 @@ public:
     /// Whether the database was made by a version of Isearch whose files
     /// this one can read.
     GDT_BOOLEAN IsDbCompatible() const;
+    /// Validates source metadata for all live FGDC records.
+    GDT_BOOLEAN ValidateFgdcSources(STRING* Error) const;
     /// Always false: a virtual database is a VIDB.
     GDT_BOOLEAN IsDbVirtual() { return GDT_FALSE;}
     /// The names of all document types.
@@ -414,6 +416,7 @@ private:
     REGISTRY   *MainRegistry;
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;
+    bool FgdcSnapshotPending = false;
     //	STRLIST FieldTypes;
 };
 

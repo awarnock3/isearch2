@@ -651,7 +651,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   // search terms (SQUERY::SetTerm() on a degenerate string) reaches
   // this exact path.
   if (!pirset) {
-    cout << "<B>Unable to process query.</B>" << endl;
+    STRING Error;
+    cout << "<B>" << (!pdb->ValidateFgdcSources(&Error) ?
+                      "FGDC sources changed or are unavailable; rebuild the index." :
+                      "Unable to process query.") << "</B>" << endl;
     delete pdb;
     return -1;
   }

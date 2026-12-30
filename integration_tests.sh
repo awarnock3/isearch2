@@ -823,7 +823,7 @@ done
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 36" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 37" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.
