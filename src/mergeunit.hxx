@@ -78,8 +78,8 @@ class MERGEUNIT{
 
   /// The same as INDEX::SetBlankMarks(). Before Initialize().
   void        SetBlankMarks(const GDT_BOOLEAN Blank) { MarksAreBlank = Blank; }
-  /// The same as INDEX::SetFoldAccents(). Before Initialize().
-  void        SetFoldAccents(const GDT_BOOLEAN Fold) { AccentsAreFolded = Fold; }
+  /// The same as INDEX::SetFolding(). Before Initialize().
+  void        SetFolding(const LETTERFOLD Fold) { Folding = Fold; }
 
   /// Starts at the beginning of FileName. This, Next() and CopyRest()
   /// return false if a file could not be read or written; the reason has
@@ -115,7 +115,7 @@ private:
   SIZE_T      Limit, Position;
   FOFF        Offset;			// of the next block in the file
   GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
-  GDT_BOOLEAN AccentsAreFolded = GDT_FALSE;
+  LETTERFOLD Folding = FOLD_NOTHING;
   std::vector<GPTYPE> Gps;
   std::vector<KEY>    Keys;
   std::vector<SIZE_T> Order;

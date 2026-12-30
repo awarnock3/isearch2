@@ -63,10 +63,12 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <filesystem>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "common.hxx"
 #include "fold.hxx"
+#include "htmlcodes.hxx"
 
 #ifdef HAS__FUNC__
 void
@@ -721,8 +723,42 @@ Folded() {
 }
 
 
+std::string
+ToUtf8(const std::string& Text) {
+  for (size_t x = 0; x < Text.size(); ) {
+    const INT Size = Utf8Length(Text.data() + x, Text.size() - x);
+    if (Size == 0) {
+      std::string Result;
+      for (const CHR c : Text) AppendUtf8(Windows1252((UCHR)c), &Result);
+      return Result;
+    }
+    x += (size_t)Size;
+  }
+  return Text;
+}
+
+
+/// The ASCII letters for one that has a stroke, or that is written like that, or
+/// null. Unicode does not take these for letters with an accent.
+static const char*
+WithoutStroke(const UINT4 Character) {
+  switch (Character) {
+    case 0xD0: case 0xF0:			// eth
+    case 0x110: case 0x111: return "d";
+    case 0xD8: case 0xF8: return "o";
+    case 0xDE: case 0xFE: return "th";		// thorn
+    case 0x126: case 0x127: return "h";
+    case 0x131: return "i";			// without a dot
+    case 0x141: case 0x142: return "l";
+    case 0x166: case 0x167: return "t";
+    default: return nullptr;
+  }
+}
+
+
 void
-FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
+FoldLetters(const CHR* Text, const size_t Length, const LETTERFOLD Fold,
+	    std::string* Result) {
   const std::vector<UINT2>& Table = Folded();
   for (size_t x = 0; x < Length; ) {
     const UCHR First = (UCHR)Text[x];
@@ -741,7 +777,10 @@ FoldLetters(const CHR* Text, const size_t Length, std::string* Result) {
       for (size_t n = 1; n < Bytes; n++)
 	Character = (Character << 6) | ((UCHR)Text[x+n] & 0x3F);
     }
-    switch (Character) {
+    const char* const Plain =
+      (Fold == FOLD_STROKES) ? WithoutStroke(Character) : nullptr;
+    if (Plain) *Result += Plain;
+    else switch (Character) {
       case 0x152: case 0x153: *Result += "oe"; break;
       case 0xC6: case 0xE6: *Result += "ae"; break;
       case 0xDF: case 0x1E9E: *Result += "ss"; break;
@@ -906,6 +945,82 @@ ReadJsonEscape(const CHR* Digits, const size_t Length, std::string* Text) {
     return 0;
   AppendUtf8((UINT4)Character, Text);
   return Read;
+}
+
+
+/// The characters by their names in HTML.
+static const std::unordered_map<std::string, UINT4>&
+HtmlNames() {
+  static const std::unordered_map<std::string, UINT4> Names = []() {
+    std::unordered_map<std::string, UINT4> Result;
+    const char* p = HtmlCodes;
+    while (*p != '\0') {
+      const char* const Blank = strchr(p, ' ');
+      char* End;
+      const unsigned long Character = strtoul(Blank + 1, &End, 10);
+      Result.emplace(std::string(p, Blank - p), (UINT4)Character);
+      p = End + 1;
+    }
+    return Result;
+  }();
+  return Names;
+}
+
+
+INT
+ReadHtmlCode(const CHR* Text, const size_t Length, std::string* Letters) {
+  const size_t MaxCode = 12;	// the longest is &thetasym;
+  if (Length < 3 || Text[0] != '&') return 0;
+  size_t End = 1;
+  const bool Digits = Text[1] == '#';
+  const bool Hex = Digits && (Text[2] == 'x' || Text[2] == 'X');
+  if (Digits) End += Hex ? 2 : 1;
+  const size_t Start = End;
+  while (End < Length && End < MaxCode &&
+	 (!Digits ? isalnum((UCHR)Text[End]) :
+	  Hex ? isxdigit((UCHR)Text[End]) : isdigit((UCHR)Text[End]))) End++;
+  if (End == Start || End == Length || Text[End] != ';') return 0;
+  const std::string Name((const char*)Text + Start, End - Start);
+  unsigned long Character;
+  if (Digits) {
+    Character = strtoul(Name.c_str(), nullptr, Hex ? 16 : 10);
+    // Older pages mean Windows-1252 with these, and browsers do too.
+    if (Character >= 0x80 && Character < 0xA0)
+      Character = Windows1252((UCHR)Character);
+    if (Character == 0 || Character > 0x10FFFF ||
+	(Character >= 0xD800 && Character < 0xE000)) return 0;
+  } else {
+    const auto Found = HtmlNames().find(Name);
+    if (Found == HtmlNames().end()) return 0;
+    Character = Found->second;
+  }
+  // A soft hyphen only says where a word can be divided.
+  if (Character != 0xAD) AppendUtf8((UINT4)Character, Letters);
+  return (INT)End + 1;
+}
+
+
+void
+FindHtmlCodes(const CHR* Text, const size_t Length,
+	      std::vector<TEXTESCAPE>* Escapes) {
+  const CHR* const End = Text + Length;
+  const CHR* p = Text;
+  while (p < End &&
+	 (p = (const CHR*)memchr(p, '&', (size_t)(End - p))) != nullptr) {
+    TEXTESCAPE Code = { (INT)(p - Text), 0, "" };
+    Code.Length = ReadHtmlCode(p, (size_t)(End - p), &Code.Text);
+    if (Code.Length > 0) Escapes->push_back(Code);
+    p += std::max((INT)1, Code.Length);
+  }
+}
+
+
+void
+BlankHtmlCodes(CHR* Text, const size_t Length) {
+  std::vector<TEXTESCAPE> Codes;
+  FindHtmlCodes(Text, Length, &Codes);
+  for (const TEXTESCAPE& Code : Codes)
+    memset(Text + Code.Start, ' ', (size_t)Code.Length);
 }
 
 

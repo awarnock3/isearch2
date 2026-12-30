@@ -40,6 +40,7 @@ var classIDB =
     [ "GetFieldData", "classIDB.html#a1c534c751f076d6a544cb90c1b9a2c38", null ],
     [ "GetFieldData", "classIDB.html#a0366e05dcb944598c903f49b2eb9de17", null ],
     [ "GetFieldData", "classIDB.html#a7ace0a525415f845f79a26eafdfda279", null ],
+    [ "GetFolding", "classIDB.html#af2ce75c1bc9154aa88aba3a5ba8d5e92", null ],
     [ "GetGlobalDocType", "classIDB.html#a4e3fc2c9c9a22e5d67e9371ae2f53c5d", null ],
     [ "GetIndexingMemory", "classIDB.html#a35d4fcb66d8470c86ca474833c427aa5", null ],
     [ "GetIsearchVersionNumber", "classIDB.html#aa1debe0519a3ba728e58bd5e502f198f", null ],

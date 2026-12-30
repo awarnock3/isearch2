@@ -1,5 +1,10 @@
 var classFIELDVALUE =
 [
+    [ "DATEORDER", "classFIELDVALUE.html#a127f9568bcc7ba3447211e8471b26a6d", [
+      [ "UNKNOWN", "classFIELDVALUE.html#a127f9568bcc7ba3447211e8471b26a6daf9982f1d90912c0e13e5145fc81899f5", null ],
+      [ "DAY_FIRST", "classFIELDVALUE.html#a127f9568bcc7ba3447211e8471b26a6da2f11c9e0a218f317fdb56252e0a4705e", null ],
+      [ "MONTH_FIRST", "classFIELDVALUE.html#a127f9568bcc7ba3447211e8471b26a6da813147e75fffae429258203e2f6e63f2", null ]
+    ] ],
     [ "KIND", "classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49a", [
       [ "WORDS", "classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49aa6a047da64dcec20f71da4ef16874b6a5", null ],
       [ "NUMBER", "classFIELDVALUE.html#a2ac61239ea3b169bc683c1b5d2f1b49aafa9679a56df8c425415c1f6f5c6e169f", null ],

@@ -51,6 +51,20 @@ public:
   /// if there is none, it stays as it was. False if this is no such thing.
   static bool ReadQuery(const std::string& Text, const KIND Kind,
 			INT* Relation, DOUBLE* From, DOUBLE* To);
+  /// Which number comes first in a date such as 03/04/2025.
+  enum DATEORDER { UNKNOWN, DAY_FIRST, MONTH_FIRST };
+  /// Reads a number as people write it, such as "$1,234.50", "1'234", "12 %" or
+  /// "-3e5". Decimal is '.' or ','; the other one of them is between thousands.
+  /// False if the text is anything else, such as "12 km" or "1,23,4".
+  static bool ReadNumber(const std::string& Text, const char Decimal,
+			 DOUBLE* Number);
+  /// Reads a date as people write it into a number such as 20251222, 202512 or
+  /// 2025: 2025-12-22, 2025/12/22, 20251222, 22.12.2025, or with the name of the
+  /// month in English, French, German or Italian. What comes after it, such as
+  /// the time, is left out. Order is for 03/04/2025 and 03-04-2025, which are no
+  /// dates if it is UNKNOWN. False if this is no date.
+  static bool ReadDate(const std::string& Text, const DATEORDER Order,
+		       DOUBLE* Date);
   /// Whether this number or time fits the one from From to To. Dates are days,
   /// such as 19850101. A value that goes from one to another begins before To
   /// for ZRelLE, for instance, and it ends before To for

@@ -5,6 +5,7 @@
 use isearch_rs::db::Database;
 use isearch_rs::search::Searcher;
 use isearch_rs::text::json_quoted;
+use isearch_rs::thesaurus;
 use isearch_rs::Syntax;
 use std::ffi::OsString;
 use std::io::Write;
@@ -17,6 +18,7 @@ const USAGE: &str = "Usage: isearch-rs -d database [options] term...
   -and           AND the terms instead of ORing them
   -infix         read the query as: a and (b or c), with OR, AND, ANDNOT, NEAR
   -rpn           read the query as postfix: a b c or and
+  -syn           also look for the synonyms of each word
   -q             no prompt (always the case here)
   -t             terse output: score | path+file | key |
   -json          JSON output, as Isearch -json (brief is always empty)
@@ -39,6 +41,7 @@ fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let mut db_name: Option<OsString> = None;
     let (mut terse, mut json, mut all_and, mut byterange) = (false, false, false, false);
+    let mut synonyms = false;
     let mut syntax = Syntax::Words;
     let (mut count_only, mut stats) = (false, false);
     let (mut start_doc, mut end_doc, mut repeat) = (0i64, 0i64, 0u32);
@@ -75,7 +78,8 @@ fn main() -> ExitCode {
                 println!("{USAGE}");
                 return ExitCode::SUCCESS;
             }
-            "-syn" | "-o" | "-p" | "-f" | "-prefix" | "-suffix" => {
+            "-syn" => synonyms = true,
+            "-o" | "-p" | "-f" | "-prefix" | "-suffix" => {
                 eprintln!("isearch-rs: {a} is not supported");
                 return ExitCode::FAILURE;
             }
@@ -102,13 +106,19 @@ fn main() -> ExitCode {
         }
     };
     let t_open = t0.elapsed();
-    let (query, ops) = match isearch_rs::parse_query(&query, syntax, all_and) {
+    let (query, mut ops) = match isearch_rs::parse_query(&query, syntax, all_and) {
         Ok(q) => q,
         Err(e) => {
             eprintln!("{e}");
             return ExitCode::FAILURE;
         }
     };
+
+    let mut expanded = None;
+    if synonyms {
+        ops = db.thesaurus().expand(ops);
+        expanded = Some(thesaurus::words(&ops));
+    }
 
     if repeat > 0 {
         let mut times = Vec::new();
@@ -214,6 +224,9 @@ fn main() -> ExitCode {
         if !terse {
             for part in [&b"Searching database "[..], &bytes(&db_name), b":\nQuery String = ", &query, b"\n"] {
                 out.extend_from_slice(part);
+            }
+            if let Some(words) = &expanded {
+                out.extend([b"Expanded Query String = ", words.as_slice(), b"\n"].concat());
             }
             out.extend_from_slice(
                 format!("\n{n} document(s) matched your query, {} document(s) displayed.\n\n", shown.len()).as_bytes(),

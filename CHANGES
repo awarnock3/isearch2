@@ -43,6 +43,8 @@ Version 2.00
   made a plain list of words out of it.  It no longer crashes when there are
   more than 100 synonyms, or a line of blanks among them, and "seek = find"
   works in both directions.
+- Isearch -syn finds synonyms with accented letters, typed with or without the
+  accents.
 - New document type TAXON, for Taxonomic Literature (TL-2) of the Smithsonian.
   Each author is a document, elements are fields, and attributes are fields with
   a @: @NUMBER/3.  Other schemas of XML can follow with doctype/schemadoc.hxx
@@ -64,6 +66,19 @@ Version 2.00
   Letters written as codes are only found with the FTS5 engine, files in UTF-16
   are not indexed, and a tag divides words (TUTORIAL.md).  INDEX AGAIN.
 - Documents with 100,000 fields or more of one name are indexed quickly.
+- Fields with numbers and dates in tables, JSON, BibTeX, XML, books and Word
+  documents: Iindex -o numbers=PRICE -o dates=SOLD.  PRICE/>100 and
+  SOLD/2025-01..2025-06 then work (TUTORIAL.md).
+- Letters written as codes in HTML, SGML and Markdown, such as &eacute; and
+  &#233;, are read as letters with the FTS5 engine: "cafe" finds caf&eacute;.
+  With both engines, the names of codes such as &nbsp; are no longer words.
+  INDEX SUCH FILES AGAIN.
+- The letters with a stroke of Polish, Danish, Norwegian, Croatian and others are
+  found without it: "lodz" finds the Polish city.  So are the Icelandic eth and
+  thorn, as "d" and "th".  Older databases stay as they are.  INDEX AGAIN to use
+  it.
+- TAGLIST: a phrase that begins with a common word is found at the start of a
+  title, with the FTS5 engine.  INDEX AGAIN.
 - The help of the programs lists the document types in alphabetical order.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:
@@ -82,6 +97,8 @@ Version 2.00
   refuses fields that it does not know.
 - New document types CSV, JSON and JSONL, for tables and data.  Each row, part
   of a list or line is a document, and each value a field (TUTORIAL.md).
+- New document type ODT, for the documents of LibreOffice and other programs
+  that write OpenDocument files.  Their text is unpacked as for DOCX.
 - New document types EPUB, for books, and DOCX, for Word documents.  Each
   chapter of a book is a document (TUTORIAL.md).
 - Iutil -c also deletes the unpacked text of the documents that it removes.

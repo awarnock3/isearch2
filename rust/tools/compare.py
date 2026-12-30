@@ -3,8 +3,8 @@
 
 Usage: compare.py ISEARCH ISEARCH_RS DB QUERYFILE
 
-Each line of QUERYFILE is a query; a line may start with "-and ", "-infix "
-or "-rpn " to pass that flag. Both programs are run with -q -json; the
+Each line of QUERYFILE is a query; a line may start with "-and ", "-infix ",
+"-rpn " or "-syn " to pass that flag. Both programs are run with -q -json; the
 results (rank, score, path, file, key, record range) must match exactly, and
 so must the message when a query is refused. The brief is ignored:
 isearch-rs does not display records. random_queries.py makes query files.
@@ -36,7 +36,7 @@ def main():
         n += 1
         words = shlex.split(line)
         flags = []
-        while words and words[0] in ("-and", "-rpn", "-infix"):
+        while words and words[0] in ("-and", "-rpn", "-infix", "-syn"):
             flags.append(words.pop(0))
         a, ea = run(isearch, db, flags, words)
         b, eb = run(rs, db, flags, words)

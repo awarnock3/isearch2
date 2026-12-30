@@ -27,12 +27,12 @@ struct sqlite3_stmt;
 // Words are ranked with BM25.
 class FTSINDEX : public INDEX {
 public:
-  /// KeepDiacritics says whether accented letters are letters of their own.
+  /// Fold says what accented letters are compared as.
   /// StemLanguages has the languages in which words are found in their other
   /// forms, such as "de,fr", or nothing. Both have to be what the index was made
   /// with.
   FTSINDEX(const PIDBOBJ DbParent, const STRING& NewFileName,
-	   const GDT_BOOLEAN KeepDiacritics, const STRING& StemLanguages);
+	   const LETTERFOLD Fold, const STRING& StemLanguages);
   /// Closes the file.
   ~FTSINDEX() override;
 
@@ -117,7 +117,7 @@ private:
 
   sqlite3*      Db;
   GDT_BOOLEAN   Writing;
-  const GDT_BOOLEAN Diacritics;
+  const LETTERFOLD Letters;	// what they are compared as
   const std::string Stemming;	// languages
   const char*   TokenizerArguments[4];
   sqlite3_stmt *StmtText, *StmtExtent;

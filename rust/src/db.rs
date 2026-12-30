@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 
 use crate::fts::FtsIndex;
 use crate::stoplist::StopWords;
+use crate::thesaurus::{Fold, Thesaurus};
 use crate::Error;
 
 /// The index format this port reads: 64-bit offsets (see IsearchMagicNumber
@@ -95,8 +96,12 @@ pub struct Database {
     /// databases made before that was possible: their index is in another order.
     pub blank_marks: bool,
     /// Whether the index of words is sorted without accents (INDEX::
-    /// SetFoldAccents). Not so with FTS5, which does that itself.
+    /// SetFolding). Not so with FTS5, which does that itself.
     pub fold_accents: bool,
+    /// Whether letters with a stroke are compared as those without.
+    pub strokes: bool,
+    /// Whether accents matter (`Iindex -diacritics`).
+    pub diacritics: bool,
     pub wrong_endian: bool,
 }
 
@@ -281,6 +286,8 @@ impl Database {
             .ok()
             .map(|s| s.trim().parse::<i64>().unwrap_or(0));
         let setting = |name| registry_value(&dbi, &["DbInfo", name]).unwrap_or_default();
+        // IDB::GetFolding: older databases do not say this.
+        let strokes = setting("Strokes").trim() == "1";
         let fts = match setting("Engine").to_ascii_lowercase().as_str() {
             "" | "isearch" => None,
             "fts5" => {
@@ -292,7 +299,8 @@ impl Database {
                         with("").display()
                     )));
                 }
-                Some(FtsIndex::open(&with(".fts"), setting("Diacritics").trim() == "1", !stemming.trim().is_empty())?)
+                let diacritics = setting("Diacritics").trim() == "1";
+                Some(FtsIndex::open(&with(".fts"), diacritics, strokes, !stemming.trim().is_empty())?)
             }
             other => return Err(Error::new(format!("The database needs the search engine {other}."))),
         };
@@ -333,8 +341,20 @@ impl Database {
             stop_words,
             blank_marks,
             fold_accents,
+            strokes,
+            diacritics,
             wrong_endian,
         })
+    }
+
+    /// The synonyms given with `Iindex -syn`.
+    pub fn thesaurus(&self) -> Thesaurus {
+        let fold = match (self.diacritics, self.strokes) {
+            (true, _) => Fold::Nothing,
+            (_, false) => Fold::Accents,
+            (_, true) => Fold::Strokes,
+        };
+        Thesaurus::open(&self.stem, fold, self.wrong_endian)
     }
 
     pub fn total_docs(&self) -> usize {

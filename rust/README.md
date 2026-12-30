@@ -30,6 +30,7 @@ replacement for the C++ programs.
 - Other forms of a word (`Iindex -stem`). The rules are those of the C++:
   `build.rs` compiles `../src/stem.cxx`, `../src/stemfts.cxx` and the Snowball
   stemmers into the program.
+- Synonyms (`Iindex -syn`, then `-syn` in the search).
 - Scoring, with BM25 for `fts5`, and the 0–100 scaled score.
 - Output: Isearch's normal, `-t` and `-json` formats, `-startdoc`,
   `-enddoc`, `-byterange`.
@@ -37,7 +38,6 @@ replacement for the C++ programs.
 ## What is not
 
 - Indexing, doctypes and record display. Results have no brief.
-- `-syn`.
 - Flat `.mdt` document tables. Convert them to SQLite with `Iutil` first.
 - Writing anything. The index is opened read-only.
 
@@ -57,7 +57,8 @@ means the same thing to both programs:
   version in `vendor/sqlite`, now 3.55.0 in both: 3.46.0 counted too few words
   in some searches with `near`, which changed the order of the results.
 
-It matches the C++ of the branch `dev` of 30 December 2026. An older `Isearch`
+It matches the C++ of 30 December 2026, with letters that have a stroke and
+synonyms with accents. An older `Isearch`
 gives other results for some queries; `CHANGES` and `docs/BUG_CATALOG.md` say
 which.
 

@@ -266,7 +266,7 @@ public:
   void   SetBlankMarks(const GDT_BOOLEAN Blank) { MarksAreBlank = Blank; }
   /// Whether words are found with or without their accents. Not so in
   /// databases made before that was possible, or with -diacritics.
-  void   SetFoldAccents(const GDT_BOOLEAN Fold);
+  void   SetFolding(const LETTERFOLD Fold);
   /// Whether the word that begins here is one of the common words that are
   /// ignored. If so, its length, and otherwise 0.
   INT    IsStopWord(CHR* WordStart, INT WordMaximum) const;
@@ -324,7 +324,7 @@ private:
   void        CloseFieldFiles();
   GDT_BOOLEAN MergeStatus;
   GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
-  GDT_BOOLEAN AccentsAreFolded = GDT_FALSE;
+  LETTERFOLD Folding = FOLD_NOTHING;
   bool CodesSeen = false;	// KeepText() has given its message
   /// A word or phrase as TermSearch() looks for it.
   struct SEARCHTERM {

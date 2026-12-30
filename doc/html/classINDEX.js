@@ -28,7 +28,7 @@ var classINDEX =
     [ "Search", "classINDEX.html#a4c9ac0e2205f0691141cee25b29b9aee", null ],
     [ "SetBlankMarks", "classINDEX.html#a341298718ebeb27f3a1b17439bf808fb", null ],
     [ "SetDocTypePtr", "classINDEX.html#a3e735b0c6281c31926131feda7543b16", null ],
-    [ "SetFoldAccents", "classINDEX.html#a000d203d0a4e91c79c943a22be441625", null ],
+    [ "SetFolding", "classINDEX.html#aa5e296c8d47732a334a0efee7d2471ee", null ],
     [ "SetLanguage", "classINDEX.html#a40dfda5996d96c9f738275ff08d0f7fe", null ],
     [ "SetMergeStatus", "classINDEX.html#a492d739693bd5d948a9170c4c493094d", null ],
     [ "SoundexSearch", "classINDEX.html#a5f21f6f5d078e1f789265a0c07d5d3c0", null ],

@@ -5,6 +5,7 @@ Usage: random_queries.py NUMBER SEED FIELDS FILE... > QUERYFILE
 
 FIELDS is a list such as TITLE,BODY, or "" for none. Words, phrases, word
 beginnings, weights, NEAR, nested parentheses, and now and then a mistake.
+Put "-syn " before each line to test synonyms: sed "s/^/-syn /"
 """
 import random, re, shlex, sys
 

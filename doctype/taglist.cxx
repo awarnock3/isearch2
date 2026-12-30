@@ -61,7 +61,11 @@ TODO:
 #include <string.h>
 #include <errno.h>
 #include <ctype.h>
+#include <algorithm>
+#include <utility>
+#include <vector>
 #include "isearch.hxx"
+#include "common.hxx"
 #include "taglist.hxx"
 
 TAGLIST::TAGLIST(PIDBOBJ DbParent) : SGMLTAG(DbParent) {
@@ -82,6 +86,17 @@ TAGLIST::ReplaceWithSpace(PCHR data, INT length)
 	CHR		**tags_ptr;
 	INT		numtags;
 
+	// BUGFIX #6 (docs/BUG_CATALOG.md#doctypetaglistcxx): only ParseWords()
+	// left out the rest of the text, and with it a common word at the start
+	// of a field.
+	INT Done = 0;
+	for (const std::pair<INT, INT>& Place : FindPlaces(data, length))
+	{
+		memset(data + Done, ' ', (size_t)(Place.first - Done));
+		Done = Place.second;
+	}
+	memset(data + Done, ' ', (size_t)(length - Done));
+	BlankHtmlCodes(data, (size_t)length);
 	tags = sgml_parse_tags(data, length, &numtags);
 	tags_ptr = tags;	
 	while(*tags_ptr) 
@@ -118,6 +133,56 @@ TAGLIST::ReplaceWithSpace(PCHR data, INT length)
 		}	
 	}
 	*p = '\0';			// Add a NULL to terminate the record
+}
+
+// Finds what is in the tags of the list, in order and without overlaps. Each
+// pair is where it begins and has ended.
+std::vector<std::pair<INT, INT> >
+TAGLIST::FindPlaces(const CHR* Text, const INT Length)
+{
+	std::vector<std::pair<INT, INT> > Places;
+	std::vector<CHR> Copy(Text, Text + Length);
+	Copy.push_back('\0');
+	INT numtags;
+	CHR** const tags = sgml_parse_tags(Copy.data(), Length, &numtags);
+	for (CHR** tag = tags; tag && *tag; tag++)
+	{
+		if (!UsefulSearchField(*tag))
+			continue;
+		const CHR* const EndTag = find_end_tag(tag, *tag);
+		if (!EndTag)
+			continue;
+		const INT Start = (INT)(*tag - Copy.data() + strlen(*tag) + 1);
+		const INT End = (INT)(EndTag - Copy.data()) - 1;
+		if (!Places.empty() && Start <= Places.back().second)
+			Places.back().second = std::max(Places.back().second, End);
+		else
+			Places.emplace_back(Start, End);
+	}
+	delete [] tags;
+	return Places;
+}
+
+void
+TAGLIST::FindEscapes(const CHR* Text, const INT Length,
+		     std::vector<TEXTESCAPE>* Escapes)
+{
+	INT Done = 0;
+	for (const std::pair<INT, INT>& Place : FindPlaces(Text, Length))
+	{
+		if (Place.first > Done)
+			Escapes->push_back({ Done, Place.first - Done, " " });
+		Done = Place.second;
+		std::vector<TEXTESCAPE> Codes;
+		SGMLTAG::FindEscapes(Text + Place.first, Done - Place.first, &Codes);
+		for (TEXTESCAPE& Code : Codes)
+		{
+			Code.Start += Place.first;
+			Escapes->push_back(Code);
+		}
+	}
+	if (Done < Length)
+		Escapes->push_back({ Done, Length - Done, " " });
 }
 
 const char * const ValidTags[] = {"TITLE",

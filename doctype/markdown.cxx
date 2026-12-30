@@ -11,9 +11,24 @@ Author:		Copilot
 #include <ctype.h>
 
 #include "isearch.hxx"
+#include "common.hxx"
 #include "markdown.hxx"
 
 MARKDOWN::MARKDOWN(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
+}
+
+
+void
+MARKDOWN::ReplaceWithSpace(PCHR data, INT length) {
+  BlankHtmlCodes(data, (size_t)length);
+  DOCTYPE::ReplaceWithSpace(data, length);
+}
+
+
+void
+MARKDOWN::FindEscapes(const CHR* Text, const INT Length,
+		       std::vector<TEXTESCAPE>* Escapes) {
+  FindHtmlCodes(Text, (size_t)Length, Escapes);
 }
 
 // Fills BriefBuffer with RecordText's first ATX heading ("#"/"##"/...

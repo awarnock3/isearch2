@@ -110,7 +110,8 @@ public:
   void SetKWAQSTerm(STRING & kwaqs_string);
   /// The text of the query as it was typed.
   void GetKWAQSTerm(STRING *kstr) const;
-  void OpenThesaurus(const STRING& Path, const STRING& Name);
+  void OpenThesaurus(const STRING& Path, const STRING& Name,
+		     const LETTERFOLD Fold = FOLD_STROKES);
   void CloseThesaurus();
   void ExpandQuery();
   ~SQUERY();
