@@ -91,6 +91,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "idb.hxx"
 #include "thesaurus.hxx"
 #include "iindex_prompt.hxx"
+#include <fstream>
+#include <iostream>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -425,19 +427,22 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
 
 /// Reads the names of files from the file ListName, one on each line, or from
 /// the standard input if it is "-". False if there is no such file.
+// BUGFIX #6 (docs/BUG_CATALOG.md#srciindexcxx): a name with more than 1,022
+// letters became two, and an empty line became a file as well.
 static GDT_BOOLEAN
 ReadFileList(const STRING& ListName, std::vector<std::string>* Files) {
-  CHR s[1024];
+  std::ifstream ListFile;
   const GDT_BOOLEAN Standard = ListName.Equals("-");
-  PFILE fp = Standard ? stdin : fopen(ListName, "r");
-  if (!fp) return GDT_FALSE;
-  while (fgets(s, 1023, fp) != NULL) {
-    if (s[strlen(s)-1] == '\n') {
-      s[strlen(s)-1] = '\0';
-    }
-    Files->push_back(s);
+  if (!Standard) {
+    ListFile.open((const CHR*)ListName);
+    if (!ListFile) return GDT_FALSE;
   }
-  if (!Standard) fclose(fp);
+  std::istream& List = Standard ? std::cin : ListFile;
+  std::string Name;
+  while (std::getline(List, Name)) {
+    Name.resize(strlen(Name.c_str()));
+    if (!Name.empty()) Files->push_back(Name);
+  }
   return GDT_TRUE;
 }
 

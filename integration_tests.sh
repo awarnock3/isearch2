@@ -342,6 +342,16 @@ done
 "$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
 assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
 
+# Names in the list can be long, and lines can be empty.
+part=$(printf 'x%.0s' $(seq 190))
+long="$U/$part/$part/$part/$part/$part/$part"
+mkdir -p "$long"
+echo "a melon" >"$long/melon.txt"
+printf '\n%s\n\n' "$long/melon.txt" >"$U/list"
+out=$("$IINDEX" -d "$U/LONG" -f "$U/list" 2>&1)
+assert_contains "$("$ISEARCH" -d "$U/LONG" melon </dev/null 2>&1)" "1 document(s) matched" "Iindex -f with a long name"
+assert_contains "$(echo "$out" | grep -c "too large")." "0." "Iindex -f with empty lines"
+
 # What an interrupted run had left was indexed by the next one.
 printf '#\n' >"$U/DB.iq1"; printf '#\n' >"$U/DB.iq2"
 echo "<html><head><title>One kiwi</title></head><body>fruit</body></html>" >"$U/docs/kiwi.html"

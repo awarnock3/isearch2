@@ -82,6 +82,7 @@ Version 2.00
 - Iindex -update brings a database up to date: it indexes the files that are new
   or have changed, and removes those that are gone (TUTORIAL.md).
 - Iindex -f no longer deletes the old database if there is no such list of files.
+  Names of any length are read from it, and empty lines are left out.
 - After Iindex -a was interrupted, the next run no longer indexes the files of
   that run as well.
 - The help of the programs lists the document types in alphabetical order.

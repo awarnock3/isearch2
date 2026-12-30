@@ -8513,6 +8513,14 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    list" and nothing was left of `DB`. Its exit status was 0. The names of the
    files are now read first, and the exit status is 1. `BUGFIX #5` in source;
    test in `integration_tests.sh`.
+6. **`Iindex -f` cut long names in two** -- the list was read into a buffer of
+   1,024 bytes. Confirmed with a file whose name and path have 1,200 letters:
+   both halves were "skipped", and the file was not indexed. An empty line in
+   the list was taken for a file with the name of the current folder, with the
+   message that it is "too large to index". A line that began with a zero byte
+   made the program look in front of the buffer. Lines can now have any length,
+   and empty ones are left out. `BUGFIX #6` in source; test in
+   `integration_tests.sh`.
 
 ## src/Isearch.cxx
 
