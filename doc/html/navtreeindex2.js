@@ -1,5 +1,16 @@
 var NAVTREEINDEX2 =
 {
+"classHTML.html#aa3997a930a4d6f1300803398e4e0059c":[1,0,52,0],
+"classHTML.html#acfea0f6f4b7afdbcf3d196f6b3e90271":[1,0,52,5],
+"classHTML.html#ae2bcb69445a2c3e4301fece9a19f0a1e":[1,0,52,1],
+"classHTMLTAG.html":[1,0,53],
+"classHTMLTAG.html#a0ab9a9f9bd9f44655a17d5543250acfa":[1,0,53,0],
+"classHTMLTAG.html#a24a8ff469a8cb5a82d915e8c22cf0fa9":[1,0,53,3],
+"classHTMLTAG.html#a6e8fb74aab9b7d5ee1b8742fc39c4350":[1,0,53,1],
+"classHTMLTAG.html#a834811d7ac9b0c2ff4e3eba9d2e30271":[1,0,53,2],
+"classHUFFMAN.html":[1,0,54],
+"classHUFFMAN.html#a558de8f7a9c8440f4de693ad3ec7b656":[1,0,54,1],
+"classHUFFMAN.html#a5fb7cdd8d094bced3cbb6fcc6893a051":[1,0,54,0],
 "classIAFADOC.html":[1,0,55],
 "classIAFADOC.html#a6c499ec6306d82192c2ac065b143d4bd":[1,0,55,0],
 "classIAFADOC.html#aebbafde1e045313fdd86300936d43f7e":[1,0,55,1],
@@ -238,16 +249,5 @@ var NAVTREEINDEX2 =
 "classIRSET.html#afc4cb065ced088534e7f01a2c05819c0":[1,0,62,19],
 "classIRSET.html#afcc74da5daab6df80b0690ea516666ea":[1,0,62,5],
 "classISO19115.html":[1,0,63],
-"classISO19115.html#a3a5987bf02605e9416a970a706a0bcc5":[1,0,63,4],
-"classISO19115.html#a9a4723d4fb0cf59cdb04dbf026721682":[1,0,63,1],
-"classISO19115.html#aa1f5499d9264de3b37e3ad3039c0c30a":[1,0,63,5],
-"classISO19115.html#accbd4a0ff4e9938b7b67c7ae4ba569aa":[1,0,63,0],
-"classISO19115.html#af659821005be20b4a97309b5d4400c7c":[1,0,63,2],
-"classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a":[1,0,63,3],
-"classJSON.html":[1,0,65],
-"classJSON.html#a256d3ebdcae62a47652f9bb407f3fc93":[1,0,65,1],
-"classJSON.html#a60c28fe6fa26885aa632214d9c45358c":[1,0,65,4],
-"classJSON.html#a697a86d64769959fe95afb6b05981f2a":[1,0,65,3],
-"classJSON.html#a6f9e333671464f2d605b60bf75b5cad4":[1,0,65,0],
-"classJSON.html#aab6b8c461063c3d1a419c5d9b93181eb":[1,0,65,2]
+"classISO19115.html#a3a5987bf02605e9416a970a706a0bcc5":[1,0,63,4]
 };

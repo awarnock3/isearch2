@@ -45,7 +45,8 @@ var hierarchy =
           ] ],
           [ "ZIPDOC", "classZIPDOC.html", [
             [ "DOCX", "classDOCX.html", null ],
-            [ "EPUB", "classEPUB.html", null ]
+            [ "EPUB", "classEPUB.html", null ],
+            [ "ODT", "classODT.html", null ]
           ] ]
         ] ]
       ] ],

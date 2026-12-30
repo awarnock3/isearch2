@@ -48,7 +48,7 @@ var searchData=
   ['top_45',['Top',['../classGSTACK.html#a4ee1fca0df8c3738dc99dd419469315b',1,'GSTACK']]],
   ['total_5fdatabase_5frecords_46',['total_database_records',['../structApiSearchMeta.html#a565d2b363812f1ff0ca5c3f352ae9114',1,'ApiSearchMeta']]],
   ['total_5fretrieved_47',['total_retrieved',['../structApiSearchMeta.html#ace1b1102c9b6baacacca85df975ce549',1,'ApiSearchMeta']]],
-  ['toutf8_48',['ToUtf8',['../classXMLTEXT.html#ab699b5887e81661ff778616c37c45b8c',1,'XMLTEXT']]],
+  ['toutf8_48',['ToUtf8',['../classXMLTEXT.html#ab699b5887e81661ff778616c37c45b8c',1,'XMLTEXT::ToUtf8()'],['../common_8cxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx'],['../common_8hxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx']]],
   ['transcode_49',['transcode',['../string_8cxx.html#a0eb17bde6e417d3a0c9cbecbced24ece',1,'transcode(char *buffer, const char *const *transarray):&#160;string.cxx'],['../string_8hxx.html#a59a33ac83dad7bcf63520252e103e673',1,'transcode(CHR *buffer, const CHR *const *transarray):&#160;string.hxx']]],
   ['translate_50',['translate',['../string_8cxx.html#ad5114737dda207e638f729d8f251cc82',1,'string.cxx']]],
   ['trim_51',['Trim',['../classSTRING.html#a9605163d7a3292bf539e0bd20bb34a71',1,'STRING']]],

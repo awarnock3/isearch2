@@ -29,6 +29,7 @@ var common_8cxx =
     [ "RemoveUnpackedFile", "common_8cxx.html#a5a60f3183393b2bfff320b3c17fded84", null ],
     [ "rename", "common_8cxx.html#a3f4d7f6f183180b1aa0817ab34763fa3", null ],
     [ "StoredPath", "common_8cxx.html#aac337c38057494bc39cc40ef59c16e10", null ],
+    [ "ToUtf8", "common_8cxx.html#a975e4624ef3886e674e912bc83fdeaf0", null ],
     [ "trimWhitespace", "common_8cxx.html#a59f0ac73984e660b439a7e1d9523e3d6", null ],
     [ "UnpackedPath", "common_8cxx.html#a22cf24f64b44b97bb09b08f7910dc1f8", null ],
     [ "Utf8Length", "common_8cxx.html#ae88841add360d2188fc6a4021ca2f8be", null ],

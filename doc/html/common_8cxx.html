@@ -159,6 +159,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a3f4d7f6f183180b1aa0817ab34763fa3" id="r_a3f4d7f6f183180b1aa0817ab34763fa3"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a3f4d7f6f183180b1aa0817ab34763fa3">rename</a> (const <a class="el" href="classSTRING.html">STRING</a> From, const <a class="el" href="classSTRING.html">STRING</a> To)</td></tr>
 <tr class="memitem:a001c8d263942865fb5adc7be184a0b69" id="r_a001c8d263942865fb5adc7be184a0b69"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a001c8d263942865fb5adc7be184a0b69">AccentedLetter</a> (const char Sign, const char Letter)</td></tr>
 <tr class="memitem:a138316e0793571f49da8c8c05a9f99a4" id="r_a138316e0793571f49da8c8c05a9f99a4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a138316e0793571f49da8c8c05a9f99a4">BlankMarks</a> (CHR *Text, const size_t Length, const GDT_BOOLEAN Ends)</td></tr>
+<tr class="memitem:a975e4624ef3886e674e912bc83fdeaf0" id="r_a975e4624ef3886e674e912bc83fdeaf0"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a975e4624ef3886e674e912bc83fdeaf0">ToUtf8</a> (const std::string &amp;Text)</td></tr>
 <tr class="memitem:ac9e63927702884ecf66ab75f6211ebfe" id="r_ac9e63927702884ecf66ab75f6211ebfe"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac9e63927702884ecf66ab75f6211ebfe">FoldLetters</a> (const CHR *Text, const size_t Length, std::string *Result)</td></tr>
 <tr class="memitem:a15dca664d241c2079f53f549d45d2c63" id="r_a15dca664d241c2079f53f549d45d2c63"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a15dca664d241c2079f53f549d45d2c63">IsAscii</a> (const CHR *Text, const size_t Length)</td></tr>
 <tr class="memdesc:a15dca664d241c2079f53f549d45d2c63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether there is nothing but ASCII in Text.  <br /></td></tr>
@@ -770,6 +771,24 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Such a path as it is in the document table: without the place of the database, so that the database can be moved. Others stay as they are. </p>
+
+</div>
+</div>
+<a id="a975e4624ef3886e674e912bc83fdeaf0" name="a975e4624ef3886e674e912bc83fdeaf0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a975e4624ef3886e674e912bc83fdeaf0">&#9670;&#160;</a></span>ToUtf8()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string ToUtf8 </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Text in UTF-8. If it is not that already, as in the files of older programs, it is taken for Windows-1252. </p>
 
 </div>
 </div>
