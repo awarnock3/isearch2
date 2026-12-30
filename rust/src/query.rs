@@ -69,7 +69,7 @@ fn is_space(c: u8) -> bool {
 /// - `(`, `)` and `!` are tokens of their own.
 /// - `"..."` is one token, quotes included; a `:digits` right after the
 ///   closing quote stays in the token.
-/// - `{...}` is one token, but the closing brace is dropped.
+/// - `{...}` is one token, as in `RECT{50 40 -10 20}`.
 /// - An unmatched `"` or `{` is dropped and scanning goes on after it.
 pub fn tokenize(input: &[u8]) -> Vec<Vec<u8>> {
     let mut out = Vec::new();
@@ -136,6 +136,7 @@ pub fn tokenize(input: &[u8]) -> Vec<Vec<u8>> {
                     }
                 }
                 if i < input.len() {
+                    tok.push(b'}');
                     i += 1;
                     istoken = true;
                 } else {
@@ -394,8 +395,8 @@ pub fn check(ops: &[Op]) -> Result<(), Error> {
 }
 
 /// FTSINDEX::PrepareQuery: joins `a near b` and `a near b near c` into one
-/// term each.
-pub fn group_near(ops: Vec<Op>, stemming: bool) -> Result<Vec<Op>, Error> {
+/// term each. `has_words` says whether a term is searched for as words.
+pub fn group_near(ops: Vec<Op>, stemming: bool, has_words: impl Fn(&Term) -> bool) -> Result<Vec<Op>, Error> {
     let mut done: Vec<Op> = Vec::new();
     for op in ops {
         let Op::Op(Operator::Near(mut distance)) = op else {
@@ -405,6 +406,9 @@ pub fn group_near(ops: Vec<Op>, stemming: bool) -> Result<Vec<Op>, Error> {
         let (Some(Op::Term(b)), Some(Op::Term(mut a))) = (done.pop(), done.pop()) else {
             return Err(Error::new("ERROR: NEAR needs a word or a phrase on each side.".into()));
         };
+        if !has_words(&a) || !has_words(&b) {
+            return Err(Error::new("ERROR: NEAR is for words, not for numbers, dates and areas.".into()));
+        }
         let given = |t: &Term| t.field.clone().filter(|f| !f.is_empty());
         let (field_a, field_b) = (given(&a), given(&b));
         if let (Some(x), Some(y)) = (&field_a, &field_b) {
@@ -470,7 +474,7 @@ mod tests {
         assert_eq!(toks("\"lazy dog\":3 x"), ["\"lazy dog\":3", "x"]);
         assert_eq!(toks("a&&b"), ["a", "&&", "b"]);
         assert_eq!(toks("a&b"), ["a&b"]);
-        assert_eq!(toks("RECT{1 2 3 4} z"), ["RECT{1 2 3 4", "z"]);
+        assert_eq!(toks("RECT{1 2 3 4} z"), ["RECT{1 2 3 4}", "z"]);
         assert_eq!(toks("\"open"), ["open"]);
     }
 
@@ -584,15 +588,15 @@ mod tests {
         for bad in ["near/", "near/x", "nearby", "near/-1", "near/99999999", "nea"] {
             assert_eq!(near_distance(bad.as_bytes()), None, "{bad}");
         }
-        let ops = group_near(parse_rpn(b"a* ti/b near/3 c near/5 d or"), false).unwrap();
+        let ops = group_near(parse_rpn(b"a* ti/b near/3 c near/5 d or"), false, |_| true).unwrap();
         assert_eq!(ops.len(), 3);
         let Op::Term(t) = &ops[0] else { panic!() };
         assert_eq!(t.field.as_deref(), Some(&b"TI"[..]));
         let near = t.near.as_ref().unwrap();
         assert_eq!(near.distance, 5);
         assert_eq!(near.parts, [&b"a*"[..], b"b", b"c"]);
-        assert!(group_near(parse_rpn(b"ti/a ab/b near"), false).is_err());
-        assert!(group_near(parse_rpn(b"a b or c near"), false).is_err());
+        assert!(group_near(parse_rpn(b"ti/a ab/b near"), false, |_| true).is_err());
+        assert!(group_near(parse_rpn(b"a b or c near"), false, |_| true).is_err());
     }
 
     #[test]

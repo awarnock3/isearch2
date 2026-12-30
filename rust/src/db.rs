@@ -195,9 +195,11 @@ pub(crate) fn prefetch(m: &Mmap, start: usize, end: usize) {
 /// field its file number, an attribute count, and (set id, type, value)
 /// triples. Attribute type 1 is the field name, 8 the field type.
 fn load_dfd(p: &Path) -> Vec<Field> {
-    let Ok(text) = std::fs::read_to_string(p) else {
+    // The names in a file that is not in UTF-8 are not either.
+    let Ok(text) = std::fs::read(p) else {
         return Vec::new();
     };
+    let text = String::from_utf8_lossy(&text);
     let mut tok = text.lines();
     let mut out = Vec::new();
     let n: usize = tok.next().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
@@ -483,6 +485,13 @@ impl Database {
         let mut p = self.stem.as_os_str().to_owned();
         p.push(format!(".{n:03}"));
         Some((f, PathBuf::from(p)))
+    }
+
+    /// SRCH_DATE::GetTodaysDate, such as 20261230. SQLite knows the time zone.
+    pub fn today(&self) -> f64 {
+        self.sqlite
+            .query_row("SELECT CAST(strftime('%Y%m%d', 'now', 'localtime') AS REAL)", [], |r| r.get(0))
+            .unwrap_or(-1.0)
     }
 
     pub fn read_gp(&self, m: &[u8], i: usize) -> u64 {
