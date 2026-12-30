@@ -43,6 +43,8 @@ Version 2.00
   made a plain list of words out of it.  It no longer crashes when there are
   more than 100 synonyms, or a line of blanks among them, and "seek = find"
   works in both directions.
+- Isearch -syn finds synonyms with accented letters, typed with or without the
+  accents.
 - New document type TAXON, for Taxonomic Literature (TL-2) of the Smithsonian.
   Each author is a document, elements are fields, and attributes are fields with
   a @: @NUMBER/3.  Other schemas of XML can follow with doctype/schemadoc.hxx

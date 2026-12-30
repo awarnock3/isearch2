@@ -9140,6 +9140,17 @@ tests`/`make tests-asan` pass clean (745 test cases, 2850 assertions).
 
    Tests for items 7 to 9 in `tests/src/test_thesaurus.cxx`.
 
+10. **Synonyms with accented letters were hardly ever found** -- words were
+   compared after `UpperCase()`, which changes only ASCII letters in UTF-8. For
+   a line `École = lycée`, the file has "ÉCOLE", but "école" became "éCOLE".
+   Confirmed with both engines: `Isearch -syn` found no synonym for "école",
+   "ecole" or "LYCÉE", although a search without `-syn` takes them all for the
+   same word. Fixed by comparing the words as the database does, see
+   `THESAURUS::Key()`; with `Iindex -diacritics`, accents still count.
+   Databases indexed before the fix work too. If a word is on more than one
+   line, the first one now counts; before, any of them could. `BUGFIX #15` in
+   source; tests in `tests/src/test_thesaurus.cxx` and `integration_tests.sh`.
+
 ## src/tokengen.hxx
 
 Reprocessed via `/reprocess-blocked` (originally blocked at GENERAL

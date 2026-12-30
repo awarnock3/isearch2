@@ -301,6 +301,18 @@ assert_contains "$out" "IsearchTutorial.html" "Isearch -syn -and wants only one 
 out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d SYN -t -syn manual 2>&1)
 assert_contains "$out" "IsearchTutorial.html" "Isearch -syn finds the synonyms of the word on the left"
 
+# Synonyms with accents used to be found only as they are in the file.
+echo "Une belle école." >"$WORK_DIR/here/e1.txt"
+echo "Un vieux lycée." >"$WORK_DIR/here/e2.txt"
+echo "École = lycée" >"$WORK_DIR/here/ecoles"
+for engine in isearch fts5; do
+  (cd "$WORK_DIR/here" && "$IINDEX" -d ECOLE-$engine -engine $engine -syn ecoles e1.txt e2.txt >/dev/null 2>&1)
+  for word in école ECOLE LYCÉE lycee; do
+    out=$(cd "$WORK_DIR/here" && "$ISEARCH" -d ECOLE-$engine -t -syn $word 2>&1)
+    assert_contains "$(echo "$out" | grep -c 'e[12].txt')" "2" "Isearch -syn $word, with or without accents ($engine)"
+  done
+done
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.
