@@ -296,7 +296,8 @@ class Server:
             'database': database, 'q': query,
             'search_type': 'boolean' if match == 'boolean' else 'simple',
             'operator': 'and' if match in ('all', 'boolean') else 'or',
-            'synonyms': synonyms, 'start': start, 'max_hits': max_hits})
+            'synonyms': synonyms, 'start': start, 'max_hits': max_hits,
+            'record_syntax': 'SUTRS'})
         found = answer.get('matching_record_count', 0)
         results = answer.get('results', [])
         for result in results:

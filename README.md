@@ -8,7 +8,7 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - Includes a built-in **Markdown doctype** (`doctype/markdown.cxx`), enabled in `doctype/dtconf.inf`.
 - Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`. Fields can be searched for numbers and dates.
 - Reads books in EPUB, Word documents, and those of LibreOffice: the doctypes `EPUB`, `DOCX` and `ODT`.
-- Reads metadata records in ISO 19115 XML, and taxonomic treatments: the doctypes `ISO19115` and `TAXON`.
+- Reads metadata records in ISO 19115 and FGDC XML, and taxonomic treatments: the doctypes `ISO19115`, `FGDC` and `TAXON`.
 - `Iindex -update` keeps a database in step with [its files](TUTORIAL.md#keeping-a-database-up-to-date).
 
 ## Repository layout

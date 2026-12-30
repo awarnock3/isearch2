@@ -4,6 +4,7 @@ var isrch__srch_8cxx =
     [ "BOOLEAN", "isrch__srch_8cxx.html#a50168fdbaa52d4a0b1c287d476050f12", null ],
     [ "BOOLEAN_AND", "isrch__srch_8cxx.html#a84c20d2efbc352490c302e2f4ac9bc90", null ],
     [ "MAXHIT_DEFAULT", "isrch__srch_8cxx.html#a53a135d152196f1a8397d5e12441a7c5", null ],
+    [ "MAXNUMBER", "isrch__srch_8cxx.html#a01fea9aeb34e033214a435c3fd4a9ea9", null ],
     [ "MAXSTR", "isrch__srch_8cxx.html#a5189100144828825ca4369c28c1261d1", null ],
     [ "SEARCH_CLASS", "isrch__srch_8cxx.html#a77128ff60ccb572e0802e079d0482b9a", null ],
     [ "SEARCH_CLASS_MASK", "isrch__srch_8cxx.html#a75b3c69217bc4b219c8996457424eb5a", null ],

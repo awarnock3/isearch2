@@ -3356,6 +3356,21 @@ configurable stop-word list and a configurable `GetFieldData()` so
 `ParseWords()`/`Present()`/`GetMetadata()` could be tested against
 controlled data instead of just linking.
 
+**Added 2026-12-30:**
+
+3. **Plain text was sent to the browser as if it were HTML** -- `Present()` for
+   HTML returned the text of most document types as it is. Confirmed with a text
+   file and a mail with `<script>` in them: the result page of `isrch_srch` had
+   the script in it. Less seriously, `a < b` disappeared from the page. The text
+   now goes through `HtmlText()`, unless `HasMarkup()` says that it is HTML or
+   SGML (`HTML`, `HTMLTAG`, `SGMLNORM`, `SGMLTAG`, `TAGLIST`): such documents are
+   shown as they are, so only index those that you trust. The types that make
+   HTML themselves have the same fix: `MARKDOWN`, `MAILFOLDER`, `USMARC`,
+   `MARCDUMP` (where `javascript:` is no link any more) and `USPAT`. Checked for
+   30 types with `<`, `>` and `&` in the text: none gets through, the HTML
+   without its codes is the same as the plain text, and plain text is as it was.
+   `BUGFIX #3` in source; tests in `Isearch-cgi/test_pages.py`.
+
 ## src/index.cxx
 
 `class INDEX` (declared in `src/index.hxx`) owns and searches one
@@ -4438,6 +4453,16 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    20,009 documents. If the list had stopped in the middle of a line, there were
    also messages about files that do not exist. Fixed: each run begins its own
    lists. See `BUGFIX #11` in source; test in `integration_tests.sh`.
+12. **Every search read the whole table of documents** -- the check that the
+   files of `FGDC` documents are unchanged looked at each document of the
+   database to see its type, before and after a search, also in a database
+   without `FGDC`. It came with that document type on 30 December 2026.
+   Confirmed with 300,000 documents of type `ONELINE`: a search for one word
+   took 5.7 seconds and 183 MB instead of 0.01 seconds and 9 MB. Fixed: the
+   database notes that it has such documents, and `MDT::GetFilesOfType()` asks
+   SQLite for their files. The search takes 0.01 seconds again, and one in
+   20,000 `FGDC` files 0.25 seconds instead of 0.6. What is checked is the same.
+   See `BUGFIX #12` in source; test in `tests/src/test_mdt_backends.cxx`.
 
 ## src/vidb.hxx
 
@@ -4716,6 +4741,21 @@ tests).
    that folder, and also knows the folder by its real name if it is a link.
    For other files, the web pages link to `ifetch`, as they were meant to.
    `BUGFIX #7` in source; test in `tests/Isearch-cgi/test_cgi-util.cxx`.
+
+**Added 2026-12-30, after sending random requests to the web programs:**
+
+8. **Code in a request got into the page (cross-site scripting)** --
+   `isrch_srch`, `isrch_html`, `isrch_fetch` and `search_form` wrote the query,
+   the field, the weight, the element set, `CGI_BIN` and the name of the
+   database into their pages as they came. Confirmed: with
+   `TERM_1=<script>alert(1)</script>`, the page had that script in it, so a link
+   to the search page could run a script in the browser of whoever followed it.
+   With `CGI_BIN=/example.com`, the buttons of the page led to that server.
+   Fixed: all of these go through the new `HtmlText()` (`src/common.cxx`) or
+   `UrlPath()`. `BUGFIX #8` in source. `Isearch-cgi/test_pages.py`, which
+   `integration_tests.sh` runs, tests this and the bugs of the four programs
+   below; with the programs from before, 32 of its tests fail. The JSON of the
+   API was not affected.
 
 ## src/marc.hxx
 
@@ -6012,6 +6052,17 @@ correctly erroring on a missing closing tag (`BUGFIX #1`/`#2`);
 #3`) and not leaking on overlapping tags (`BUGFIX #4`); and
 `LoadFieldTable` not crashing on an empty FIELDTYPE file (`BUGFIX #5`)
 while still loading real entries correctly.
+
+The entries above are about the file of the old `FGDC`, which is no longer here.
+The next one is about the new one of 30 December 2026, a `SCHEMADOC`:
+
+6. **Titles and values were shown with the codes of XML** -- `FGDC::Present()` gave
+   back the bytes of the file: `Water &amp; Power of &#233;t&#233;` in a list of
+   results, where `ISO19115` and `XMLNORM` have `Water & Power of été`. The web
+   pages showed the codes too. `-p S` listed each group with all its XML, so most
+   values came three or four times. Fixed by leaving it to `SCHEMADOC::Present()`:
+   each value once, with its name, as readable text. `F` is still the XML as it is
+   in the file. Test in `tests/doctype/test_xmlnorm.cxx`.
 
 ## doctype/fgdcsite.cxx
 
@@ -10513,6 +10564,14 @@ tree).
    `a.html.html` was shown as plain text, between `<pre>` tags. It now
    compares the last characters. `BUGFIX #3` in source.
 
+**Added 2026-12-30, after sending random requests to the web programs:**
+
+4. **Code in the name of the database** -- see `#8` in
+   [`Isearch-cgi/cgi-util.hxx`](#isearch-cgicgi-utilhxx).
+5. **`ifetch` cut keys at a space** -- the script that `Isearch-cgi/Configure`
+   makes passed `$1 $2 $3` without quotes, so a key such as `a b` became two
+   arguments, and a `*` became the names of files. The quotes are there now.
+
 ## Isearch-cgi/isrch_html.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -10618,6 +10677,19 @@ assertions).
 5. **`NEAR` returned an empty list** -- the same as `BUGFIX #3` in
    [`src/Isearch.cxx`](#srcisearchcxx). Now an error message. `BUGFIX #5` in
    source. `search_form` no longer offers `NEAR`.
+
+**Added 2026-12-30, after sending random requests to the web programs:**
+
+6. **The buttons for other pages changed the query** -- a phrase in quotes
+   ended the `VALUE="..."` that it was in, so that the next page had no result.
+   `OPERATOR=AND` was not passed on, so that the next page was one of a search
+   for any of the words. The way back to the first page ended with "You must
+   enter a query term", and from the last page it went back by the number of
+   results there. The form is now written by `PAGEBUTTON` in `cgi-util.cxx` for
+   both programs. `BUGFIX #6` in source.
+7. **"Total Retrieved" was negative for a page after the last**, and numbers near
+   2^31 for `START` and `MAXHITS` overflowed. Numbers go through `NumberIn()` now.
+   `BUGFIX #7` in source.
 
 ## Isearch-cgi/isrch_srch.cxx
 
@@ -10756,6 +10828,18 @@ live repro above instead. `make tests`/`make tests-asan` unaffected
    [`api_response.cxx`](#isearch-cgiapi_responsehxx-isearch-cgiapi_responsecxx).
    `BUGFIX #8` in source.
 
+**Added 2026-12-30, after sending random requests to the web programs:**
+
+9. **The buttons for other pages changed the query** -- see `#6` in
+   [`Isearch-cgi/isrch_html.cxx`](#isearch-cgiisrch_htmlcxx). `BUGFIX #9` in
+   source.
+10. **An error about the database was no JSON** -- with `OUTPUT=JSON`, the answer
+    was "Database X does not exist or is corrupted" as plain text. `BUGFIX #10`
+    in source.
+11. **A warning in front of the HTTP header** -- if `setlocale()` failed, all four
+    programs wrote "Warning: Failed to set the locale!" before the header, which
+    makes the answer invalid. It goes to the log of the web server now.
+
 ## Isearch-cgi/search_form.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -10817,6 +10901,11 @@ sites in source instead, verified via the real production binary
 `www`/`argc` handling). `make isearch-cgi` passes clean; `make
 tests`/`make tests-asan` (unaffected by this file) still pass clean
 (745 test cases, 2850 assertions).
+
+**Added 2026-12-30, after sending random requests to the web programs:**
+
+3. **Code in the name of the database** -- see `#8` in
+   [`Isearch-cgi/cgi-util.hxx`](#isearch-cgicgi-utilhxx).
 
 ## Isearch-cgi/api_config.hxx, Isearch-cgi/api_config.cxx
 

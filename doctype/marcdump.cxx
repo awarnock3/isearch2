@@ -428,6 +428,7 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
     FieldName = "245"; // Brief headline is "title"
     Db->GetFieldData(ResultRecord, FieldName, StringBufferPtr);
     StringBufferPtr->EraseBefore(7);
+    *StringBufferPtr = HtmlText(*StringBufferPtr);
 
   } else if (ElementSet.CaseEquals("F")) {
     STRING Buffer,Full,TheLine,URL;
@@ -451,7 +452,7 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
     Title.EraseBefore(7);
 
     Buffer.Cat("<TITLE>");
-    Buffer.Cat(Title);
+    Buffer.Cat(HtmlText(Title));
     Buffer.Cat("</TITLE>\n</HEAD>\n");
     Buffer.Cat("<BODY BGCOLOR=\"#ffffff\" TEXT=\"#000000\">\n");
 
@@ -481,13 +482,20 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
 	GetSubfields(TheLine,&SubFields);
 	SubFields.GetValue("$u",&ThisSubfield);
 
-	URL = "<a href=\"";
-	URL.Cat(Contents);
-	URL.Cat("\">");
-	URL.Cat(Contents);
-	URL.Cat("</a>");
-	Contents = URL;
-      }
+	// Anything else, such as "javascript:", is no link.
+	const GDT_BOOLEAN IsLink = Contents.Search("http://") == 1 ||
+	  Contents.Search("https://") == 1 || Contents.Search("ftp://") == 1;
+	Contents = HtmlText(Contents);
+	if (IsLink) {
+	  URL = "<a href=\"";
+	  URL.Cat(Contents);
+	  URL.Cat("\">");
+	  URL.Cat(Contents);
+	  URL.Cat("</a>");
+	  Contents = URL;
+	}
+      } else
+	Contents = HtmlText(Contents);
 
       marcdumpFieldNumToName(TheTag, &FieldName);
       if (FieldName.GetLength() > 0) {
@@ -498,7 +506,7 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
 	Buffer.Cat("<br>\n");
       } else {
 	Buffer.Cat("<B>");
-	Buffer.Cat(TheTag);
+	Buffer.Cat(HtmlText(TheTag));
 	Buffer.Cat(": </B>");
 	Buffer.Cat(Contents);
 	Buffer.Cat("<br>\n");
@@ -510,7 +518,7 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
 
   } else {
     FieldName = ElementSet;
-    DOCTYPE::Present (ResultRecord, ElementSet, StringBufferPtr);
+    DOCTYPE::Present (ResultRecord, ElementSet, HtmlRecordSyntax, StringBufferPtr);
   }
   return;
 }

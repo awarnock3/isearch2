@@ -627,6 +627,29 @@ TEST_CASE("FGDC indexes element fields without formatting or attributes", "[fgdc
   CHECK(FieldValue(Record, Text, "CNTPER@ID").empty());
 }
 
+TEST_CASE("FGDC shows readable text, and the XML only for F", "[fgdc]") {
+  XMLFOLDER Folder;
+  XMLDB Db;
+  Db.Stem = Folder.Path + "/db";
+  const std::string Xml = "<metadata><idinfo><citation><citeinfo><origin>USGS</origin>"
+    "<title>Water &amp; Power of &#233;t&#233; <b>bold</b></title></citeinfo>"
+    "</citation><keywords><theme><themekey>a</themekey><themekey>b &lt; c</themekey>"
+    "</theme></keywords></idinfo></metadata>";
+  RECORD File = InputFile(Folder, Xml);
+  File.SetDocumentType(STRING("FGDC"));
+  DTREG Registry(&Db);
+  PDOCTYPE Type = Registry.GetDocTypePtr(STRING("FGDC"));
+  Type->ParseRecords(File);
+  REQUIRE(Db.Records.size() == 1);
+  const RECORD Record = Db.Records[0];
+  const std::string Title = "Water & Power of \xC3\xA9t\xC3\xA9 bold";
+  CHECK(Shown(Type, Record, "TITLE") == Title);
+  CHECK(Shown(Type, Record, "THEMEKEY") == "a|b < c");
+  CHECK(Shown(Type, Record, "S") == "ORIGIN: USGS\nTITLE: " + Title +
+	"\nTHEMEKEY: a\nTHEMEKEY: b < c\n");
+  CHECK(Shown(Type, Record, "F") == Xml);
+}
+
 TEST_CASE("FGDC handles an unrecognized attribute on the root element", "[fgdc]") {
   XMLFOLDER Folder;
   XMLDB Db;

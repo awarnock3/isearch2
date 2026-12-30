@@ -10,6 +10,7 @@ var classMdtSqlite =
     [ "GetChanged", "classMdtSqlite.html#ad2b946b1619d5220fd01cb78d2ef2aec", null ],
     [ "GetEntry", "classMdtSqlite.html#a11c47762ee72024532b14bd16d9de6e6", null ],
     [ "GetFiles", "classMdtSqlite.html#a9627f196c3f3a03a7a5c687723c490d6", null ],
+    [ "GetFilesOfType", "classMdtSqlite.html#ae384662993af251a7243535c0976e003", null ],
     [ "GetSpan", "classMdtSqlite.html#a5f56591cdbcbe2b8894d74d447c279bf", null ],
     [ "GetTotalEntries", "classMdtSqlite.html#ab524da1c40908608e3353dfc7759b072", null ],
     [ "IndexSortByIndex", "classMdtSqlite.html#aba1e6f133b6db15fef90d223cd9c3df1", null ],

@@ -153,27 +153,18 @@ MARKDOWN::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 void
 MARKDOWN::Present(const RESULT& ResultRecord, const STRING& ElementSet,
                   const STRING& RecordSyntax, PSTRING StringBuffer) {
-  (void)RecordSyntax;
-
   STRING RecordText;
   ResultRecord.GetRecordData(&RecordText);
-
-  if (ElementSet.Equals("F")) {
-    *StringBuffer = RecordText;
-    return;
-  }
-
   if (ElementSet.Equals("S")) {
     ExtractMarkdownHeaders(RecordText, StringBuffer);
-    return;
-  }
-
-  if (ElementSet.Equals("B")) {
+  } else if (ElementSet.Equals("B")) {
     ExtractMarkdownBrief(RecordText, StringBuffer);
-    return;
+  } else {
+    *StringBuffer = RecordText;
   }
-
-  *StringBuffer = RecordText;
+  // See BUGFIX #3 in doctype.cxx.
+  if (RecordSyntax.Equals(HtmlRecordSyntax))
+    *StringBuffer = HtmlText(*StringBuffer);
 }
 
 MARKDOWN::~MARKDOWN() {

@@ -126,6 +126,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8fcdf890bd35aac0f8bdb7875aa9936a" id="r_a8fcdf890bd35aac0f8bdb7875aa9936a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fcdf890bd35aac0f8bdb7875aa9936a">CollapseIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a07d332abec1afdf46da10804515524c7" id="r_a07d332abec1afdf46da10804515524c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a07d332abec1afdf46da10804515524c7">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
 <tr class="memitem:afb3075a9d3bcc6874d0da4c9d6b401a7" id="r_afb3075a9d3bcc6874d0da4c9d6b401a7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afb3075a9d3bcc6874d0da4c9d6b401a7">IsDbCompatible</a> () const</td></tr>
+<tr class="memitem:a038b3c02db4787dd2bbcf478549d2093" id="r_a038b3c02db4787dd2bbcf478549d2093"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a038b3c02db4787dd2bbcf478549d2093">ValidateFgdcSources</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:af784c5486494ca18cd9292af07a8e566" id="r_af784c5486494ca18cd9292af07a8e566"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af784c5486494ca18cd9292af07a8e566">IsDbVirtual</a> ()</td></tr>
 <tr class="memdesc:af784c5486494ca18cd9292af07a8e566"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false: a virtual database is a <a class="el" href="classVIDB.html">VIDB</a>.  <br /></td></tr>
 <tr class="memitem:aba5484463519a2329ff1d2c4c3ad664b" id="r_aba5484463519a2329ff1d2c4c3ad664b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba5484463519a2329ff1d2c4c3ad664b">GetAllDocTypes</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
@@ -2459,6 +2460,24 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Whether there is a document type of this name. An empty name is right too: it means the default one. </p>
+
+</div>
+</div>
+<a id="a038b3c02db4787dd2bbcf478549d2093" name="a038b3c02db4787dd2bbcf478549d2093"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a038b3c02db4787dd2bbcf478549d2093">&#9670;&#160;</a></span>ValidateFgdcSources()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::ValidateFgdcSources </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks that the files of all <a class="el" href="classFGDC.html">FGDC</a> documents are still as they were when they were indexed. If not, it returns false, and Error says what is wrong. Databases without <a class="el" href="classFGDC.html">FGDC</a> documents always pass, at no cost. </p>
 
 </div>
 </div>

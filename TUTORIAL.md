@@ -312,6 +312,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `XMLNORM` | [XML files](#xml); elements and attributes become fields |
 | `TAXON` | [Taxonomic Literature](#taxonomic-literature) (TL-2) of the Smithsonian; every author is a document |
 | `ISO19115` | [geographic metadata](#geographic-metadata) in the XML of ISO 19139 |
+| `FGDC` | [geographic metadata](#geographic-metadata-of-the-fgdc) after the older standard of the FGDC |
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
@@ -485,6 +486,30 @@ A file with an error in its XML is not indexed. `Iindex` says which line it is i
 
 ISO 19115-3 is another, newer form of XML. Its files are read, but some of their
 elements are not in the table, and Iindex says which.
+
+### Geographic metadata of the FGDC
+
+`FGDC` is for descriptions after the older American standard, FGDC-STD-001-1998.
+Every `metadata` element becomes a document, and the elements in it are the
+fields, under their short names:
+
+```bash
+Iindex -d MAPS -t FGDC maps/*.xml
+Isearch -d MAPS 'title/"sea ice"'
+Isearch -d MAPS -infix 'origin/usgs and bounding/RECT{50 40 -80 -70}'
+Isearch -d MAPS 'westbc/<-85'
+```
+
+`bounding` is the area. Its edges `northbc`, `southbc`, `westbc` and `eastbc`, and
+others such as `srcscale`, are numbers. Dates such as `pubdate` are words here:
+`pubdate/1999*` finds the year.
+
+`-p S` shows a record with these names, and `-p F` its XML.
+
+The files are searched as they are, without a copy. If one of them has changed or
+is gone, every search in the database stops with a message, until the database is
+brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of
+`Iindex` was interrupted, make the database again.
 
 ### Tables and JSON
 
@@ -759,6 +784,8 @@ less than a second for tens of thousands of files.
 - Files of the database that you do not name stay in it, as long as they exist.
 - A file with an error in it is tried again when it has changed. A document that
   you removed with `Iutil` also stays away until then.
+- A database with `FGDC` files cannot be searched from the moment one of them
+  changes until the next run. Run `Iindex` right after changing such files.
 - If all files of the database are missing, as when a disk is not there, `Iindex`
   changes nothing and says so.
 - A database from before January 2027 does not know the sizes and times of its

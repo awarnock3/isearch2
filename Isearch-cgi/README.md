@@ -111,6 +111,20 @@ the World Wide Web.
    The API runner accepts `PATH_INFO`, so requests such as
    `/api/v1/search?database=XMLtest&q=dust` are dispatched correctly.
 
+5. Whose documents.
+
+   Documents in HTML and SGML are shown in the browser as they are, with any
+   scripts in them. Only offer collections of such files if you trust them. All
+   other text, and everything that comes with a request, is made harmless first.
+
+   After an update of Isearch-cgi, run `Configure` again if you use its scripts
+   as they are. Older ones of `ifetch` cut keys that have a space in them.
+
+6. Tests.
+
+   `python3 Isearch-cgi/test_pages.py` tests the programs that make web pages,
+   and `sh Isearch-cgi/test_api.sh` the API.
+
 ## Operation of Isearch-cgi
 
 1. Create access points to databases.

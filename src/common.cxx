@@ -1115,3 +1115,22 @@ ParseIsoDate(const STRING DateString) {
   
   return (date_val + time_val);
 }
+
+
+// See BUGFIX #8 in docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx: the web programs
+// wrote what came with a request into their pages as it was.
+STRING HtmlText(const STRING& Text) {
+  std::string out;
+  const CHR *text = Text;
+  for (STRINGINDEX i = 0; i < Text.GetLength(); i++) {
+    switch (text[i]) {
+      case '<': out += "&lt;"; break;
+      case '>': out += "&gt;"; break;
+      case '&': out += "&amp;"; break;
+      case '"': out += "&quot;"; break;
+      case '\'': out += "&#39;"; break;
+      default: out += text[i];
+    }
+  }
+  return STRING(out.c_str());
+}

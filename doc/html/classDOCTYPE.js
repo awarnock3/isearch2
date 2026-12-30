@@ -12,6 +12,7 @@ var classDOCTYPE =
     [ "FillMissingElement", "classDOCTYPE.html#acfffcbcdc37a45a28cfd31c5e7651ee3", null ],
     [ "FindEscapes", "classDOCTYPE.html#ae42f7427cbef7bf1cc79a8e636ac934c", null ],
     [ "GetMetadata", "classDOCTYPE.html#afc548fc7cdada2fee333d30b97c35654", null ],
+    [ "HasMarkup", "classDOCTYPE.html#af38cf3f3233f8b79bbb7668aaf40203a", null ],
     [ "LoadFieldTable", "classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c", null ],
     [ "ParseComputed", "classDOCTYPE.html#ae64cd28b05a9da0bae6469114c5a74a1", null ],
     [ "ParseDate", "classDOCTYPE.html#a6755fe6d7fd2fab9a2536df25c59fcdf", null ],

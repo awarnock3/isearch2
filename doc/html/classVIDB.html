@@ -132,6 +132,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0a517e8176f74de988214ab88e230106" id="r_a0a517e8176f74de988214ab88e230106"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a0a517e8176f74de988214ab88e230106">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:acdf0d0b119d6fc7be2972ba0c9531d34" id="r_acdf0d0b119d6fc7be2972ba0c9531d34"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#acdf0d0b119d6fc7be2972ba0c9531d34">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memdesc:acdf0d0b119d6fc7be2972ba0c9531d34"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with "and" in place of every operator except for near.  <br /></td></tr>
+<tr class="memitem:a930aa8ed479ae6b7a1efdc33e2782209" id="r_a930aa8ed479ae6b7a1efdc33e2782209"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a930aa8ed479ae6b7a1efdc33e2782209">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
+<tr class="memdesc:a930aa8ed479ae6b7a1efdc33e2782209"><td class="mdescLeft">&#160;</td><td class="mdescRight">A safe, user-facing explanation of the last search failure, if any.  <br /></td></tr>
 <tr class="memitem:a4470ebb3474eebf7dd58fdcb9d0cb642" id="r_a4470ebb3474eebf7dd58fdcb9d0cb642"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a4470ebb3474eebf7dd58fdcb9d0cb642">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a6c0a2ed832ea30b3272291225058856b" id="r_a6c0a2ed832ea30b3272291225058856b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6c0a2ed832ea30b3272291225058856b">BeginRsetPresent</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax)</td></tr>
 <tr class="memdesc:a6c0a2ed832ea30b3272291225058856b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls <a class="el" href="#a6c0a2ed832ea30b3272291225058856b" title="Calls BeginRsetPresent() for all databases.">BeginRsetPresent()</a> for all databases.  <br /></td></tr>
@@ -420,6 +422,33 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The fields of a document. It looks for it in the first database only. </p>
+
+</div>
+</div>
+<a id="a930aa8ed479ae6b7a1efdc33e2782209" name="a930aa8ed479ae6b7a1efdc33e2782209"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a930aa8ed479ae6b7a1efdc33e2782209">&#9670;&#160;</a></span>GetSearchError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void VIDB::GetSearchError </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A safe, user-facing explanation of the last search failure, if any. </p>
 
 </div>
 </div>

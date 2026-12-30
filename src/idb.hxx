@@ -114,7 +114,9 @@ public:
     /// Whether the database was made by a version of Isearch whose files
     /// this one can read.
     GDT_BOOLEAN IsDbCompatible() const;
-    /// Validates source metadata for all live FGDC records.
+    /// Checks that the files of all FGDC documents are still as they were
+    /// when they were indexed. If not, it returns false, and Error says what
+    /// is wrong. Databases without FGDC documents always pass, at no cost.
     GDT_BOOLEAN ValidateFgdcSources(STRING* Error) const;
     /// Always false: a virtual database is a VIDB.
     GDT_BOOLEAN IsDbVirtual() { return GDT_FALSE;}
@@ -417,6 +419,8 @@ private:
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;
     bool FgdcSnapshotPending = false;
+    /// The files of all FGDC documents. Fast if there are none.
+    std::set<std::string> FgdcFiles() const;
     //	STRLIST FieldTypes;
 };
 

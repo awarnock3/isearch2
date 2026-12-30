@@ -282,6 +282,10 @@ USPAT::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   }
   ResultRecord.GetHighlightedRecord(Before, After, StringBuffer);
   // ResultRecord.GetRecordData(StringBuffer);
+  // The tags that are added below are HTML; those in the text are not. See
+  // BUGFIX #3 in doctype.cxx.
+  if (RecordSyntax.Equals(HtmlRecordSyntax) || RecordSyntax.Equals("TEXTHTML"))
+    *StringBuffer = HtmlText(*StringBuffer);
   // first, load the patent, for all present operations
   
   

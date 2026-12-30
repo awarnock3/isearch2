@@ -49,16 +49,18 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include <cerrno>
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
+#include <map>
 #include <set>
 #include <string>
 #include <system_error>
-#include <map>
-#include <fstream>
-#include <cstdint>
 #include <vector>
-#include <cerrno>
+
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -77,9 +79,9 @@ using FGDC_SNAPSHOTS = std::map<std::string, FGDC_SNAPSHOT>;
 bool Snapshot(const std::string& Name, FGDC_SNAPSHOT* Result) {
   struct stat Info;
   if (stat(Name.c_str(), &Info) != 0 || !S_ISREG(Info.st_mode)) return false;
-  FILE* Fp = fopen(Name.c_str(), "rb");
-  if (!Fp) return false;
-  fclose(Fp);
+  const int Fd = open(Name.c_str(), O_RDONLY);
+  if (Fd < 0) return false;
+  close(Fd);
   Result->Size = Info.st_size;
 #ifdef __APPLE__
   Result->Seconds = Info.st_mtimespec.tv_sec;
@@ -94,21 +96,6 @@ bool Snapshot(const std::string& Name, FGDC_SNAPSHOT* Result) {
 bool SameSnapshot(const FGDC_SNAPSHOT& A, const FGDC_SNAPSHOT& B) {
   return A.Size == B.Size && A.Seconds == B.Seconds &&
     A.Nanoseconds == B.Nanoseconds;
-}
-
-std::set<std::string> FgdcFiles(MDT* Table) {
-  std::set<std::string> Files;
-  for (SIZE_T i = 1; i <= Table->GetTotalEntries(); ++i) {
-    MDTREC Record;
-    STRING Type, Name;
-    Table->GetEntry(i, &Record);
-    if (Record.GetDeleted()) continue;
-    Record.GetDocumentType(&Type);
-    if (!Type.CaseEquals("FGDC")) continue;
-    Record.GetFullFileName(&Name);
-    Files.insert((const CHR*)Name);
-  }
-  return Files;
 }
 
 bool ReadSnapshots(const STRING& FileName, FGDC_SNAPSHOTS* Values) {
@@ -159,8 +146,8 @@ bool WriteSnapshots(const STRING& FileName, const FGDC_SNAPSHOTS& Values) {
   return Good;
 }
 
-bool CheckSnapshots(MDT* Table, const STRING& Manifest, std::string* Problem) {
-  const std::set<std::string> Files = FgdcFiles(Table);
+bool CheckSnapshots(const std::set<std::string>& Files, const STRING& Manifest,
+                    std::string* Problem) {
   if (Files.empty()) return true;
   FGDC_SNAPSHOTS Stored;
   if (!ReadSnapshots(Manifest, &Stored)) {
@@ -559,9 +546,34 @@ IDB::IsDbCompatible() const {
   return (S.GetInt() == IsearchMagicNumber) ? GDT_TRUE : GDT_FALSE;
 }
 
+// BUGFIX #12 (docs/BUG_CATALOG.md#srcidbhxx): this read every document of the
+// database, before and after each search, also where there is no FGDC at all.
+std::set<std::string>
+IDB::FgdcFiles() const {
+  std::set<std::string> Files;
+  STRLIST Position, Value;
+  STRING Entry;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Fgdc");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  if (!(Entry == "1")) {
+    // The first databases with FGDC do not have this entry.
+    GetGlobalDocType(&Entry);
+    STRING Manifest, Marker;
+    ComposeDbFn(&Manifest, ".fgdc-sources");
+    ComposeDbFn(&Marker, ".fgdc-pending");
+    if (!Entry.CaseEquals("FGDC") && access(Manifest, F_OK) != 0 &&
+        access(Marker, F_OK) != 0)
+      return Files;
+  }
+  MainMdt->GetFilesOfType("FGDC", &Files);
+  return Files;
+}
+
 GDT_BOOLEAN
 IDB::ValidateFgdcSources(STRING* Error) const {
-  const std::set<std::string> Files = FgdcFiles(MainMdt);
+  const std::set<std::string> Files = FgdcFiles();
   if (Files.empty()) return GDT_TRUE;
   STRING Marker, Manifest;
   ComposeDbFn(&Marker, ".fgdc-pending");
@@ -572,8 +584,9 @@ IDB::ValidateFgdcSources(STRING* Error) const {
   }
   ComposeDbFn(&Manifest, ".fgdc-sources");
   std::string Problem;
-  if (!CheckSnapshots(MainMdt, Manifest, &Problem)) {
-    *Error = (Problem + "; rebuild the index").c_str();
+  if (!CheckSnapshots(Files, Manifest, &Problem)) {
+    *Error = (Problem + "; bring the database up to date "
+              "with Iindex -update, or rebuild it").c_str();
     return GDT_FALSE;
   }
   return GDT_TRUE;
@@ -1118,7 +1131,12 @@ IDB::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	PDOCTYPE DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
 	DocTypePtr->Present(ResultRecord, ESet, RecordSyntax,
 			    HighlightTerms, StringBuffer);
-	DocTypePtr->FillMissingElement(ResultRecord, ESet, StringBuffer);
+	if (StringBuffer->GetLength() == 0) {
+		DocTypePtr->FillMissingElement(ResultRecord, ESet, StringBuffer);
+		if (RecordSyntax.Equals(HtmlRecordSyntax) &&
+		    !DocTypePtr->HasMarkup())
+			*StringBuffer = HtmlText(*StringBuffer);
+	}
 }
 
 
@@ -1304,7 +1322,7 @@ IDB::Index() {
   }
   ComposeDbFn(&Manifest, ".fgdc-sources");
   ComposeDbFn(&Marker, ".fgdc-pending");
-  const std::set<std::string> ExistingSources = FgdcFiles(MainMdt);
+  const std::set<std::string> ExistingSources = FgdcFiles();
   FGDC_SNAPSHOTS Sources;
   if (!ExistingSources.empty() && !ReadSnapshots(Manifest, &Sources)) {
     fprintf(stderr, "ERROR: Cannot read FGDC source metadata; rebuild the index.\n");
@@ -1392,7 +1410,7 @@ IDB::Index() {
         Record.GetFullFileName(&FullName);
         Source = (const CHR*)FullName;
         if (ExistingSources.count(Source) || !QueuedSources.insert(Source).second) {
-          fprintf(stderr, "Not indexed: '%s' is already indexed; rebuild the index to update it.\n",
+          fprintf(stderr, "Not indexed: '%s' is already indexed; use -update if it has changed.\n",
                   Source.c_str());
           continue;
         }
@@ -1441,6 +1459,12 @@ IDB::Index() {
     exit(1);
   }
   if (!Sources.empty()) {
+    STRLIST Position, Value;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("Fgdc");
+    Value.AddEntry("1");
+    MainRegistry->SetData(Position, Value);
+    DbInfoChanged = GDT_TRUE;
     FILE* Pending = fopen(Marker, "wb");
     if (!Pending || fclose(Pending) != 0) {
       fprintf(stderr, "ERROR: Cannot mark FGDC index as in progress.\n");
@@ -1459,7 +1483,7 @@ IDB::Index() {
   for (const PDOCTYPE Type : Used) Type->AfterIndexing();
   if (!Sources.empty()) {
     FGDC_SNAPSHOTS Indexed;
-    for (const std::string& Name : FgdcFiles(MainMdt)) {
+    for (const std::string& Name : FgdcFiles()) {
       const auto Found = Sources.find(Name);
       FGDC_SNAPSHOT Current;
       if (Found == Sources.end() || !Snapshot(Name, &Current) ||
@@ -2141,7 +2165,7 @@ IDB::FlushFiles() {
       STRING Manifest, Marker;
       ComposeDbFn(&Manifest, ".fgdc-sources");
       std::string Problem;
-      if (!CheckSnapshots(MainMdt, Manifest, &Problem)) {
+      if (!CheckSnapshots(FgdcFiles(), Manifest, &Problem)) {
         fprintf(stderr, "ERROR: %s; rebuild the index.\n", Problem.c_str());
         exit(1);
       }

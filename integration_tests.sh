@@ -338,6 +338,24 @@ for engine in isearch fts5; do
   assert_contains "$(update) $(found fruit)." "The database is up to date. 3." "Iindex -update when they are back ($engine)"
 done
 
+# FGDC files that have changed stop all searches, until -update has run.
+mkdir "$U/maps"
+map() { echo "<metadata><idinfo><title>$2</title><bounding><westbc>$3</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>" >"$U/maps/$1.xml"; }
+maps() { "$ISEARCH" -d "$U/MAPS" "$1" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched\|with Iindex -update'; }
+for engine in isearch fts5; do
+  rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90; map c Gamma -100
+  "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$(maps 'westbc/<-85')" "2 document(s)" "FGDC: a search for numbers ($engine)"
+  map a 'Oil &amp; gas' -80
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$("$ISEARCH" -d "$U/MAPS" -q -p B oil 2>&1 </dev/null)" "Oil & gas" "FGDC: the title without codes of XML ($engine)"
+  map a Longer -120; rm "$U/maps/b.xml"; map d Delta -110
+  assert_contains "$(maps title/gamma)" "with Iindex -update" "FGDC: a changed file stops the search ($engine)"
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  out="$(maps 'westbc/<-85') $(maps title/longer) $(maps 'title/alpha or title/beta') $(maps 'bounding/RECT{35 34 -130 -115}')"
+  assert_contains "$out" "3 document(s) matched 1 document(s) matched 0 document(s) matched 1 document(s) matched" "FGDC: Iindex -update brings it up to date ($engine)"
+done
+
 # A list of files that is not there used to delete the database.
 "$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
 assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
@@ -1505,6 +1523,24 @@ if [ "$failures" -eq 0 ]; then
 else
   fail "200 searches by 8 clients at once: $failures failed"
 fi
+
+# ---------------------------------------------------------------------------
+# The programs that make web pages
+# ---------------------------------------------------------------------------
+
+section "Web pages: isrch_srch, isrch_html, isrch_fetch, search_form"
+
+while IFS= read -r line; do
+  case "$line" in
+    "  PASS: "*) pass "${line#  PASS: }" ;;
+    "  FAIL: "*) fail "${line#  FAIL: }" ;;
+    "0 failed") pages_done=yes ;;
+    *) [ -z "$line" ] || echo "$line" ;;
+  esac
+done <<EOF
+$(python3 "$CGI_DIR/test_pages.py" "$ROOT_DIR" 2>/dev/null)
+EOF
+[ "${pages_done:-no}" = yes ] || fail "test_pages.py did not end without a failure"
 
 # ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it

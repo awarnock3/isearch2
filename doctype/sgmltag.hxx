@@ -66,6 +66,8 @@ class SGMLTAG
 public:
   /// A document type for text with tags like those of SGML.
   SGMLTAG(PIDBOBJ DbParent);
+  /// The text of the documents is HTML or SGML.
+  GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
   /// Nothing to free.
   ~SGMLTAG();
   /// Makes a field of each pair of tags.

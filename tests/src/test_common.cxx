@@ -370,3 +370,12 @@ TEST_CASE("FoldedKey reads as much of a file as it needs", "[common]") {
 	      "abcdefghijklmnopqrstuvwxyz012345");
 	CHECK(Key("a" + Accents) == "a");
 }
+
+TEST_CASE("HtmlText makes text harmless in a web page", "[common]") {
+	CHECK(HtmlText("plain text") == "plain text");
+	CHECK(HtmlText("") == "");
+	CHECK(HtmlText("<b a=\"1\" c='2'>&amp;</b>") ==
+	      "&lt;b a=&quot;1&quot; c=&#39;2&#39;&gt;&amp;amp;&lt;/b&gt;");
+	// Letters in UTF-8 stay as they are.
+	CHECK(HtmlText("caf\xC3\xA9 < 1") == "caf\xC3\xA9 &lt; 1");
+}

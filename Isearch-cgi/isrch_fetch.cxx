@@ -68,6 +68,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 //#include "tokengen.hxx"
 //#include "infix2rpn.hxx"
 #include "config.hxx"
+#include "cgi-util.hxx"
 
 /// Shows one record as a web page.
 int main(int argc, char **argv)
@@ -79,7 +80,7 @@ int main(int argc, char **argv)
   STRING pathDb;
 
   if (!setlocale(LC_CTYPE,"")) {
-    cout << "Warning: Failed to set the locale!" << endl;
+    cerr << "Warning: Failed to set the locale!" << endl;
   }
 
   cout << "Content-type: text/html\n\n";
@@ -115,7 +116,7 @@ int main(int argc, char **argv)
   
   // Is the database valid?
   if(pdb->GetTotalRecords() <= 0) {
-    cout << "<p>Database " << DBRootName;
+    cout << "<p>Database " << HtmlText(DBRootName);
     cout << " does not exist or is corrupted\n";
     return -1;
   }
@@ -127,9 +128,9 @@ int main(int argc, char **argv)
   const STRING Warning = OutdatedText(Path, File);
   OriginalFile(&Path, &File);
 
-  cout << "<i>(File: " << File << ")</i><p>" << endl;
+  cout << "<i>(File: " << HtmlText(File) << ")</i><p>" << endl;
   if (Warning.GetLength() > 0)
-    cout << "<i>" << Warning << "</i><p>" << endl;
+    cout << "<i>" << HtmlText(Warning) << "</i><p>" << endl;
 
   PCHR name;
   name=File.NewCString();

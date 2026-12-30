@@ -55,6 +55,11 @@ Version 2.00
 - ISO19115: numbers, dates and areas are searched by value: DATESTAMP/>=2020,
   EXTENT.BEGINPOSITION/1985..1990 and RECT{north south west east}.
   INDEX SUCH FILES AGAIN.
+- Document type FGDC again, for geographic metadata after FGDC-STD-001-1998 in
+  XML.  Elements are fields, with numbers and areas: WESTBC/<-85 and
+  BOUNDING/RECT{north south west east}.  The files are not copied.  If one
+  changes, searches stop with a message until Iindex -update has run.
+  RUN ./configure BEFORE make.
 - The searches for numbers, dates and areas are new.  The old ones, for document
   types that are no longer supported, found nothing after a second run of
   Iindex -a or after Iutil -c.
@@ -85,6 +90,15 @@ Version 2.00
   Names of any length are read from it, and empty lines are left out.
 - Only one program at a time can change a database.  Two at once spoiled it
   without a message; now the second one says so and changes nothing.
+- SECURITY, web pages: isrch_srch, isrch_html, isrch_fetch and search_form wrote
+  the query and the other fields of a request into their pages as they were, so
+  that a link could run a script in the browser of whoever followed it.  The
+  same was true for text files, mail and Markdown with such code in them.
+- Web pages: the buttons for the next page and the one before keep phrases in
+  quotes and OPERATOR=AND, and lead back to the first page.
+- isrch_srch: an error about the database is JSON too, with OUTPUT=JSON.
+- The script ifetch works with keys that have a space or a "*" in them.  RUN
+  Isearch-cgi/Configure AGAIN.
 - After Iindex -a was interrupted, the next run no longer indexes the files of
   that run as well.
 - The help of the programs lists the document types in alphabetical order.

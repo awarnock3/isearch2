@@ -12,6 +12,7 @@ var classMDT =
     [ "GetChanged", "classMDT.html#a1f6484675d0a8463b1317ca7b4041c4c", null ],
     [ "GetEntry", "classMDT.html#af724a7ed4920beddf5f0f47c522a3fee", null ],
     [ "GetFiles", "classMDT.html#a3010eb66f7435565c068637b56f3cc48", null ],
+    [ "GetFilesOfType", "classMDT.html#aefb55a187cbfb06e50954b70f79daf16", null ],
     [ "GetMdtRecord", "classMDT.html#a64957a195e48d5ac40ec1585076473c9", null ],
     [ "GetMdtRecord", "classMDT.html#aab3d5b422630ce0faaa8d4c42f8f08e5", null ],
     [ "GetNextGlobal", "classMDT.html#a99202c213bd3aaea1eab1208defd4f92", null ],

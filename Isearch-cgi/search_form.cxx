@@ -68,6 +68,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 //#include "tokengen.hxx"
 //#include "infix2rpn.hxx"
 #include "config.hxx"
+#include "cgi-util.hxx"
 
 #define SIMPLE 1
 #define BOOLEAN 2
@@ -82,7 +83,7 @@ int main(int argc, char **argv)
   INT type;
 
   if (!setlocale(LC_CTYPE,"")) {
-    cout << "Warning: Failed to set the locale!" << endl;
+    cerr << "Warning: Failed to set the locale!" << endl;
   }
 
   if (argc < 3) {
@@ -175,7 +176,7 @@ int main(int argc, char **argv)
 	
   // Is the database valid?
   if (pdb->GetTotalRecords() <= 0) {
-    cout << "Database " << DBRootName;
+    cout << "Database " << HtmlText(DBRootName);
     cout << " does not exist or is corrupted\n";
     exit(1);
   }
@@ -203,7 +204,7 @@ int main(int argc, char **argv)
   cout << "<a href=\"http://www.cnidr.org/\"><i>CNIDR</a> Isearch-cgi " << endl;
   cout << IsearchVersion << "</i><p>" << endl;
 
-  cout << "Database Name: " << DBRootName << "<br>" << endl;
+  cout << "Database Name: " << HtmlText(DBRootName) << "<br>" << endl;
   cout << "Total Records: " << pdb->GetTotalRecords() << "<br>" << endl;
 
   if (JustHTML)
@@ -211,7 +212,7 @@ int main(int argc, char **argv)
   else
     cout << "<form method=POST action=\"/cgi-bin/isearch\">" << endl;
   
-  cout << "<input name=\"DATABASE\" type=hidden value=\"" << DBRootName;
+  cout << "<input name=\"DATABASE\" type=hidden value=\"" << HtmlText(DBRootName);
   cout << "\">" << endl;
   cout << "<input name=\"SEARCH_TYPE\" type=hidden value=\"";
   switch (type) {
@@ -221,7 +222,7 @@ int main(int argc, char **argv)
   }
   cout << "\">" << endl;
   if (www) {
-    cout << "<input name=\"HTTP_PATH\" type=hidden value=\"" << www;
+    cout << "<input name=\"HTTP_PATH\" type=hidden value=\"" << HtmlText(www);
     cout << "\">" << endl;
   }
 
@@ -241,7 +242,7 @@ int main(int argc, char **argv)
         for(j=1;j <= FieldCount;j++) {
           dfdt.GetEntry(j, &dfd);
           dfd.GetFieldName(&Field);
-          cout << "<option>" << Field << endl;
+          cout << "<option>" << HtmlText(Field) << endl;
         }
         cout << "</select>" << endl;
         snprintf(temp, sizeof(temp), "TERM_%i", i);
@@ -266,7 +267,7 @@ int main(int argc, char **argv)
 	for(j=1;j <= FieldCount;j++) {
 	  dfdt.GetEntry(j, &dfd);
 	  dfd.GetFieldName(&Field);
-	  cout << "<option>" << Field << endl;
+	  cout << "<option>" << HtmlText(Field) << endl;
 	}
         cout << "</select>" << endl;
         snprintf(temp, sizeof(temp), "TERM_%i", i);
@@ -312,7 +313,7 @@ int main(int argc, char **argv)
     for(j=1;j <= FieldCount;j++) {
       dfdt.GetEntry(j, &dfd);
       dfd.GetFieldName(&Field);
-      cout << "<option>" << Field << endl;
+      cout << "<option>" << HtmlText(Field) << endl;
     }
 
   cout << "</select>" << endl;
