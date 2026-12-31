@@ -121,6 +121,25 @@ static std::string ImmutableUri(const std::string& Path) {
   return Uri + "?immutable=1";
 }
 
+// BUGFIX #19 (docs/BUG_CATALOG.md#srcidbhxx): a search left out the documents of
+// such a page.
+/// True if the last page of the file is not complete. SQLite reads such a page
+/// as if the rest of it were zeros.
+static bool EndIsCutOff(const std::string& Path) {
+  unsigned char Head[18];
+  FILE* Fp = fopen(Path.c_str(), "rb");
+  if (!Fp) return false;
+  bool Cut = false;
+  if (fread(Head, 1, sizeof(Head), Fp) == sizeof(Head)) {
+    // The size of a page, where 1 is 65536.
+    const long Page = Head[16] * 256L + Head[17];
+    Fseek64(Fp, 0, SEEK_END);
+    Cut = Ftell64(Fp) % (Page > 1 ? Page : 65536) != 0;
+  }
+  fclose(Fp);
+  return Cut;
+}
+
 // BUGFIX #4 (docs/BUG_CATALOG.md#srcidbhxx): a table was always opened for
 // writing, with a write-ahead log. A search then failed for a user who may
 // not write in the database's directory, as a web server usually may not,
@@ -146,6 +165,11 @@ void MdtSqlite::OpenRead() {
   Prepare(&Tables, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='docs'");
   const bool Found = HaveRow(Tables);
   sqlite3_finalize(Tables);
+  if (EndIsCutOff(FilePath)) {
+    fprintf(stderr, "ERROR: The database is damaged: the end of %s is missing. "
+	    "Index the documents again.\n", FilePath.c_str());
+    exit(1);
+  }
   if (!Found) {
     sqlite3_close(Db);
     if (sqlite3_open(":memory:", &Db) != SQLITE_OK) Fail(":memory:", Db);

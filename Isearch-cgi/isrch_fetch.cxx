@@ -131,6 +131,12 @@ int main(int argc, char **argv)
     delete pdb;
     return -1;
   }
+  // BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiisrch_fetchcxx): the page ended here.
+  if (!RsRecord.HasFile()) {
+    cout << "<p>The file of this document is not there any more, or cannot be read.\n";
+    delete pdb;
+    return -1;
+  }
   STRING Path;
   RsRecord.GetPathName(&Path);
   RsRecord.GetFileName(&File);

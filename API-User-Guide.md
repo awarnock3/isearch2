@@ -677,7 +677,7 @@ NEXT=$(curl -s "http://localhost/api/v1/search?database=XMLtest&q=dust&start=1&m
 | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
 | `200 OK`                     | Success                | Request was valid and search completed.                                                    |
 | `400 Bad Request`            | Invalid parameters     | Missing `database`, or two different ones; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
-| `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; or an unrecognized endpoint path. |
+| `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; an unrecognized endpoint path; or, for `fetch`, a record that is not there or whose file was deleted. |
 | `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header asks for `application/problem+json` and not for `application/json`.   |
 | `413 Content Too Large`      | Request too large      | The body of the POST request has more than 1 MB, or than the limit that the server sets.   |
 | `415 Unsupported Media Type` | Wrong content type     | POST body sent without `Content-Type: application/json`.                                   |

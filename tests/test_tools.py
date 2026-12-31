@@ -432,6 +432,19 @@ def index_files():
         check('damaged' not in said and again == 0 and hits(db, 'findme') == 1,
               '%s: a field that never has any text' % engine, said + more)
 
+    trees = write('trees', ''.join('walnut %d\n' % x for x in range(3000)))
+    for engine in ENGINES:
+        db = index('ONELINE', trees, engine=engine)
+        with open(db + '.mdb', 'r+b') as table:
+            table.truncate(os.path.getsize(db + '.mdb') - 2000)
+        code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'walnut')
+        check(code == 1 and 'is damaged' in said, '%s: the end of the list of '
+              'documents is missing' % engine, said)
+        code, said = run('bin/Iindex', '-d', db, '-engine', engine, '-t', 'ONELINE',
+                         trees)
+        check(code == 0 and hits(db, 'walnut') == 3000,
+              '%s: indexing again makes the database whole' % engine, said)
+
     many = write('many.sgml', ''.join('<f%d>word%d</f%d>\n' % (x, x, x)
                                       for x in range(1100)))
     for engine in ENGINES:
@@ -532,6 +545,43 @@ def several_databases():
           'databases', page)
 
 
+def missing_files():
+    """A search with FTS5 finds a document whose file was deleted."""
+    bodies = {'CSV': 'name,colour\nstone %d,red\n', 'JSON': '{"title": "stone %d"}\n',
+              'MARKDOWN': '# stone %d\n\ntext\n', 'USPAT': 'PATN\nTTL  stone %d\n',
+              'XMLNORM': '<a><title>stone %d</title></a>\n', 'SIMPLE': 'stone %d\n',
+              'ONELINE': 'stone %d\n', 'FTP': 'stone %d\n', 'HTML':
+              '<title>stone %d</title>\n'}
+    for name, body in bodies.items():
+        folder = 'missing/' + name
+        files = [write('%s/%d.txt' % (folder, x), body % x) for x in range(3)]
+        db = path(folder, 'DB')
+        run('bin/Iindex', '-d', db, '-engine', 'fts5', '-t', name, *files)
+        keys = {f['file']: f['key'] for f in search(db, 'stone')}
+        os.remove(files[1])
+        code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'stone')
+        found = re.findall(r'"file":"([^"]*)"', said)
+        check(code == 0 and sorted(found) == ['0.txt', '1.txt', '2.txt'] and
+              said.rstrip().endswith(']}'),
+              name + ': Isearch -json shows all results if one file is deleted', said)
+        said = run('Isearch-cgi/isrch_api', path(folder), REQUEST_METHOD='GET',
+                   PATH_INFO='/api/v1/DB/search', ISEARCH_DB_PATH=path(folder),
+                   QUERY_STRING='q=stone')[1]
+        check(said.count('"record_key"') == 3 and said.rstrip().endswith('}}'),
+              name + ': isrch_api shows all results if one file is deleted', said)
+    code, said = run('bin/Iget', '-d', db, '-p', 'F', '-id',
+                     keys['1.txt'] + ',' + keys['2.txt'])
+    check(code == 1 and 'not there any more' in said and 'stone 2' in said,
+          'Iget goes on after a document whose file is deleted', said)
+    said = run('Isearch-cgi/isrch_api', path(folder), REQUEST_METHOD='GET',
+               PATH_INFO='/api/v1/DB/fetch', ISEARCH_DB_PATH=path(folder),
+               QUERY_STRING='record_key=' + keys['1.txt'])[1]
+    check('Status: 404' in said and 'not there any more' in said,
+          'isrch_api: fetch says that the file is deleted', said)
+    said = run('Isearch-cgi/isrch_fetch', path(folder), 'DB', keys['1.txt'], 'F')[1]
+    check('not there any more' in said, 'isrch_fetch: the file is deleted', said)
+
+
 def web_programs():
     os.mkdir(path('web'))
     words = ['longword%d' % x for x in range(40)]
@@ -564,7 +614,7 @@ WORK = tempfile.mkdtemp()
 try:
     for test in (html_and_xml, mail, lists, one_line, patents, library, indexing,
                  replacing, other_tools, nested_tags, phrases, index_files,
-                 several_databases, web_programs):
+                 several_databases, missing_files, web_programs):
         try:
             test()
         except Exception as problem:		# go on with the other tests
