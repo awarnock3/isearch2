@@ -276,9 +276,12 @@ Line numbers are those of `6b192d7`. The recommendation is what was done.
 
 - `uspat.cxx` could put highlighting inside a tag, and has lists that take time with the
   square of their length.
-- SOIF could lose fields if a file has several objects.
-- `SGMLTAG::find_end_tag()` could be slow for files with very many tags.
+- SOIF could lose fields if a file has several objects. *Confirmed and fixed later:
+  `BUGFIX #5` in `doctype/soif.cxx`.*
+- `SGMLTAG::find_end_tag()` could be slow for files with very many tags. *Not so: 40,000
+  tags take 0.4 to 0.6 seconds, also without end tags or inside one another.*
 - ZIP and EPUB files have a limit for each member, not for all of them together.
+  *Confirmed and fixed later: `BUGFIX #1` in `doctype/zipfile.cxx`.*
 - A form with more than 100 fields loses the others without a message.
 
 ## E. Testing Assessment

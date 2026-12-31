@@ -20,16 +20,17 @@ Author:      Peter Valkenburg
 #include "doctype.hxx"
 #endif
 
-// A DOCTYPE for Harvest SOIF (Summary Object Interchange Format)
-// records: `ParseRecords()` treats the whole file as a single record
-// (no multi-record splitting), and `ParseFields()` parses either a
-// leading `"@FILE { <url>\n"` line (mapped to a "url" field) or
-// `"name{len}:\t<len bytes>\n"` attribute/value pairs, up to the
-// closing `"}\n"`.
+/// The document type for SOIF (Summary Object Interchange Format), the records of
+/// Harvest. Each object of a file is a document. It begins with a line such as
+/// `@FILE { http://x.org/`, whose address is the field `url`, and ends with `}`.
+/// Between them are attributes such as `title{5}:`, a tab and 5 bytes of text; each
+/// is a field.
 class SOIF : public DOCTYPE {
 public:
    /// A document type for the SOIF records of Harvest.
    SOIF(PIDBOBJ DbParent);
+   /// Makes a document of each object. If there is only one, or none, the whole file
+   /// is one document.
    void ParseRecords(const RECORD& FileRecord);
    /// Makes a field of each attribute.
    void ParseFields(PRECORD NewRecord);

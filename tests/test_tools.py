@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.parse
+import zipfile
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else
                        os.path.join(os.path.dirname(__file__), '..'))
@@ -448,6 +449,23 @@ def index_files():
         check('damaged' not in said and again == 0 and hits(db, 'findme') == 1,
               '%s: a field that never has any text' % engine, said + more)
 
+        # Several objects. One has "}" and "@FILE { x" in a value, one is damaged.
+        objects = ['@FILE { http://a/%s\ntitle{%d}:\t%s\nbody{%d}:\t%s\n}\n' %
+                   (title, len(title), title, len(body), body)
+                   for title, body in (('birch', 'snow'), ('maple', '}\n@FILE { x\nwind'),
+                                       ('cedar', 'rain'), ('hazel', 'fog'))]
+        objects[2] = objects[2].replace('body{4}', 'body{9999}')
+        db = index('SOIF', write('many.soif', '\n'.join(objects) + '\n\n'),
+                   engine=engine)
+        found = [hits(db, q) for q in ('http', 'title/birch', 'title/maple', 'body/wind',
+                                       'title/cedar', 'rain', 'body/rain', 'title/hazel',
+                                       'url/hazel', 'body/fog')]
+        check(found == [4, 1, 1, 1, 1, 1, 0, 1, 1, 1],
+              '%s: a SOIF file with several objects' % engine, found)
+        code, said = show(db, 'title/birch', elements='F')
+        check('snow' in said and 'maple' not in said,
+              '%s: one SOIF object is shown, not all' % engine, said)
+
     trees = write('trees', ''.join('walnut %d\n' % x for x in range(3000)))
     for engine in ENGINES:
         db = index('ONELINE', trees, engine=engine)
@@ -506,6 +524,31 @@ def index_files():
                          *pets)
         check(code == 0 and hits(db, 'zebra') == 500,
               '%s: indexing again after a file was cut off' % engine, said)
+
+    # A book whose files say that they are 300 MB together, each less than 256 MB.
+    # That must not even be tried.
+    book = path('large.epub')
+    with zipfile.ZipFile(book, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('META-INF/container.xml',
+                   '<container><rootfile full-path="c.opf"/></container>')
+        z.writestr('META-INF/encryption.xml', '<encryption/>')
+        z.writestr('c.opf', '<package><metadata><title>Atlas</title></metadata><manifest>'
+                   '<item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>'
+                   '<item id="b" href="b.xhtml" media-type="application/xhtml+xml"/>'
+                   '</manifest><spine><itemref idref="a"/><itemref idref="b"/></spine>'
+                   '</package>')
+        z.writestr('a.xhtml', '<html><body><p>pelican</p></body></html>')
+        z.writestr('b.xhtml', '<html><body><p>ostrich</p></body></html>')
+    with open(book, 'rb') as f:
+        data = bytearray(f.read())
+    for name, size in ((b'META-INF/encryption.xml', 200 << 20), (b'b.xhtml', 100 << 20)):
+        at = data.rindex(name) - 46		# its entry in the table of contents
+        data[at + 24:at + 28] = size.to_bytes(4, 'little')
+    write(book, bytes(data))
+    code, said = run('bin/Iindex', '-d', path('dblarge'), '-t', 'EPUB', book)
+    check(code == 0 and 'larger than 256 MB together' in said and
+          hits(path('dblarge'), 'pelican') == 1 and hits(path('dblarge'), 'ostrich') == 0,
+          'EPUB: a limit for all files in a book together', said)
 
     many = write('many.sgml', ''.join('<f%d>word%d</f%d>\n' % (x, x, x)
                                       for x in range(1100)))

@@ -29,7 +29,8 @@ public:
   /// Whether there is a file with this name in it.
   bool Has(const std::string& Name) const;
   /// Unpacks the file with this name. If that fails it returns false, Data has
-  /// what could be read, and GetError() says why.
+  /// what could be read, and GetError() says why. It unpacks no more than 256 MB in
+  /// all.
   bool Read(const std::string& Name, std::string* Data);
 
   /// Unpacks text packed with "deflate" (RFC 1951). Returns false if it is
@@ -54,6 +55,7 @@ private:
   PFILE  Fp;
   GPTYPE FileSize;
   std::map<std::string, MEMBER> Members;
+  size_t Unpacked = 0;		// the size of all that Read() has unpacked
   std::string Error;
 };
 
