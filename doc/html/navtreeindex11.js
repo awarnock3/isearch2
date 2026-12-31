@@ -1,5 +1,14 @@
 var NAVTREEINDEX11 =
 {
+"simple_8hxx.html#a099bc467135dd69f8d5b216ec991a3ea":[2,0,0,70,1],
+"simple_8hxx_source.html":[2,0,0,70],
+"soif_8cxx.html":[2,0,0,71],
+"soif_8cxx.html#a581639d54ead80f5fafeb77f6bb384e4":[2,0,0,71,0],
+"soif_8hxx.html":[2,0,0,72],
+"soif_8hxx.html#a9b8aabffeb5961ecc3d3b75925c489a1":[2,0,0,72,1],
+"soif_8hxx_source.html":[2,0,0,72],
+"soundex_8cxx.html":[2,0,2,115],
+"soundex_8cxx.html#a1a8df1945557709e3c23054e27284747":[2,0,2,115,0],
 "soundex_8hxx.html":[2,0,2,116],
 "soundex_8hxx.html#a1a8df1945557709e3c23054e27284747":[2,0,2,116,0],
 "soundex_8hxx_source.html":[2,0,2,116],
@@ -240,14 +249,5 @@ var NAVTREEINDEX11 =
 "structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994":[1,0,127,0],
 "structSTEMTOKENIZER.html#a7ee5b728767722c981344808fa662231":[1,0,127,2],
 "structSTEMTOKENIZER.html#af7a3e3c5fa93db67f96fd95838d38257":[1,0,127,3],
-"structSTOPHASH.html":[1,0,129],
-"structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce":[1,0,129,1],
-"structSTOPHASH.html#aa4620d79c9e1040ade5237c70980a1e2":[1,0,129,4],
-"structSTOPHASH.html#ab4180c1ba9fba5534bed2d53985c9720":[1,0,129,2],
-"structSTOPHASH.html#ac2b2e9925e1ab068ae6624ef62fd02fe":[1,0,129,3],
-"structSTOPHASH.html#aea40334c6337822c9b4879d6c599ee1f":[1,0,129,0],
-"structTEXTBREAK.html":[1,0,142],
-"structTEXTBREAK.html#a067f13efbb4c06c1269f009a4ab41555":[1,0,142,1],
-"structTEXTBREAK.html#a850aebf494f33b724277688b93bf913e":[1,0,142,2],
-"structTEXTBREAK.html#afb8e196594af99922946b0f842d209ab":[1,0,142,0]
+"structSTOPHASH.html":[1,0,129]
 };

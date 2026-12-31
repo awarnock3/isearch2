@@ -2,7 +2,7 @@ var searchData=
 [
   ['same_0',['Same',['../classATTRLIST.html#a83da39d504b5807ec7a53b59e44155bf',1,'ATTRLIST']]],
   ['savetable_1',['SaveTable',['../classDFDT.html#a09ae7ae14b9fa5be068a6ea165796cba',1,'DFDT::SaveTable()'],['../classRSET.html#aa8d381eb8b9b89d9340fa11cfe6a2857',1,'RSET::SaveTable()']]],
-  ['savetofile_2',['SaveToFile',['../classREGISTRY.html#a7b27dda5279f5bc9ed85307039190bb2',1,'REGISTRY']]],
+  ['savetofile_2',['SaveToFile',['../classREGISTRY.html#af31f5bd14a938c8fb4f1df53765234cf',1,'REGISTRY']]],
   ['schema_3',['SCHEMA',['../structSCHEMADOC_1_1SCHEMA.html',1,'SCHEMADOC']]],
   ['schemadoc_4',['SCHEMADOC',['../classSCHEMADOC.html',1,'SCHEMADOC'],['../classSCHEMADOC.html#a847afd3468a52ef2b0cce24dfb28980a',1,'SCHEMADOC::SCHEMADOC()']]],
   ['schemadoc_2ecxx_5',['schemadoc.cxx',['../schemadoc_8cxx.html',1,'']]],

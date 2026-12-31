@@ -1,5 +1,8 @@
 var NAVTREEINDEX9 =
 {
+"globals_vars_r.html":[2,1,2,13],
+"globals_vars_s.html":[2,1,2,14],
+"globals_vars_t.html":[2,1,2,15],
 "globals_vars_u.html":[2,1,2,16],
 "globals_vars_v.html":[2,1,2,17],
 "globals_vars_x.html":[2,1,2,18],
@@ -246,8 +249,5 @@ var NAVTREEINDEX9 =
 "marclib_8cxx.html#acc5128367cd36e1179d049b2281c6cf6":[2,0,2,71,11],
 "marclib_8cxx.html#acdae6ed5654d7202024ce8739284ee22":[2,0,2,71,7],
 "marclib_8cxx.html#ad8e113a6181e7b1b1d57890988059414":[2,0,2,71,13],
-"marclib_8cxx.html#ae07f55e2794838f87d8bc85a80affd1c":[2,0,2,71,6],
-"marclib_8cxx.html#afb365a9dcf4ff028077f76e7d895188e":[2,0,2,71,14],
-"marclib_8hxx.html":[2,0,2,72],
-"marclib_8hxx.html#a0332ae8f23189b2e723191762e1d3395":[2,0,2,72,4]
+"marclib_8cxx.html#ae07f55e2794838f87d8bc85a80affd1c":[2,0,2,71,6]
 };
