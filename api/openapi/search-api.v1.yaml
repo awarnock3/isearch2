@@ -89,6 +89,8 @@ paths:
       summary: Search records (JSON body)
       description: Executes a search request using a JSON request body.
       security: []
+      parameters:
+        - $ref: '#/components/parameters/databasePath'
       requestBody:
         required: true
         content:
@@ -251,6 +253,8 @@ paths:
         Retrieves the full content of a single indexed record identified by
         its `record_key`, as returned in search results.
       security: []
+      parameters:
+        - $ref: '#/components/parameters/databasePath'
       requestBody:
         required: true
         content:
