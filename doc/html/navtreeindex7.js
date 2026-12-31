@@ -1,5 +1,9 @@
 var NAVTREEINDEX7 =
 {
+"dbcopy_8hxx.html":[2,0,2,9],
+"dbcopy_8hxx_source.html":[2,0,2,9],
+"dblock_8cxx.html":[2,0,2,10],
+"dblock_8cxx.html#a44818a8122beb5958f97c6414f25c7ae":[2,0,2,10,0],
 "dblock_8hxx.html":[2,0,2,11],
 "dblock_8hxx_source.html":[2,0,2,11],
 "defs_8cxx.html":[2,0,2,13],
@@ -245,9 +249,5 @@ var NAVTREEINDEX7 =
 "dtconf_8cxx.html":[2,0,0,11],
 "dtconf_8cxx.html#a036a316feca78ed68d2f2a88cbf6fa8c":[2,0,0,11,0],
 "dtconf_8cxx.html#a35b25e20a503af211a32c26902fa0878":[2,0,0,11,1],
-"dtconf_8cxx.html#a5189100144828825ca4369c28c1261d1":[2,0,0,11,2],
-"dtconf_8cxx.html#aa0dab551e8a22c300e01d75ab56995b3":[2,0,0,11,3],
-"dtconf_8cxx.html#ae66f6b31b5ad750f1fe042a706a4e3d4":[2,0,0,11,4],
-"dtreg_8cxx.html":[2,0,2,23],
-"dtreg_8hxx.html":[2,0,2,24]
+"dtconf_8cxx.html#a5189100144828825ca4369c28c1261d1":[2,0,0,11,2]
 };

@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -125,8 +125,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0fd36a05bde345a9e59aa1849a9eb5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the table by a copy of another one.  <br /></td></tr>
 <tr class="memitem:a02eda6b869e196d046eecc40d261d285" id="r_a02eda6b869e196d046eecc40d261d285"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02eda6b869e196d046eecc40d261d285">Initialize</a> ()</td></tr>
 <tr class="memdesc:a02eda6b869e196d046eecc40d261d285"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets up an empty table. A table that is already there is not freed.  <br /></td></tr>
-<tr class="memitem:a9a1773478bd0cd2487cdf2720a8eafba" id="r_a9a1773478bd0cd2487cdf2720a8eafba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9a1773478bd0cd2487cdf2720a8eafba">LoadTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
-<tr class="memdesc:a9a1773478bd0cd2487cdf2720a8eafba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples.  <br /></td></tr>
+<tr class="memitem:ac4886e9cb5fbef80b3bdca0c253d6044" id="r_ac4886e9cb5fbef80b3bdca0c253d6044"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac4886e9cb5fbef80b3bdca0c253d6044">LoadTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
+<tr class="memdesc:ac4886e9cb5fbef80b3bdca0c253d6044"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples.  <br /></td></tr>
 <tr class="memitem:a09ae7ae14b9fa5be068a6ea165796cba" id="r_a09ae7ae14b9fa5be068a6ea165796cba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:ac2cb88cb9956e02edaef8d18bf0314b5" id="r_ac2cb88cb9956e02edaef8d18bf0314b5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2cb88cb9956e02edaef8d18bf0314b5">AddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
 <tr class="memitem:ad3e9495bca715fa3a70eea8de9c0488a" id="r_ad3e9495bca715fa3a70eea8de9c0488a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3e9495bca715fa3a70eea8de9c0488a">FastAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
@@ -399,14 +399,14 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a9a1773478bd0cd2487cdf2720a8eafba" name="a9a1773478bd0cd2487cdf2720a8eafba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a1773478bd0cd2487cdf2720a8eafba">&#9670;&#160;</a></span>LoadTable()</h2>
+<a id="ac4886e9cb5fbef80b3bdca0c253d6044" name="ac4886e9cb5fbef80b3bdca0c253d6044"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4886e9cb5fbef80b3bdca0c253d6044">&#9670;&#160;</a></span>LoadTable()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void DFDT::LoadTable </td>
+          <td class="memname">bool DFDT::LoadTable </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span></td><td>)</td>
           <td></td>

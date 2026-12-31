@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('cgi-util_8cxx.
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a6100473f7e58a1b4179a2150f9c827c8" id="r_a6100473f7e58a1b4179a2150f9c827c8"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a6100473f7e58a1b4179a2150f9c827c8">ReadRequestBody</a> ()</td></tr>
+<tr class="memitem:a857e3dba43054aa1ac3a817b7910b99e" id="r_a857e3dba43054aa1ac3a817b7910b99e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a857e3dba43054aa1ac3a817b7910b99e">ReadRequestBody</a> (std::string *Body, <a class="el" href="classSTRING.html">STRING</a> *Error)</td></tr>
 <tr class="memitem:a9c7fbf158ba489198c2f53db1c5b8795" id="r_a9c7fbf158ba489198c2f53db1c5b8795"><td class="memItemLeft">CHR&#160;</td><td class="memItemRight"><a class="el" href="#a9c7fbf158ba489198c2f53db1c5b8795">x2c</a> (PCHR what)</td></tr>
 <tr class="memdesc:a9c7fbf158ba489198c2f53db1c5b8795"><td class="mdescLeft">&#160;</td><td class="mdescRight">The character for two hexadecimal digits.  <br /></td></tr>
 <tr class="memitem:af05720a8cbe9affba9439c6caf0d4136" id="r_af05720a8cbe9affba9439c6caf0d4136"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af05720a8cbe9affba9439c6caf0d4136">unescape_url</a> (PCHR url)</td></tr>
@@ -233,21 +233,25 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6100473f7e58a1b4179a2150f9c827c8" name="a6100473f7e58a1b4179a2150f9c827c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6100473f7e58a1b4179a2150f9c827c8">&#9670;&#160;</a></span>ReadRequestBody()</h2>
+<a id="a857e3dba43054aa1ac3a817b7910b99e" name="a857e3dba43054aa1ac3a817b7910b99e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a857e3dba43054aa1ac3a817b7910b99e">&#9670;&#160;</a></span>ReadRequestBody()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::string ReadRequestBody </td>
+          <td class="memname">INT ReadRequestBody </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>Body</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives a length, otherwise everything up to end of file. </p>
+<p>Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives a length, otherwise everything up to end of file. Returns 0, or the HTTP status with an Error for the user: 413 if there are more bytes than ISEARCH_MAX_BODY says (1048576 if it is not set), 400 if CONTENT_LENGTH is no number or if there are fewer. </p>
 
 </div>
 </div>

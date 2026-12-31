@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -162,10 +162,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:ad2413cda5395c7c5ec57763de8e9d982" id="r_ad2413cda5395c7c5ec57763de8e9d982"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad2413cda5395c7c5ec57763de8e9d982">HasWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
-<tr class="memitem:a3e735b0c6281c31926131feda7543b16" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
-<tr class="memdesc:a3e735b0c6281c31926131feda7543b16"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
-<tr class="memitem:a1f7d89c5fc9b3ef6ceb3065465106049" id="r_a1f7d89c5fc9b3ef6ceb3065465106049"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a1f7d89c5fc9b3ef6ceb3065465106049">GetDocTypePtr</a> ()</td></tr>
-<tr class="memdesc:a1f7d89c5fc9b3ef6ceb3065465106049"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
+<tr class="memitem:a8684e2ef255263e2af9e52f3e8754ef4" id="r_a8684e2ef255263e2af9e52f3e8754ef4"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8684e2ef255263e2af9e52f3e8754ef4">GetSearchError</a> () const</td></tr>
 <tr class="memitem:aced6fafa8d8ef9ecbe520a2dce101dc4" id="r_aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#aced6fafa8d8ef9ecbe520a2dce101dc4">~INDEX</a> ()</td></tr>
 <tr class="memdesc:aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the last file that was read.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -173,6 +170,10 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a5df031a03b513de9aa186c438a91a615" id="r_a5df031a03b513de9aa186c438a91a615"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5df031a03b513de9aa186c438a91a615">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a34f7eabbf197d58e6a23b2ed08a9497e" id="r_a34f7eabbf197d58e6a23b2ed08a9497e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a34f7eabbf197d58e6a23b2ed08a9497e">SetDamaged</a> (const std::string &amp;What) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -469,8 +470,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a1f7d89c5fc9b3ef6ceb3065465106049" name="a1f7d89c5fc9b3ef6ceb3065465106049"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1f7d89c5fc9b3ef6ceb3065465106049">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
+<a id="a8684e2ef255263e2af9e52f3e8754ef4" name="a8684e2ef255263e2af9e52f3e8754ef4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8684e2ef255263e2af9e52f3e8754ef4">&#9670;&#160;</a></span>GetSearchError()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -479,10 +480,10 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> * INDEX::GetDocTypePtr </td>
+          <td class="memname">const std::string &amp; INDEX::GetSearchError </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
   </td>
@@ -491,8 +492,7 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>The document type that is asked how to read numbers and dates. </p>
+<p>What was wrong with the files of the database in the last search, or an empty string. If there is something, the results are not complete. </p>
 
 </div>
 </div>
@@ -996,8 +996,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a3e735b0c6281c31926131feda7543b16" name="a3e735b0c6281c31926131feda7543b16"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e735b0c6281c31926131feda7543b16">&#9670;&#160;</a></span>SetDocTypePtr()</h2>
+<a id="a34f7eabbf197d58e6a23b2ed08a9497e" name="a34f7eabbf197d58e6a23b2ed08a9497e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a34f7eabbf197d58e6a23b2ed08a9497e">&#9670;&#160;</a></span>SetDamaged()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1006,20 +1006,19 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void INDEX::SetDocTypePtr </td>
+          <td class="memname">void INDEX::SetDamaged </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *</td>          <td class="paramname"><span class="paramname"><em>NewDocTypePtr</em></span></td><td>)</td>
-          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>What</em></span></td><td>)</td>
+          <td> const</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p>The document type that is asked how to read numbers and dates. </p>
+<p>Says that What, such as "the list of words", is missing or damaged. The search then fails. </p>
 
 </div>
 </div>

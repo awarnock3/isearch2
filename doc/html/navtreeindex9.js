@@ -1,5 +1,10 @@
 var NAVTREEINDEX9 =
 {
+"globals_x.html":[2,1,0,24],
+"globals_y.html":[2,1,0,25],
+"globals_z.html":[2,1,0,26],
+"gstack_8cxx.html":[2,0,2,43],
+"gstack_8hxx.html":[2,0,2,44],
 "gstack_8hxx_source.html":[2,0,2,44],
 "hash_8cxx.html":[2,0,2,45],
 "hash_8hxx.html":[2,0,2,46],
@@ -244,10 +249,5 @@ var NAVTREEINDEX9 =
 "marclib_8hxx.html#a1d2652cca017bb2eff0499e98919a65b":[2,0,2,72,9],
 "marclib_8hxx.html#a4677f533bc02d33733c59dc7f4d4b12a":[2,0,2,72,8],
 "marclib_8hxx.html#a6c4a906c55d0f8072786c62ff5a0a02d":[2,0,2,72,2],
-"marclib_8hxx.html#a7b5678af83cc322ac3bd991f9c82cb2d":[2,0,2,72,5],
-"marclib_8hxx.html#a7ee523ba77fd0f0d930acd362c050bd3":[2,0,2,72,11],
-"marclib_8hxx.html#ab105c6b246ad4532323530fef8caec4a":[2,0,2,72,1],
-"marclib_8hxx.html#acc5128367cd36e1179d049b2281c6cf6":[2,0,2,72,10],
-"marclib_8hxx.html#acdae6ed5654d7202024ce8739284ee22":[2,0,2,72,7],
-"marclib_8hxx.html#ad8e113a6181e7b1b1d57890988059414":[2,0,2,72,12]
+"marclib_8hxx.html#a7b5678af83cc322ac3bd991f9c82cb2d":[2,0,2,72,5]
 };

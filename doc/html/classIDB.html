@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -144,8 +144,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aff3fe6ddded968dd2eadc1c7cdd8a2b9" id="r_aff3fe6ddded968dd2eadc1c7cdd8a2b9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff3fe6ddded968dd2eadc1c7cdd8a2b9">FlushFiles</a> ()</td></tr>
 <tr class="memitem:a0181ad80e6206efb3446e8ccf55c0a3d" id="r_a0181ad80e6206efb3446e8ccf55c0a3d"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a0181ad80e6206efb3446e8ccf55c0a3d">DfdtGetTotalEntries</a> () const</td></tr>
 <tr class="memdesc:a0181ad80e6206efb3446e8ccf55c0a3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
-<tr class="memitem:a4a2caca3ccae831f3a9030a507f2f8e8" id="r_a4a2caca3ccae831f3a9030a507f2f8e8"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a4a2caca3ccae831f3a9030a507f2f8e8">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
-<tr class="memdesc:a4a2caca3ccae831f3a9030a507f2f8e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. If there is none, the default one.  <br /></td></tr>
+<tr class="memitem:a8bc5e1ffd2901e87765d240748b736f4" id="r_a8bc5e1ffd2901e87765d240748b736f4"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a8bc5e1ffd2901e87765d240748b736f4">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const override</td></tr>
+<tr class="memdesc:a8bc5e1ffd2901e87765d240748b736f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. If there is none, the default one.  <br /></td></tr>
 <tr class="memitem:aa20f82314fb0536ec3e1cb04cdd145fb" id="r_aa20f82314fb0536ec3e1cb04cdd145fb"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aa20f82314fb0536ec3e1cb04cdd145fb">ValidateDocType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
 <tr class="memitem:acbdde3e9ea0c69328dd86c9577411db2" id="r_acbdde3e9ea0c69328dd86c9577411db2"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#acbdde3e9ea0c69328dd86c9577411db2">GetTotalRecords</a> () const</td></tr>
 <tr class="memdesc:acbdde3e9ea0c69328dd86c9577411db2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of documents, with those marked as deleted.  <br /></td></tr>
@@ -154,6 +154,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a35d4fcb66d8470c86ca474833c427aa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">How much memory indexing may use, in bytes.  <br /></td></tr>
 <tr class="memitem:a7e4e0fd54c113b95f83bf02af3542794" id="r_a7e4e0fd54c113b95f83bf02af3542794"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4e0fd54c113b95f83bf02af3542794">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
+<tr class="memitem:a2b870a36a48d777f80882edc0071170b" id="r_a2b870a36a48d777f80882edc0071170b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b870a36a48d777f80882edc0071170b">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
+<tr class="memdesc:a2b870a36a48d777f80882edc0071170b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why the last search failed, for the user, or an empty string.  <br /></td></tr>
 <tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a86ccc36be2e897b899a3712715a4ff39" id="r_a86ccc36be2e897b899a3712715a4ff39"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a86ccc36be2e897b899a3712715a4ff39">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE, const GDT_BOOLEAN Stemming=GDT_FALSE)</td></tr>
@@ -1089,11 +1091,14 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a4a2caca3ccae831f3a9030a507f2f8e8" name="a4a2caca3ccae831f3a9030a507f2f8e8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a2caca3ccae831f3a9030a507f2f8e8">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
+<a id="a8bc5e1ffd2901e87765d240748b736f4" name="a8bc5e1ffd2901e87765d240748b736f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8bc5e1ffd2901e87765d240748b736f4">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> * IDB::GetDocTypePtr </td>
@@ -1102,9 +1107,16 @@ Friends</h2></td></tr>
           <td> const</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 <p>The document type of this name. If there is none, the default one. </p>
+
+<p>Reimplemented from <a class="el" href="classIDBOBJ.html#ad3027ca4006e79c118830ad8857d535e">IDBOBJ</a>.</p>
 
 </div>
 </div>
@@ -1566,6 +1578,33 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The fields that occur in the document with this key. </p>
+
+</div>
+</div>
+<a id="a2b870a36a48d777f80882edc0071170b" name="a2b870a36a48d777f80882edc0071170b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b870a36a48d777f80882edc0071170b">&#9670;&#160;</a></span>GetSearchError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::GetSearchError </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Why the last search failed, for the user, or an empty string. </p>
 
 </div>
 </div>
@@ -2236,7 +2275,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Searches the database. The document type of the database may change the query before and the result after. The caller deletes the result. </p>
+<p>Searches the database. The document type of the database may change the query before and the result after. The caller deletes the result. Null if that fails, or if there are no words in the query. </p>
 
 </div>
 </div>

@@ -2,7 +2,7 @@ var searchData=
 [
   ['rcache_0',['RCACHE',['../classRCACHE.html#aac219c47b179d01a8e89af3fd732976a',1,'RCACHE']]],
   ['read_1',['Read',['../classXMLNORM_1_1PARSER.html#a8a4f8b3510afcd9ad315f49cab6577ee',1,'XMLNORM::PARSER::Read()'],['../classZIPFILE.html#ae9e550390433c9b9c0577232791b8b76',1,'ZIPFILE::Read()'],['../classDF.html#a45d1813cb92a1c2ad2987b9d8cf4aa2c',1,'DF::Read()'],['../classDFT.html#a606d0eb4812bb4adfc24631e064c1878',1,'DFT::Read()'],['../classFC.html#a6efcbcd04c31acdb6abcf619429673e4',1,'FC::Read()'],['../classFCT.html#a1b0917e3fd8e57bcf03d4dcc83108d58',1,'FCT::Read()'],['../classRECORD.html#ae54b19f058e5687f0ed71b0de6d7ef2b',1,'RECORD::Read()']]],
-  ['readall_2',['ReadAll',['../classFIELDVALUE.html#a91c073f850edea35e4491032ee635200',1,'FIELDVALUE']]],
+  ['readall_2',['ReadAll',['../classFIELDVALUE.html#a474c499f952965df771f51eaccd0cd1c',1,'FIELDVALUE']]],
   ['readat_3',['ReadAt',['../largefile_8hxx.html#ae9231b4bf2ea6dbd2b8803576bc05b3c',1,'largefile.hxx']]],
   ['readdate_4',['ReadDate',['../classFIELDVALUE.html#ae517f2572f7c262d651ca4e7ba375f34',1,'FIELDVALUE']]],
   ['readelement_5',['ReadElement',['../classZIPDOC.html#aa2328524ccd28baa280b86355c80199e',1,'ZIPDOC']]],
@@ -14,7 +14,7 @@ var searchData=
   ['readmarc_11',['ReadMARC',['../marclib_8cxx.html#a4677f533bc02d33733c59dc7f4d4b12a',1,'ReadMARC(int file, char *buffer, int buffsize):&#160;marclib.cxx'],['../marclib_8hxx.html#a4677f533bc02d33733c59dc7f4d4b12a',1,'ReadMARC(int file, char *buffer, int buffsize):&#160;marclib.cxx']]],
   ['readnumber_12',['ReadNumber',['../classFIELDVALUE.html#adeac5366625c3fed7604dfb217070be1',1,'FIELDVALUE']]],
   ['readquery_13',['ReadQuery',['../classFIELDVALUE.html#a74d0ce7c633a20a0e1bee5ac25ddac1d',1,'FIELDVALUE']]],
-  ['readrequestbody_14',['ReadRequestBody',['../cgi-util_8cxx.html#a6100473f7e58a1b4179a2150f9c827c8',1,'ReadRequestBody():&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a6100473f7e58a1b4179a2150f9c827c8',1,'ReadRequestBody():&#160;cgi-util.cxx']]],
+  ['readrequestbody_14',['ReadRequestBody',['../cgi-util_8cxx.html#a857e3dba43054aa1ac3a817b7910b99e',1,'ReadRequestBody(std::string *Body, STRING *Error):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a857e3dba43054aa1ac3a817b7910b99e',1,'ReadRequestBody(std::string *Body, STRING *Error):&#160;cgi-util.cxx']]],
   ['readtag_15',['ReadTag',['../classXMLNORM.html#a581340b0572f77ea748e8bcc175a62bf',1,'XMLNORM']]],
   ['readvalue_16',['ReadValue',['../classFIELDDOC.html#aa7a281774f3ebc71c8ac8dd4868cfdd6',1,'FIELDDOC::ReadValue()'],['../classISO19115.html#aa1f5499d9264de3b37e3ad3039c0c30a',1,'ISO19115::ReadValue()'],['../classJSON.html#ae9c8dc0b0c5093617e4f912ceed1f679',1,'JSON::ReadValue()'],['../classSCHEMADOC.html#a88f109a3184b33d305b541dc912f667c',1,'SCHEMADOC::ReadValue()'],['../classXMLNORM.html#af003e6ad8653464d48fd718be7801018',1,'XMLNORM::ReadValue(const std::string &amp;Type, const std::string &amp;Xml, DOUBLE *Numbers) const override']]],
   ['readxml_17',['ReadXml',['../classXMLNORM.html#a35015ccf4efdcf0484fd3a6d8a4bf52e',1,'XMLNORM']]],
