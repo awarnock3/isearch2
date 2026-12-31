@@ -1,5 +1,11 @@
 var NAVTREEINDEX12 =
 {
+"structSTEMTOKENIZER.html":[1,0,127],
+"structSTEMTOKENIZER.html#a0a8fb3460e45c47ddc7fe1efa8bffdbc":[1,0,127,1],
+"structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994":[1,0,127,0],
+"structSTEMTOKENIZER.html#a7ee5b728767722c981344808fa662231":[1,0,127,2],
+"structSTEMTOKENIZER.html#af7a3e3c5fa93db67f96fd95838d38257":[1,0,127,3],
+"structSTOPHASH.html":[1,0,129],
 "structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce":[1,0,129,1],
 "structSTOPHASH.html#aa4620d79c9e1040ade5237c70980a1e2":[1,0,129,4],
 "structSTOPHASH.html#ab4180c1ba9fba5534bed2d53985c9720":[1,0,129,2],

@@ -3863,6 +3863,15 @@ expected number of documents, with two differences that stay:
     national aeronautics and space administration"`. FTS5 was right. Fixed: 32
     bytes after that word. `BUGFIX #35` in source; test in `tests/test_tools.py`.
 
+36. **Only people at a terminal could see why a query found nothing** -- that a
+    field does not exist, or that "cheap" is no number, was only printed on
+    `stderr`. Web pages, the search API and so the clients of both showed "no
+    results", as for a word that is in no document. For a query of only common
+    words such as "the" there was no message anywhere. Fixed: `INDEX::Remark()`
+    prints the message and also keeps it, and `VIDB::GetRemarks()` has those that
+    are true for all databases of a search. `BUGFIX #36` in source; tests in
+    `tests/test_tools.py`.
+
 ## doctype/sgmlnorm.cxx
 
 `class SGMLNORM` (base for the tag-parsing `DOCTYPE`s, e.g. `SGMLTAG`/
@@ -11271,6 +11280,10 @@ assertions).
    and in `isrch_srch` it was 1,000. Fixed: 1,000, and the button leads to the
    next ones. `BUGFIX #9` in source; test in `tests/test_tools.py`.
 
+10. **No reason if a query finds nothing** -- see `#36` of
+    [`src/index.cxx`](#srcindexcxx). The page shows it now. `BUGFIX #10` in
+    source; test in `tests/test_tools.py`.
+
 ## Isearch-cgi/isrch_srch.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -11424,6 +11437,9 @@ live repro above instead. `make tests`/`make tests-asan` unaffected
 
 11. **A phrase was cut after 256 characters** -- without a message, by the format
     `%.256s`. Fixed. `BUGFIX #11` in source; test in `tests/test_tools.py`.
+12. **No reason if a query finds nothing** -- see `#36` of
+    [`src/index.cxx`](#srcindexcxx). The page shows it now, and the JSON has it in
+    `warnings`. `BUGFIX #12` in source; test in `tests/test_tools.py`.
 
 ## Isearch-cgi/search_form.cxx
 
@@ -12140,6 +12156,9 @@ instead of `422` proves the RPN query was accepted). `make tests`/
    `term=not&term=whale` or a term such as `f(x)` they became part of its
    syntax, and the answer was "unparseable". A single word like that is now
    put in quotes. `BUGFIX #4` in source; covered by `integration_tests.sh`.
+5. **No reason if a query finds nothing** -- see `#36` of
+   [`src/index.cxx`](#srcindexcxx). The answer has it in `warnings` now.
+   `BUGFIX #5` in source; test in `tests/test_tools.py`.
 
 `synonyms` and `doc_type_options` were read and then not used; now they are.
 Tests in `tests/Isearch-cgi/test_api_search.cxx` and `integration_tests.sh`.

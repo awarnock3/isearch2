@@ -90,11 +90,12 @@ INDEX::ValueSearch(const STRING& QueryTerm, const STRING& FieldName,
   DOUBLE From, To;
   if (FIELDVALUE::ReadQuery((const char*)QueryTerm, Kind, &Sign, &From, &To))
     return NumericSearch(From, To, FieldName, Sign);
-  fprintf(stderr, "Field %s has %s, and \"%s\" is none. Examples: %s\n",
-	  (const char*)FieldName,
-	  (Kind == FIELDVALUE::TIME) ? "dates" : "numbers",
-	  (const char*)QueryTerm, (Kind == FIELDVALUE::TIME) ?
-	  "1985, 1985-02, >=1985-02-01, 1985..1990" : "7.5, >=7.5, 7..10");
+  const bool Time = (Kind == FIELDVALUE::TIME);
+  Remark("Field " + std::string((const char*)FieldName) + " has " +
+	 (Time ? "dates" : "numbers") + ", and \"" + (const char*)QueryTerm +
+	 "\" is none. Examples: " +
+	 (Time ? "1985, 1985-02, >=1985-02-01, 1985..1990" :
+	  "7.5, >=7.5, 7..10"));
   return new IRSET(Parent);
 }
 
@@ -125,9 +126,8 @@ INDEX::AreaSearch(const STRING& QueryTerm, const STRING& FieldName) {
                      FieldName.CaseEquals("BOUNDING")))
     std::swap(Edge[1], Edge[2]);
   if (Count < 4 || At[strspn(At, " \t")] != '\0' || Edge[0] < Edge[1]) {
-    fprintf(stderr, "\"%s\" is no area. It has to be "
-	    "RECT{north south west east}, in degrees.\n",
-	    (const char*)QueryTerm);
+    Remark("\"" + std::string((const char*)QueryTerm) + "\" is no area. It has "
+	   "to be RECT{north south west east}, in degrees.");
     return new IRSET(Parent);
   }
   return BoundingRectangle(Edge[0], Edge[1], Edge[2], Edge[3], FieldName);
@@ -181,9 +181,10 @@ INDEX::BoundingRectangle(const DOUBLE North, const DOUBLE South,
   }
   if (!Known) {
     if (FieldName.GetLength() > 0)
-      fprintf(stderr, "Field %s has no areas.\n", (const char*)FieldName);
+      Remark("Field " + std::string((const char*)FieldName) +
+	     " has no areas.");
     else
-      fprintf(stderr, "This database has no field with areas.\n");
+      Remark("This database has no field with areas.");
   }
   return RecordsAt(Places);
 }

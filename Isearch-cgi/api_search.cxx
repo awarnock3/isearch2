@@ -316,6 +316,9 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     return 500;
   }
 
+  // BUGFIX #5 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
+  // a misspelled field looked the same as a word that is in no document.
+  meta.warnings = pdb->GetRemarks();
   pirset->SortByScore();
 
   INT hit_count = pirset->GetTotalEntries();

@@ -827,6 +827,13 @@ IDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
 }
 
 
+const std::vector<std::string>&
+IDB::GetRemarks() const {
+  static const std::vector<std::string> None;
+  return MainIndex ? MainIndex->GetRemarks() : None;
+}
+
+
 IRSET*
 IDB::AndSearch(const SQUERY& SearchQuery) {
   return RunSearch(SearchQuery, GDT_TRUE);

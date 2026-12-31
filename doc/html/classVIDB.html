@@ -136,6 +136,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acdf0d0b119d6fc7be2972ba0c9531d34"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same with "and" in place of every operator except for near.  <br /></td></tr>
 <tr class="memitem:a930aa8ed479ae6b7a1efdc33e2782209" id="r_a930aa8ed479ae6b7a1efdc33e2782209"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a930aa8ed479ae6b7a1efdc33e2782209">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memdesc:a930aa8ed479ae6b7a1efdc33e2782209"><td class="mdescLeft">&#160;</td><td class="mdescRight">A safe, user-facing explanation of the last search failure, if any.  <br /></td></tr>
+<tr class="memitem:ae2470b09ddca036d917f1c6de6f14d30" id="r_ae2470b09ddca036d917f1c6de6f14d30"><td class="memItemLeft">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ae2470b09ddca036d917f1c6de6f14d30">GetRemarks</a> () const</td></tr>
 <tr class="memitem:a4470ebb3474eebf7dd58fdcb9d0cb642" id="r_a4470ebb3474eebf7dd58fdcb9d0cb642"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a4470ebb3474eebf7dd58fdcb9d0cb642">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a6c0a2ed832ea30b3272291225058856b" id="r_a6c0a2ed832ea30b3272291225058856b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6c0a2ed832ea30b3272291225058856b">BeginRsetPresent</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;RecordSyntax)</td></tr>
 <tr class="memdesc:a6c0a2ed832ea30b3272291225058856b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls <a class="el" href="#a6c0a2ed832ea30b3272291225058856b" title="Calls BeginRsetPresent() for all databases.">BeginRsetPresent()</a> for all databases.  <br /></td></tr>
@@ -464,6 +465,32 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>The key with which <a class="el" href="#a057fda7936a260cc59f6ef3d0ac5f0e1">KeyLookup()</a> finds this result again: with the number of the database in front if it is not the first one. </p>
+
+</div>
+</div>
+<a id="ae2470b09ddca036d917f1c6de6f14d30" name="ae2470b09ddca036d917f1c6de6f14d30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2470b09ddca036d917f1c6de6f14d30">&#9670;&#160;</a></span>GetRemarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::string &gt; &amp; VIDB::GetRemarks </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>What a user should know about the last search, such as that there is no such field. With several databases, only what is true for all of them. </p>
 
 </div>
 </div>
