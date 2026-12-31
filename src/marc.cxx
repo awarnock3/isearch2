@@ -446,8 +446,8 @@ format_field(MARC_FIELD *mf, const DISP_FORMAT *format, std::string *buff,
       Line += format->beginpunct;
       std::vector<char> Part(strcspn(subf->data, Ends) + 1);
       // BUGFIX #5 (docs/BUG_CATALOG.md#srcmarchxx): the last argument was 1, which
-      // leaves out all bytes that are not ASCII: "Muller" for a name with an
-      // umlaut would have been good, but in UTF-8 it became "Mller".
+      // leaves out all bytes that are not ASCII. The town "K\xF6then" was
+      // shown as "Kthen".
       subfcopy(Part.data(), subf->data, 0);
       Line += Part.data();
       Line += format->subfsep;

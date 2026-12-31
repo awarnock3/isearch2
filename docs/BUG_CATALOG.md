@@ -374,6 +374,12 @@ the 256-entry `translate[]` table used by `transcode()`) and
 stack buffers — `snprintf`'s bound is real protection here, since
 `%f` on an extreme `DOUBLE` can print hundreds of digits).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+4. **`Print()` stopped at the first zero byte** -- it printed with `%s`. `Isearch`
+   and `Iget` show documents with it. The other `Print()`, for a file, was right.
+   `BUGFIX #4` in source; test in `tests/test_tools.py`.
+
 ## src/string.cxx
 
 Processed out of order via `/process string.cxx` (its `Order` is 173),
@@ -2179,6 +2185,19 @@ the normalized `YYYY-MM-DD` digits) is now `snprintf`, bounded by the
    strictly additive for all of them. `make tests`/`make tests-asan`
    pass clean (798 test cases, 2986 assertions).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+8. **`AfterLine()`** -- new, for the three types of mail above: the place after a
+   line that `fgets()` read, also if there are zero bytes in it. `BUGFIX #8` in
+   source; test in `tests/src/test_common.cxx`.
+
+9. **A document was shown only up to its first zero byte** -- `JsonQuoted()` and
+   `HtmlText()` stopped there, so the JSON and the web pages had a part of the
+   document, without a message. `STRING::Print()` did the same, see `#4` of
+   [`src/string.hxx`](#srcstringhxx). Fixed: all of it is there. In JSON, the byte
+   is `\u0000`. `BUGFIX #9` in source; test in `tests/src/test_common.cxx` and
+   `tests/test_tools.py`.
+
 ## src/strlist.cxx
 
 `STRLIST`: an ordered list of `STRING` entries, each entry its own
@@ -2450,6 +2469,13 @@ Also applied: file-level and per-method doc comments in `registry.hxx`.
 buffer, comfortably bounded given `INT`'s range) wasn't modernized —
 the function wasn't otherwise touched this turn, per "don't restyle
 code you're not otherwise touching."
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+5. **`-gils` and `meta.xml` never ended on Linux for ARM** -- `fgetc()` was stored
+   in a `char`. Where that has no sign, it is never `EOF`. Confirmed with
+   `-funsigned-char`, which gives such a `char` on any computer. Fixed: it is an
+   `int`. `BUGFIX #5` in source.
 
 ## src/result.cxx
 
@@ -3006,6 +3032,15 @@ unfixed, noted here rather than silently dropped, per the same
 function in this file (`RemoveDeleted()`'s compaction indices,
 `Resize()`'s additive growth, `AddEntry()`/`SetEntry()`/`GetEntry()`'s
 bounds checks) was re-read in full and found correct.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+7. **Two documents could have the same key after `-a`** -- a key is made of a
+   number and the place of the document, side by side: 1 and 118, or 11 and 18.
+   `Iget` then showed the wrong one, and `Iutil -del` deleted it. This is rare: a
+   simulation of up to 3 million documents did not meet one. Fixed:
+   `GetUniqueKey()` goes on until no document has the key. This takes 0.7 seconds
+   for 300,000 documents. `BUGFIX #7` in source; test in `tests/src/test_mdt.cxx`.
 
 ## src/fpt.hxx
 
@@ -3817,6 +3852,15 @@ Found later, with XML files of 2 to 5 MB:
    room for 100 more fields at a time and copied all others. It adds half of
    what there is now.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+3. **A comment that ends with `--->` hid the rest of the file** -- the search for
+   its end took three bytes at a time, so it went past the end, and the file had
+   only the fields before the comment. Its other words were still found. After
+   `-->`, the first character was skipped, so a tag directly after it was not
+   seen. `HTML` uses this code too. Fixed by comparing at each place. `BUGFIX #3`
+   in source; test in `tests/test_tools.py`.
+
 ## doctype/sgmltag.cxx
 
 `class SGMLTAG` is a second, independent tag-parsing `DOCTYPE` (not a
@@ -4205,6 +4249,15 @@ Modernization: all code-level `NULL` uses converted to `nullptr`. No
 comments. Tests (`tests/doctype/test_mailfolder.cxx`) also cover
 `IsMailFromLine()`, `IsNewsLine()`, `accept_tag()`, and a full
 headers-plus-body `ParseFields()` case.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+8. **A zero byte moved all letters after it** -- the place in the file was counted
+   with `strlen()`, which stops at a zero byte. All later letters of the folder
+   began too early, by as many bytes as were not counted, and so did their fields.
+   Fixed with `AfterLine()` in [`src/common.cxx`](#srccommoncxx). In a line of
+   more than 510 characters, a part that began with the end of the line was also
+   taken for a blank line. `BUGFIX #8` in source; test in `tests/test_tools.py`.
 
 ## src/gstack.hxx
 
@@ -4808,6 +4861,15 @@ tests).
    forms of the web pages. `BUGFIX #9` in source; tests in
    `tests/Isearch-cgi/test_cgi-util.cxx` and `Isearch-cgi/test_api.sh`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+10. **Queries were cut after 255 characters without a message** -- a search for 40
+    words from a form found 19 of 40 documents, and one with parentheses or `or`
+    was refused as wrong, by the web programs and by a form that is sent to the
+    search API. `#1` and `#2` had made the buffers safe by cutting. Fixed: there
+    are none; the limit is the size of the request (`#9`). `BUGFIX #10` in source;
+    test in `tests/Isearch-cgi/test_cgi-util.cxx` and `tests/test_tools.py`.
+
 ## src/marc.hxx
 
 `class MARC` parses one MARC bibliographic record (via
@@ -4894,6 +4956,19 @@ minimal well-formed MARC record by hand (same byte layout as
 `tests/src/test_marclib.cxx`'s existing helper) and cover a normal
 parse-and-print, the leak regression, a malformed-record case, and the
 long-field word-wrap regression.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+5. **Letters with accents were missing in library records** -- `subfcopy()` was
+   told to leave out all bytes that are not ASCII. "Müller, Jürgen" was shown as
+   "Mller, Jrgen", though a search found it. Fixed. A record in the older code
+   MARC-8 is now shown in UTF-8, by `USMARC::Readable()`. `BUGFIX #5` in source;
+   test in `tests/test_tools.py`.
+
+6. **A word longer than a line lost a letter at each break** -- such as a long
+   address of a web page. Fixed with `Wrapped()`, in place of two copies of the
+   code. It does not break a line inside a letter in UTF-8. `BUGFIX #6` in source;
+   test in `tests/test_tools.py`.
 
 ## doctype/medline.hxx
 
@@ -5958,6 +6033,12 @@ extracting exact `"File:"`/`"Node:"` values with no trailing comma
 for reasons unrelated to any `EMACSINFO`-specific logic, the same
 issue noted for `doctype/bibtex.cxx`'s `Present()`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+5. **A message in the middle of the results** -- as `#2` of
+   [`doctype/ftp.cxx`](#doctypeftpcxx). Fixed. `BUGFIX #5` in source; test in
+   `tests/test_tools.py`.
+
 ## doctype/eos_guide.cxx
 
 `class EOS_GUIDE` is an HTML DOCTYPE that only ever looks inside
@@ -6243,6 +6324,17 @@ non-`"B"` element set returning the *original* file's real contents
 tests-asan`); and `Present()` not crashing when the target file is
 missing.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+2. **Files such as pictures were shown up to their first zero byte** -- though
+   this type is for them. Fixed. Messages now go to stderr, not among the results.
+   `BUGFIX #2` in source; test in `tests/test_tools.py`.
+
+3. **A file of the user could be overwritten** -- for `photo.jpg`, the type writes
+   `photo.jpg.fn`, whatever was in a file of that name. Fixed: only a file from an
+   earlier run is written again. Otherwise, there is a message and the file is not
+   indexed. `BUGFIX #3` in source; test in `tests/test_tools.py`.
+
 ## doctype/filmline.cxx
 
 `class FILMLINE` (`: public MEDLINE`) is the Filmline v1.x document
@@ -6482,6 +6574,14 @@ to `TEST_ENGINE_DOCTYPE_SRCS`.
 line with no trailing newline (`BUGFIX #1`'s direct regression); `"F"`
 returning everything after the first line; and not crashing when the
 file has no newline at all.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+2. **A message in the middle of the results** -- for a file of one line without
+   its end, `Can't find first Newline` was printed among the results, and nothing
+   of the file. The JSON of `Isearch -json` was not valid, and `isrch_api` printed
+   it before the HTTP headers. Fixed: the line is shown. `BUGFIX #2` in source;
+   test in `tests/test_tools.py`.
 
 ## doctype/gils.cxx
 
@@ -6772,6 +6872,18 @@ value containing a `0x80` byte (`BUGFIX #2`'s regression, checked under
 `make tests-asan`); ignoring a stray `</TITLE>` with no matching
 `<TITLE>` (`BUGFIX #3`'s regression); and adding no `TITLE` field when
 there is none.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+4. **The attributes of `<title>` were a part of the title** -- `<title lang="fr">`
+   had the title `lang="fr">...`. Titles of one letter were left out. Fixed. A tag
+   of 4,096 bytes or more was cut and had no end in memory; now the limit is
+   65,536, and it has one. `BUGFIX #4` in source; test in `tests/test_tools.py`.
+
+5. **Most `<meta>` tags had no fields** -- only `NAME="` and `CONTENT="` in
+   capital letters were found. Fixed with `FindAttribute()`: small or capital
+   letters, both kinds of quotes or none. `BUGFIX #5` in source; test in
+   `tests/test_tools.py`.
 
 ## doctype/iafadoc.cxx
 
@@ -7081,6 +7193,12 @@ just the hand-trace); and no bogus record for a genuinely empty file
 (`BUGFIX #1`'s direct regression, confirmed via the real before/after
 test-revert described above).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+3. **A zero byte moved all letters after it** -- the same as `#8` of
+   [`doctype/mailfolder.cxx`](#doctypemailfoldercxx), with the same fix. `BUGFIX
+   #3` in source.
+
 ## doctype/litmed.cxx
 
 `class LITMED` (`: public SGMLNORM`) is an SGML/HTML-tagged LITMED
@@ -7197,6 +7315,12 @@ empirical re-confirmation of the mid-loop-site reachability argument
 above, mirroring `listdigest.cxx`'s equivalent test); and no bogus
 record for an empty file (`BUGFIX #1`'s direct regression test).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+2. **A zero byte moved all letters after it** -- the same as `#8` of
+   [`doctype/mailfolder.cxx`](#doctypemailfoldercxx), with the same fix. `BUGFIX
+   #2` in source.
+
 ## doctype/marcdump.cxx
 
 `MARCDUMP : public DOCTYPE` parses MARC records dumped by the Yaz
@@ -7301,6 +7425,15 @@ empty file (`BUGFIX #2`'s underflow path, with an accurate comment
 about what is and isn't ASan-confirmed there). Field names are
 asserted in uppercase per the established
 `DF::SetFieldName()`-uppercases-internally gotcha.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+5. **The last line of a record was not shown as HTML** -- the loop ended one too
+   early. Fixed. `BUGFIX #5` in source.
+
+6. **Links had the other subfields in them** -- `GetSubfield()` gave everything up
+   to the end of the line. Fixed: it stops at the next subfield. `BUGFIX #6` in
+   source.
 
 ## doctype/markdown.cxx
 
@@ -7604,6 +7737,13 @@ indexed as one record; and no bogus record for an empty file (the
 pre-existing `RecEnd == 0` guard already handled this correctly, unlike
 several sibling files this batch — confirmed, not assumed).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+3. **A file with CR LF at the ends of its lines was one document** -- only two LF
+   side by side were a blank line. A first paragraph of one letter was not
+   separated from the second one. Fixed; the loop is written again, and `#1` stays
+   fixed. `BUGFIX #3` in source; test in `tests/test_tools.py`.
+
 ## doctype/referbib.cxx
 
 `REFERBIB : public DOCTYPE` parses Unix `refer`-style bibliography
@@ -7694,6 +7834,12 @@ already-recognized uppercase tag by mistake, caught and corrected
 before it was ever run). Field names are asserted in uppercase per the
 established `DF::SetFieldName()`-uppercases-internally gotcha (applied
 proactively this time, not caught after a failing run).
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+8. **A file with CR LF at the ends of its lines was one document** -- as in
+   [`doctype/para.cxx`](#doctypeparacxx). Fixed. `BUGFIX #8` in source; test in
+   `tests/test_tools.py`.
 
 ## doctype/simple.cxx
 
@@ -8306,6 +8452,67 @@ could not happen, as a line is cut at 200 characters. The buffers now have
 the size that they need, and `snprintf()` cannot write past their end. The names
 of groups and fields are `const`, and `COUT` is no longer defined twice.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+9. **A patent could be shown forever** -- a reissue (`REIS`) without a `COD` made
+   an endless loop, so that one search from the web kept a processor busy. The
+   step to the next group was inside the `if`. Fixed in both places. `BUGFIX #9`
+   in source; test in `tests/test_tools.py`.
+
+10. **A long number was written past the end of a buffer** -- `AddCommas()` makes
+    numbers longer, but the buffer of the caller has 256 bytes. Confirmed with a
+    patent number of 230 digits and AddressSanitizer: stack-buffer-overflow. The
+    file of the patent decides what is written. Fixed: `AddCommas()` writes at
+    most 256 bytes, and `CopyText()` takes the place of `strcpy()`. `BUGFIX #10`
+    in source; test in `tests/test_tools.py` (needs a sanitizer build).
+
+11. **A reference without a date got one** -- it was made of what was in the
+    buffer before: patent 9,999,051,219 was of "May 12". Fixed: without a date,
+    none is shown. `BUGFIX #11` in source; test in `tests/test_tools.py`.
+
+12. **The words of the last field were found only without its name** -- the loop
+    over the fields ended before it. Fixed. INDEX PATENTS AGAIN if you search by
+    field. `BUGFIX #12` in source; test in `tests/test_tools.py`.
+
+13. **A number of claims that is 0** -- was shown from memory that had no value.
+    Found by reading. Fixed. `BUGFIX #13` in source.
+
+## doctype/medline.cxx
+
+`MEDLINE` reads lists of articles as MEDLINE exports them. `FILMLINE` uses its code.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+1. **The byte 0xFF ended the file** -- `fgetc()` was stored in a `CHR`, where 0xFF
+   is the same as `EOF`. The records after it were not indexed, without a message.
+   On Linux for ARM, where `CHR` has no sign, it was never `EOF`, so that `Iindex`
+   never ended with any such file. Confirmed with `-funsigned-char`. Fixed: it is
+   an `int`. `BUGFIX #1` in source; test in `tests/test_tools.py`.
+
+## doctype/xmlnorm.cxx
+
+The XML types read their files with `XMLNORM::PARSER`.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+1. **A small file could need all memory** -- each element has the names of all
+   those around it. Confirmed with 16,000 elements inside one another, a file of
+   112 KB: 26 seconds and 699 MB. Fixed: with more than 1,000 the file is skipped,
+   with a message. `BUGFIX #1` in source; test in `tests/test_tools.py`.
+
+## doctype/json.cxx
+
+`JSON` and `JSONL` make a field of each value.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+1. **A small file could need all memory** -- each group has a name made of those
+   around it. Confirmed with 16,000 groups inside one another: 15 seconds and
+   1,020 MB. Fixed: from the 1,001st on, the text is indexed, but not its fields,
+   as with other mistakes in a file; 0.6 seconds and 16 MB. Lists inside lists
+   have no limit, as they have no names. `BUGFIX #1` in source; test in
+   `tests/doctype/test_datatypes.cxx` and `tests/test_tools.py`.
+
 ## src/Debug.h
 
 **Scope note, read first:** `src/Debug.h` and its implementation
@@ -8664,6 +8871,16 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    miss documents. Confirmed without `Iindex`: 6 of 822 searches were wrong while
    files were overwritten, and 0 of 800 while they were replaced by renaming. The
    guide says so.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+9. **A typing error in a file name emptied the database** -- `Iindex -d DB
+   flie.txt` replaced a good database with an empty one, and ended with status 0.
+   A list of synonyms that does not exist gave a database without synonyms, also
+   without a message. Fixed: missing files are named; if there is none at all, or no
+   such list, nothing is changed, and the status is 1. Errors in the options now also
+   end with status 1.
+   `BUGFIX #9` in source; test in `tests/test_tools.py`.
 
 ## src/Isearch.cxx
 
@@ -9741,6 +9958,32 @@ now `done`.
    made with `Iindex -syn`. Fixed in `cleanupAfterKillAll()`. `BUGFIX #5` in
    source; the `-erase` check in `integration_tests.sh` now has synonyms.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+6. **An unknown option was ignored** -- `Iutil -d DB -optimise` did nothing and
+   ended with status 0. Now it is an error, and so is a document type for `-gt`
+   that does not exist. Errors in the options end with status 1. `BUGFIX #6` in
+   source; test in `tests/test_tools.py`.
+
+7. **`-newpaths` with "=" or capital letters** -- the paths were kept as "old=new"
+   in a list that does not know capital letters. A folder `A=1` was not changed,
+   and `Data` got the new path of `data`. Fixed with a `std::map`. `BUGFIX #7` in
+   source; test in `tests/test_tools.py`.
+
+8. **`-gilsdocs` kept one document of each file** -- each document overwrote the
+   one before. Fixed: the others have their key in the name. `BUGFIX #8` in
+   source.
+
+9. **`-replace` could destroy both databases** -- it first deleted the old one,
+   and then moved the files of the new one into that folder under their own names.
+   If the names were different, there was no database of the old name. If the
+   folders were on different disks, nothing could be moved: "Invalid cross-device
+   link", with status 0, and the old one was gone. It also took other databases
+   along: `news.old` with `news`. Fixed: the new one is copied first, as with
+   `Iindex -update`, and the old one is there until the copy is ready. If anything
+   fails, both stay. `BUGFIX #9` in source; test in `tests/test_tools.py` and
+   `tests/src/test_dbcopy.cxx`.
+
 ## src/datesearch.cxx
 
 > Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
@@ -10277,6 +10520,17 @@ pass clean; `make tests`/`make tests-asan` (unaffected by this file,
 which isn't part of `TEST_ENGINE_SRCS`) still pass clean (745 test
 cases, 2850 assertions).
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+3. **`-l` with one key on each line found nothing** -- the ends of the lines were
+   taken out, so all keys became one. Fixed; commas still work. `BUGFIX #3` in
+   source; test in `tests/test_tools.py`.
+
+4. **The tags of an error were not tags** -- `<isearch:error_text>` was written as
+   `&lt;isearch:error_text&gt;`, so a program that reads the XML could not find
+   the error. Fixed: only the name of the database is changed like that. `BUGFIX
+   #4` in source; test in `tests/test_tools.py`.
+
 ## src/zsearch.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -10695,6 +10949,11 @@ tree).
    makes passed `$1 $2 $3` without quotes, so a key such as `a b` became two
    arguments, and a `*` became the names of files. The quotes are there now.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+6. **An empty page for a document that is not there** -- Fixed: "There is no
+   document 123." `BUGFIX #6` in source; test in `tests/test_tools.py`.
+
 ## Isearch-cgi/isrch_html.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -10813,6 +11072,16 @@ assertions).
 7. **"Total Retrieved" was negative for a page after the last**, and numbers near
    2^31 for `START` and `MAXHITS` overflowed. Numbers go through `NumberIn()` now.
    `BUGFIX #7` in source.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+8. **A phrase was cut after 256 characters** -- as in
+   [`isrch_srch`](#isearch-cgiisrch_srchcxx). Fixed. `BUGFIX #8` in source; test
+   in `tests/test_tools.py`.
+
+9. **One request could ask for every document** -- `MAXHITS` had no limit here,
+   and in `isrch_srch` it was 1,000. Fixed: 1,000, and the button leads to the
+   next ones. `BUGFIX #9` in source; test in `tests/test_tools.py`.
 
 ## Isearch-cgi/isrch_srch.cxx
 
@@ -10962,6 +11231,11 @@ live repro above instead. `make tests`/`make tests-asan` unaffected
 11. **A warning in front of the HTTP header** -- if `setlocale()` failed, all four
     programs wrote "Warning: Failed to set the locale!" before the header, which
     makes the answer invalid. It goes to the log of the web server now.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+11. **A phrase was cut after 256 characters** -- without a message, by the format
+    `%.256s`. Fixed. `BUGFIX #11` in source; test in `tests/test_tools.py`.
 
 ## Isearch-cgi/search_form.cxx
 

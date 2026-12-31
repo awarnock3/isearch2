@@ -32,17 +32,18 @@ public:
   /// Reads NewText, which has to stay where it is. Bytes before the piece that
   /// Next() gave last may change.
   JSONTEXT(const CHR* NewText, const size_t NewLength)
-    : Text(NewText), Length(NewLength), At(0), Wants(VALUE) { }
+    : Text(NewText), Length(NewLength), At(0), Groups(0), Wants(VALUE) { }
   /// The next piece. After DONE or WRONG there is no other.
   PIECE Next();
 
 private:
   enum WANTS { VALUE, NAMEOREND, COLON, COMMAOREND };
-  static const size_t MaxDepth = 1000;
+  static const size_t MaxGroups = 1000;
 
   const CHR*  Text;
   size_t      Length, At;
   std::string Open;		// the brackets that are open
+  size_t      Groups;		// how many of them are '{'
   WANTS       Wants;
 };
 
@@ -74,6 +75,7 @@ JSONTEXT::Next() {
       Piece.Kind = CLOSE;
       Piece.Length = 1;
       At++;
+      if (Open.back() == '{') Groups--;
       Open.pop_back();
       Wants = COMMAOREND;
       return Piece;
@@ -94,9 +96,9 @@ JSONTEXT::Next() {
     }
     if (Wants == NAMEOREND) return Piece;
     if (c == '{' || c == '[') {
-      // BUGFIX #1 (docs/BUG_CATALOG.md#doctypejsoncxx): each group has the text
-      // of all those in it, so a file of 100 KB could need 1 GB.
-      if (Open.size() == MaxDepth) return Piece;
+      // BUGFIX #1 (docs/BUG_CATALOG.md#doctypejsoncxx): each group has a
+      // name made of those around it, so a file of 100 KB could need 1 GB.
+      if (c == '{' && ++Groups > MaxGroups) return Piece;
       Piece.Kind = OPEN;
       Piece.Length = 1;
       At++;

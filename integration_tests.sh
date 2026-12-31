@@ -1639,6 +1639,24 @@ EOF
 [ "${pages_done:-no}" = yes ] || fail "test_pages.py did not end without a failure"
 
 # ---------------------------------------------------------------------------
+# Files and options that once gave a wrong result
+# ---------------------------------------------------------------------------
+
+section "Damaged and unusual files, wrong options"
+
+while IFS= read -r line; do
+  case "$line" in
+    "  PASS: "*) pass "${line#  PASS: }" ;;
+    "  FAIL: "*) fail "${line#  FAIL: }" ;;
+    "0 failed") tools_done=yes ;;
+    *) [ -z "$line" ] || echo "$line" ;;
+  esac
+done <<EOF
+$(python3 "$ROOT_DIR/tests/test_tools.py" "$ROOT_DIR" 2>/dev/null)
+EOF
+[ "${tools_done:-no}" = yes ] || fail "test_tools.py did not end without a failure"
+
+# ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it
 # with curl.
 # ---------------------------------------------------------------------------
@@ -1860,13 +1878,9 @@ echo "Failed: $FAIL_COUNT"
 #   -f with formats other than TEXT (USMARC/SUTRS/HTML/SGML/XML/GRS-1).
 #
 # Iutil:
-#   -newpaths     # Interactive prompt for new file pathnames; not scriptable
-#                  # without a pseudo-tty/expect-style harness.
 #   -erase        # Destructive; would require rebuilding indexes afterward
 #                  # for the remainder of the suite to run, so intentionally
 #                  # left untested here beyond code inspection.
-#   -replace (X)  # Requires two independent, compatible databases staged
-#                  # ahead of time; out of scope for this smoke-style suite.
 #   -gilsdocs / -gilsindex / -meta (X)  # GILS metadata export; none of the
 #                  # testdocs/ content is modeled with GILS elements.
 #   -m (X) on -optimize  # Load-batch tuning was only exercised for Iindex,

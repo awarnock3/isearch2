@@ -258,7 +258,7 @@ main(int argc, char** argv) {
   while (x < argc) {
     if (argv[x][0] == '-') {
       Flag = argv[x];
-      // BUGFIX #8 (docs/BUG_CATALOG.md#srciutilcxx): an option with a typing
+      // BUGFIX #6 (docs/BUG_CATALOG.md#srciutilcxx): an option with a typing
       // error was ignored without a message.
       if (!IsKnownFlag(Flag) && !DeleteByKey && !UndeleteByKey) {
 	fprintf(stderr,"ERROR: Unknown option %s. Iutil without options shows them all.\n",
@@ -635,7 +635,7 @@ main(int argc, char** argv) {
     INT x, y;
     RECORD Record;
     STRING OldPath, NewPath;
-    // BUGFIX #9 (docs/BUG_CATALOG.md#srciutilcxx): this was a list of texts such
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srciutilcxx): this was a list of texts such
     // as "old=new", in which capital letters made no difference. A folder with
     // "=" in its name was not found, and Data got the new path of data.
     std::map<std::string, std::string> Paths;
@@ -843,7 +843,7 @@ main(int argc, char** argv) {
       fn += "/";
       record.GetFileName(&recfn);
       fn += recfn;
-      // BUGFIX #10 (docs/BUG_CATALOG.md#srciutilcxx): of several documents in one
+      // BUGFIX #8 (docs/BUG_CATALOG.md#srciutilcxx): of several documents in one
       // file, only the last one was left.
       if (!Used.insert((const CHR*)recfn).second) {
 	STRING Key;
@@ -909,7 +909,7 @@ main(int argc, char** argv) {
     source.Print();
     printf(" ...\n");
 
-    // BUGFIX #11 (docs/BUG_CATALOG.md#srciutilcxx): this deleted the old database
+    // BUGFIX #9 (docs/BUG_CATALOG.md#srciutilcxx): this deleted the old database
     // first. Then it moved the files of the other one into that folder under
     // their own names, so the database was gone if the two names were not the
     // same, and also if the folders were on different disks. It took databases

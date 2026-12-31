@@ -177,6 +177,10 @@ INT main(int argc, char **argv)
     MaxHits = 1;
   else if (MaxHits < 0)
     MaxHits = MAXHIT_DEFAULT;
+  // BUGFIX #9 (docs/BUG_CATALOG.md#isearch-cgiisrch_htmlcxx): one request could
+  // ask for every document of the database. The buttons lead to the rest.
+  else if (MaxHits > 1000)
+    MaxHits = 1000;
 
   // What element set to return
   // "B" = brief.

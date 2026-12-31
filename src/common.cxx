@@ -871,10 +871,12 @@ Windows1252(const UCHR Byte) {
 
 std::string
 JsonQuoted(const STRING& Value) {
-  CHR* Copy = Value.NewCString();
-  const CHR* const End = Copy + strlen(Copy);
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srccommoncxx): here and in HtmlText(), a text
+  // ended at the first zero byte.
+  const CHR* const Text = Value;
+  const CHR* const End = Text + Value.GetLength();
   std::string Result = "\"";
-  for (const CHR* p = Copy; p < End; ) {
+  for (const CHR* p = Text; p < End; ) {
     const UCHR c = (UCHR)*p;
     if (c >= 0x80) {
       const INT Bytes = Utf8Length(p, End - p);
@@ -904,7 +906,6 @@ JsonQuoted(const STRING& Value) {
     }
     p++;
   }
-  delete [] Copy;
   return Result + "\"";
 }
 
@@ -1041,7 +1042,7 @@ trimWhitespace(char* s) {
 }
 
 
-// BUGFIX #9 (docs/BUG_CATALOG.md#srccommoncxx): the mail types added strlen(),
+// BUGFIX #8 (docs/BUG_CATALOG.md#srccommoncxx): the mail types added strlen(),
 // so that a zero byte moved all documents after it.
 GPTYPE
 AfterLine(FILE* Fp, const CHR* Line, const GPTYPE Position) {
@@ -1143,5 +1144,5 @@ STRING HtmlText(const STRING& Text) {
       default: out += text[i];
     }
   }
-  return STRING(out.c_str());
+  return STRING(out.data(), out.length());
 }
