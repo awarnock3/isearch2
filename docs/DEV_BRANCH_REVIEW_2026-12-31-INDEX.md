@@ -165,7 +165,8 @@ Line numbers are those of `210ded6`. The recommendation is what was done. The te
   has trouble with it, and it is left as it is.
 - **Decided by the maintainer:** for a `.vdb` database, `/api/v1/databases` listed the
   fields of the first database only, as the API guide said. A `.vdb` database should look
-  like any other, so it now lists the fields of all of them.
+  like any other, so it now lists the fields of all of them. `.vdb` files were also not
+  in that list at all, unless there was a `.mdb` file of the same name; now they are.
 - **Not used:** `INDEX::SoundexSearch()` (`src/index.cxx:2057`) and
   `TOKENGEN::SetQuoteStripping()` have no callers. The first one would not end if it had.
 - **Left as it is:** `TAGLIST` has the simple rule of finding 4. Its list of tags is
@@ -173,7 +174,7 @@ Line numbers are those of `210ded6`. The recommendation is what was done. The te
 
 ## E. Testing Assessment
 
-`tests/test_tools.py` has 64 new tests, 121 in all. With the programs from before, 32 of
+`tests/test_tools.py` has 67 new tests, 124 in all. With the programs from before, 34 of
 them fail; now none does. There are 959 unit tests and 738 integration tests, and all
 pass. The integration tests also run without an error in a build with AddressSanitizer
 and UndefinedBehaviorSanitizer, and in one with `-funsigned-char`.

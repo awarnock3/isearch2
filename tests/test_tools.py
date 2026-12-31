@@ -494,8 +494,13 @@ def several_databases():
     check(len(set(keys)) == 2 and 'one' in ''.join(texts) and
           'two' in ''.join(texts), 'isrch_api: documents of both databases',
           (said, texts))
-    listed = {d['name']: d for d in json.loads(
-        api('databases').split('\n\n', 1)[1])['databases']}['ALL']['fields']
+    write('several/EMPTY.vdb', '')
+    listed = {d.pop('name'): d for d in json.loads(
+        api('databases').split('\n\n', 1)[1])['databases']}
+    check(sorted(listed) == ['A', 'ALL', 'B', 'BAD', 'EMPTY'] and
+          listed['BAD'] == {} and listed['EMPTY'] == {},
+          'isrch_api: /databases has .vdb files, and only the name of bad ones', listed)
+    listed = listed.get('ALL', {}).get('fields', [])
     check(sorted(listed) == ['COLOUR', 'CURVES', 'NAME'],
           'isrch_api: /databases has the fields of both databases, each once', listed)
     counts = {f: api('search', database='ALL', q=f + '/' + w).count('"record_key"')

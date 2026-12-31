@@ -127,8 +127,8 @@ Version 2.00
 - Several databases as one (.vdb): results from the second one on have the number
   of the database in their key, such as 1:KEY.  Without it, Iget and the web
   programs showed documents of the first one.  All web programs can use .vdb files,
-  and the search fails if one of the databases is missing.  The search API lists the
-  fields of all the databases, and not only those of the first.
+  and the search fails if one of the databases is missing.  The search API lists
+  .vdb files too, with the fields of all their databases.
 - MEDLINE: the byte 0xFF no longer ends the file.  On Linux for ARM, Iindex never
   ended with this type.  INDEX SUCH FILES AGAIN.
 - HTML and SGMLNORM: a comment that ends with ---> no longer hides the fields after

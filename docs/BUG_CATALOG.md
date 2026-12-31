@@ -11936,6 +11936,16 @@ ordering fragility. `make isearch-cgi`/`make smoke-test`: clean.
 it is `HTML`. It also listed the operator `near`, which does not work (see
 `BUGFIX #3` in [`src/Isearch.cxx`](#srcisearchcxx)). Both corrected.
 
+**Added 2026-12-31, for pull request #38:**
+
+2. **`.vdb` files were not in `/api/v1/databases`** -- only names with a `.mdb` or
+   `.mdt` file were looked for, and a `.vdb` file has none. The test had an empty
+   `.mdb` file next to it, so nobody noticed. The database could be searched by its
+   name. Fixed. One with a missing database in it has only its name in the list, as
+   each search in it fails, and so has one that is empty or cannot be read: `VIDB`
+   ends the program for those. `BUGFIX #2` in source; tests in
+   `Isearch-cgi/test_api.sh` and `tests/test_tools.py`.
+
 ## Isearch-cgi/api_search.hxx, Isearch-cgi/api_search.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
