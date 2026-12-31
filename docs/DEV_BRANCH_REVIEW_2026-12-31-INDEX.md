@@ -21,8 +21,8 @@ the [bug catalog](BUG_CATALOG.md).
   and `marclib` beyond what the first two reviews say; the numbers in `irset` that give
   the order of the results were read, but not compared with a reference. **Together, the
   three reviews do not cover the whole project.**
-- **Look at next:** the Rust port, which was written from the C++ code and can have the
-  same defects.
+- **Look at next:** the rest of the Rust port. It was written from the C++ code and had
+  findings 1, 2 and 5 too; the branch `fix/rust-phrases` corrects them.
 
 The source was not changed during the review. The fixes came after it.
 
@@ -209,7 +209,7 @@ read by older versions, and older databases by this one.
 
 **Near-term**
 
-4. Look for the same defects in the Rust port.
+4. Merge the branch `fix/rust-phrases` into `rustport`.
 
 **Longer-term**
 
