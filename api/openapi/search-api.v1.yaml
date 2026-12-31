@@ -89,6 +89,8 @@ paths:
       summary: Search records (JSON body)
       description: Executes a search request using a JSON request body.
       security: []
+      parameters:
+        - $ref: '#/components/parameters/databasePath'
       requestBody:
         required: true
         content:
@@ -121,6 +123,8 @@ paths:
           $ref: '#/components/responses/NotFoundProblem'
         '406':
           $ref: '#/components/responses/NotAcceptableProblem'
+        '413':
+          $ref: '#/components/responses/ContentTooLargeProblem'
         '415':
           $ref: '#/components/responses/UnsupportedMediaTypeProblem'
         '422':
@@ -251,6 +255,8 @@ paths:
         Retrieves the full content of a single indexed record identified by
         its `record_key`, as returned in search results.
       security: []
+      parameters:
+        - $ref: '#/components/parameters/databasePath'
       requestBody:
         required: true
         content:
@@ -279,6 +285,8 @@ paths:
           $ref: '#/components/responses/NotFoundProblem'
         '406':
           $ref: '#/components/responses/NotAcceptableProblem'
+        '413':
+          $ref: '#/components/responses/ContentTooLargeProblem'
         '415':
           $ref: '#/components/responses/UnsupportedMediaTypeProblem'
         '500':
@@ -522,7 +530,11 @@ components:
       name: rect
       in: query
       required: false
-      description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
+      description: >-
+        Geographic overlap filter in degrees (north, south, west, east), ANDed
+        with the search query. Latitude is -90 to 90, longitude is -180 to 180,
+        and north must be at least south. West greater than east crosses the
+        antimeridian. Previously accepted without effect.
       style: form
       explode: false
       schema:
@@ -609,6 +621,17 @@ components:
             $ref: '#/components/schemas/Problem'
     NotAcceptableProblem:
       description: Accept header cannot be satisfied
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ContentTooLargeProblem:
+      description: The body of the request is too large
       headers:
         X-Request-Id:
           $ref: '#/components/headers/XRequestId'
@@ -756,7 +779,11 @@ components:
           description: Last document rank to present (CLI -enddoc). Must be greater than or equal to start_doc.
         rect:
           type: array
-          description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
+          description: >-
+            Geographic overlap filter in degrees (north, south, west, east),
+            ANDed with the query. Latitude is -90 to 90, longitude is -180 to
+            180, and north must be at least south. West greater than east
+            crosses the antimeridian. Previously accepted without effect.
           minItems: 4
           maxItems: 4
           items:
@@ -988,6 +1015,15 @@ components:
           description: >-
             Names of the fields that can be searched. Omitted if the database
             is empty or cannot be opened.
+        field_types:
+          type: object
+          additionalProperties:
+            type: string
+          description: >-
+            Field names mapped to their indexed types (for example TEXT, NUM,
+            DATE, DATE-RANGE, or GPOLY). A virtual database has the fields of
+            all its constituents, each with the type of the first constituent
+            that has it. Omitted if the database is empty or cannot be opened.
         operators:
           type: array
           items:
@@ -996,6 +1032,9 @@ components:
           description: >-
             The operators the database has. Omitted if the database is empty
             or cannot be opened.
+        stemming:
+          type: boolean
+          description: Whether the database uses stemming. Omitted if the database is empty or cannot be opened.
     Problem:
       type: object
       additionalProperties: false

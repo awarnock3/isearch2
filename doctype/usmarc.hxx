@@ -14,6 +14,7 @@ Author:      Erik Scott, Scott Technologies, Inc.
 #define USMARC_HXX
 
 #ifndef DOCTYPE_HXX
+#include <string>
 #include "defs.hxx"
 #include "doctype.hxx"
 #endif
@@ -59,6 +60,8 @@ public:
   /// Finds the letters with accents in a record that is in MARC-8.
   void   FindEscapes(const CHR* Text, const INT Length,
 		     std::vector<TEXTESCAPE>* Escapes);
+  /// A text to be shown, in UTF-8 if Record is in MARC-8.
+  std::string Readable(const STRING& Record, const STRING& Text);
   /// Makes a field of each field of the record, by its number, and those
   /// with names in ParseData[].
   void   ParseFields(PRECORD NewRecord);

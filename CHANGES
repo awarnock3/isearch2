@@ -55,6 +55,11 @@ Version 2.00
 - ISO19115: numbers, dates and areas are searched by value: DATESTAMP/>=2020,
   EXTENT.BEGINPOSITION/1985..1990 and RECT{north south west east}.
   INDEX SUCH FILES AGAIN.
+- Document type FGDC again, for geographic metadata after FGDC-STD-001-1998 in
+  XML.  Elements are fields, with numbers and areas: WESTBC/<-85 and
+  BOUNDING/RECT{north south west east}.  The files are not copied.  If one
+  changes, searches stop with a message until Iindex -update has run.
+  RUN ./configure BEFORE make.
 - The searches for numbers, dates and areas are new.  The old ones, for document
   types that are no longer supported, found nothing after a second run of
   Iindex -a or after Iutil -c.
@@ -79,6 +84,84 @@ Version 2.00
   it.
 - TAGLIST: a phrase that begins with a common word is found at the start of a
   title, with the FTS5 engine.  INDEX AGAIN.
+- Iindex -update brings a database up to date: it indexes the files that are new
+  or have changed, and removes those that are gone (TUTORIAL.md).
+- Searches go on while Iindex -update works or Iindex makes a database again,
+  and during Iutil -c and -optimize: these change a copy (NAME.updating), which
+  then takes the place of the database.  If Iindex fails, the old database is
+  still there.  It needs more space on the disk; -inplace works as before.
+- A search in a damaged database fails with a message, and status 1 or 500.  It
+  gave no results, or not all, as if there were no more.  Isearch and Iutil also
+  end with status 1 if there is no such database.
+- Iutil -c no longer deletes the numbers, dates or areas of a field if it cannot
+  read them.
+- Iindex -update with files of several document types: the numbers, dates and
+  areas of some of them were lost.  INDEX SUCH DATABASES AGAIN.
+- FGDC files with many records are indexed quickly: 2,000 in half a second, not a
+  minute.
+- Search API: a request with more than 1 MB is refused (ISEARCH_MAX_BODY), and so
+  is one with a database in the path and another one in its parameters.
+- Iindex: a file name with a typing error no longer empties the database.  Missing
+  files are named; if there is none at all, nothing is changed.
+- Iutil -replace works with databases of different names and on different disks.
+  It could delete both.
+- Library records show letters with accents: "Müller" was shown as "Mller".
+- Web forms: queries of more than 255 characters are no longer cut without a
+  message.  isrch_html shows at most 1000 documents in one page.
+- Documents with a zero byte are shown completely.  In a file of mails, the ones
+  after it are no longer cut at the wrong place.  INDEX SUCH FILES AGAIN.
+- Long phrases with the original engine: only the first 32 bytes were compared, so
+  the last words could be any others.  Those that begin with common words, such as
+  "to be or not to be that is the question", found nothing.
+- A phrase in a field has to end in that field, with the original engine too.
+- SGMLTAG, SGMLNORM and HTML: an element goes up to its own end if there are others
+  of the same name in it, such as a list in a list.  INDEX SUCH FILES AGAIN.
+- Iutil -c could make a field unreadable if the last field of a document was empty,
+  or if a field never had any text.  INDEX AGAIN if Isearch or Iutil says that the
+  database is damaged.
+- More than 999 different fields: there is a message, and the others are found
+  without their name.  Each showed the text of all of them.  INDEX AGAIN.
+- Iindex stops if the index cannot be written.  It could put one that finds nothing
+  in the place of the old database.
+- A file whose name has a line break in it no longer hides the ones after it.
+- Several databases as one (.vdb): results from the second one on have the number
+  of the database in their key, such as 1:KEY.  Without it, Iget and the web
+  programs showed documents of the first one.  All web programs can use .vdb files,
+  and the search fails if one of the databases is missing.  The search API lists
+  .vdb files too, with the fields of all their databases.
+- A list of documents (.mdb) whose end is missing is an error now.  Searches left out
+  some documents without a message.
+- One file that was deleted after it was indexed no longer cuts off the results of
+  a search, in Isearch -json and in the search API.  Iget goes on with the other
+  documents, and fetch in the API answers with status 404.
+- MEDLINE: the byte 0xFF no longer ends the file.  On Linux for ARM, Iindex never
+  ended with this type.  INDEX SUCH FILES AGAIN.
+- HTML and SGMLNORM: a comment that ends with ---> no longer hides the fields after
+  it.  HTMLTAG finds <meta> in small letters.  INDEX SUCH FILES AGAIN.
+- PARA and REFERBIB read files with the line ends of Windows.  INDEX THEM AGAIN.
+- USPAT: the words of the last field are found by its name (INDEX AGAIN).  Some
+  patents could not be shown: the program never ended, or wrote past a buffer.
+- XML files with more than 1000 elements inside one another are skipped, with a
+  message.  A file of 112 KB could need 700 MB.
+- Iindex and Iutil end with status 1 if an option is wrong, and Iutil no longer
+  ignores options that it does not know.  CHECK YOUR SCRIPTS.
+- Iutil -newpaths: folders with "=" in the name, or that differ only in capital
+  letters.
+- Iindex -f no longer deletes the old database if there is no such list of files.
+  Names of any length are read from it, and empty lines are left out.
+- Only one program at a time can change a database.  Two at once spoiled it
+  without a message; now the second one says so and changes nothing.
+- SECURITY, web pages: isrch_srch, isrch_html, isrch_fetch and search_form wrote
+  the query and the other fields of a request into their pages as they were, so
+  that a link could run a script in the browser of whoever followed it.  The
+  same was true for text files, mail and Markdown with such code in them.
+- Web pages: the buttons for the next page and the one before keep phrases in
+  quotes and OPERATOR=AND, and lead back to the first page.
+- isrch_srch: an error about the database is JSON too, with OUTPUT=JSON.
+- The script ifetch works with keys that have a space or a "*" in them.  RUN
+  Isearch-cgi/Configure AGAIN.
+- After Iindex -a was interrupted, the next run no longer indexes the files of
+  that run as well.
 - The help of the programs lists the document types in alphabetical order.
 - Iutil -gilsindex no longer crashes when a word has 32 letters or more.
 - Common words and single digits are found in the attributes of XML and SGML:

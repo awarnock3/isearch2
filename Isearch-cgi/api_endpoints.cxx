@@ -5,7 +5,9 @@
 
 #include <dirent.h>
 #include <string.h>
+#include <sys/stat.h>
 
+#include <fstream>
 #include <set>
 #include <string>
 #include <vector>
@@ -13,6 +15,7 @@
 #include "api_fetch.hxx"
 #include "api_response.hxx"
 #include "cgi-util.hxx"
+#include "common.hxx"
 #include "defs.hxx"
 #include "dfdt.hxx"
 #include "vidb.hxx"
@@ -29,6 +32,19 @@ static bool HasSuffix(const CHR *value, const CHR *suffix)
     return false;
   }
   return strcmp(value + (value_len - suffix_len), suffix) == 0;
+}
+
+/// False if the database has a .vdb file that is empty or cannot be read. True if
+/// it has none.
+static bool CanReadVdb(const STRING& db_path, const STRING& name)
+{
+  STRING path = db_path;
+  AddTrailingSlash(&path);
+  path.Cat(name);
+  path.Cat(".vdb");
+  struct stat status;
+  return stat(path, &status) != 0 ||
+    std::ifstream((const CHR*)path).peek() != std::ifstream::traits_type::eof();
 }
 
 void HandleHealth()
@@ -92,10 +108,12 @@ void HandleDatabases(const ApiConfig& cfg)
   // .mdt was looked for, so new databases were not listed. Names left out
   // of the allow list were. A std::set, because a database can have both
   // files, and to give a fixed order.
+  // BUGFIX #2: several databases as one, in a .vdb file, were not listed.
   std::set<std::string> found;
   for (dirent *entry = readdir(dir); entry != nullptr; entry = readdir(dir)) {
     if (!HasSuffix(entry->d_name, DbExtMdt) &&
-        !HasSuffix(entry->d_name, DbExtMdtSqlite)) {
+        !HasSuffix(entry->d_name, DbExtMdtSqlite) &&
+        !HasSuffix(entry->d_name, ".vdb")) {
       continue;
     }
     const std::string file = entry->d_name;
@@ -127,9 +145,16 @@ void HandleDatabases(const ApiConfig& cfg)
     DFDT fields;
     GDT_BOOLEAN has_near = GDT_FALSE;
     GDT_BOOLEAN has_stems = GDT_FALSE;
-    VIDB *pdb = new VIDB(cfg.db_path, names[i]);
+    VIDB *pdb = nullptr;
+    // VIDB ends the program if it cannot read a .vdb file or if it is empty.
+    if (CanReadVdb(cfg.db_path, names[i])) {
+      pdb = new VIDB(cfg.db_path, names[i]);
+    }
     if (pdb != nullptr) {
-      records = pdb->GetTotalRecords();
+      // A search fails if one of the databases in a .vdb file is missing.
+      if (!pdb->IsDbVirtual() || pdb->IsDbCompatible()) {
+        records = pdb->GetTotalRecords();
+      }
       if (records > 0) {
         pdb->GetGlobalDocType(&doctype);
         pdb->GetDfdt(&fields);
@@ -158,7 +183,21 @@ void HandleDatabases(const ApiConfig& cfg)
         if (f > 1) cout << ",";
         WriteJsonEscaped(field_name);
       }
-      cout << "],\"operators\":[\"or\",\"and\",\"andnot\""
+      cout << "],\"field_types\":{";
+      for (INT f = 1; f <= fields.GetTotalEntries(); f++) {
+        DFD field;
+        STRING field_name, field_type;
+        fields.GetEntry(f, &field);
+        field.GetFieldName(&field_name);
+        field.GetFieldType(&field_type);
+        if (field_type.GetLength() == 0) field_type = "TEXT";
+        field_type.UpperCase();
+        if (f > 1) cout << ",";
+        WriteJsonEscaped(field_name);
+        cout << ":";
+        WriteJsonEscaped(field_type);
+      }
+      cout << "},\"operators\":[\"or\",\"and\",\"andnot\""
 	   << (has_near ? ",\"near\"]" : "]")
 	   << ",\"stemming\":" << (has_stems ? "true" : "false");
     }

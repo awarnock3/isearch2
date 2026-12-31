@@ -47,13 +47,21 @@ struct XMLNORM::PARSER::EVENTS {
   }
   static void XMLCALL OnStart(void* User, const XML_Char* Name,
 			      const XML_Char** Attributes) {
+    PARSER* const This = static_cast<PARSER*>(User);
+    // BUGFIX #1 (docs/BUG_CATALOG.md#doctypexmlnormcxx): each element has the
+    // names of all those around it, so a file of 100 KB could need 700 MB.
+    if (++This->Depth > MaxDepth) {
+      XML_StopParser(This->Parser, XML_FALSE);
+      return;
+    }
     ATTRIBUTES Found;
     for (; *Attributes; Attributes += 2)
       Found.push_back({ Split(Attributes[0]), Attributes[1] });
-    static_cast<PARSER*>(User)->Start(Split(Name), Found);
+    This->Start(Split(Name), Found);
   }
   static void XMLCALL OnEnd(void* User, const XML_Char*) {
-    static_cast<PARSER*>(User)->End();
+    PARSER* const This = static_cast<PARSER*>(User);
+    if (This->Depth-- <= MaxDepth) This->End();
   }
   static void XMLCALL OnText(void* User, const XML_Char* Value, int Length) {
     static_cast<PARSER*>(User)->Add(Value, (size_t)Length);
@@ -66,7 +74,7 @@ struct XMLNORM::PARSER::EVENTS {
 
 
 XMLNORM::PARSER::PARSER()
-  : Parser(XML_ParserCreateNS(nullptr, Separator)) {
+  : Parser(XML_ParserCreateNS(nullptr, Separator)), Depth(0) {
   if (!Parser) return;
   XML_SetUserData(Parser, this);
   XML_SetElementHandler(Parser, EVENTS::OnStart, EVENTS::OnEnd);
@@ -92,7 +100,9 @@ XMLNORM::PARSER::Read(const std::string& Xml, std::string* Error) {
     const size_t Length = std::min<size_t>(Xml.size() - At, 1 << 20);
     if (XML_Parse(Parser, Xml.data() + At, (int)Length,
 		  At + Length == Xml.size()) == XML_STATUS_ERROR) {
-      *Error = std::string(XML_ErrorString(XML_GetErrorCode(Parser))) +
+      *Error = (Depth > MaxDepth ? "more than " + std::to_string(MaxDepth) +
+		" elements inside one another" :
+		std::string(XML_ErrorString(XML_GetErrorCode(Parser)))) +
 	" at line " + std::to_string(XML_GetCurrentLineNumber(Parser));
       return false;
     }

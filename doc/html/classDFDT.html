@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -125,8 +125,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0fd36a05bde345a9e59aa1849a9eb5dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replaces the table by a copy of another one.  <br /></td></tr>
 <tr class="memitem:a02eda6b869e196d046eecc40d261d285" id="r_a02eda6b869e196d046eecc40d261d285"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02eda6b869e196d046eecc40d261d285">Initialize</a> ()</td></tr>
 <tr class="memdesc:a02eda6b869e196d046eecc40d261d285"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets up an empty table. A table that is already there is not freed.  <br /></td></tr>
-<tr class="memitem:a9a1773478bd0cd2487cdf2720a8eafba" id="r_a9a1773478bd0cd2487cdf2720a8eafba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9a1773478bd0cd2487cdf2720a8eafba">LoadTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
-<tr class="memdesc:a9a1773478bd0cd2487cdf2720a8eafba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples.  <br /></td></tr>
+<tr class="memitem:ac4886e9cb5fbef80b3bdca0c253d6044" id="r_ac4886e9cb5fbef80b3bdca0c253d6044"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac4886e9cb5fbef80b3bdca0c253d6044">LoadTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
+<tr class="memdesc:ac4886e9cb5fbef80b3bdca0c253d6044"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads the table from FileName's on-disk text format (as written by <a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable()</a>): an entry count, then per entry a file number, an attribute count, and that many (set ID, type, value) attribute triples.  <br /></td></tr>
 <tr class="memitem:a09ae7ae14b9fa5be068a6ea165796cba" id="r_a09ae7ae14b9fa5be068a6ea165796cba"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09ae7ae14b9fa5be068a6ea165796cba">SaveTable</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:ac2cb88cb9956e02edaef8d18bf0314b5" id="r_ac2cb88cb9956e02edaef8d18bf0314b5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac2cb88cb9956e02edaef8d18bf0314b5">AddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
 <tr class="memitem:ad3e9495bca715fa3a70eea8de9c0488a" id="r_ad3e9495bca715fa3a70eea8de9c0488a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad3e9495bca715fa3a70eea8de9c0488a">FastAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;DfdRecord)</td></tr>
@@ -145,6 +145,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8b7804bd6dd64deec479dfd64625b2d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the table has changed since it was read.  <br /></td></tr>
 <tr class="memitem:ad724850d928be2121b8b8bc195ccfa7f" id="r_ad724850d928be2121b8b8bc195ccfa7f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad724850d928be2121b8b8bc195ccfa7f">~DFDT</a> ()</td></tr>
 <tr class="memdesc:ad724850d928be2121b8b8bc195ccfa7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the entries.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:aaf9c4ac1ad5059bfe83ec2039c933f29" id="r_aaf9c4ac1ad5059bfe83ec2039c933f29"><td class="memItemLeft">static const INT&#160;</td><td class="memItemRight"><a class="el" href="#aaf9c4ac1ad5059bfe83ec2039c933f29">MaxFields</a> = 999</td></tr>
+<tr class="memdesc:aaf9c4ac1ad5059bfe83ec2039c933f29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most fields that a database can have.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a98559b9e6541205b1ffef1de91813956" name="a98559b9e6541205b1ffef1de91813956"></a>
@@ -219,7 +224,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Adds a field, with a file number of its own. If there is one of that name, only its attributes change. </p>
+<p>Adds a field, with a file number of its own. If there is one of that name, only its attributes change. If there are MaxFields already, a new one is not added. </p>
 
 </div>
 </div>
@@ -399,14 +404,14 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a9a1773478bd0cd2487cdf2720a8eafba" name="a9a1773478bd0cd2487cdf2720a8eafba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a1773478bd0cd2487cdf2720a8eafba">&#9670;&#160;</a></span>LoadTable()</h2>
+<a id="ac4886e9cb5fbef80b3bdca0c253d6044" name="ac4886e9cb5fbef80b3bdca0c253d6044"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4886e9cb5fbef80b3bdca0c253d6044">&#9670;&#160;</a></span>LoadTable()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void DFDT::LoadTable </td>
+          <td class="memname">bool DFDT::LoadTable </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span></td><td>)</td>
           <td></td>
@@ -476,7 +481,32 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Writes the table to a file. An empty table has no file. Ends the program if the file cannot be opened. </p>
+<p>Writes the table to a file. An empty table has no file. Ends the program if the file cannot be written. </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aaf9c4ac1ad5059bfe83ec2039c933f29" name="aaf9c4ac1ad5059bfe83ec2039c933f29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf9c4ac1ad5059bfe83ec2039c933f29">&#9670;&#160;</a></span>MaxFields</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const INT DFDT::MaxFields = 999</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The most fields that a database can have. </p>
 
 </div>
 </div>

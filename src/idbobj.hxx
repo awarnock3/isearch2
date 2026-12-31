@@ -119,8 +119,9 @@ public:
     { return GDT_FALSE; };
   /// The options for document types, given with Iindex -o.
   virtual void        GetDocTypeOptions(STRLIST *StringListBuffer) const { };
-  //	virtual PDOCTYPE GetDocTypePtr(const STRING& DocType) const { };
-  
+  /// The document type of this name. Null here.
+  virtual class DOCTYPE *GetDocTypePtr(const STRING& DocType) const
+    { return nullptr; };
   /// Makes the name of a database file: the name of the database with
   /// Suffix.
   virtual void        ComposeDbFn(STRING *StringBuffer, 

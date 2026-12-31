@@ -14,7 +14,7 @@ Description:	Class FIELDDOC - what document types for data have in common
 #include "fieldvalue.hxx"
 
 // The file numbers of fields have three digits.
-static const INT MaxFields = 999;
+static const INT MaxFields = DFDT::MaxFields;
 // More than this of a text without a title is not a title.
 static const size_t MaxTitle = 100;
 
@@ -24,7 +24,7 @@ static const size_t MaxTitle = 100;
 FILEREADER::FILEREADER(const STRING& FileName)
   : Fp(fopen(FileName, "rb")), Start(0), Next(0), Length(0), Buffer(65536) {
   if (!Fp) {
-    cout << "Could not access '" << FileName << "'\n";
+    cerr << "Could not access '" << FileName << "'\n";
     return;
   }
   if (Get() != 0xEF || Get() != 0xBB || Get() != 0xBF)

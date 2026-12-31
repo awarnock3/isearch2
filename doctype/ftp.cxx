@@ -26,8 +26,12 @@ void FTP::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 STRING myBuff;
 ResultRecord.GetRecordData(&myBuff);
 STRINGINDEX firstNL = myBuff.Search('\n');
+// BUGFIX #2 (docs/BUG_CATALOG.md#doctypeftpcxx): without a newline, nothing was
+// shown, and a message was printed in the middle of the results: the JSON was
+// not valid, and the web server got it before the HTTP headers. One line is its
+// own headline, and the text as well.
 if (firstNL == 0) {
-   cout << "FTP::Present() -- Can't find first Newline in file to present.\n";
+   *StringBufferPtr = myBuff;
    return;
    }
 

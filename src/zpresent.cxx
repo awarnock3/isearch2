@@ -53,6 +53,8 @@ Author:		A. Warnock (warnock@awcubed.com), adapted from Isearch.cxx
 #include <stdio.h>
 #include <string.h>
 #include <locale.h>
+#include <fstream>
+#include <string>
 
 #include "isearch.hxx"
 
@@ -73,10 +75,10 @@ XmlBail(const STRING& DBName, const STRING& error_message) {
   cout << "\t<isearch:present status=\"Error\" dbname=\"" << XmlBuffer
        << "\">" << endl;
 
-  XmlBuffer = error_message;
-  XmlBuffer.XmlCleanup();
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srczpresentcxx): the tags in the message were
+  // changed to "&lt;", so a program could not find the error.
   cout << "\t\t<isearch:error_block>" << endl;
-  cout << XmlBuffer;
+  cout << error_message;
   cout << "\t\t</isearch:error_block>" << endl;
   cout << "\t</isearch:present>" << endl;
   cout << "</zpresent>" << endl;
@@ -198,8 +200,15 @@ main(int argc, char** argv) {
   }
 
   if (ListFile.GetLength() > 0) {
-    RecordKey.ReadFile(ListFile);
-    RecordKey.Replace("\n","");
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srczpresentcxx): the ends of the lines were
+    // taken out, so a list with one key on each line became one long key.
+    std::ifstream List((const CHR*)ListFile);
+    for (std::string Line; std::getline(List, Line); ) {
+      Line.erase(Line.find_last_not_of(" \t\r,") + 1);
+      if (Line.empty()) continue;
+      if (RecordKey.GetLength() > 0) RecordKey.Cat(",");
+      RecordKey.Cat(Line.c_str());
+    }
   }
 
   if (RecordKey.GetLength() == 0) {
@@ -242,7 +251,9 @@ main(int argc, char** argv) {
   if (!DBExists(DBName)) {
     // The file does not exist
     error_message.Cat("\t\t\t<isearch:error_text>The specified database was not found: ");
-    error_message.Cat(DBName);
+    XmlBuffer = DBName;
+    XmlBuffer.XmlCleanup();
+    error_message.Cat(XmlBuffer);
     error_message.Cat("</isearch:error_text>\n");
     XmlBail(DBName,error_message);
   }

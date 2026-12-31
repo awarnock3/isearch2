@@ -21,8 +21,14 @@ echo "Indexing DOCX"
 echo "Indexing EPUB"
 "$INDEXER" -d "$DB/epub/gutenberg_epubs" -t EPUB "$COLLECTIONS"/epub/*.epub
 
+echo "Indexing FGDC"
+"$INDEXER" -d "$DB/xml/fgdc" -t FGDC "$COLLECTIONS"/xml/ERDDAP/fgdc/*.xml
+
 echo "Indexing HTML"
 "$INDEXER" -d "$DB/html/isearch-docs" -t HTML -r "$COLLECTIONS"/html
+
+echo "Indexing ISO19115"
+"$INDEXER" -d "$DB/xml/iso19115" -t ISO19115 "$COLLECTIONS"/xml/ERDDAP/iso19115/*.xml
 
 echo "Indexing JSON"
 "$INDEXER" -d "$DB/json/json" -t JSON "$COLLECTIONS"/json/*.json
@@ -37,14 +43,11 @@ echo "Indexing Markdown"
 echo "Indexing SIMPLE"
 "$INDEXER" -d "$DB/txt/tl2-data-v1.2-txt" -t SIMPLE "$COLLECTIONS"/txt/tl2-data-v1.2/*.txt
 
-echo "Indexing XMLNORM"
-"$INDEXER" -d "$DB/xml/tl2-data-v1.2-xml" -t XMLNORM "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
-
 echo "Indexing TAXON"
 "$INDEXER" -d "$DB/xml/tl2-data-v1.2-taxon" -t TAXON "$COLLECTIONS"/xml/tl2-data-v1.2/*.xml
 
-echo "Indexing ISO19115"
-"$INDEXER" -d "$DB/xml/iso19115" -t ISO19115 "$COLLECTIONS"/iso19115/ERDDAP/*.xml
-
 echo "Indexing USMARC"
 "$INDEXER" -d "$DB/usmarc/usmarc" -t USMARC "$COLLECTIONS"/usmarc/*.mrc
+
+echo "Indexing XMLNORM"
+"$INDEXER" -d "$DB/xml/tl2-data-v1.2-xml" -t XMLNORM "$COLLECTIONS"/xml/tl2-data-v1.2/examples/*.xml

@@ -215,6 +215,33 @@ FTSINDEX::Prepare(const char* Sql) {
 }
 
 
+// BUGFIX #2 (docs/BUG_CATALOG.md#srcftsindexcxx): without its file a search found
+// nothing, and a damaged one ended the program without an answer.
+sqlite3_stmt*
+FTSINDEX::PrepareRead(const char* Sql) {
+  sqlite3_stmt* Stmt = nullptr;
+  if (sqlite3_prepare_v2(Db, Sql, -1, &Stmt, 0) != SQLITE_OK) ReadFailed();
+  return Stmt;
+}
+
+
+bool
+FTSINDEX::ReadRow(sqlite3_stmt* Stmt) {
+  if (!Stmt) return false;
+  const int Status = sqlite3_step(Stmt);
+  if (Status != SQLITE_ROW && Status != SQLITE_DONE) ReadFailed();
+  return Status == SQLITE_ROW;
+}
+
+
+void
+FTSINDEX::ReadFailed() const {
+  fprintf(stderr, "FTS5 index: %s: %s\n", Text(IndexFileName).c_str(),
+	  sqlite3_errmsg(Db));
+  SetDamaged("the list of words");
+}
+
+
 // Opens the index to change it, and makes it if there is none.
 void
 FTSINDEX::OpenWrite() {
@@ -265,8 +292,7 @@ FTSINDEX::OpenRead() {
     return GDT_TRUE;
   if (sqlite3_open_v2(Text(IndexFileName).c_str(), &Db, SQLITE_OPEN_READONLY, 0)
       != SQLITE_OK) {
-    fprintf(stderr, "FTS5 index: %s: %s\n", Text(IndexFileName).c_str(),
-	    sqlite3_errmsg(Db));
+    ReadFailed();
     sqlite3_close(Db);
     Db = nullptr;
     return GDT_FALSE;
@@ -274,13 +300,29 @@ FTSINDEX::OpenRead() {
   if (!Stemming.empty() && AddStemTokenizer(GetApi(Db)) != SQLITE_OK)
     Fail("no tokenizer", Db);
   sqlite3_busy_timeout(Db, 10000);
-  sqlite3_stmt* Stmt = Prepare("PRAGMA user_version");
-  const int Version = (sqlite3_step(Stmt) == SQLITE_ROW)
-    ? sqlite3_column_int(Stmt, 0) : 0;
+  sqlite3_stmt* Stmt = PrepareRead("PRAGMA user_version");
+  const int Version = ReadRow(Stmt) ? sqlite3_column_int(Stmt, 0) : 0;
   sqlite3_finalize(Stmt);
   if (Version != FtsVersion) {
     fprintf(stderr, "FTS5 index: %s cannot be read by this version of Isearch. "
 	    "Index the documents again.\n", Text(IndexFileName).c_str());
+    SetDamaged("the list of words");
+    Close();
+    return GDT_FALSE;
+  }
+  // SQLite reads a last page that was cut off as if the rest of it were zeros,
+  // and then finds nothing.
+  Stmt = PrepareRead("PRAGMA page_size");
+  const INT8 PageSize = ReadRow(Stmt) ? sqlite3_column_int64(Stmt, 0) : 0;
+  sqlite3_finalize(Stmt);
+  PFILE Fp = fopen(IndexFileName, "rb");
+  if (Fp) {
+    Fseek64(Fp, 0, SEEK_END);
+    if (PageSize > 0 && Ftell64(Fp) % PageSize != 0)
+      SetDamaged("the list of words");
+    fclose(Fp);
+  }
+  if (!GetSearchError().empty()) {
     Close();
     return GDT_FALSE;
   }
@@ -482,9 +524,9 @@ FTSINDEX::FieldNumber(const STRING& FieldName, const GDT_BOOLEAN Create) {
       Fail("cannot add a field", Db);
     sqlite3_finalize(Stmt);
   }
-  sqlite3_stmt* Stmt = Prepare("SELECT id FROM field WHERE name=?1");
+  sqlite3_stmt* Stmt = PrepareRead("SELECT id FROM field WHERE name=?1");
   sqlite3_bind_text(Stmt, 1, Name.data(), (int)Name.size(), SQLITE_STATIC);
-  const INT8 Number = (sqlite3_step(Stmt) == SQLITE_ROW)
+  const INT8 Number = ReadRow(Stmt)
     ? (INT8)sqlite3_column_int64(Stmt, 0) : 0;
   sqlite3_finalize(Stmt);
   return Number;
@@ -682,7 +724,8 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
   if (FieldName.GetLength() > 0) {
     Field = FieldNumber(FieldName, GDT_FALSE);
     if (Field == 0) {
-      cerr << "Field " << FieldName << " not present in this index." << endl;
+      if (GetSearchError().empty())
+	cerr << "Field " << FieldName << " not present in this index." << endl;
       return Result;
     }
   }
@@ -713,7 +756,7 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
   struct HIT { GPTYPE Start; int Count; double Score; };
   std::vector<HIT> Hits;
   sqlite3_stmt* Stmt =
-    Prepare("SELECT rowid, isearch_row(words) FROM words WHERE words MATCH ?1");
+    PrepareRead("SELECT rowid, isearch_row(words) FROM words WHERE words MATCH ?1");
   sqlite3_bind_text(Stmt, 1, Query.data(), (int)Query.size(), SQLITE_STATIC);
 
   // The places of the field, in the same order as the records.
@@ -721,13 +764,12 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
   bool HavePlace = false;
   int Skipped = 0;
   if (Field)
-    Places = Prepare("SELECT record, words FROM extent "
+    Places = PrepareRead("SELECT record, words FROM extent "
 		     "WHERE field=?1 AND record>=?2 ORDER BY record");
 
   std::vector<int> Counts;
   std::vector<std::pair<int, int>> Extents;
-  int Status;
-  while ((Status = sqlite3_step(Stmt)) == SQLITE_ROW) {
+  while (ReadRow(Stmt)) {
     const sqlite3_int64 Record = sqlite3_column_int64(Stmt, 0);
     sqlite3_column_int(Stmt, 1);	// calls RowFunction()
 
@@ -735,7 +777,7 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
       // Step to the record, or jump there if it is far.
       while (HavePlace && Skipped < 16 &&
 	     sqlite3_column_int64(Places, 0) < Record) {
-	HavePlace = (sqlite3_step(Places) == SQLITE_ROW);
+	HavePlace = ReadRow(Places);
 	Skipped++;
 	if (!HavePlace) break;
       }
@@ -743,7 +785,7 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
 	sqlite3_reset(Places);
 	sqlite3_bind_int64(Places, 1, Field);
 	sqlite3_bind_int64(Places, 2, Record);
-	HavePlace = (sqlite3_step(Places) == SQLITE_ROW);
+	HavePlace = ReadRow(Places);
 	if (!HavePlace)
 	  break;		// no more records with this field
       }
@@ -794,8 +836,6 @@ FTSINDEX::TermSearch(const STRING& SearchTerm, const STRING& FieldName, INT4) {
     HIT Hit = { (GPTYPE)Record, Total, Score };
     Hits.push_back(Hit);
   }
-  if (Status != SQLITE_ROW && Status != SQLITE_DONE)
-    Fail("search", Db);
   sqlite3_finalize(Stmt);
   sqlite3_finalize(Places);
 

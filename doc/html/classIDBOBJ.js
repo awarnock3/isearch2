@@ -12,6 +12,7 @@ var classIDBOBJ =
     [ "ffopen", "classIDBOBJ.html#ab51ea16cb119b2e17a416dc835b87dd5", null ],
     [ "GetDbFileStem", "classIDBOBJ.html#ab401b4aed1b6c03afba75e774e09c65c", null ],
     [ "GetDocTypeOptions", "classIDBOBJ.html#a8fa16248adc5e903d6d8504ac7575e3b", null ],
+    [ "GetDocTypePtr", "classIDBOBJ.html#ad3027ca4006e79c118830ad8857d535e", null ],
     [ "GetFieldData", "classIDBOBJ.html#ab640073667c4b3b7e00bf3b09c60605e", null ],
     [ "GetFieldData", "classIDBOBJ.html#a4feed4a16a320c254cc5e0b8bf0df5b9", null ],
     [ "GetFieldData", "classIDBOBJ.html#aa4c7e7ad9287a9d6cf214441bd906721", null ],

@@ -91,6 +91,13 @@ private:
   /// Prepares SQL that has a result or values, and ends the program if it
   /// fails. The caller frees it.
   sqlite3_stmt* Prepare(const char* Sql);
+  /// The same for a search, which fails if the SQL does. Null then.
+  sqlite3_stmt* PrepareRead(const char* Sql);
+  /// Goes to the next row. False if there is none, or if the file is damaged; the
+  /// search then fails.
+  bool        ReadRow(sqlite3_stmt* Stmt);
+  /// Says what is wrong with the file. The search then fails.
+  void        ReadFailed() const;
   /// Writes where the fields of a record are, counted in words. Shift is
   /// from MakeUtf8(), and Removed from PutEscapes().
   void        AddExtents(const RECORD& Record, const GPTYPE Start,

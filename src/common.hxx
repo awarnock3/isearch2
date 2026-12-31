@@ -281,6 +281,9 @@ void        FindHtmlCodes(const CHR* Text, const size_t Length,
 			  std::vector<TEXTESCAPE>* Escapes);
 /// Puts blanks in the place of these codes, so that their names are no words.
 void        BlankHtmlCodes(CHR* Text, const size_t Length);
+/// Text for a web page: < > & and quotes become codes such as &lt;. Everything
+/// that comes from a request or a file goes through this.
+STRING      HtmlText(const STRING& Text);
 /// Trims leading and trailing whitespace from s in place.
 void        trimWhitespace(char* s);
 /// Parses an ISO-8601 date/time (YYYY-MM-DD, optionally "T"hh:mm:ss"Z")
@@ -288,5 +291,9 @@ void        trimWhitespace(char* s);
 /// part is the time of day). Returns 0.0 for an empty DateString and
 /// -99999999.0 if the date portion isn't digits.
 DOUBLE      ParseIsoDate(const STRING DateString);
+
+/// Where the next line of a file begins, after fgets() has read Line at
+/// Position. Line can have zero bytes in it, which strlen() stops at.
+GPTYPE      AfterLine(FILE* Fp, const CHR* Line, const GPTYPE Position);
 
 #endif

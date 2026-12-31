@@ -64,22 +64,23 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 #include "fprec.hxx"
 #include "fpt.hxx"
 #include "registry.hxx"
-#include "idb.hxx"
+#include "vidb.hxx"
 //#include "tokengen.hxx"
 //#include "infix2rpn.hxx"
 #include "config.hxx"
+#include "cgi-util.hxx"
 
 /// Shows one record as a web page.
 int main(int argc, char **argv)
 {
   STRING DBPathName, DBRootName, Record;
-  IDB *pdb;
+  VIDB *pdb;
   RESULT RsRecord;
   STRING RecordKey, ESet;
   STRING pathDb;
 
   if (!setlocale(LC_CTYPE,"")) {
-    cout << "Warning: Failed to set the locale!" << endl;
+    cerr << "Warning: Failed to set the locale!" << endl;
   }
 
   cout << "Content-type: text/html\n\n";
@@ -111,25 +112,40 @@ int main(int argc, char **argv)
   ESet = argv[4];
 
   // Open database
-  pdb = new IDB(DBPathName, DBRootName);
+  pdb = new VIDB(DBPathName, DBRootName);
   
   // Is the database valid?
   if(pdb->GetTotalRecords() <= 0) {
-    cout << "<p>Database " << DBRootName;
+    cout << "<p>Database " << HtmlText(DBRootName);
     cout << " does not exist or is corrupted\n";
     return -1;
   }
 
   pdb->KeyLookup(RecordKey, &RsRecord);
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_fetchcxx): for a key that is
+  // not there, this showed an empty page.
+  STRING FoundKey;
+  RsRecord.GetKey(&FoundKey);
+  if (FoundKey.Equals("")) {
+    cout << "<p>There is no document " << HtmlText(RecordKey) << ".\n";
+    delete pdb;
+    return -1;
+  }
+  // BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiisrch_fetchcxx): the page ended here.
+  if (!RsRecord.HasFile()) {
+    cout << "<p>The file of this document is not there any more, or cannot be read.\n";
+    delete pdb;
+    return -1;
+  }
   STRING Path;
   RsRecord.GetPathName(&Path);
   RsRecord.GetFileName(&File);
   const STRING Warning = OutdatedText(Path, File);
   OriginalFile(&Path, &File);
 
-  cout << "<i>(File: " << File << ")</i><p>" << endl;
+  cout << "<i>(File: " << HtmlText(File) << ")</i><p>" << endl;
   if (Warning.GetLength() > 0)
-    cout << "<i>" << Warning << "</i><p>" << endl;
+    cout << "<i>" << HtmlText(Warning) << "</i><p>" << endl;
 
   PCHR name;
   name=File.NewCString();

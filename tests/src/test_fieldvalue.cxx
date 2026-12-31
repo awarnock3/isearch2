@@ -131,18 +131,37 @@ TEST_CASE("FIELDVALUE writes and reads values", "[fieldvalue]") {
     File.Add({ Gp, { (DOUBLE)Gp / 4 } }, "NUM");
   // The old code did not find anything in a file with one value, or after more
   // were added.
-  std::vector<FIELDVALUE> Values = FIELDVALUE::ReadAll(File.Name, "NUM");
+  std::vector<FIELDVALUE> Values;
+  REQUIRE(FIELDVALUE::ReadAll(File.Name, "NUM", &Values));
   REQUIRE(Values.size() == 5);
   CHECK(Values[4].Gp == 50);
   CHECK(Values[4].Numbers[0] == 12.5);
   CHECK(Values[4].Numbers[1] == 12.5);
-  Values = FIELDVALUE::ReadAll(File.Name, "NUM", 20, 40);
+  REQUIRE(FIELDVALUE::ReadAll(File.Name, "NUM", &Values, 20, 40));
   REQUIRE(Values.size() == 3);
   CHECK(Values[0].Gp == 20);
-  CHECK(FIELDVALUE::ReadAll(File.Name, "NUM", 41, 49).empty());
-  CHECK(FIELDVALUE::ReadAll(File.Name, "NUM", 51, 99).empty());
+  CHECK(FIELDVALUE::ReadAll(File.Name, "NUM", &Values, 41, 49));
+  CHECK(Values.empty());
+  CHECK(FIELDVALUE::ReadAll(File.Name, "NUM", &Values, 51, 99));
+  CHECK(Values.empty());
+}
+
+TEST_CASE("FIELDVALUE tells a damaged file from one without values",
+	  "[fieldvalue]") {
+  VALUEFILE File;
+  std::vector<FIELDVALUE> Values(1);
+  File.Add({ 10, { 1 } }, "NUM");
+  File.Add({ 20, { 2 } }, "NUM");
   // As of another type, or as the old code wrote it, it does not fit.
-  CHECK(FIELDVALUE::ReadAll(File.Name, "DATE").empty());
+  CHECK_FALSE(FIELDVALUE::ReadAll(File.Name, "DATE", &Values));
+  CHECK(Values.empty());
+  REQUIRE(truncate(File.Name, 27) == 0);
+  CHECK_FALSE(FIELDVALUE::ReadAll(File.Name, "NUM", &Values));
+  CHECK(Values.empty());
+  REQUIRE(truncate(File.Name, 0) == 0);
+  CHECK(FIELDVALUE::ReadAll(File.Name, "NUM", &Values));
+  CHECK(Values.empty());
+  CHECK_FALSE(FIELDVALUE::ReadAll("/nonexistent/values", "NUM", &Values));
 }
 
 TEST_CASE("FIELDVALUE shows values as text", "[fieldvalue]") {

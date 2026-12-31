@@ -313,13 +313,181 @@ for engine in isearch fts5; do
   done
 done
 
+# Iindex -update: new, changed and missing files.
+U="$WORK_DIR/update"
+for engine in isearch fts5; do
+  rm -rf "$U"; mkdir -p "$U/docs/sub"
+  update() { "$IINDEX" -d "$U/DB" -engine $engine -t HTML -update -r "$U/docs" 2>&1; }
+  found() { "$ISEARCH" -d "$U/DB" -t "$1" 2>/dev/null | grep -c ' | '; }
+  for word in apple pear plum; do
+    echo "<html><head><title>One $word</title></head><body>fruit</body></html>" >"$U/docs/$word.html"
+  done
+  update >/dev/null
+  assert_contains "$(found fruit)" "3" "Iindex -update makes a database ($engine)"
+  assert_contains "$(update)" "0 file(s) new, 0 changed, 0 gone." "Iindex -update: nothing has changed ($engine)"
+  echo "<html><head><title>One lemon</title></head><body>fruit, yellow</body></html>" >"$U/docs/apple.html"
+  echo "<html><head><title>One fig</title></head><body>fruit</body></html>" >"$U/docs/sub/fig.html"
+  rm "$U/docs/pear.html"
+  assert_contains "$(update)" "1 file(s) new, 1 changed, 1 gone." "Iindex -update sees what has changed ($engine)"
+  out="$(found fruit) $(found title/lemon) $(found title/fig) $(found title/plum) $(found title/apple) $(found title/pear)."
+  assert_contains "$out" "3 1 1 1 0 0." "Iindex -update: the documents are right ($engine)"
+  mv "$U/docs" "$U/away"
+  out=$(update)
+  assert_contains "$out" "Nothing was changed." "Iindex -update when all files are missing ($engine)"
+  mv "$U/away" "$U/docs"
+  assert_contains "$(update) $(found fruit)." "The database is up to date. 3." "Iindex -update when they are back ($engine)"
+done
+
+# FGDC files that have changed stop all searches, until -update has run.
+mkdir "$U/maps"
+map() { echo "<metadata><idinfo><title>$2</title><bounding><westbc>$3</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>" >"$U/maps/$1.xml"; }
+maps() { "$ISEARCH" -d "$U/MAPS" "$1" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched\|with Iindex -update'; }
+for engine in isearch fts5; do
+  rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90; map c Gamma -100
+  "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$(maps 'westbc/<-85')" "2 document(s)" "FGDC: a search for numbers ($engine)"
+  map a 'Oil &amp; gas' -80
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  assert_contains "$("$ISEARCH" -d "$U/MAPS" -q -p B oil 2>&1 </dev/null)" "Oil & gas" "FGDC: the title without codes of XML ($engine)"
+  map a Longer -120; rm "$U/maps/b.xml"; map d Delta -110
+  assert_contains "$(maps title/gamma)" "with Iindex -update" "FGDC: a changed file stops the search ($engine)"
+  "$IINDEX" -d "$U/MAPS" -update "$U"/maps/*.xml >/dev/null 2>&1
+  out="$(maps 'westbc/<-85') $(maps title/longer) $(maps 'title/alpha or title/beta') $(maps 'bounding/RECT{35 34 -130 -115}')"
+  assert_contains "$out" "3 document(s) matched 1 document(s) matched 0 document(s) matched 1 document(s) matched" "FGDC: Iindex -update brings it up to date ($engine)"
+done
+
+# Files of several types in one run: each type reads its own numbers and areas.
+for engine in isearch fts5; do
+  for other in a z; do
+    rm -f "$U"/maps/* "$U"/MAPS.*; map m Alpha -80; echo "plain words" >"$U/maps/$other.txt"
+    "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U/maps/m.xml" >/dev/null 2>&1
+    "$IINDEX" -d "$U/MAPS" -a -t SIMPLE "$U/maps/$other.txt" >/dev/null 2>&1
+    map m Longer -90; echo "more plain words" >"$U/maps/$other.txt"
+    "$IINDEX" -d "$U/MAPS" -update "$U"/maps/* >/dev/null 2>&1
+    assert_contains "$(maps 'bounding/RECT{35 34 -95 -85}') $(maps 'westbc/-90')" "1 document(s) matched 1 document(s) matched" "Iindex -update with FGDC and $other.txt of type SIMPLE ($engine)"
+  done
+done
+
+# A file with many FGDC records. It was read again for each of them.
+{ echo "<all>"; for n in $(seq 1000); do echo "<metadata><idinfo><title>map number$n</title><bounding><westbc>-$((n % 90 + 80))</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>"; done; echo "</all>"; } >"$U/many.xml"
+"$IINDEX" -d "$U/MANY" -t FGDC "$U/many.xml" >/dev/null 2>&1
+out=$("$ISEARCH" -d "$U/MANY" title/number777 2>&1 </dev/null; "$ISEARCH" -d "$U/MANY" 'westbc/-137' 2>&1 </dev/null)
+assert_contains "$(echo "$out" | grep -o '^[0-9]* document(s) matched' | tr '\n' ' ')" "1 document(s) matched 11 document(s) matched" "FGDC: many records in one file"
+
+# A search in a damaged database fails. It must not look as if nothing was found.
+G="$U/damage"
+for engine in isearch fts5; do
+  rm -rf "$G"; mkdir "$G"; rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90
+  "$IINDEX" -d "$G/OK" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
+  words=inx; [ $engine = fts5 ] && words=fts
+  numbers=$(awk 'prev ~ /^[0-9]+$/ && /^2$/ { number = prev } /^WESTBC$/ { printf "%03d", number } { prev = $0 }' "$G/OK.dfd")
+  for damage in gone short; do
+    result=""
+    for pair in "$words title/alpha" "mdb title/alpha" "dfd title/alpha" "$numbers westbc/-80"; do
+      set -- $pair
+      rm -f "$G"/BAD.*; for f in "$G"/OK.*; do cp -p "$f" "$G/BAD.${f##*.}"; done
+      if [ $damage = gone ]; then rm "$G/BAD.$1"; else truncate -s -3 "$G/BAD.$1"; fi
+      [ $damage$1 = shortmdb ] && continue	# SQLite reads it
+      out=$("$ISEARCH" -d "$G/BAD" "$2" 2>&1 </dev/null); status=$?
+      result="$result$1:$status:$(echo "$out" | grep -c 'ERROR: The database is damaged'):$(echo "$out" | grep -c matched) "
+    done
+    expected="$words:1:1:0 mdb:1:1:0 dfd:1:1:0 $numbers:1:1:0 "
+    [ $damage = short ] && expected="$words:1:1:0 dfd:1:1:0 $numbers:1:1:0 "
+    assert_contains "=$result=" "=$expected=" "Isearch: a file of the database is $damage ($engine)"
+  done
+  # Iutil -c made an empty file of it.
+  before=$(cksum <"$G/BAD.$numbers")
+  "$IUTIL" -d "$G/BAD" -del 1 >/dev/null 2>&1
+  "$IUTIL" -d "$G/BAD" -c >/dev/null 2>&1; status=$?
+  assert_contains "$status $(cksum <"$G/BAD.$numbers")" "1 $before" "Iutil -c leaves a damaged database as it is ($engine)"
+done
+"$ISEARCH" -d "$G/none" word >/dev/null 2>&1 </dev/null
+assert_contains "$?" "1" "Isearch: no such database"
+
+# Searches go on while Iindex works: it changes a copy of the database.
+L="$WORK_DIR/live"; mkdir -p "$L/docs" "$L/books"
+for n in $(seq 300); do echo "zebra number$n" >"$L/docs/$n.txt"; done
+for engine in isearch fts5; do
+  D="$L/$engine"
+  zebras() { "$ISEARCH" -d "$D" -q -enddoc 1 "${1:-zebra}" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched'; }
+  build() { "$IINDEX" -d "$D" -engine $engine "$@" "$L"/docs/*.txt 2>&1; }
+  build >/dev/null
+  ( for i in 1 2 3 4 5; do build >/dev/null; echo "zebra more" >"$L/docs/more$i.txt"; rm "$L/docs/more$i.txt"; done; touch "$L/end" ) &
+  good=0; bad=0
+  while [ ! -e "$L/end" ]; do
+    if [ "$(zebras)" = "300 document(s) matched" ]; then good=$((good+1)); else bad=$((bad+1)); fi
+  done
+  wait $!; rm "$L/end"
+  assert_contains "$([ $good -gt 0 ] && echo some) $bad" "some 0" "Searches find everything while Iindex makes the database again ($engine)"
+
+  # A run without a result, or one that was killed, leaves the old database.
+  out=$("$IINDEX" -d "$D" -t XMLNORM "$ROOT_DIR/README.md" 2>&1); code=$?
+  assert_contains "$code $(zebras)" "1 300 document(s) matched" "Iindex leaves the old database if no file is valid ($engine)"
+  mkdir "$D.updating"; echo half >"$D.updating/$engine.dbi"
+  echo "zebra late" >"$L/docs/late.txt"
+  build -update >/dev/null
+  assert_contains "$(zebras) $(zebras late) $(ls -d "$D".updating 2>&1 | grep -c 'No such')" "301 document(s) matched 1 document(s) matched 1" "Iindex -update after a run that was killed ($engine)"
+  rm "$L/docs/late.txt"
+  build -update -inplace >/dev/null
+  assert_contains "$(zebras)" "300 document(s) matched" "Iindex -update -inplace ($engine)"
+  build -a >/dev/null
+  key=$("$IUTIL" -d "$D" -v 2>&1 | grep '/5.txt' | head -1 | grep -o '\[[0-9]*\]' | tr -d '[]')
+  "$IUTIL" -d "$D" -del "$key" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -c -optimize >/dev/null 2>&1
+  assert_contains "$(zebras) $(ls "$L" | grep -c "^$engine.inx\.\|updating")" "599 document(s) matched 0" "Iutil -c -optimize ($engine)"
+  "$IINDEX" -d "$D" -engine $engine -gils "$L"/docs/*.txt >/dev/null 2>&1
+  assert_contains "$(grep -o '<Title>.*</Title>' "$D.gils")" "/live/$engine</Title>" "Iindex -gils writes the name of the database ($engine)"
+
+  # The unpacked text of a book that has changed, and of one that has not.
+  cp "$ROOT_DIR/data/EPUB/lighthouse.epub" "$L/books/one.epub"
+  cp "$ROOT_DIR/data/DOCX/harbour-report.docx" "$L/books/two.docx"
+  B="$L/books-$engine"
+  "$IINDEX" -d "$B" -engine $engine -t EPUB "$L/books/one.epub" >/dev/null 2>&1
+  "$IINDEX" -d "$B" -a -t DOCX "$L/books/two.docx" >/dev/null 2>&1
+  texts=$(find "$B.unpacked" -type f | sort)
+  before=$("$ISEARCH" -d "$B" -q harbour lighthouse 2>&1 </dev/null | grep -c '\.')
+  touch "$L/books/two.docx"
+  "$IINDEX" -d "$B" -update "$L"/books/* >/dev/null 2>&1
+  after=$("$ISEARCH" -d "$B" -q harbour lighthouse 2>&1 </dev/null | grep -c '\.')
+  assert_contains "$([ "$before" -gt 2 ] && [ "$before" = "$after" ] && [ "$texts" = "$(find "$B.unpacked" -type f | sort)" ] && echo same)" "same" "Iindex -update keeps the unpacked text of books ($engine)"
+done
+
+# A list of files that is not there used to delete the database.
+"$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
+assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"
+
+# Two programs that changed a database at the same time spoiled it.
+if command -v flock >/dev/null 2>&1; then
+  out=$(flock "$U/DB.lck" "$IINDEX" -d "$U/DB" -a "$U/docs/kiwi.html" 2>&1; echo "status $?")
+  assert_contains "$out $(found fruit)." "at the moment. Nothing was changed." "Iindex waits for no one"
+  assert_contains "$out $(found fruit)." "status 1 3." "Iindex does not touch a database that is being changed"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -erase 2>&1) $(found fruit)." "3." "Iutil -erase neither"
+  assert_contains "$(flock "$U/DB.lck" "$IUTIL" -d "$U/DB" -vi 2>&1)" "Total number of documents: 3" "Iutil -vi needs no lock"
+fi
+
+# Names in the list can be long, and lines can be empty.
+part=$(printf 'x%.0s' $(seq 190))
+long="$U/$part/$part/$part/$part/$part/$part"
+mkdir -p "$long"
+echo "a melon" >"$long/melon.txt"
+printf '\n%s\n\n' "$long/melon.txt" >"$U/list"
+out=$("$IINDEX" -d "$U/LONG" -f "$U/list" 2>&1)
+assert_contains "$("$ISEARCH" -d "$U/LONG" melon </dev/null 2>&1)" "1 document(s) matched" "Iindex -f with a long name"
+assert_contains "$(echo "$out" | grep -c "too large")." "0." "Iindex -f with empty lines"
+
+# What an interrupted run had left was indexed by the next one.
+printf '#\n' >"$U/DB.iq1"; printf '#\n' >"$U/DB.iq2"
+echo "<html><head><title>One kiwi</title></head><body>fruit</body></html>" >"$U/docs/kiwi.html"
+out=$("$IINDEX" -d "$U/DB" -a -t HTML "$U/docs/kiwi.html" 2>&1)
+assert_contains "$(found fruit) $(echo "$out" | grep -c Skipping)." "4 0." "Iindex -a after an interrupted run"
+
 # Isearch -V is supported and should print a banner and exit 0.
 # We assert the actual runtime contract here rather than pinning a stale
 # historical quirk that has since been corrected in the CLI.
 out=$("$ISEARCH" -d "$HTML_DB" -V 2>&1)
 status=$?
 assert_exit_zero "$status" "Isearch -V (prints version banner and exits 0)"
-assert_contains "$out" "Isearch v2.00" "Isearch -V output includes the version banner"
+assert_contains "$out" "Isearch v2.01.00" "Isearch -V output includes the version banner"
 
 section "Isearch: querying the Markdown and SGML indexes"
 
@@ -388,7 +556,7 @@ out=$("$IUTIL" -d "$HTML_DB" -optimize 2>&1)
 assert_exit_zero "$?" "Iutil -optimize (optimize indexes)"
 
 out=$("$IUTIL" -d "$HTML_DB" -V 2>&1)
-assert_contains "$out" "Iutil v2.00" "Iutil -V (version string)"
+assert_contains "$out" "Iutil v2.01.00" "Iutil -V (version string)"
 
 # Non-destructive -gt / -gt0 round trip against a disposable copy of the DB,
 # so we don't perturb the doctype used by the rest of the suite.
@@ -769,7 +937,7 @@ done
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 36" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 37" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.
@@ -1453,6 +1621,42 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# The programs that make web pages
+# ---------------------------------------------------------------------------
+
+section "Web pages: isrch_srch, isrch_html, isrch_fetch, search_form"
+
+while IFS= read -r line; do
+  case "$line" in
+    "  PASS: "*) pass "${line#  PASS: }" ;;
+    "  FAIL: "*) fail "${line#  FAIL: }" ;;
+    "0 failed") pages_done=yes ;;
+    *) [ -z "$line" ] || echo "$line" ;;
+  esac
+done <<EOF
+$(python3 "$CGI_DIR/test_pages.py" "$ROOT_DIR" 2>/dev/null)
+EOF
+[ "${pages_done:-no}" = yes ] || fail "test_pages.py did not end without a failure"
+
+# ---------------------------------------------------------------------------
+# Files and options that once gave a wrong result
+# ---------------------------------------------------------------------------
+
+section "Damaged and unusual files, wrong options"
+
+while IFS= read -r line; do
+  case "$line" in
+    "  PASS: "*) pass "${line#  PASS: }" ;;
+    "  FAIL: "*) fail "${line#  FAIL: }" ;;
+    "0 failed") tools_done=yes ;;
+    *) [ -z "$line" ] || echo "$line" ;;
+  esac
+done <<EOF
+$(python3 "$ROOT_DIR/tests/test_tools.py" "$ROOT_DIR" 2>/dev/null)
+EOF
+[ "${tools_done:-no}" = yes ] || fail "test_tools.py did not end without a failure"
+
+# ---------------------------------------------------------------------------
 # HTTP API: start isrch_api under tests/Isearch-cgi/cgi_server.py and drive it
 # with curl.
 # ---------------------------------------------------------------------------
@@ -1550,7 +1754,7 @@ if printf '%s' "$near" | grep -q "QuickStart.html" && printf '%s' "$near3" | gre
 else
   fail "GET /api/v1/search (near with an FTS5 database) $near $near3"
 fi
-out=$(curl_api -sS "$API_BASE/api/v1/databases" | tr '{' '\n')
+out=$(curl_api -sS "$API_BASE/api/v1/databases" | sed 's/{"name"/\n&/g')
 if printf '%s' "$out" | grep FTStest | grep -q '"near"' && ! printf '%s' "$out" | grep HTMLtest | grep -q '"near"'; then
   pass "GET /api/v1/databases says which database has near"
 else
@@ -1674,13 +1878,9 @@ echo "Failed: $FAIL_COUNT"
 #   -f with formats other than TEXT (USMARC/SUTRS/HTML/SGML/XML/GRS-1).
 #
 # Iutil:
-#   -newpaths     # Interactive prompt for new file pathnames; not scriptable
-#                  # without a pseudo-tty/expect-style harness.
 #   -erase        # Destructive; would require rebuilding indexes afterward
 #                  # for the remainder of the suite to run, so intentionally
 #                  # left untested here beyond code inspection.
-#   -replace (X)  # Requires two independent, compatible databases staged
-#                  # ahead of time; out of scope for this smoke-style suite.
 #   -gilsdocs / -gilsindex / -meta (X)  # GILS metadata export; none of the
 #                  # testdocs/ content is modeled with GILS elements.
 #   -m (X) on -optimize  # Load-batch tuning was only exercised for Iindex,

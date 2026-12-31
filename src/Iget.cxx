@@ -272,7 +272,14 @@ main(int argc, char** argv) {
     pdb->KeyLookup(RecordKey, &RsRecord);
     STRING FoundKey;
     RsRecord.GetKey(&FoundKey);
-    if (FoundKey.GetLength() > 0) {
+    // BUGFIX #4 (docs/BUG_CATALOG.md#srcigetcxx): the first document whose file
+    // is not there ended the program, and the other keys were left out.
+    if (FoundKey.GetLength() > 0 && !RsRecord.HasFile()) {
+      RsRecord.GetFullFileName(&FileName);
+      fprintf(stderr, "ERROR: Record %s: its file %s is not there any more, or "
+	      "cannot be read.\n", (const CHR*)RecordKey, (const CHR*)FileName);
+      ExitStatus = 1;
+    } else if (FoundKey.GetLength() > 0) {
       RsRecord.GetPathName(&PathName);
       RsRecord.GetFileName(&FileName);
       const STRING Warning = OutdatedText(PathName, FileName);

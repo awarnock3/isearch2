@@ -871,10 +871,12 @@ Windows1252(const UCHR Byte) {
 
 std::string
 JsonQuoted(const STRING& Value) {
-  CHR* Copy = Value.NewCString();
-  const CHR* const End = Copy + strlen(Copy);
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srccommoncxx): here and in HtmlText(), a text
+  // ended at the first zero byte.
+  const CHR* const Text = Value;
+  const CHR* const End = Text + Value.GetLength();
   std::string Result = "\"";
-  for (const CHR* p = Copy; p < End; ) {
+  for (const CHR* p = Text; p < End; ) {
     const UCHR c = (UCHR)*p;
     if (c >= 0x80) {
       const INT Bytes = Utf8Length(p, End - p);
@@ -904,7 +906,6 @@ JsonQuoted(const STRING& Value) {
     }
     p++;
   }
-  delete [] Copy;
   return Result + "\"";
 }
 
@@ -1041,6 +1042,17 @@ trimWhitespace(char* s) {
 }
 
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#srccommoncxx): the mail types added strlen(),
+// so that a zero byte moved all documents after it.
+GPTYPE
+AfterLine(FILE* Fp, const CHR* Line, const GPTYPE Position) {
+  const size_t Length = strlen(Line);
+  // Only then can there be a zero byte. Ftell64() is slower.
+  if (Length == 0 || Line[Length-1] != '\n') return (GPTYPE)Ftell64(Fp);
+  return Position + (GPTYPE)Length;
+}
+
+
 DOUBLE
 ParseIsoDate(const STRING DateString) {
   // Now, parse out the ISO-8601 date and convert to fractional day
@@ -1114,4 +1126,23 @@ ParseIsoDate(const STRING DateString) {
   }
   
   return (date_val + time_val);
+}
+
+
+// See BUGFIX #8 in docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx: the web programs
+// wrote what came with a request into their pages as it was.
+STRING HtmlText(const STRING& Text) {
+  std::string out;
+  const CHR *text = Text;
+  for (STRINGINDEX i = 0; i < Text.GetLength(); i++) {
+    switch (text[i]) {
+      case '<': out += "&lt;"; break;
+      case '>': out += "&gt;"; break;
+      case '&': out += "&amp;"; break;
+      case '"': out += "&quot;"; break;
+      case '\'': out += "&#39;"; break;
+      default: out += text[i];
+    }
+  }
+  return STRING(out.data(), out.length());
 }

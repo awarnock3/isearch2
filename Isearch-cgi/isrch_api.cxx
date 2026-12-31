@@ -141,7 +141,7 @@ static STRING BuildSearchLink(const ApiRequest& req, INT start)
   if (req.has_rect) {
     STRING rect;
     CHR rectbuf[256];
-    snprintf(rectbuf, sizeof(rectbuf), "%g,%g,%g,%g",
+    snprintf(rectbuf, sizeof(rectbuf), "%.17g,%.17g,%.17g,%.17g",
              (double)req.rect_north, (double)req.rect_south,
              (double)req.rect_west, (double)req.rect_east);
     rect = rectbuf;
@@ -179,6 +179,22 @@ static STRING NormalizePath(const CHR *raw_path)
     }
   }
   return path;
+}
+
+/// Reads the body of a POST request. False if that is not possible; the answer
+/// has been written then.
+static bool ReadBody(const CHR *method, std::string *body)
+{
+  STRING error;
+  const INT status =
+    (StrCaseCmp(method, "POST") == 0) ? ReadRequestBody(body, &error) : 0;
+  if (status == 0) {
+    return true;
+  }
+  WriteHttpHeader(status, true);
+  WriteProblem(status, "https://isearch.invalid/problems/invalid-request",
+               "Invalid request", error);
+  return false;
 }
 
 /// Answers one request to the search API.
@@ -242,7 +258,9 @@ int main(int argc, char **argv)
         return 0;
       }
     }
-    HandleFetch(cfg, method, nullptr);
+    std::string body;
+    if (!ReadBody(method, &body)) return 0;
+    HandleFetch(cfg, method, body.c_str());
     return 0;
   }
   CHR *path_cstr = path.NewCString();
@@ -286,7 +304,9 @@ int main(int argc, char **argv)
       setenv("ISEARCH_API_DB_FROM_PATH", db_cstr, 1);
       delete [] db_cstr;
     }
-    HandleFetch(cfg, method, nullptr);
+    std::string body;
+    if (!ReadBody(method, &body)) return 0;
+    HandleFetch(cfg, method, body.c_str());
     return 0;
   }
   const bool is_search_path = (path == "/search") || endpoint.CaseEquals("search");
@@ -318,6 +338,8 @@ int main(int argc, char **argv)
     }
   }
 
+  std::string body;
+  if (!ReadBody(method, &body)) return 0;
   CGIAPP *cgi = nullptr;
   if (StrCaseCmp(method, "GET") == 0) {
     cgi = new CGIAPP();
@@ -325,7 +347,7 @@ int main(int argc, char **argv)
 
   ApiRequest req;
   STRING parse_error;
-  if (!ParseRequest(cgi, method, nullptr, req, parse_error)) {
+  if (!ParseRequest(cgi, method, body.c_str(), req, parse_error)) {
     if (cgi != nullptr) delete cgi;
     WriteHttpHeader(400, true);
     WriteProblem(400, "https://isearch.invalid/problems/invalid-request",
@@ -396,9 +418,10 @@ int main(int argc, char **argv)
       if (prev_start < 1) prev_start = 1;
       links.prev = BuildSearchLink(req, prev_start);
     }
-    INT next_start = req.start + req.max_hits;
-    if (next_start <= meta.matching_record_count) {
-      links.next = BuildSearchLink(req, next_start);
+    // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiisrch_apicxx): for the largest
+    // start, the sum was a negative number.
+    if (req.start <= meta.matching_record_count - req.max_hits) {
+      links.next = BuildSearchLink(req, req.start + req.max_hits);
     }
   }
   EndSearchResponse(links);

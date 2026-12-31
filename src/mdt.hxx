@@ -43,6 +43,10 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #ifndef MDT_HXX
 #define MDT_HXX
 
+#include <map>
+#include <set>
+#include <string>
+#include <unordered_set>
 #include "defs.hxx"
 #include "string.hxx"
 #include "mdtrec.hxx"
@@ -76,6 +80,22 @@ struct MDTSPAN {
 	// two files.)
 	SIZE_T File;
 };
+
+/// What the document table knows of a file. "Iindex -update" compares it with
+/// the file that is there now.
+struct INDEXEDFILE {
+	/// The size and the time of the last change when it was indexed, or
+	/// -1 if the database is too old to say so.
+	long long Size = -1, Time = -1;
+	/// The type of its documents. Empty if it has none, for example
+	/// because of a mistake in it, or if they have no type.
+	std::string DocType;
+	/// How many documents there are of it.
+	SIZE_T Documents = 0;
+};
+/// Files by their names with the path. For a book or another file that was
+/// unpacked, that is the name of the book.
+typedef std::map<std::string, INDEXEDFILE> INDEXEDFILES;
 
 // The Multiple Document Table: one entry per indexed document. MDT is the
 // interface the rest of the engine uses; implementations are MdtFlat (the
@@ -129,6 +149,8 @@ public:
 	virtual void SortKeyIndex() = 0;
 	/// The number of the document with this key, or 0.
 	virtual SIZE_T LookupByKey(const STRING& Key) = 0;
+	/// Whether a document has this key. AddEntry() can come in between.
+	virtual bool HasKey(const STRING& Key) { return LookupByKey(Key) != 0; }
 	/// Puts the index of positions in order. LookupByGp() does it when
 	/// needed.
 	virtual void SortGpIndex() = 0;
@@ -144,6 +166,20 @@ public:
 	virtual void FlipIndexBytes() = 0;
 	/// Saves the table if it has changed.
 	virtual void FlushMDTIndexes() = 0;
+
+	/// Gives all files that have documents here, or that SetFiles() was
+	/// told of. False if this kind of table does not keep them.
+	virtual GDT_BOOLEAN GetFiles(INDEXEDFILES*) { return GDT_FALSE; }
+	/// Gives the files that have documents of this type, which are not
+	/// marked as deleted.
+	virtual void GetFilesOfType(const STRING& DocType,
+				    std::set<std::string>* Names);
+	/// Keeps the size and the time of files that are being indexed. The
+	/// rest of an INDEXEDFILE is ignored.
+	virtual void SetFiles(const INDEXEDFILES&) {}
+	/// Marks all documents of these files as deleted, and forgets their
+	/// sizes and times.
+	virtual void ForgetFiles(const std::set<std::string>&) {}
 
 	// Implemented once, on top of the calls above.
 	/// Copies the document with this key and returns its number. If
@@ -183,6 +219,8 @@ public:
 	void Resize(const SIZE_T Entries) override;
 	void SortKeyIndex() override;
 	SIZE_T LookupByKey(const STRING& Key) override;
+	/// Whether a document has this key, without putting the index in order.
+	bool HasKey(const STRING& Key) override;
 	void SortGpIndex() override;
 	SIZE_T LookupByGp(const GPTYPE Gp) override;
 	SIZE_T GetTotalEntries() const override;
@@ -197,6 +235,7 @@ private:
 	void WriteEntry(MDTREC MdtRecord);
 	STRING FileStem;
 	FILE* MdtFp;
+	std::unordered_set<std::string> Keys;	// for HasKey(), once it was called
 	KEYREC* KeyIndex;
 	GPREC* GpIndex;
 	SIZE_T TotalEntries;

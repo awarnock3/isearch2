@@ -91,10 +91,15 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "idb.hxx"
 #include "thesaurus.hxx"
 #include "iindex_prompt.hxx"
+#include "dbcopy.hxx"
+#include "dblock.hxx"
+#include <fstream>
+#include <iostream>
 #include <string>
 #include <vector>
 #include <algorithm>
 #include <filesystem>
+#include <functional>
 #include <set>
 #include <system_error>
 #include <strings.h>
@@ -170,6 +175,21 @@ static void RemoveByPattern(const STRING& Pattern)
 }
 #endif
 
+/// Whether Dir is the folder of a DBCOPY, where another program is working.
+static bool IsCopy(const std::filesystem::path& Dir)
+{
+  if (Dir.extension() != DbExtUpdating) return false;
+  const std::string Name = Dir.stem().string();
+  std::error_code Error;
+  std::filesystem::directory_iterator Entry(Dir, Error);
+  for (; !Error && Entry != std::filesystem::directory_iterator();
+       Entry.increment(Error)) {
+    if (IsDatabaseFile(Name.c_str(), Entry->path().filename().c_str())) return true;
+  }
+  return false;
+}
+
+
 /// The files in directory Dir and below, in order of name. Visited holds the
 /// directories already read: a symbolic link can lead back to one of them.
 static void FilesBelow(const std::filesystem::path& Dir,
@@ -193,6 +213,7 @@ static void FilesBelow(const std::filesystem::path& Dir,
   std::sort(Entries.begin(), Entries.end());
   for (const fs::path& Path : Entries) {
     std::error_code Ignored;
+    if (IsCopy(Path)) continue;
     if (fs::is_directory(Path, Ignored)) {
       FilesBelow(Path, Visited, Files);
     } else {
@@ -257,6 +278,9 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
   Record.SetPathName(PathName);
   Record.SetFileName(FileName);
   Record.SetDocumentType(DocumentType);
+  STRING FullName;
+  Record.GetFullFileName(&FullName);
+  IdbPtr->RememberFile(FullName);
   if (Separator.Equals("")) {
     Record.SetRecordStart(0);
     Record.SetRecordEnd(0);
@@ -420,13 +444,112 @@ AddFile(PIDB IdbPtr, STRING& PathName, STRING& FileName) {
 
 
 
+/// Reads the names of files from the file ListName, one on each line, or from
+/// the standard input if it is "-". False if there is no such file.
+// BUGFIX #6 (docs/BUG_CATALOG.md#srciindexcxx): a name with more than 1,022
+// letters became two, and an empty line became a file as well.
+static GDT_BOOLEAN
+ReadFileList(const STRING& ListName, std::vector<std::string>* Files) {
+  std::ifstream ListFile;
+  const GDT_BOOLEAN Standard = ListName.Equals("-");
+  if (!Standard) {
+    ListFile.open((const CHR*)ListName);
+    if (!ListFile) return GDT_FALSE;
+  }
+  std::istream& List = Standard ? std::cin : ListFile;
+  std::string Name;
+  while (std::getline(List, Name)) {
+    Name.resize(strlen(Name.c_str()));
+    if (!Name.empty()) Files->push_back(Name);
+  }
+  return GDT_TRUE;
+}
+
+
+/// A file to index, and its document type.
+struct FILETOADD {
+  std::string Name;
+  STRING DocType;
+};
+
+
+/// For -update: compares the files in ToAdd with those in the database. Removes
+/// the documents of files that have changed or are gone, and leaves only new and
+/// changed files in ToAdd. Removed says whether documents were removed. If there
+/// is something to change, BeforeChange is called first; it may open another
+/// database as pdb. False if nothing could be done, with a message.
+static GDT_BOOLEAN
+BringUpToDate(PIDBC& pdb, std::vector<FILETOADD>* ToAdd, GDT_BOOLEAN* Removed,
+	      const std::function<void()>& BeforeChange) {
+  // The database has full names.
+  std::vector<std::string> Names;
+  for (const FILETOADD& File : *ToAdd) {
+    STRING Path = File.Name.c_str(), Name = File.Name.c_str();
+    RemovePath(&Name);
+    RemoveFileName(&Path);
+    // The unpacked text of a book, as in AddFile().
+    STRING OriginalPath = Path, OriginalName = Name;
+    if (OriginalFile(&OriginalPath, &OriginalName)) continue;
+    RECORD Record;
+    Record.SetPathName(Path);
+    Record.SetFileName(Name);
+    Record.GetFullFileName(&Name);
+    Names.push_back((const CHR*)Name);
+  }
+
+  std::vector<std::string> New;
+  INDEXEDFILES Changed, Gone;
+  SIZE_T Kept;
+  if (!pdb->CompareFiles(Names, &New, &Changed, &Gone, &Kept)) {
+    fprintf(stderr,"ERROR: -update needs the newer table of documents. Convert it first with\n"
+	    "Iutil -convert-mdt sqlite.\n");
+    return GDT_FALSE;
+  }
+  SIZE_T GoneWithDocuments = 0;
+  for (const auto& File : Gone)
+    if (File.second.Documents > 0) GoneWithDocuments++;
+  printf("%lu file(s) new, %lu changed, %lu gone.\n", (unsigned long)New.size(),
+	 (unsigned long)Changed.size(), (unsigned long)GoneWithDocuments);
+  if (GoneWithDocuments > 0 && Kept == 0 && New.empty()) {
+    fprintf(stderr,"ERROR: None of the files in the database is there any more. Is a disk or a\n"
+	    "folder missing? Nothing was changed. To delete the database, use Iutil -erase.\n");
+    return GDT_FALSE;
+  }
+
+  std::set<std::string> Old;
+  for (const auto& File : Changed) Old.insert(File.first);
+  for (const auto& File : Gone) Old.insert(File.first);
+  *Removed = GDT_FALSE;
+  if (!Old.empty() || !New.empty()) BeforeChange();
+  if (!Old.empty()) {
+    pdb->RemoveFiles(Old);
+    *Removed = GDT_TRUE;
+  }
+
+  // Without -t, a changed file keeps its type, and a new one gets that of the
+  // database.
+  const STRING Given = DocumentType;
+  STRING Usual = Given;
+  if (Usual.Equals("")) pdb->GetGlobalDocType(&Usual);
+  ToAdd->clear();
+  for (const std::string& Name : New) ToAdd->push_back({Name, Usual});
+  for (const auto& File : Changed) {
+    const std::string& Type = File.second.DocType;
+    ToAdd->push_back({File.first, Given.Equals("") && !Type.empty() ?
+		      STRING(Type.c_str()) : Usual});
+  }
+  if (ToAdd->empty()) printf("The database is up to date.\n");
+  return GDT_TRUE;
+}
+
+
 /// Returns true for every flag Iindex understands.
 static bool
 IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
     "-r", "-V", "-debug", "-erase", "-syn", "-engine",
-    "-diacritics", "-stem", "-language", "-h", "--help", NULL
+    "-diacritics", "-stem", "-language", "-update", "-inplace", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -460,6 +583,10 @@ PrintUsage() {
     fprintf(stderr,"-t (X)  # Index as files of document type (X).\n");
     fprintf(stderr,"-f (X)  # Read list of file names to be indexed from file (X).\n");
     fprintf(stderr,"-a      # Add to the database instead of replacing it.\n");
+    fprintf(stderr,"-update # Bring the database up to date: index the files that are new or\n");
+    fprintf(stderr,"        # have changed, and remove those that are gone.\n");
+    fprintf(stderr,"-inplace  # Change the files of the database directly, not a copy of them.\n");
+    fprintf(stderr,"        # It needs less space on the disk, but searches fail meanwhile.\n");
     fprintf(stderr,"-r      # Recursively descend subdirectories.\n");
     fprintf(stderr,"-meta (X)  # Read default metadata from XML file (X)\n");
     fprintf(stderr,"           # (default=./meta.xml).\n");
@@ -506,6 +633,17 @@ GetDocTypeNames(std::vector<std::string>& Names) {
 /// Parses indexing flags (-d/-t/-s/-r/-f/-m/-meta/-gils/-merge/-syn/...),
 /// builds or appends to the named database from the given files (or
 /// file list / recursive glob), then indexes and flushes it.
+/// Whether there is such a document type. No name is plain text.
+static bool
+IsDocumentType(const STRING& Name) {
+  if (Name.Equals("")) return true;
+  std::vector<std::string> Names;
+  GetDocTypeNames(Names);
+  return std::any_of(Names.begin(), Names.end(), [&](const std::string& Known) {
+    return strcasecmp(Known.c_str(), Name) == 0; });
+}
+
+
 int
 main(int argc, char** argv) {
   fprintf(stderr,"Iindex v%s\n", IsearchVersion);
@@ -528,6 +666,8 @@ main(int argc, char** argv) {
   INT DebugFlag = 0;
   INT Recursive = 0;
   INT AppendDb = 0;
+  GDT_BOOLEAN Update=GDT_FALSE;
+  GDT_BOOLEAN InPlace=GDT_FALSE;
   GDT_BOOLEAN Merge=GDT_FALSE;
   GDT_BOOLEAN GILS=GDT_FALSE;
   INT x = 0;
@@ -552,7 +692,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-o")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No option specified after -o.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	STRING S;
 	S = argv[x];
@@ -562,7 +702,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-d")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No database name specified after -d.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	DBName = argv[x];
 	LastUsed = x;
@@ -570,7 +710,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-f")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -f.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	FileList = argv[x];
 	LastUsed = x;
@@ -578,7 +718,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-t")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No document type name specified after -t.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	DocumentType = argv[x];
 	LastUsed = x;
@@ -586,7 +726,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-s")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No separator string specified after -s.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	Separator = argv[x];
 	LastUsed = x;
@@ -602,7 +742,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-meta")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -meta.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	MetaFn = argv[x];
 	LastUsed = x;
@@ -610,7 +750,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-m")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No memory usage specified after -m.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	{
 	  // More than this would overflow the buffer size, which is in bytes.
@@ -633,6 +773,16 @@ main(int argc, char** argv) {
 	LastUsed = x;
       }
 			
+      if (Flag.Equals("-update")) {
+	Update = GDT_TRUE;
+	LastUsed = x;
+      }
+
+      if (Flag.Equals("-inplace")) {
+	InPlace = GDT_TRUE;
+	LastUsed = x;
+      }
+
       if (Flag.Equals("-r")) {
 	Recursive = 1;
 	LastUsed = x;
@@ -783,7 +933,7 @@ main(int argc, char** argv) {
       // BUGFIX #3 (docs/BUG_CATALOG.md#srciindexcxx): this looked for .mdt
       // only, so a database with the SQLite document table was replaced
       // without asking.
-      if (!AppendDb && MDT::Exists(Db)) {
+      if (!AppendDb && !Update && MDT::Exists(Db)) {
 	std::string Answer;
 	if (!PromptChoice(in, out,
 	      "Database " + DbStr + " already exists.",
@@ -806,6 +956,7 @@ main(int argc, char** argv) {
       std::string Cmd = BuildCommandLine((const char *)DBName,
 					 (const char *)DocumentType,
 					 AppendDb != 0, Recursive != 0, Shown);
+      if (Update) Cmd += " -update";
       if (!FileList.Equals("")) {
 	Cmd += " -f " + std::string((const char *)FileList);
       }
@@ -856,14 +1007,29 @@ main(int argc, char** argv) {
   
   if ( (FileList.Equals("")) && (NumFiles == 0) ) {
     fprintf(stderr,"ERROR: No files specified for indexing!\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
   
   if ( (!FileList.Equals("")) && (NumFiles != 0) ) {
     fprintf(stderr,"ERROR: Unable to handle -f and file names at the same time.\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
 	
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): two programs that changed one
+  // database at the same time spoiled it, without a message. The lock is static
+  // because some errors end the program with exit().
+  static DBLOCK Lock;
+  if (!Lock.TakeOrSay(DBName)) RETURN_ERROR;
+
+  // BUGFIX #8 (docs/BUG_CATALOG.md#srciindexcxx): nobody could search while this
+  // program worked, and if it failed, the old database was gone. Now searches go
+  // on in the old files while it works on a copy. Static for the same reason; the lock is given back after the copy is deleted.
+  static DBCOPY Copy;
+  if (!DBCOPY::Recover(DBName)) RETURN_ERROR;
+
+  // Without a database, the first update makes one.
+  if (Update) AppendDb = MDT::Exists(DBName) ? 1 : 0;
+
   // The database is still untouched here.
   if (Stemming && !AppendDb && !Engine.Equals(EngineFts5)) {
     fprintf(stderr,"ERROR: -stem needs -engine %s. With -engine %s, a word never finds its\n"
@@ -881,15 +1047,62 @@ main(int argc, char** argv) {
 	
   printf("Building document list ...\n");
 	
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srciindexcxx): the list of files was read
+  // after the old database had been deleted, also if there was no such list.
+  std::vector<std::string> Files;
+  if (FileList.Equals("")) {
+    for (z=0; z<NumFiles; z++) {
+      for (const std::string& File : ExpandArgument(argv[z+x], Recursive))
+	Files.push_back(File);
+    }
+  } else if (!ReadFileList(FileList, &Files)) {
+    fprintf(stderr,"ERROR: Can't find file list (-f).\n");
+    RETURN_ERROR;
+  }
+
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srciindexcxx): a file that was not there was
+  // skipped without a message. If it was the only one, an empty database took the
+  // place of the old one.
+  if (!Update) {
+    std::vector<std::string> Found;
+    for (const std::string& File : Files) {
+      std::error_code Ignored;
+      if (std::filesystem::exists(File, Ignored)) Found.push_back(File);
+      else fprintf(stderr,"Warning: there is no file %s.\n", File.c_str());
+    }
+    Files = Found;
+    if (Files.empty()) {
+      fprintf(stderr,"ERROR: There are no files to index. Nothing was changed.\n");
+      RETURN_ERROR;
+    }
+  }
+  if (Synonyms && !IsFile(SynonymFileName)) {
+    fprintf(stderr,"ERROR: Can't find the file of synonyms (-syn).\n");
+    RETURN_ERROR;
+  }
+  if (!IsDocumentType(DocumentType)) {
+    fprintf(stderr,"ERROR: Unknown document type specified.\n");
+    RETURN_ERROR;
+  }
+
   PIDBC pdb;
-  STRING DBPathName, DBFileName;
+  STRING DBPathName, DBFileName, HomePathName;
   
   DBPathName = DBName;
   DBFileName = DBName;
   RemovePath(&DBFileName);
   RemoveFileName(&DBPathName);
+  HomePathName = DBPathName;
+
+  // The path and name of the files that this program writes
+  STRING Target = DBName;
+  if (!AppendDb && !InPlace && Copy.Start(DBName, GDT_FALSE)) {
+    Target = Copy.GetStem();
+    DBPathName = Target;
+    RemoveFileName(&DBPathName);
+  }
 	
-  if (!AppendDb) {
+  if (!AppendDb && !Copy.IsStarted()) {
     STRING KillFile;
 #if defined(_MSDOS) || defined(_WIN32)
     PCHR cKillFile;
@@ -961,10 +1174,24 @@ main(int argc, char** argv) {
 
   pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
   
-  if (!pdb->ValidateDocType(DocumentType)) {
-    fprintf(stderr,"ERROR: Unknown document type specified.\n");
-    delete pdb;
-    RETURN_ZERO;
+
+  std::vector<FILETOADD> ToAdd;
+  for (const std::string& File : Files) {
+    PathName = File.c_str();
+    FileName = File.c_str();
+    RemovePath(&FileName);
+    RemoveFileName(&PathName);
+    if (FileList.Equals("")) {
+      std::error_code Ignored;
+      const bool WithDatabase = std::filesystem::equivalent(
+	PathName.Equals("") ? "." : (const CHR*)PathName,
+	HomePathName.Equals("") ? "." : (const CHR*)HomePathName, Ignored);
+      if ((WithDatabase && pdb->IsSystemFile(FileName)) ||
+	  FileName.Equals("core")) {
+	continue;
+      }
+    }
+    ToAdd.push_back({File, DocumentType});
   }
 	
   if (DebugFlag) {
@@ -1013,21 +1240,57 @@ main(int argc, char** argv) {
       fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
       fprintf(stderr,"You cannot append to a database created with a different version.\n");
       delete pdb;
-      RETURN_ZERO;
+      RETURN_ERROR;
+    }
+    if (Update) {
+      GDT_BOOLEAN Removed;
+      // Only if there is something to do, because a copy takes time.
+      const auto UseCopy = [&]() {
+	if (InPlace) return;
+	delete pdb;
+	if (Copy.Start(DBName, GDT_TRUE)) {
+	  Target = Copy.GetStem();
+	  DBPathName = Target;
+	  RemoveFileName(&DBPathName);
+	}
+	pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
+	if (DebugFlag) {
+	  pdb->DebugModeOn();
+	}
+      };
+      if (!BringUpToDate(pdb, &ToAdd, &Removed, UseCopy)) {
+	delete pdb;
+	RETURN_ERROR;
+      }
+      if (Removed) {
+	delete pdb;
+	pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
+	if (DebugFlag) {
+	  pdb->DebugModeOn();
+	}
+      }
+      if (ToAdd.empty()) {
+	delete pdb;
+	if (Synonyms) {
+	  THESAURUS NewSynonyms(SynonymFileName, DBPathName, DBFileName);
+	}
+	if (!Copy.Finish()) RETURN_ERROR;
+	RETURN_ZERO;
+      }
     }
     FILE *fc;
     STRING CheckFile;
-    CheckFile = DBName;
+    CheckFile = Target;
     CheckFile.Cat(".num");
     fc=pdb->ffopen(CheckFile,"r");
     if (fc==NULL) {
       STRING dbn;
-      CheckFile=DBName;
+      CheckFile=Target;
       CheckFile.Cat(".inx.1");
-      dbn=DBName;
+      dbn=Target;
       dbn.Cat(".inx");
       rename(dbn,CheckFile);
-      CheckFile = DBName;
+      CheckFile = Target;
       CheckFile.Cat(".num");
       fc=pdb->ffopen(CheckFile,"w");
       fprintf(fc,"%d\n",1);
@@ -1062,62 +1325,15 @@ main(int argc, char** argv) {
     }
   }
 	
-  if ( FileList.Equals("") ) {
-    for (z=0; z<NumFiles; z++) {
-      for (const std::string& File : ExpandArgument(argv[z+x], Recursive)) {
-	PathName = File.c_str();
-	FileName = File.c_str();
-	RemovePath(&FileName);
-	RemoveFileName(&PathName);
-	std::error_code Ignored;
-	const bool WithDatabase = std::filesystem::equivalent(
-	  PathName.Equals("") ? "." : (const CHR*)PathName,
-	  DBPathName.Equals("") ? "." : (const CHR*)DBPathName, Ignored);
-	if (!(WithDatabase && pdb->IsSystemFile(FileName)) &&
-	    !FileName.Equals("core")) {
-	  AddFile(pdb, PathName, FileName);
-	}
-      }
-    }
+  for (const FILETOADD& File : ToAdd) {
+    PathName = File.Name.c_str();
+    FileName = File.Name.c_str();
+    RemovePath(&FileName);
+    RemoveFileName(&PathName);
+    DocumentType = File.DocType;
+    AddFile(pdb, PathName, FileName);
   }
-	
-  if ( !FileList.Equals("") ) {
-    CHR s[1024];
-    PFILE fp=(PFILE)NULL;
-    if (FileList.Equals("-")) {
-      while (fgets(s, 1023, stdin) != NULL) {
-	if (s[strlen(s)-1] == '\n') {
-	  s[strlen(s)-1] = '\0';
-	}
-	PathName = s;
-	FileName = s;
-	RemovePath(&FileName);
-	RemoveFileName(&PathName);
-	AddFile(pdb, PathName, FileName);
-      }
-      if(fp)
-	fclose(fp);
-    } else {
-      fp = fopen(FileList, "r");
-      if (!fp) {
-	fprintf(stderr,"ERROR: Can't find file list (-f).\n");
-	delete pdb;
-	RETURN_ZERO;
-      }
-      while (fgets(s, 1023, fp) != NULL) {
-	if (s[strlen(s)-1] == '\n') {
-	  s[strlen(s)-1] = '\0';
-	}
-	PathName = s;
-	FileName = s;
-	RemovePath(&FileName);
-	RemoveFileName(&PathName);
-	AddFile(pdb, PathName, FileName);
-      }
-      fclose(fp);
-    }
-  }
-	
+
   if (AppendDb) {
     printf("Adding to database ");
   } else {
@@ -1137,10 +1353,18 @@ main(int argc, char** argv) {
   pdb->SetDbState(IsearchDbStateBusy);
 
   pdb->SetMergeStatus(Merge);
-  pdb->Index();
-  if (pdb->GetDbState() == IsearchDbStateInvalid) {
-    fprintf(stderr,"Error: Could not find any files to index\n");
-    RETURN_ZERO;
+  if (!pdb->Index()) {
+    if (pdb->GetDbState() == IsearchDbStateInvalid) {
+      fprintf(stderr,"Error: Could not find any files to index\n");
+      if (Copy.IsStarted()) printf("The database was not changed.\n");
+      delete pdb;
+      RETURN_ERROR;
+    }
+    // With -update, documents may have been removed, and the files are not to be
+    // tried again each time.
+    delete pdb;
+    if (Update) Copy.Finish();
+    RETURN_ERROR;
   }
 
   pdb->FlushFiles();
@@ -1160,7 +1384,11 @@ main(int argc, char** argv) {
     CHR *date=(CHR*)NULL;
     STRING DbName;
 
-    pdb->GetDbFileStem(&DbName);
+    // Not that of the copy
+    DbName = HomePathName;
+    AddTrailingSlash(&DbName);
+    ExpandFileSpec(&DbName);
+    DbName.Cat(DBFileName);
     
     today = time((time_t *)NULL);
     t = localtime(&today);
@@ -1168,7 +1396,7 @@ main(int argc, char** argv) {
       strftime(date,9,"%Y%m%d",t);
     }
 
-    GilsFile = DBName;
+    GilsFile = Target;
     GilsFile.Cat(".gils");
     FILE* fp = fopen(GilsFile, "wb");
 
@@ -1200,14 +1428,12 @@ main(int argc, char** argv) {
 
       STRLIST position;
       metadef->PrintSgml(fp, position);
+      pdb->WriteCentroid(fp);
+      fprintf(fp, "</Locator>\n");
+      fclose(fp);
+    } else {
+      perror(GilsFile);
     }
-
-    //    GilsBuffer.WriteFile(GilsFile);
-
-    pdb->WriteCentroid(fp);
-    fprintf(fp, "</Locator>\n");
-    fclose(fp);
-     
   }
 
   // Do we need to create a thesaurus?
@@ -1220,6 +1446,7 @@ main(int argc, char** argv) {
   pdb->SetDbState(IsearchDbStateReady);
 
   delete pdb;
+  if (!Copy.Finish()) RETURN_ERROR;
   printf("Database files saved to disk.\n");
   
   RETURN_ZERO;

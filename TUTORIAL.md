@@ -312,6 +312,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `XMLNORM` | [XML files](#xml); elements and attributes become fields |
 | `TAXON` | [Taxonomic Literature](#taxonomic-literature) (TL-2) of the Smithsonian; every author is a document |
 | `ISO19115` | [geographic metadata](#geographic-metadata) in the XML of ISO 19139 |
+| `FGDC` | [geographic metadata](#geographic-metadata-of-the-fgdc) after the older standard of the FGDC |
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
@@ -485,6 +486,30 @@ A file with an error in its XML is not indexed. `Iindex` says which line it is i
 
 ISO 19115-3 is another, newer form of XML. Its files are read, but some of their
 elements are not in the table, and Iindex says which.
+
+### Geographic metadata of the FGDC
+
+`FGDC` is for descriptions after the older American standard, FGDC-STD-001-1998.
+Every `metadata` element becomes a document, and the elements in it are the
+fields, under their short names:
+
+```bash
+Iindex -d MAPS -t FGDC maps/*.xml
+Isearch -d MAPS 'title/"sea ice"'
+Isearch -d MAPS -infix 'origin/usgs and bounding/RECT{50 40 -80 -70}'
+Isearch -d MAPS 'westbc/<-85'
+```
+
+`bounding` is the area. Its edges `northbc`, `southbc`, `westbc` and `eastbc`, and
+others such as `srcscale`, are numbers. Dates such as `pubdate` are words here:
+`pubdate/1999*` finds the year.
+
+`-p S` shows a record with these names, and `-p F` its XML.
+
+The files are searched as they are, without a copy. If one of them has changed or
+is gone, every search in the database stops with a message, until the database is
+brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of
+`Iindex -a` or `-inplace` was interrupted, make the database again.
 
 ### Tables and JSON
 
@@ -742,6 +767,66 @@ Iutil -d MAIL -optimize
 
 `Iindex -merge` does the same at the end of indexing.
 
+### Keeping a database up to date
+
+`-update` compares the files with the database. It indexes the files that are
+new or have changed, and removes the documents of files that are gone:
+
+```bash
+Iindex -d WEB -t HTML -update -r ~/web
+```
+
+Use the same command each time, with the same options such as `-t` and `-s`.
+Without a database, the first run makes one. If nothing has changed, a run takes
+less than a second for tens of thousands of files.
+
+- A file has changed if its size or the time of its last change is another one.
+- Files of the database that you do not name stay in it, as long as they exist.
+- A file with an error in it is tried again when it has changed. A document that
+  you removed with `Iutil` also stays away until then.
+- A database with `FGDC` files cannot be searched from the moment one of them
+  changes until the next run. Run `Iindex` right after changing such files.
+- If all files of the database are missing, as when a disk is not there, `Iindex`
+  changes nothing and says so.
+- A database from before January 2027 does not know the sizes and times of its
+  files yet, so the first run indexes the files you name again.
+
+To do this every hour, put a line like this in your crontab:
+
+```
+0 * * * * Iindex -d /srv/isearch/WEB -t HTML -update -merge -r /srv/web
+```
+
+Only one program at a time can change a database. If the last run has not ended,
+or if someone is using `Iutil` on the database, `Iindex` says so and changes
+nothing. While a database is being changed, there is a file `WEB.lck` next to
+it. If a program was killed and the file is still there, you can ignore it. On
+Windows there is no such lock.
+
+### Searching while `Iindex` works
+
+You can search during `Iindex -update`, and also while `Iindex` makes a whole
+database again. `Iindex` works on a copy, in the folder `WEB.updating` next to
+the database, and searches find the old state until the copy is ready. Then the
+new files take the place of the old ones. That takes a few milliseconds, and
+searches wait for it. `Iutil -c` and `Iutil -optimize` do the same.
+
+- If `Iindex` ends with an error or is killed, the old database is still there.
+  The next run deletes what is left of the copy.
+- During the run, the disk needs space for the old and the new database. If there
+  is not enough for the copy, `-update` says so and changes the database itself.
+  Searches can then fail until it has ended. To do that always, use `-inplace`.
+- `Iindex -a` changes the database itself, because a copy of a large database for
+  one more document would take too long. Use `-update` if people search meanwhile.
+- With the original engine, a search reads the documents themselves. If a program
+  is writing one of them at that moment, the search can miss documents. To avoid
+  that, write the new text to another file and then rename it.
+- A database with [`FGDC` files](#geographic-metadata-of-the-fgdc) that have
+  changed cannot be searched until the run has ended.
+
+The empty file `WEB.use` lets searches and `Iindex` wait for each other. Leave it
+where it is. On Windows there is no copy.
+
 ### Memory and speed
 
 `-m` says how many megabytes of text to load at a time. The default is 32.
@@ -895,9 +980,8 @@ Iutil -d MAIL -c
 
 Do not delete the file itself before you have run `-c`.
 
-To replace a document that has changed, remove the old one and add the new
-one with `Iindex -a`. For a small collection it is easier to index it all
-again.
+You need not do this for files that have changed or that you have deleted:
+[`Iindex -update`](#keeping-a-database-up-to-date) finds them.
 
 ### Moved files
 
@@ -917,6 +1001,11 @@ MAIL
 ```
 
 Then search them together with `Isearch -d ALL`.
+
+From the second database on, the key of a result has the number of the database in
+front, counted from 0: `1:249` is document `249` of `ARTICLES`. Use it like that with
+`Iget -d ALL -id 1:249`. If one of the databases is missing, the search says so and
+gives no results.
 
 ### Erasing a database
 
@@ -970,6 +1059,12 @@ tells how to set that up.
   check that you indexed with the right `-t`.
 - "Database X does not exist": `-d` needs the same path as when you indexed,
   without `.dbi` or another ending.
+- "The database is damaged": one of its files is missing or not whole. Index the
+  documents again.
+
+After an error, the exit status of `Isearch`, `Iindex` and `Iutil` is 1. If only no
+document matches, that of `Isearch` is 0. `Iindex` names files that do not exist and
+indexes the others. If there is none at all, it changes nothing, and the status is 1.
 
 ## Options
 
@@ -981,6 +1076,8 @@ The ones used most:
 | `-d NAME` | name of the database |
 | `-t TYPE` | document type |
 | `-a` | add to the database |
+| `-update` | index new and changed files, and remove those that are gone |
+| `-inplace` | work [without a copy](#searching-while-iindex-works); searches fail meanwhile |
 | `-r` | go into folders |
 | `-f FILE` | read the file names from FILE, or `-` |
 | `-s TEXT` | separator between documents |
@@ -1007,6 +1104,7 @@ The ones used most:
 | `-del KEY`, `-undel KEY`, `-c` | remove documents |
 | `-optimize` | join the parts of the index |
 | `-newpaths` | the files have moved |
+| `-replace NAME` | put the database of `-d` in the place of the database NAME |
 | `-erase` | delete the database |
 
 ---

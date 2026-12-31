@@ -201,6 +201,9 @@ void REFERBIB::ParseRecords (const RECORD& FileRecord)
   while ((Ch = getc (Fp)) != EOF)
     {
       Position++;
+      // BUGFIX #8 (docs/BUG_CATALOG.md#doctypereferbibcxx): a line with only CR
+      // LF was no blank line, so the whole file was one document.
+      if (Ch == '\r') continue;
       if (Ch == '\n' && State == HUNTING)
 	State = LOOKING;
       else if (Ch == '\n' && State == LOOKING) {

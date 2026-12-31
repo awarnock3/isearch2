@@ -4,6 +4,7 @@ var classSGMLNORM =
     [ "~SGMLNORM", "classSGMLNORM.html#a9166c98aebc722f0c1ffb9fcd294fe2f", null ],
     [ "find_end_tag", "classSGMLNORM.html#a5229a38cccc3bc320d8f7430b551307b", null ],
     [ "FindEscapes", "classSGMLNORM.html#a150a882f49c523bd41d27f80f74a1cfc", null ],
+    [ "HasMarkup", "classSGMLNORM.html#a6f5cd3e93eee7ff5131a6c6f44b8b4f9", null ],
     [ "LoadFieldTable", "classSGMLNORM.html#a93330344b390036959870d1777d8e0a9", null ],
     [ "parse_tags", "classSGMLNORM.html#aa7d65798260076d63f1f1c0149df2e2b", null ],
     [ "ParseFields", "classSGMLNORM.html#adb182a1e4c1d49abc9100d91c879511a", null ],

@@ -15,6 +15,6 @@ var classREGISTRY =
     [ "ProfileLoadFromFile", "classREGISTRY.html#a9b36e83294c9319fb36f573fc6e086c8", null ],
     [ "ProfileWrite", "classREGISTRY.html#ae52b8d4fcf37c60d2a6f4bdbbb159c6e", null ],
     [ "ProfileWriteString", "classREGISTRY.html#aa4872fe70c1db976d64d3b845d3cf30b", null ],
-    [ "SaveToFile", "classREGISTRY.html#a7b27dda5279f5bc9ed85307039190bb2", null ],
+    [ "SaveToFile", "classREGISTRY.html#af31f5bd14a938c8fb4f1df53765234cf", null ],
     [ "SetData", "classREGISTRY.html#aa222dbfb661acafc2b1391ca3a445d63", null ]
 ];

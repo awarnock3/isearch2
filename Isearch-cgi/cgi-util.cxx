@@ -50,25 +50,94 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 
 #include <string.h>
 #include <ctype.h>
-#include <limits>
-#include <sstream>
+#include <algorithm>
 #include "cgi-util.hxx"
 
 using namespace std;
 
-std::string ReadRequestBody()
+/// Reads a number of bytes from the environment. False if there is no such
+/// variable, or if it is no number. One that is too long becomes the largest.
+static bool ReadByteCount(const CHR* name, unsigned long long* count)
 {
-  std::string body;
-  const CHR *length = getenv("CONTENT_LENGTH");
-  const bool limited = (length != nullptr && length[0] != '\0');
-  // strtoll() gives 0 for text that is not a number: no body is read.
-  long long left = limited ? strtoll(length, nullptr, 10) : 0;
-  CHR c;
-  while ((!limited || left-- > 0) && cin.get(c)) {
-    body.push_back(c);
+  const CHR *text = getenv(name);
+  if (text == nullptr || text[0] == '\0' ||
+      text[strspn(text, "0123456789")] != '\0') {
+    return false;
   }
-  return body;
+  *count = strtoull(text, nullptr, 10);
+  return true;
 }
+
+// BUGFIX #9 (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): this read any number
+// of bytes into memory, and a body that ended too early was used as it was.
+INT ReadRequestBody(std::string* Body, STRING* Error)
+{
+  Body->clear();
+  unsigned long long limit = 0, length = 0;
+  if (!ReadByteCount("ISEARCH_MAX_BODY", &limit) || limit == 0) {
+    limit = 1048576;
+  }
+  const CHR *length_text = getenv("CONTENT_LENGTH");
+  const bool has_length = (length_text != nullptr && length_text[0] != '\0');
+  if (has_length && !ReadByteCount("CONTENT_LENGTH", &length)) {
+    *Error = "Content-Length must be a number.";
+    return 400;
+  }
+  // One byte more than allowed shows that there are too many.
+  const unsigned long long wanted = has_length ? length : limit + 1;
+  if (wanted <= limit || !has_length) {
+    CHR buffer[16384];
+    while (Body->size() < wanted) {
+      const unsigned long long left = wanted - Body->size();
+      cin.read(buffer, left < sizeof(buffer) ? left : sizeof(buffer));
+      if (cin.gcount() <= 0) break;
+      Body->append(buffer, (size_t)cin.gcount());
+    }
+  }
+  if (wanted > limit && (has_length || Body->size() > limit)) {
+    Body->clear();
+    *Error = "The request is too large.";
+    return 413;
+  }
+  if (has_length && Body->size() < length) {
+    *Error = "The request is shorter than its Content-Length.";
+    return 400;
+  }
+  return 0;
+}
+
+/// Decodes a name or a value, and leaves out the blanks at its end if Trim.
+static PCHR Decoded(const std::string& Text, const bool Trim) {
+  PCHR Result = new CHR[Text.length() + 1];
+  strcpy(Result, Text.c_str());
+  plustospace(Result);
+  unescape_url(Result);
+  size_t Length = strlen(Result);
+  while (Trim && Length > 0 && Result[Length-1] == ' ') Result[--Length] = '\0';
+  return Result;
+}
+
+
+// BUGFIX #1, #2, #5 and #10 (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): the
+// names and values went into buffers of 256 bytes. First they ran over them, and
+// later they were cut there without a word, so a long query was another one. An
+// encoded '&' is part of a value, so the text is split before it is decoded.
+void CGIAPP::AddFields(const std::string& Text, const bool IsQuery) {
+  entry_count = 0;
+  for (size_t At = 0; At < Text.length() && entry_count < CGI_MAXENTRIES; ) {
+    const size_t End = std::min(Text.find('&', At), Text.length());
+    const size_t Sign = std::min(Text.find('=', At), End);
+    const std::string Name = Text.substr(At, Sign - At);
+    const std::string Value = Sign < End ? Text.substr(Sign + 1, End - Sign - 1) : "";
+    // In a URL, a word by itself is a value without a name.
+    const bool NoValue = IsQuery && Value.empty();
+    name[entry_count] = Decoded(NoValue ? "" : Name, false);
+    value[entry_count] = Decoded(NoValue ? Name : Value, true);
+    entry_count++;
+    At = End + 1;
+  }
+}
+
 
 /*
 # Class: CGIAPP
@@ -77,12 +146,9 @@ std::string ReadRequestBody()
 */
 
 void CGIAPP::GetInput() {
-  INT x, y, z, len, nn;
-  CHR temp1[256], temp2[256], temp3[256];
-  CHR EmptyQuery[1] = "";
-  CHR *meth, *query=nullptr;
+  const CHR *meth, *query=nullptr;
 
-  if ((meth = (char *)getenv("REQUEST_METHOD"))==nullptr) {
+  if ((meth = getenv("REQUEST_METHOD"))==nullptr) {
     cout << "Unable to get request_method" << endl;
     exit(1);
   }
@@ -90,20 +156,9 @@ void CGIAPP::GetInput() {
     Method=POST;
   } else {
     if (!strcmp(meth,"GET")) {
-      query = (char *)getenv("QUERY_STRING");
+      query = getenv("QUERY_STRING");
       if (query == nullptr) {
-        // BUGFIX #3: this pointed query at a string-literal "" instead
-        // of a mutable buffer, but plustospace()/unescape_url() just
-        // below both write through their argument unconditionally
-        // (unescape_url() always writes a '\0' terminator even for an
-        // already-empty string) -- a write to read-only literal memory,
-        // undefined behavior that crashes on a typical modern OS.
-        // Confirmed with a standalone repro under ASan before fixing:
-        // AddressSanitizer: SEGV ... WRITE ... in unescape_url ... in
-        // CGIAPP::GetInput -- triggered by simply not having a
-        // QUERY_STRING set for a GET request. See
-        // docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
-        query = EmptyQuery;
+        query = "";
       }
       Method=GET;
     } else {
@@ -124,146 +179,19 @@ void CGIAPP::GetInput() {
     // waited for each other. Read exactly the body first, then split it.
     // See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
     const CHR *length = getenv("CONTENT_LENGTH");
-    std::istringstream body(length != nullptr && length[0] != '\0'
-                            ? ReadRequestBody() : std::string());
-    for (x = 0; body.peek() != EOF; x++) {
-      if (x >= CGI_MAXENTRIES) {
-        break;
-      }
-      // BUGFIX #1: this told getline the buffer was ContentLen+1 bytes
-      // -- the *remaining POST body length*, entirely attacker-
-      // controlled via the Content-Length header -- when temp1 is
-      // actually a fixed 256-byte stack array. A POST body over 255
-      // bytes with no '&' in the first 255 overflowed the stack.
-      // Confirmed with a standalone repro under ASan before fixing:
-      // AddressSanitizer: stack-buffer-overflow ... in
-      // std::istream::getline ... in CGIAPP::GetInput. Capping the
-      // read at the buffer's real size fixes the overflow; a field
-      // that doesn't fit is then truncated (getline sets failbit
-      // without extracting the delimiter), so the remainder up to the
-      // real '&' is discarded here to keep the parser aligned with the
-      // stream instead of misreading the leftover bytes as the next
-      // field. See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
-      body.getline(temp1,sizeof(temp1),'&');
-      // An empty field ("a=1&&b=2") sets no error flag here.
-      if (body.fail()) {
-        if (body.eof())
-          break;
-        body.clear();
-        body.ignore(std::numeric_limits<std::streamsize>::max(), '&');
-      }
-      entry_count++;
-      len=strlen(temp1);
-      for (y=0;temp1[y]!='=' && y<len;y++) {
-        temp2[y]=temp1[y];
-      }
-      temp2[y]='\0';
-      y++;
-      for (z=0;y<len;y++) {
-        temp3[z]=temp1[y];
-        z++;
-      }
-      temp3[z]='\0';
-      plustospace(temp3);
-      unescape_url(temp3);
-      name[x]=new CHR[strlen(temp2)+1];
-      strcpy(name[x],temp2);
-
-      // Trim trailing blanks off the string before we stick it into Value
-      for (nn=(INT)strlen(temp3)-1;nn>=0;nn--) {
-	if(temp3[nn] == ' ')
-	  temp3[nn]='\0';
-	else
-	  break;
-      }
-
-      value[x]=new CHR[strlen(temp3)+1];
-      strcpy(value[x],temp3);
+    std::string text;
+    STRING error;
+    const INT status = (length != nullptr && length[0] != '\0')
+      ? ReadRequestBody(&text, &error) : 0;
+    if (status != 0) {
+      cout << "Status: " << status << "\nContent-Type: text/plain\n\n"
+           << error << endl;
+      exit(0);
     }
+    AddFields(text, false);
   } else {  // Get
-    entry_count=0;
-    y=0;
-    z=0;
-    len=strlen(query);
-    for (x=0;y<len;x++) {
-      if (x >= CGI_MAXENTRIES) {
-        break;
-      }
-      // BUGFIX #2: these two loops copied one query-string byte per
-      // iteration into temp1/temp2 (each a fixed 256-byte stack array)
-      // with no bound on z at all -- QUERY_STRING is the entire URL
-      // query, fully attacker-controlled with no length limit enforced
-      // before this code runs, so a single name or value segment over
-      // 255 bytes overflowed the stack. Confirmed with a standalone
-      // repro under ASan before fixing (a 400-byte field name):
-      // AddressSanitizer: stack-buffer-overflow ... in
-      // CGIAPP::GetInput. Unlike the POST case above, this is plain
-      // in-memory array iteration (not a stream), so capping the write
-      // -- while still advancing y through the whole field -- keeps y
-      // correctly aligned with the '='/'&' delimiters; only the
-      // written copy is truncated. See
-      // docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
-      while ((query[y]!='=') && (query[y]!='&') && (y<len)) {
-        if (z < (INT)sizeof(temp1)-1)
-          temp1[z++]=query[y];
-        y++;
-      }
-      temp1[z]='\0';
-      z=0;
-      if (query[y]=='=') {
-        y++;
-        while ((query[y]!='&') && (y<len)) {
-          if (z < (INT)sizeof(temp2)-1)
-            temp2[z++]=query[y];
-          y++;
-        }
-      }
-      y++;
-      temp2[z]='\0';
-      // BUGFIX #5: the whole query string used to be decoded before it was
-      // split, so an encoded '&' or '=' inside a value was taken for a
-      // separator: "term=AT%26T" searched for "AT". Split first, then
-      // decode each part, as the POST branch does. See
-      // docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
-      plustospace(temp1);
-      unescape_url(temp1);
-      plustospace(temp2);
-      unescape_url(temp2);
-      z = 0;  // dtw patch for GET ?
-      if (temp2[0]=='\0') {
-        name[x]=new CHR[1];
-        strcpy(name[x],"");
-
-	// Trim trailing blanks off the string before we stick it into Value
-	for (nn=(INT)strlen(temp1)-1;nn>=0;nn--) {
-	  if(temp1[nn] == ' ')
-	    temp1[nn]='\0';
-	  else
-	    break;
-	}
-
-        value[x]=new CHR[strlen(temp1)+1];
-        strcpy(value[x],temp1);
-      } else {
-        name[x]=new CHR[strlen(temp1)+1];
-        strcpy(name[x],temp1);
-
-	// Trim trailing blanks off the string before we stick it into Value
-	for (nn=(INT)strlen(temp2)-1;nn>=0;nn--) {
-	  if(temp2[nn] == ' ')
-	    temp2[nn]='\0';
-	  else
-	    break;
-	}
-
-        value[x]=new CHR[strlen(temp2)+1];
-        strcpy(value[x],temp2);
-      }
-      entry_count++;
-      z=0;
-    }
-    entry_count = x;  // dtw patch for GET ?
-  }  // Get
+    AddFields(query, true);
+  }
 }
 
 
@@ -389,6 +317,57 @@ STRING UrlEncode(const STRING& Text) {
   escape_url(text, &out[0]);
   delete [] text;
   return STRING(out.c_str());
+}
+
+STRING UrlPath(const STRING& Text) {
+  std::string out;
+  const CHR *text = Text;
+  for (STRINGINDEX i = 0; i < Text.GetLength(); i++) {
+    const unsigned char byte = static_cast<unsigned char>(text[i]);
+    if ((byte < 128 && isalnum(byte)) || strchr("-._~/", byte)) {
+      out += text[i];
+    } else {
+      CHR code[4];
+      snprintf(code, sizeof(code), "%%%02X", byte);
+      out += code;
+    }
+  }
+  return STRING(out.c_str());
+}
+
+INT NumberIn(const CHR *Text, INT Default, INT Lowest, INT Highest) {
+  if (Text == nullptr) return Default;
+  const long long Number = strtoll(Text, nullptr, 10);
+  if (Number < Lowest) return Lowest;
+  if (Number > Highest) return Highest;
+  return static_cast<INT>(Number);
+}
+
+/// Writes a hidden field of a form.
+static void PrintHidden(const CHR *Name, const STRING& Value) {
+  cout << "<INPUT TYPE=\"HIDDEN\" NAME=\"" << Name << "\" VALUE=\""
+       << HtmlText(Value) << "\">" << endl;
+}
+
+void PAGEBUTTON::Print() const {
+  // "//name" at the start would be another web server.
+  const CHR *dir = CgiDir;
+  while (*dir == '/' || *dir == '\\') dir++;
+  cout << "<FORM ACTION=\"/" << HtmlText(UrlPath(dir)) << "/" << Program
+#if defined(_WIN32) || defined (MSDOS)
+       << ".cmd"
+#endif
+       << "\" METHOD=\"POST\">" << endl;
+  PrintHidden("CGI_BIN", CgiDir);
+  PrintHidden("START", STRING(Start));
+  PrintHidden("MAXHITS", STRING(MaxHits));
+  PrintHidden("ISEARCH_TERM", Query);
+  PrintHidden("SEARCH_TYPE", SearchType);
+  if (All) PrintHidden("OPERATOR", "AND");
+  PrintHidden("ELEMENT_SET", ElementSet);
+  PrintHidden("DATABASE", Database);
+  cout << "<INPUT TYPE=\"SUBMIT\" VALUE=\"" << HtmlText(Label) << "\">" << endl;
+  cout << "</FORM>" << endl;
 }
 
 STRING ExtractPathParam(const CHR *pathInfo, INT paramIndex) {

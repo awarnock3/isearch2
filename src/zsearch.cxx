@@ -518,8 +518,16 @@ int main(int argc, char** argv) {
     printf("\t\t</isearch:results>\n");
     pdb->EndRsetPresent(RecordSyntax);
     delete pirset;
-    
-    //  } else {
+  } else {
+    // BUGFIX #4 (docs/BUG_CATALOG.md#srczsearchcxx): the end tag below had no
+    // begin.
+    STRING Error;
+    pdb->GetSearchError(&Error);
+    if (Error.GetLength() == 0) Error = "Unable to process query.";
+    Error.XmlCleanup();
+    printf("\t<isearch:search status=\"ERROR\">\n\t\t");
+    Error.Print();
+    printf("\n");
   }
 
   printf("\t</isearch:search>\n");

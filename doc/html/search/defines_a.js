@@ -15,13 +15,14 @@ var searchData=
   ['maxhit_5fdefault_12',['MAXHIT_DEFAULT',['../isrch__html_8cxx.html#a53a135d152196f1a8397d5e12441a7c5',1,'MAXHIT_DEFAULT:&#160;isrch_html.cxx'],['../isrch__srch_8cxx.html#a53a135d152196f1a8397d5e12441a7c5',1,'MAXHIT_DEFAULT:&#160;isrch_srch.cxx']]],
   ['maxindexmemory_13',['MAXINDEXMEMORY',['../index_8hxx.html#a20d0104829c7aa6055967d7751c43dc5',1,'index.hxx']]],
   ['maxindexnum_14',['MAXINDEXNUM',['../index_8cxx.html#a78e8722d49918ac4b13c06e9c2aca055',1,'index.cxx']]],
-  ['maxstr_15',['MAXSTR',['../dtconf_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;dtconf.cxx'],['../isrch__html_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;isrch_html.cxx'],['../isrch__srch_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;isrch_srch.cxx']]],
-  ['md5step_16',['MD5STEP',['../md5_8cxx.html#a05bc633e1c2aa503fdd7802b13ea2bfe',1,'md5.cxx']]],
-  ['medline_5funified_5fnames_17',['MEDLINE_UNIFIED_NAMES',['../doc__conf_8hxx.html#ab38bce9f6f922ab8db28ec8ad747c911',1,'doc_conf.hxx']]],
-  ['memf_5fclear_18',['MEMF_CLEAR',['../memcntl_8hxx.html#a28d812cf7d707b89163a431674f2170e',1,'memcntl.hxx']]],
-  ['memf_5fpublic_19',['MEMF_PUBLIC',['../memcntl_8hxx.html#a417dab4a919c6d008929312d24655ad9',1,'memcntl.hxx']]],
-  ['menuht_20',['MENUHT',['../marc_8cxx.html#a5bedc7f9c2e22f720b4cfd5802fddb26',1,'marc.cxx']]],
-  ['menuinfomem_21',['MENUINFOMEM',['../memcntl_8hxx.html#a4c165d2344fb7364e90a9b2abeffec95',1,'memcntl.hxx']]],
-  ['menuitemmem_22',['MENUITEMMEM',['../memcntl_8hxx.html#a278f97aa49f29917658e63e4bc3b2f5f',1,'memcntl.hxx']]],
-  ['menumem_23',['MENUMEM',['../memcntl_8hxx.html#ace656fe408c3354338930ff1fed0cbd2',1,'memcntl.hxx']]]
+  ['maxnumber_15',['MAXNUMBER',['../isrch__html_8cxx.html#a01fea9aeb34e033214a435c3fd4a9ea9',1,'MAXNUMBER:&#160;isrch_html.cxx'],['../isrch__srch_8cxx.html#a01fea9aeb34e033214a435c3fd4a9ea9',1,'MAXNUMBER:&#160;isrch_srch.cxx']]],
+  ['maxstr_16',['MAXSTR',['../dtconf_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;dtconf.cxx'],['../isrch__html_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;isrch_html.cxx'],['../isrch__srch_8cxx.html#a5189100144828825ca4369c28c1261d1',1,'MAXSTR:&#160;isrch_srch.cxx']]],
+  ['md5step_17',['MD5STEP',['../md5_8cxx.html#a05bc633e1c2aa503fdd7802b13ea2bfe',1,'md5.cxx']]],
+  ['medline_5funified_5fnames_18',['MEDLINE_UNIFIED_NAMES',['../doc__conf_8hxx.html#ab38bce9f6f922ab8db28ec8ad747c911',1,'doc_conf.hxx']]],
+  ['memf_5fclear_19',['MEMF_CLEAR',['../memcntl_8hxx.html#a28d812cf7d707b89163a431674f2170e',1,'memcntl.hxx']]],
+  ['memf_5fpublic_20',['MEMF_PUBLIC',['../memcntl_8hxx.html#a417dab4a919c6d008929312d24655ad9',1,'memcntl.hxx']]],
+  ['menuht_21',['MENUHT',['../marc_8cxx.html#a5bedc7f9c2e22f720b4cfd5802fddb26',1,'marc.cxx']]],
+  ['menuinfomem_22',['MENUINFOMEM',['../memcntl_8hxx.html#a4c165d2344fb7364e90a9b2abeffec95',1,'memcntl.hxx']]],
+  ['menuitemmem_23',['MENUITEMMEM',['../memcntl_8hxx.html#a278f97aa49f29917658e63e4bc3b2f5f',1,'memcntl.hxx']]],
+  ['menumem_24',['MENUMEM',['../memcntl_8hxx.html#ace656fe408c3354338930ff1fed0cbd2',1,'memcntl.hxx']]]
 ];

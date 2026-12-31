@@ -19,6 +19,7 @@ Description:	Class INDEX - searching for numbers, dates and areas
 #include "rcache.hxx"
 #include "index.hxx"
 #include "fieldvalue.hxx"
+#include "idb.hxx"
 
 
 PIRSET
@@ -55,7 +56,12 @@ INDEX::FieldValues(const STRING& FieldName) const {
   Parent->FieldTypes.GetValue(FieldName, &FieldType);
   if (FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS) return {};
   Parent->DfdtGetFileName(FieldName, &FileName);
-  return FIELDVALUE::ReadAll(FileName, FieldType);
+  std::vector<FIELDVALUE> Values;
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcvalsearchcxx): if the file was missing or
+  // damaged, the search found nothing, as if there were no such values.
+  if (!FIELDVALUE::ReadAll(FileName, FieldType, &Values))
+    SetDamaged("the values of " + std::string((const char*)FieldName));
+  return Values;
 }
 
 
@@ -102,15 +108,22 @@ INDEX::AreaSearch(const STRING& QueryTerm, const STRING& FieldName) {
   if (Rect > 0) Text.erase(0, Rect + 4);
   Text = Text.substr(0, Text.find('}'));
   std::replace(Text.begin(), Text.end(), ',', ' ');
-  DOUBLE Edge[4];
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcvalsearchcxx): two of them are exchanged
+  // below before it is known that there are four.
+  DOUBLE Edge[4] = {};
   const char* At = Text.c_str();
   INT Count = 0;
   for (char* End; Count < 4; Count++, At = End) {
     Edge[Count] = strtod(At, &End);
     if (End == At || !isfinite(Edge[Count])) break;
   }
-  // Without RECT{}, it is as in Z39.50: north, west, south and east.
-  if (Rect == 0) std::swap(Edge[1], Edge[2]);
+  // FGDC's existing BOUNDING query uses north, south, west and east.
+  IDB* Database = dynamic_cast<IDB*>(Parent);
+  STRING Doctype;
+  if (Database) Database->GetGlobalDocType(&Doctype);
+  if (Rect == 0 && !(Doctype.CaseEquals("FGDC") &&
+                     FieldName.CaseEquals("BOUNDING")))
+    std::swap(Edge[1], Edge[2]);
   if (Count < 4 || At[strspn(At, " \t")] != '\0' || Edge[0] < Edge[1]) {
     fprintf(stderr, "\"%s\" is no area. It has to be "
 	    "RECT{north south west east}, in degrees.\n",
@@ -141,9 +154,12 @@ INDEX::BoundingRectangle(const DOUBLE North, const DOUBLE South,
     for (const FIELDVALUE& Value : FieldValues(Name))
       if (Value.Meets(North, South, West, East)) Places.push_back(Value.Gp);
   }
-  // An area can also be in four fields of numbers, as FGDC has it. The first
-  // one of each belong together, and so on.
-  if (!Known && FieldName.GetLength() == 0) {
+  // Legacy databases can have an area in four fields of numbers. The first
+  // one of each belong together, and so on; FGDC indexes whole boxes instead.
+  IDB* Database = dynamic_cast<IDB*>(Parent);
+  STRING Doctype;
+  if (Database) Database->GetGlobalDocType(&Doctype);
+  if (!Known && FieldName.GetLength() == 0 && !Doctype.CaseEquals("FGDC")) {
     std::map<SIZE_T, std::vector<FIELDVALUE>> Edges[4];
     static const char* const Names[] = {
       "WESTBC", "NORTHBC", "EASTBC", "SOUTHBC"

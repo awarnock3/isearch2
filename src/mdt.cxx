@@ -200,6 +200,7 @@ void MdtFlat::AddEntry(const MDTREC& MdtRecord) {
   // Add to on-disk MDT
   Fseek64(MdtFp, TotalEntries * sizeof(MDTREC), SEEK_SET);
   WriteEntry(MdtRecord);
+  if (!Keys.empty()) Keys.insert(KeyIndex[TotalEntries].Key);
   TotalEntries++;
   Changed = GDT_TRUE;
   KeyIndexSorted = GDT_FALSE;
@@ -246,6 +247,7 @@ SIZE_T MdtFlat::RemoveDeleted() {
   if (ReadOnly == GDT_TRUE) {
     return 0;
   }
+  Keys.clear();
   IndexSortByIndex();
   SIZE_T x;
   SIZE_T n = 1;
@@ -327,6 +329,7 @@ void MdtFlat::SetEntry(const SIZE_T Index, const MDTREC& MdtRecord) {
 	break;
       }
     }
+    Keys.clear();
     KeyIndexSorted = GDT_FALSE;
     GpIndexSorted = GDT_FALSE;
     Changed = GDT_TRUE;
@@ -389,6 +392,15 @@ SIZE_T MdtFlat::LookupByKey(const STRING& Key) {
     return 0;
   }
 }
+
+bool MdtFlat::HasKey(const STRING& Key) {
+  if (Keys.empty())
+    for (SIZE_T x = 0; x < TotalEntries; x++) Keys.insert(KeyIndex[x].Key);
+  CHR Stored[DocumentKeySize];
+  Key.GetCString(Stored, DocumentKeySize);
+  return Keys.count(Stored) != 0;
+}
+
 
 SIZE_T MDT::GetMdtRecord(const STRING& Key, MDTREC* MdtrecPtr) {
   INT x = LookupByKey(Key);
@@ -499,14 +511,34 @@ void MDT::GetUniqueKey(STRING* StringPtr)
   if (*StringPtr != "") {
     x = StringPtr->GetInt();
   }
-  snprintf(s, sizeof(s), "%d%d", y, x);  // BUGFIX #3: sprintf -> snprintf
-  y++;
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srcmdtcxx): the two numbers side by side can
+  // be those of an earlier run: 1 and 1118, or 11 and 118. Two documents then had
+  // one key, so Iget showed the wrong one, and Iutil -del deleted it.
+  do {
+    snprintf(s, sizeof(s), "%d%d", y, x);  // BUGFIX #3: sprintf -> snprintf
+    y++;
+  } while (HasKey(s));
   
   *StringPtr = s;
 }
 
 
 
+
+void MDT::GetFilesOfType(const STRING& DocType,
+			 std::set<std::string>* Names) {
+  const SIZE_T Total = GetTotalEntries();
+  for (SIZE_T i = 1; i <= Total; i++) {
+    MDTREC Record;
+    STRING Value;
+    GetEntry(i, &Record);
+    if (Record.GetDeleted()) continue;
+    Record.GetDocumentType(&Value);
+    if (!Value.CaseEquals(DocType)) continue;
+    Record.GetFullFileName(&Value);
+    Names->insert((const CHR*)Value);
+  }
+}
 
 SIZE_T MdtFlat::GetTotalEntries() const {
   return TotalEntries;

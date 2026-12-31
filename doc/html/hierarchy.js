@@ -20,6 +20,10 @@ var hierarchy =
     [ "CGIAPP", "classCGIAPP.html", null ],
     [ "CHARTABLE", "structCHARTABLE.html", null ],
     [ "DATERANGE", "classDATERANGE.html", null ],
+    [ "DBCOPY", "classDBCOPY.html", null ],
+    [ "DBEXCHANGE", "classDBEXCHANGE.html", null ],
+    [ "DBLOCK", "classDBLOCK.html", null ],
+    [ "DBREADER", "classDBREADER.html", null ],
     [ "DF", "classDF.html", null ],
     [ "DFD", "classDFD.html", null ],
     [ "DFDT", "classDFDT.html", null ],
@@ -39,6 +43,7 @@ var hierarchy =
         [ "TEXTDOC", "classTEXTDOC.html", [
           [ "XMLNORM", "classXMLNORM.html", [
             [ "SCHEMADOC", "classSCHEMADOC.html", [
+              [ "FGDC", "classFGDC.html", null ],
               [ "ISO19115", "classISO19115.html", null ],
               [ "TAXON", "classTAXON.html", null ]
             ] ]
@@ -82,9 +87,11 @@ var hierarchy =
     [ "EntryType", "structEntryType.html", null ],
     [ "XMLNORM::PARSER::EVENTS", "structXMLNORM_1_1PARSER_1_1EVENTS.html", null ],
     [ "FC", "classFC.html", null ],
+    [ "FGDC_FILE", "structFGDC__FILE.html", null ],
     [ "FIELDVALUE", "classFIELDVALUE.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],
+    [ "FILETOADD", "structFILETOADD.html", null ],
     [ "XMLNORM::READER::FOUND", "structXMLNORM_1_1READER_1_1FOUND.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
@@ -104,6 +111,7 @@ var hierarchy =
     [ "INDEX", "classINDEX.html", [
       [ "FTSINDEX", "classFTSINDEX.html", null ]
     ] ],
+    [ "INDEXEDFILE", "structINDEXEDFILE.html", null ],
     [ "INFIX2RPN", "classINFIX2RPN.html", null ],
     [ "IRESULT", "classIRESULT.html", null ],
     [ "item_tag", "structitem__tag.html", null ],
@@ -140,6 +148,7 @@ var hierarchy =
       [ "OPERATOR", "classOPERATOR.html", null ]
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
+    [ "PAGEBUTTON", "structPAGEBUTTON.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
     [ "XMLNORM::PARSER", "classXMLNORM_1_1PARSER.html", [
       [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],

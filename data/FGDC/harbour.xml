@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up for Isearch. There is no such harbour. -->
+<metadata>
+  <idinfo>
+    <citation>
+      <citeinfo>
+        <origin>Fernhill Harbour Office</origin>
+        <pubdate>20210315</pubdate>
+        <title>Tides &amp; currents in Fernhill Harbour</title>
+        <geoform>map</geoform>
+      </citeinfo>
+    </citation>
+    <descript>
+      <abstract>Heights of the tides at six gauges in a harbour that does not exist, every ten minutes.</abstract>
+      <purpose>An example for Isearch.</purpose>
+    </descript>
+    <timeperd>
+      <timeinfo>
+        <rngdates>
+          <begdate>20180101</begdate>
+          <enddate>20201231</enddate>
+        </rngdates>
+      </timeinfo>
+      <current>ground condition</current>
+    </timeperd>
+    <spdom>
+      <bounding>
+        <westbc>-71.25</westbc>
+        <eastbc>-70.5</eastbc>
+        <northbc>43.75</northbc>
+        <southbc>43.5</southbc>
+      </bounding>
+    </spdom>
+    <keywords>
+      <theme>
+        <themekt>None</themekt>
+        <themekey>tides</themekey>
+        <themekey>currents</themekey>
+      </theme>
+      <place>
+        <placekt>None</placekt>
+        <placekey>Fernhill</placekey>
+      </place>
+    </keywords>
+  </idinfo>
+  <metainfo>
+    <metd>20210401</metd>
+    <metc>
+      <cntinfo>
+        <cntperp>
+          <cntper>Ada Linden</cntper>
+          <cntorg>Fernhill Harbour Office</cntorg>
+        </cntperp>
+      </cntinfo>
+    </metc>
+    <metstdn>FGDC Content Standard for Digital Geospatial Metadata</metstdn>
+    <metstdv>FGDC-STD-001-1998</metstdv>
+  </metainfo>
+</metadata>
