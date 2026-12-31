@@ -231,10 +231,12 @@ pub fn atoi(s: &[u8]) -> i32 {
     }
     let mut v: i64 = 0;
     while i < s.len() && s[i].is_ascii_digit() {
-        v = (v * 10 + (s[i] - b'0') as i64).min(i32::MAX as i64 + 1);
+        let digit = (s[i] - b'0') as i64;
+        v = v.saturating_mul(10).saturating_add(if neg { -digit } else { digit });
         i += 1;
     }
-    (if neg { -v } else { v }) as i32
+    // atoi() of the C library takes the last 32 bits of a number that is too large.
+    v as i32
 }
 
 /// SQUERY::SetTerm: every token is a term, ORed together.

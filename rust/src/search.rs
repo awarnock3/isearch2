@@ -8,12 +8,13 @@
 //! sequence is the same as the C++ so both programs return the same hits
 //! even where the index order and the comparison disagree.
 
-use crate::db::{map_file, prefetch, Database};
+use crate::db::{damaged, map_file, prefetch, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::{self, Op, Operator, Term};
 use crate::text::{blank_marks, comparable};
 use crate::values::{self, Kind};
 use crate::Error;
+use std::io::Write;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
 pub const STRING_COMP_LENGTH: usize = 32;
@@ -30,6 +31,12 @@ fn counts_every_word(field: Option<&[u8]>) -> bool {
 #[inline]
 pub fn is_alnum(c: u8) -> bool {
     c >= 0x80 || c.is_ascii_alphanumeric() || c == b'_'
+}
+
+/// The message for a field that the database does not have. The name need not be
+/// UTF-8.
+pub(crate) fn not_present(field: &[u8]) {
+    let _ = std::io::stderr().write_all(&[b"Field ", field, b" not present in this index.\n"].concat());
 }
 
 /// strncasecmp over NUL-terminated strings; `a` and `b` are treated as if
@@ -120,14 +127,10 @@ impl<'a> Searcher<'a> {
             return None;
         }
         let mut buf = [0u8; STRING_COMP_LENGTH + 1];
-        let n = self.db.with_file(rec.file_id, |data| {
-            if file_off < 0 || file_off as usize >= data.len() {
-                return 0;
-            }
-            let start = file_off as usize;
-            let end = (start + STRING_COMP_LENGTH).min(data.len());
-            buf[..end - start].copy_from_slice(&data[start..end]);
-            end - start
+        let at = u64::try_from(file_off).ok()?;
+        let n = self.db.with_source(rec.file_id, at, STRING_COMP_LENGTH, |data| {
+            buf[..data.len()].copy_from_slice(data);
+            data.len()
         })?;
         if n == 0 {
             return None;
@@ -147,8 +150,8 @@ impl<'a> Searcher<'a> {
     /// end of the file. None if `gp` is in no record.
     fn bytes(&self, gp: u64, from: i64, to: i64) -> Option<Vec<u8>> {
         let rec = self.db.lookup_gp(gp)?;
-        let at = |offset: i64, len: usize| (gp as i64 - rec.gfs as i64 + offset).clamp(0, len as i64) as usize;
-        self.db.with_file(rec.file_id, |data| data[at(from, data.len())..at(to, data.len())].to_vec())
+        let at = |offset: i64| (gp as i64 - rec.gfs as i64 + offset).max(0) as u64;
+        self.db.with_source(rec.file_id, at(from), (at(to) - at(from)) as usize, <[u8]>::to_vec)
     }
 
     /// FoldedKey in src/common.hxx: the text at `gp` as it is compared, at most
@@ -377,10 +380,15 @@ impl<'a> Searcher<'a> {
         let query_term = trim_punctuation(&query_term);
         let field_data = match field.filter(|f| !f.is_empty()) {
             None => None,
-            Some(f) => match db.field(&String::from_utf8_lossy(f)).and_then(|(_, p)| map_file(&p).ok()) {
-                Some(m) => Some(m),
+            // INDEX::HasPlaces
+            Some(f) => match db.field(f).map(|(_, p)| map_file(&p)) {
+                Some(Ok(m)) if m.len() % 16 == 0 => Some(m),
+                Some(_) => {
+                    db.set_problem(damaged(&format!("the places of {}", String::from_utf8_lossy(f))));
+                    return pirset;
+                }
                 None => {
-                    eprintln!("Field {} not present in this index.", String::from_utf8_lossy(f));
+                    not_present(f);
                     return pirset;
                 }
             },
@@ -592,9 +600,9 @@ impl<'a> Searcher<'a> {
     }
 
     /// The field of a term, and its type; both are empty if there is none.
-    fn field_of(&self, t: &Term) -> (String, &str) {
-        let name = String::from_utf8_lossy(t.field.as_deref().unwrap_or(b"")).into_owned();
-        let field_type = self.db.field(&name).map_or("", |(f, _)| f.field_type.as_str());
+    fn field_of<'t>(&self, t: &'t Term) -> (&'t [u8], &str) {
+        let name = t.field.as_deref().unwrap_or(b"");
+        let field_type = self.db.field(name).map_or("", |(f, _)| f.field_type.as_str());
         (name, field_type)
     }
 
@@ -602,7 +610,7 @@ impl<'a> Searcher<'a> {
     fn has_words(&self, t: &Term) -> bool {
         let (name, field_type) = self.field_of(t);
         values::kind(field_type).0 == Kind::Words
-            && name != "BOUNDING"
+            && name != b"BOUNDING"
             && !field_type.eq_ignore_ascii_case("bounding")
             && !values::is_area(&t.term)
     }
@@ -617,12 +625,12 @@ impl<'a> Searcher<'a> {
         let (name, field_type) = self.field_of(t);
         let kind = values::kind(field_type).0;
         Some(if kind != Kind::Words {
-            values::value_search(self.db, &term, &name, kind)
-        } else if name == "BOUNDING" || field_type.eq_ignore_ascii_case("bounding") {
+            values::value_search(self.db, &term, name, kind)
+        } else if name == b"BOUNDING" || field_type.eq_ignore_ascii_case("bounding") {
             // This stands for all fields with areas.
-            values::area_search(self.db, &term, "")
+            values::area_search(self.db, &term, b"", name)
         } else {
-            values::area_search(self.db, &term, &name)
+            values::area_search(self.db, &term, name, name)
         })
     }
 
@@ -640,10 +648,14 @@ impl<'a> Searcher<'a> {
         }
         Ok(match &self.db.fts {
             Some(fts) => {
-                let mut set = match &t.near {
-                    Some(near) => fts.search(self.db, &near.parts, Some(near.distance), field)?,
-                    None => fts.search(self.db, &[term], None, field)?,
+                let found = match &t.near {
+                    Some(near) => fts.search(self.db, &near.parts, Some(near.distance), field),
+                    None => fts.search(self.db, &[term], None, field),
                 };
+                let mut set = found.map_err(|e| {
+                    eprintln!("FTS5 index: {}.fts: {e}", self.db.stem.display());
+                    damaged("the list of words")
+                })?;
                 set.multiply_scores(weight as f64);
                 set
             }

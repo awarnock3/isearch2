@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::ffi::{c_char, c_double, CString};
 
-use crate::db::Database;
+use crate::db::{damaged, say_why, Database};
 use crate::irset::{IResult, IrSet};
 
 /// Where a range without a beginning or an end goes to.
@@ -228,8 +228,9 @@ fn rect(term: &[u8]) -> Option<usize> {
     term.windows(5).position(|w| w.eq_ignore_ascii_case(b"RECT{")).map(|at| at + 5)
 }
 
-/// The area in a query, as INDEX::AreaSearch reads it.
-fn read_area(term: &[u8]) -> Option<Rectangle> {
+/// The area in a query, as INDEX::AreaSearch reads it. `south_second` is the order
+/// that the field BOUNDING of FGDC has without `RECT{}`.
+fn read_area(term: &[u8], south_second: bool) -> Option<Rectangle> {
     let rect = rect(term);
     let text = &term[rect.unwrap_or(0)..];
     let text = text.split(|&c| c == b'}').next().unwrap_or(b"");
@@ -245,7 +246,7 @@ fn read_area(term: &[u8]) -> Option<Rectangle> {
         rest = &rest[length..];
     }
     let [north, mut south, mut west, east] = edges;
-    if rect.is_none() {
+    if rect.is_none() && !south_second {
         // As in Z39.50: north, west, south and east.
         std::mem::swap(&mut south, &mut west);
     }
@@ -271,7 +272,7 @@ fn records_at(db: &Database, mut places: Vec<u64>) -> IrSet {
 }
 
 /// INDEX::FieldValues: all values of a field, none if it has words.
-fn field_values(db: &Database, name: &str) -> Vec<Value> {
+fn field_values(db: &Database, name: &[u8]) -> Vec<Value> {
     let Some((field, path)) = db.field(name) else { return Vec::new() };
     let (_, size) = kind(&field.field_type);
     if size == 0 {
@@ -280,15 +281,15 @@ fn field_values(db: &Database, name: &str) -> Vec<Value> {
     let data = match std::fs::read(&path) {
         Ok(data) => data,
         Err(e) => {
-            // As perror(), without " (os error 2)".
-            let reason = e.to_string();
-            eprintln!("{}: {}", path.display(), reason.split(" (os error").next().unwrap_or(""));
+            say_why(&path, &e);
+            db.set_problem(damaged(&format!("the values of {}", String::from_utf8_lossy(name))));
             return Vec::new();
         }
     };
     let bytes = 8 * (size + 1);
     if data.len() % bytes != 0 {
         eprintln!("Cannot read the values in {}. Index the documents again.", path.display());
+        db.set_problem(damaged(&format!("the values of {}", String::from_utf8_lossy(name))));
         return Vec::new();
     }
     data.chunks_exact(bytes)
@@ -308,16 +309,16 @@ fn field_values(db: &Database, name: &str) -> Vec<Value> {
 
 /// INDEX::ValueSearch: the documents whose value in a field of numbers, dates
 /// or areas fits `term`.
-pub fn value_search(db: &Database, term: &[u8], field: &str, kind: Kind) -> IrSet {
+pub fn value_search(db: &Database, term: &[u8], field: &[u8], kind: Kind) -> IrSet {
     if kind == Kind::Area {
-        return area_search(db, term, field);
+        return area_search(db, term, field, field);
     }
     let Some((relation, from, to)) = read_query(term, kind, &|| db.today()) else {
         let (what, examples) = match kind {
             Kind::Time => ("dates", "1985, 1985-02, >=1985-02-01, 1985..1990"),
             _ => ("numbers", "7.5, >=7.5, 7..10"),
         };
-        let term = String::from_utf8_lossy(term);
+        let (term, field) = (String::from_utf8_lossy(term), String::from_utf8_lossy(field));
         eprintln!("Field {field} has {what}, and \"{term}\" is none. Examples: {examples}");
         return IrSet::new();
     };
@@ -327,9 +328,10 @@ pub fn value_search(db: &Database, term: &[u8], field: &str, kind: Kind) -> IrSe
 
 /// INDEX::AreaSearch and BoundingRectangle: the documents with an area that
 /// has a place in common with the one in `term`. Without a field, it looks in
-/// all fields that have areas.
-pub fn area_search(db: &Database, term: &[u8], field: &str) -> IrSet {
-    let Some(area) = read_area(term) else {
+/// all fields that have areas. `asked` is the field in the query.
+pub fn area_search(db: &Database, term: &[u8], field: &[u8], asked: &[u8]) -> IrSet {
+    let is_fgdc = db.doctype.eq_ignore_ascii_case("FGDC");
+    let Some(area) = read_area(term, is_fgdc && asked == b"BOUNDING") else {
         let term = String::from_utf8_lossy(term);
         eprintln!("\"{term}\" is no area. It has to be RECT{{north south west east}}, in degrees.");
         return IrSet::new();
@@ -342,11 +344,11 @@ pub fn area_search(db: &Database, term: &[u8], field: &str) -> IrSet {
             places.extend(field_values(db, &f.name).iter().filter(|v| v.meets(&area)).map(|v| v.gp));
         }
     }
-    // An area can also be in four fields of numbers, as FGDC has it. The first
-    // one of each belong together, and so on.
-    if !known && field.is_empty() {
+    // Older databases can have an area in four fields of numbers. The first one of
+    // each belong together, and so on. FGDC has whole areas.
+    if !known && field.is_empty() && !is_fgdc {
         let mut edges: [BTreeMap<u64, Vec<Value>>; 4] = Default::default();
-        for (edge, name) in edges.iter_mut().zip(["WESTBC", "NORTHBC", "EASTBC", "SOUTHBC"]) {
+        for (edge, name) in edges.iter_mut().zip([&b"WESTBC"[..], b"NORTHBC", b"EASTBC", b"SOUTHBC"]) {
             for value in field_values(db, name) {
                 known = true;
                 edge.entry(db.lookup_gp(value.gp).map_or(0, |doc| doc.id)).or_default().push(value);
@@ -366,7 +368,7 @@ pub fn area_search(db: &Database, term: &[u8], field: &str) -> IrSet {
         if field.is_empty() {
             eprintln!("This database has no field with areas.");
         } else {
-            eprintln!("Field {field} has no areas.");
+            eprintln!("Field {} has no areas.", String::from_utf8_lossy(field));
         }
     }
     records_at(db, places)
@@ -440,15 +442,17 @@ mod tests {
     #[test]
     fn areas() {
         let area = |north, south, west, east| Some(Rectangle { north, south, west, east });
-        assert_eq!(read_area(b"RECT{50 40 -10 20"), area(50.0, 40.0, -10.0, 20.0));
-        assert_eq!(read_area(b"rect{50,40,-10,20}"), area(50.0, 40.0, -10.0, 20.0));
-        assert_eq!(read_area(b"50 -10 40 20"), area(50.0, 40.0, -10.0, 20.0));
+        assert_eq!(read_area(b"RECT{50 40 -10 20", false), area(50.0, 40.0, -10.0, 20.0));
+        assert_eq!(read_area(b"rect{50,40,-10,20}", false), area(50.0, 40.0, -10.0, 20.0));
+        assert_eq!(read_area(b"50 -10 40 20", false), area(50.0, 40.0, -10.0, 20.0));
+        // The field BOUNDING of FGDC has another order.
+        assert_eq!(read_area(b"50 40 -10 20", true), area(50.0, 40.0, -10.0, 20.0));
         for text in ["RECT{40 50 -10 20}", "RECT{50 40 -10}", "RECT{50 40 -10 20 30}", "RECT{a b c d}", ""] {
-            assert_eq!(read_area(text.as_bytes()), None, "{text}");
+            assert_eq!(read_area(text.as_bytes(), false), None, "{text}");
         }
         // West, north, east, south: from 170 across the line to -170.
         let pacific = Value { gp: 1, numbers: [170.0, 10.0, -170.0, -10.0] };
-        let meets = |text: &str| pacific.meets(&read_area(text.as_bytes()).unwrap());
+        let meets = |text: &str| pacific.meets(&read_area(text.as_bytes(), false).unwrap());
         assert!(meets("RECT{5 0 175 178}") && meets("RECT{5 0 -175 -172}") && meets("RECT{20 10 190 200}"));
         assert!(!meets("RECT{5 0 0 169}") && !meets("RECT{20 11 175 178}"));
     }

@@ -12,6 +12,7 @@ pub mod db;
 mod fts;
 pub mod irset;
 pub mod query;
+mod reader;
 pub mod search;
 mod stoplist;
 pub mod text;
@@ -67,9 +68,16 @@ pub fn parse_query(text: &[u8], syntax: Syntax, all_and: bool) -> Result<(Vec<u8
     Ok((shown, ops))
 }
 
-/// Runs a query; the result is sorted by score, as Isearch shows it.
+/// Runs a query; the result is sorted by score, as Isearch shows it. An error if
+/// a file of the database is damaged: the results would look complete.
 pub fn run_query(searcher: &search::Searcher, ops: Vec<query::Op>) -> Result<irset::IrSet, Error> {
-    let mut set = searcher.search(&searcher.prepare(ops)?)?;
+    // IDB::RunSearch asks the same things in this order.
+    let db = searcher.db;
+    db.check_fgdc()?;
+    let set = searcher.search(&searcher.prepare(ops)?);
+    db.take_problem()?;
+    let mut set = set?;
+    db.check_fgdc()?;
     set.sort_by_score();
     Ok(set)
 }
