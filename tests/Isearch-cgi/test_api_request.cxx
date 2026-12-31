@@ -256,13 +256,13 @@ TEST_CASE("ParseRequest collects doc_type_option_N and OPTION_N from a GET reque
 }
 
 TEST_CASE("ParseRequest parses a valid rect of four comma-separated numbers on a GET request", "[api_request]") {
-	CGIAPP cgi = MakeGetCgi("database=mydb&term=whale&rect=1.5,2.5,3.5,4.5");
+	CGIAPP cgi = MakeGetCgi("database=mydb&term=whale&rect=2.5,1.5,3.5,4.5");
 	ApiRequest req;
 	STRING error_detail;
 	REQUIRE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
 	REQUIRE(req.has_rect);
-	REQUIRE(req.rect_north == Catch::Approx(1.5));
-	REQUIRE(req.rect_south == Catch::Approx(2.5));
+	REQUIRE(req.rect_north == Catch::Approx(2.5));
+	REQUIRE(req.rect_south == Catch::Approx(1.5));
 	REQUIRE(req.rect_west == Catch::Approx(3.5));
 	REQUIRE(req.rect_east == Catch::Approx(4.5));
 }

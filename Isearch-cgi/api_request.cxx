@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <cmath>
 #include <time.h>
 
 #include <string>
@@ -333,6 +334,16 @@ static bool ValidateRequest(const ApiRequest& req, STRING& error_detail)
   }
   if (req.q.GetLength() == 0 && req.terms.empty()) {
     SetError(error_detail, "Either q or at least one term is required.");
+    return false;
+  }
+  if (req.has_rect &&
+      (!std::isfinite(req.rect_north) || !std::isfinite(req.rect_south) ||
+       !std::isfinite(req.rect_west) || !std::isfinite(req.rect_east) ||
+       req.rect_north > 90 || req.rect_south < -90 ||
+       req.rect_north < req.rect_south ||
+       req.rect_west < -180 || req.rect_west > 180 ||
+       req.rect_east < -180 || req.rect_east > 180)) {
+    SetError(error_detail, "rect must contain valid north, south, west and east coordinates.");
     return false;
   }
   if (req.start < 1) {
@@ -822,7 +833,14 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
   for (INT4 i = 0; ; i++) {
     const CHR *name = cgi->GetName(i);
     if (name == nullptr) break;
-    if (name[0] == '\0') continue;
+    if (name[0] == '\0') {
+      const CHR *value = cgi->GetValue(i);
+      if (value != nullptr && strcmp(value, "rect") == 0) {
+        SetError(error_detail, "rect must contain four numeric values.");
+        return false;
+      }
+      continue;
+    }
 
     // Skip indexed term/field/weight/phrase (term_0, field_1, …) and
     // doc_type_option/OPTION (doc_type_option_1, OPTION_2, …).
@@ -965,33 +983,25 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
     out.has_end_doc = true;
   }
   value = cgi->GetValueByName("rect");
-  if (value != nullptr && value[0] != '\0') {
-    CHR *buf = strdup(value);
-    if (buf == nullptr) {
-      SetError(error_detail, "Failed to parse rect.");
-      return false;
-    }
-    CHR *save = nullptr;
-    CHR *tok = strtok_r(buf, ",", &save);
+  if (value != nullptr) {
+    std::string rect(value);
     DOUBLE vals[4];
-    INT idx = 0;
-    while (tok != nullptr && idx < 4) {
-      STRING t = tok;
+    size_t start = 0;
+    for (INT idx = 0; idx < 4; idx++) {
+      size_t end = rect.find(',', start);
+      if ((idx < 3 && end == std::string::npos) ||
+          (idx == 3 && end != std::string::npos)) {
+        SetError(error_detail, "rect must contain exactly four values.");
+        return false;
+      }
+      STRING t = rect.substr(start, end - start).c_str();
       t.Trim();
       if (!ParseDouble(t, &vals[idx])) {
-        free(buf);
         SetError(error_detail, "rect must contain four numeric values.");
         return false;
       }
-      idx++;
-      tok = strtok_r(nullptr, ",", &save);
+      start = end == std::string::npos ? rect.size() : end + 1;
     }
-    if (idx != 4 || tok != nullptr) {
-      free(buf);
-      SetError(error_detail, "rect must contain exactly four values.");
-      return false;
-    }
-    free(buf);
     out.has_rect = true;
     out.rect_north = vals[0];
     out.rect_south = vals[1];

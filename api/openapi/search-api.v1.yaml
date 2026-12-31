@@ -522,7 +522,11 @@ components:
       name: rect
       in: query
       required: false
-      description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
+      description: >-
+        Geographic overlap filter in degrees (north, south, west, east), ANDed
+        with the search query. Latitude is -90 to 90, longitude is -180 to 180,
+        and north must be at least south. West greater than east crosses the
+        antimeridian. Previously accepted without effect.
       style: form
       explode: false
       schema:
@@ -756,7 +760,11 @@ components:
           description: Last document rank to present (CLI -enddoc). Must be greater than or equal to start_doc.
         rect:
           type: array
-          description: Geographic rectangle (north, south, west, east). Accepted, but without effect in this version.
+          description: >-
+            Geographic overlap filter in degrees (north, south, west, east),
+            ANDed with the query. Latitude is -90 to 90, longitude is -180 to
+            180, and north must be at least south. West greater than east
+            crosses the antimeridian. Previously accepted without effect.
           minItems: 4
           maxItems: 4
           items:
@@ -988,6 +996,15 @@ components:
           description: >-
             Names of the fields that can be searched. Omitted if the database
             is empty or cannot be opened.
+        field_types:
+          type: object
+          additionalProperties:
+            type: string
+          description: >-
+            Field names mapped to their indexed types (for example TEXT, NUM,
+            DATE, DATE-RANGE, or GPOLY). For virtual databases, fields and
+            types describe the first constituent only. Omitted if the database
+            is empty or cannot be opened.
         operators:
           type: array
           items:
@@ -996,6 +1013,9 @@ components:
           description: >-
             The operators the database has. Omitted if the database is empty
             or cannot be opened.
+        stemming:
+          type: boolean
+          description: Whether the database uses stemming. Omitted if the database is empty or cannot be opened.
     Problem:
       type: object
       additionalProperties: false

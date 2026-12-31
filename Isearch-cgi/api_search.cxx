@@ -267,6 +267,30 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     query.CloseThesaurus();
   }
 
+  if (req.has_rect) {
+    CHR rectangle[128];
+    snprintf(rectangle, sizeof(rectangle), "RECT{%.17g %.17g %.17g %.17g}",
+             req.rect_north, req.rect_south, req.rect_west, req.rect_east);
+    // Append to the parsed stack so the original query's grouping is preserved.
+    SQUERY spatial;
+    spatial.SetTerm(rectangle);
+    OPSTACK stack, spatial_stack;
+    query.GetOpstack(&stack);
+    spatial.GetOpstack(&spatial_stack);
+    POPOBJ area = nullptr;
+    spatial_stack >> area;
+    stack << area;
+    OPERATOR conjunction;
+    conjunction.SetOperatorType(OperatorAnd);
+    stack << conjunction;
+    query.SetOpstack(stack);
+    STRING combined = "(";
+    combined.Cat(meta.interpreted_query);
+    combined.Cat(") AND ");
+    meta.interpreted_query = combined;
+    meta.interpreted_query.Cat(rectangle);
+  }
+
   // BUGFIX #3 (docs/BUG_CATALOG.md#isearch-cgiapi_searchhxx-isearch-cgiapi_searchcxx):
   // NEAR gave an empty list.
   if (!pdb->CheckQuery(query, &error_detail)) {

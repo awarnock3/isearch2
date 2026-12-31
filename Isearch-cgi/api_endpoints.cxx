@@ -158,7 +158,21 @@ void HandleDatabases(const ApiConfig& cfg)
         if (f > 1) cout << ",";
         WriteJsonEscaped(field_name);
       }
-      cout << "],\"operators\":[\"or\",\"and\",\"andnot\""
+      cout << "],\"field_types\":{";
+      for (INT f = 1; f <= fields.GetTotalEntries(); f++) {
+        DFD field;
+        STRING field_name, field_type;
+        fields.GetEntry(f, &field);
+        field.GetFieldName(&field_name);
+        field.GetFieldType(&field_type);
+        if (field_type.GetLength() == 0) field_type = "TEXT";
+        field_type.UpperCase();
+        if (f > 1) cout << ",";
+        WriteJsonEscaped(field_name);
+        cout << ":";
+        WriteJsonEscaped(field_type);
+      }
+      cout << "},\"operators\":[\"or\",\"and\",\"andnot\""
 	   << (has_near ? ",\"near\"]" : "]")
 	   << ",\"stemming\":" << (has_stems ? "true" : "false");
     }

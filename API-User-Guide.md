@@ -214,6 +214,7 @@ curl -s http://localhost/api/v1/databases
       "doctype": "SGMLNORM",
       "total_records": 5,
       "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"],
+      "field_types": {"HTML": "TEXT", "HEAD": "TEXT", "TITLE": "TEXT", "BODY": "TEXT", "H1": "TEXT", "A@HREF": "TEXT"},
       "operators": ["or", "and", "andnot"],
       "stemming": false
     }
@@ -227,10 +228,13 @@ curl -s http://localhost/api/v1/databases
 | `databases[].doctype`       | string           | The database's global document type; left out if it has none      |
 | `databases[].total_records` | integer          | Number of records                                                 |
 | `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
+| `databases[].field_types`   | object           | Field names mapped to indexed types, such as `TEXT`, `NUM`, `DATE`, `DATE-RANGE`, and `GPOLY`. An unspecified type is reported as `TEXT`. |
 | `databases[].operators`     | array of strings | The operators it has: `near` only if it was made with `Iindex -engine fts5` |
 | `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 
 A database that is empty or cannot be opened has only a `name`.
+For a virtual database, `fields` and `field_types` describe its first
+constituent only; other constituents can have different fields or types.
 
 If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
 are returned, and only those can be searched or fetched from.
@@ -521,8 +525,33 @@ In a GET request, supply each as a repeated parameter; in a POST body, use the
 | `byte_range`            | boolean | Add `record_start` and `record_end`, the place of the record in its file, to each hit.               |
 | `start_doc`, `end_doc`  | integer | First and last result to return. Used instead of `start`; both `links` are then `null`.              |
 | `doc_type_option`       | string  | Option for the document type; can be repeated. In a POST body, an array `doc_type_options`.          |
+| `rect`                  | four numbers | Geographic overlap filter, ANDed with the query. GET: `rect=north,south,west,east`; POST: `"rect":[north,south,west,east]`. |
 
 Only one of `infix`, `rpn` and `and_mode` can be true.
+
+`rect` uses degrees: latitudes must be between -90 and 90, longitudes between
+-180 and 180, and north must be at least south. West greater than east denotes
+an area crossing the antimeridian. Invalid rectangles return `400`; a query
+(`q` or `terms`) is still required. `rect` searches all area fields and returns
+records whose area overlaps it. Before this change, `rect` was accepted but
+ignored.
+
+Use `/databases` to discover field types before constructing typed queries.
+Examples of `q` values include FGDC `westbc/<-75`, ISO19115 `dateStamp/2020`,
+and `bounding/RECT{50 40 -80 -70}` for an FGDC area. `NUM` fields accept
+comparisons and ranges such as `>=7.5` and `7..10`; `DATE` and `DATE-RANGE`
+fields accept dates and ranges such as `2020-05` and `1985..1990`. `GPOLY`
+fields accept `RECT{north south west east}`. URL-encode these expressions in
+GET requests. See [Numbers, dates and areas](TUTORIAL.md#numbers-dates-and-areas)
+for the complete syntax.
+
+```bash
+curl -G 'http://localhost/api/v1/MAPS/search' \
+  --data-urlencode 'q=westbc/<-75' --data-urlencode 'rect=50,40,-80,-70'
+curl -X POST 'http://localhost/api/v1/GEO/search' \
+  -H 'Content-Type: application/json' \
+  -d '{"q":"dateStamp/2020","rect":[50,40,-80,-70]}'
+```
 
 ### Optional correlation
 

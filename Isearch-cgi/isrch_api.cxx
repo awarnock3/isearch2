@@ -141,7 +141,7 @@ static STRING BuildSearchLink(const ApiRequest& req, INT start)
   if (req.has_rect) {
     STRING rect;
     CHR rectbuf[256];
-    snprintf(rectbuf, sizeof(rectbuf), "%g,%g,%g,%g",
+    snprintf(rectbuf, sizeof(rectbuf), "%.17g,%.17g,%.17g,%.17g",
              (double)req.rect_north, (double)req.rect_south,
              (double)req.rect_west, (double)req.rect_east);
     rect = rectbuf;
