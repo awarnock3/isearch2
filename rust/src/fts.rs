@@ -12,9 +12,10 @@ use std::collections::VecDeque;
 use std::ffi::{c_int, c_void};
 use std::path::Path;
 
-use crate::db::Database;
+use crate::db::{damaged, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::FORMS_MARK;
+use crate::search::not_present;
 use crate::text::{make_utf8, split_letters};
 use crate::Error;
 
@@ -184,12 +185,25 @@ fn read_extents(blob: &[u8], out: &mut Vec<(i32, i32)>) {
     }
 }
 
+/// Whether the last page of an SQLite file is not complete. SQLite reads such a page
+/// as if the rest of it were zeros, and then finds less.
+pub(crate) fn end_is_cut_off(sqlite: &Connection, file: &Path) -> rusqlite::Result<bool> {
+    let page: i64 = sqlite.query_row("PRAGMA page_size", [], |r| r.get(0))?;
+    Ok(file.metadata().is_ok_and(|m| m.len() % page.max(1) as u64 != 0))
+}
+
 impl FtsIndex {
     pub fn open(file: &Path, diacritics: bool, strokes: bool, stemming: bool) -> Result<FtsIndex, Error> {
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        let sqlite = Connection::open_with_flags(file, flags)
-            .map_err(|e| Error::new(format!("FTS5 index: {}: {e}", file.display())))?;
-        let version: i64 = sqlite.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        let broken = |e: rusqlite::Error| {
+            eprintln!("FTS5 index: {}: {e}", file.display());
+            damaged("the list of words")
+        };
+        let sqlite = Connection::open_with_flags(file, flags).map_err(broken)?;
+        let version: i64 = sqlite.query_row("PRAGMA user_version", [], |r| r.get(0)).map_err(broken)?;
+        if end_is_cut_off(&sqlite, file).map_err(broken)? {
+            return Err(damaged("the list of words"));
+        }
         if version != VERSION {
             return Err(Error::new(format!(
                 "FTS5 index: {} cannot be read by this version of Isearch. Index the documents again.",
@@ -215,13 +229,14 @@ impl FtsIndex {
             None => None,
             Some(name) => {
                 let upper = name.to_ascii_uppercase();
+                // As bytes: a name need not be UTF-8.
                 let id: Option<i64> = self
                     .sqlite
-                    .prepare_cached("SELECT id FROM field WHERE name=?1")?
-                    .query_row([String::from_utf8_lossy(&upper)], |r| r.get(0))
+                    .prepare_cached("SELECT id FROM field WHERE name=CAST(?1 AS TEXT)")?
+                    .query_row([&upper], |r| r.get(0))
                     .optional()?;
                 if id.is_none() {
-                    eprintln!("Field {} not present in this index.", String::from_utf8_lossy(name));
+                    not_present(name);
                     return Ok(result);
                 }
                 id

@@ -19,9 +19,9 @@ replacement for the C++ programs.
   `<database>.unpacked`. Results name the original file.
 - Terms: `field/term`, `term*` (right truncation), `term:N` (weight) and
   phrases.
-- Numbers, dates and areas, in databases of the type `ISO19115`, for example:
-  `datestamp/>=2020-05`, `extent.beginposition/1985..1990` and
-  `RECT{50 40 -10 20}`. `TUTORIAL.md` describes them.
+- Numbers, dates and areas, in databases of types that have them, such as `ISO19115`
+  and `FGDC`. For example: `datestamp/>=2020-05`, `extent.beginposition/1985..1990`
+  and `RECT{50 40 -10 20}`. `TUTORIAL.md` describes them.
 - Very common words are left out, in the languages of the database
   (`Iindex -language`). The lists are read from `../src/sw.hxx` and
   `../src/language.hxx` when the program is compiled.
@@ -34,12 +34,27 @@ replacement for the C++ programs.
 - Scoring, with BM25 for `fts5`, and the 0–100 scaled score.
 - Output: Isearch's normal, `-t` and `-json` formats, `-startdoc`,
   `-enddoc`, `-byterange`.
+- The checks. If a file of the database is damaged or missing, the search ends with
+  a message and exit code 1, and there are no results: a part of them would look like
+  all of them. A database of FGDC files is not searched when one of those has changed,
+  as in the C++.
+- The lock (`<database>.use`). `Iindex` can bring a database up to date while others
+  search it.
 
 ## What is not
 
 - Indexing, doctypes and record display. Results have no brief.
 - Flat `.mdt` document tables. Convert them to SQLite with `Iutil` first.
+- Lists of databases (`.vdb`). There is a message that says so.
+- The `warning` in the JSON for a book or Word file that has changed since it was
+  indexed.
 - Writing anything. The index is opened read-only.
+
+## Files that change during a search
+
+The files of the index are mapped into memory: the lock keeps `Iindex` from changing
+them. The documents are read, not mapped. Anybody can change those, and a program that
+reads a mapped file is stopped (`SIGBUS`) if the file gets shorter.
 
 ## Same answers, on purpose
 
@@ -92,6 +107,11 @@ requires identical results and messages (the brief is ignored).
 
     tools/random_queries.py 400 1 TITLE,BODY docs/*.sgml > /tmp/queries
     tools/compare.py ../bin/Isearch target/release/isearch-rs DB /tmp/queries
+
+`damage.py` checks the messages for damaged databases. It makes its own database in a
+new temporary folder, and needs `Iindex`:
+
+    tools/damage.py ../bin target/release/isearch-rs
 
 `random_values.py` does the same for the numbers, dates and areas of a database:
 

@@ -2,7 +2,8 @@
 //! the C++ Isearch for the parts that are ported. Results have no brief
 //! (record display needs the doctypes, which are not ported).
 
-use isearch_rs::db::Database;
+use isearch_rs::db::{Database, DocInfo};
+use isearch_rs::query::atoi;
 use isearch_rs::search::Searcher;
 use isearch_rs::text::json_quoted;
 use isearch_rs::thesaurus;
@@ -44,23 +45,23 @@ fn main() -> ExitCode {
     let mut synonyms = false;
     let mut syntax = Syntax::Words;
     let (mut count_only, mut stats) = (false, false);
-    let (mut start_doc, mut end_doc, mut repeat) = (0i64, 0i64, 0u32);
+    let (mut start_doc, mut end_doc, mut repeat) = (0i64, 0i64, 0);
     let mut words: Vec<Vec<u8>> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         let a = args[i].to_str().unwrap_or("");
-        let mut number = |otherwise: i64| {
+        let mut number = || {
             i += 1;
-            args.get(i).and_then(|v| v.to_str()?.parse().ok()).unwrap_or(otherwise)
+            args.get(i).map_or(0, |v| atoi(&bytes(v)))
         };
         match a {
             "-d" => {
                 i += 1;
                 db_name = args.get(i).cloned();
             }
-            "-startdoc" => start_doc = number(0),
-            "-enddoc" => end_doc = number(0),
-            "-repeat" => repeat = number(1) as u32,
+            "-startdoc" => start_doc = number() as i64,
+            "-enddoc" => end_doc = number() as i64,
+            "-repeat" => repeat = number().max(1),
             "-t" => terse = true,
             "-json" => json = true,
             "-rpn" if syntax == Syntax::Words => syntax = Syntax::Rpn,
@@ -188,13 +189,21 @@ fn main() -> ExitCode {
     };
     let shown = &set.table[from as usize..to as usize];
 
+    // All of them before the first one is shown: the output is either whole or an error.
+    let infos: Vec<DocInfo> = match shown.iter().map(|r| db.doc_info(r.mdt)).collect() {
+        Ok(infos) => infos,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::FAILURE;
+        }
+    };
     let mut out: Vec<u8> = Vec::new();
     if json {
         out.extend_from_slice(b"{\"database\":");
         json_quoted(&mut out, &bytes(&db_name));
         out.extend_from_slice(b",\"query\":");
         json_quoted(&mut out, &query);
-        let end = if x2 == 0 { shown.len() as i64 } else { x2 };
+        let end = if x2 == 0 { n } else { x2 };
         out.extend_from_slice(
             format!(
                 ",\"total_matches\":{n},\"displayed\":{},\"start_doc\":{x1},\"end_doc\":{end},\"results\":[",
@@ -202,8 +211,7 @@ fn main() -> ExitCode {
             )
             .as_bytes(),
         );
-        for (k, r) in shown.iter().enumerate() {
-            let info = db.doc_info(r.mdt);
+        for (k, (r, info)) in shown.iter().zip(&infos).enumerate() {
             if k > 0 {
                 out.push(b',');
             }
@@ -235,8 +243,7 @@ fn main() -> ExitCode {
                 out.extend_from_slice(b"      Score   File\n");
             }
         }
-        for (k, r) in shown.iter().enumerate() {
-            let info = db.doc_info(r.mdt);
+        for (k, (r, info)) in shown.iter().zip(&infos).enumerate() {
             let score = set.scaled_score(r.score, 100);
             if terse {
                 out.extend_from_slice(format!("{score} | ").as_bytes());
@@ -258,6 +265,10 @@ fn main() -> ExitCode {
             out.push(b'\n');
         }
     }
-    let _ = std::io::stdout().write_all(&out);
+    let mut stdout = std::io::stdout();
+    if let Err(e) = stdout.write_all(&out).and_then(|()| stdout.flush()) {
+        eprintln!("isearch-rs: cannot write the results: {e}");
+        return ExitCode::FAILURE;
+    }
     ExitCode::SUCCESS
 }

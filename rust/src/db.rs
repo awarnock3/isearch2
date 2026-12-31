@@ -7,13 +7,16 @@
 //! after which a lookup is a binary search in memory.
 
 use memmap2::Mmap;
-use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use rusqlite::OptionalExtension;
+use std::cell::{Cell, RefCell};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use crate::fts::FtsIndex;
+use crate::reader::{InUse, SourceFiles};
 use crate::stoplist::StopWords;
+use crate::query::atoi;
 use crate::thesaurus::{Fold, Thesaurus};
 use crate::Error;
 
@@ -52,7 +55,8 @@ pub struct DocInfo {
 
 #[derive(Debug, Clone)]
 pub struct Field {
-    pub name: String,
+    /// Not always UTF-8.
+    pub name: Vec<u8>,
     pub file_number: i64,
     pub field_type: String,
 }
@@ -76,7 +80,7 @@ struct DocCache {
 struct Files {
     ids: HashMap<(i64, Vec<u8>), u32>,
     paths: Vec<PathBuf>,
-    maps: HashMap<u32, Option<Mmap>>,
+    sources: SourceFiles,
 }
 
 pub struct Database {
@@ -103,6 +107,27 @@ pub struct Database {
     /// Whether accents matter (`Iindex -diacritics`).
     pub diacritics: bool,
     pub wrong_endian: bool,
+    /// The type of all documents, if they have the same.
+    pub doctype: String,
+    /// What was wrong with the files of the database: INDEX::SearchError. If
+    /// there is something, the results are not complete.
+    problem: RefCell<Option<Error>>,
+    /// Whether there may be FGDC documents.
+    has_fgdc: Cell<bool>,
+    /// As long as this is there, Iindex does not exchange the files.
+    _in_use: InUse,
+}
+
+/// INDEX::SetDamaged: the error for `what`, such as "the list of words".
+pub(crate) fn damaged(what: &str) -> Error {
+    Error::new(format!("ERROR: The database is damaged: {what} cannot be read. Index the documents again."))
+}
+
+/// Says on the console why a file cannot be read, as perror() does.
+pub(crate) fn say_why(p: &Path, e: &std::io::Error) {
+    // Without " (os error 2)".
+    let reason = e.to_string();
+    eprintln!("{}: {}", p.display(), reason.split(" (os error").next().unwrap_or(""));
 }
 
 /// Reads a value from the `.dbi` registry, e.g. `DbInfo/MagicNumber`.
@@ -168,13 +193,15 @@ fn original_file(stored: Vec<u8>, name: Vec<u8>) -> (Vec<u8>, Vec<u8>) {
     (path, file.to_vec())
 }
 
-/// Maps a file that is mostly binary searched. Without MADV_RANDOM each page
+/// Maps a file of the index that is mostly binary searched. Not for the
+/// documents: anybody can change those, and if a mapped file gets shorter, the
+/// program that reads it is stopped. Without MADV_RANDOM each page
 /// fault reads a whole readahead window (8 MB on some disks), which made
 /// cold-cache searches read hundreds of times more than they use.
 pub(crate) fn map_file(p: &Path) -> std::io::Result<Mmap> {
     let f = File::open(p)?;
-    // SAFETY: the index is opened read-only and is not modified while a
-    // search runs (the same assumption the C++ makes).
+    // SAFETY: the index is opened read-only, and InUse keeps Iindex from
+    // changing it while a search runs.
     let m = unsafe { Mmap::map(&f)? };
     #[cfg(unix)]
     let _ = m.advise(memmap2::Advice::Random);
@@ -198,33 +225,27 @@ pub(crate) fn prefetch(m: &Mmap, start: usize, end: usize) {
 
 /// Parses the `.dfd` field table (see DFDT::SaveTable): a count, then per
 /// field its file number, an attribute count, and (set id, type, value)
-/// triples. Attribute type 1 is the field name, 8 the field type.
-fn load_dfd(p: &Path) -> Vec<Field> {
-    // The names in a file that is not in UTF-8 are not either.
-    let Ok(text) = std::fs::read(p) else {
-        return Vec::new();
-    };
-    let text = String::from_utf8_lossy(&text);
-    let mut tok = text.lines();
+/// triples. Attribute type 1 is the field name, 8 the field type. None if a
+/// part of it is missing.
+fn read_dfd(data: &[u8]) -> Option<Vec<Field>> {
+    fn number<T: std::str::FromStr>(line: &[u8]) -> Option<T> {
+        std::str::from_utf8(line).ok()?.trim().parse().ok()
+    }
+    let mut lines = data.strip_suffix(b"\n")?.split(|&c| c == b'\n');
     let mut out = Vec::new();
-    let n: usize = tok.next().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-    for _ in 0..n {
-        let Some(num) = tok.next().and_then(|s| s.trim().parse().ok()) else { break };
-        let Some(nattr) = tok.next().and_then(|s| s.trim().parse::<usize>().ok()) else { break };
-        let mut f = Field { name: String::new(), file_number: num, field_type: String::new() };
-        for _ in 0..nattr {
-            let (Some(_set), Some(ty), Some(val)) = (tok.next(), tok.next(), tok.next()) else {
-                break;
-            };
-            match ty.trim() {
-                "1" => f.name = val.to_string(),
-                "8" => f.field_type = val.to_string(),
+    for _ in 0..number::<usize>(lines.next()?)? {
+        let mut f = Field { name: Vec::new(), file_number: number(lines.next()?)?, field_type: String::new() };
+        for _ in 0..number::<usize>(lines.next()?)? {
+            let (_set, kind, value) = (lines.next()?, lines.next()?, lines.next()?);
+            match kind.trim_ascii() {
+                b"1" => f.name = value.to_vec(),
+                b"8" => f.field_type = String::from_utf8_lossy(value).into_owned(),
                 _ => {}
             }
         }
         out.push(f);
     }
-    out
+    Some(out)
 }
 
 impl Database {
@@ -235,9 +256,18 @@ impl Database {
             s.push(ext);
             PathBuf::from(s)
         };
+        let in_use = InUse::take(stem);
         let dbi = std::fs::read(with(".dbi"))
             .map(|b| String::from_utf8_lossy(&b).into_owned())
-            .map_err(|_| Error::new(format!("Database {} does not exist.", stem.display())))?;
+            .map_err(|_| {
+                if with(".vdb").exists() || stem.extension().is_some_and(|e| e == "vdb") && stem.exists() {
+                    return Error::new(format!(
+                        "{} is a list of databases (.vdb). This port searches only one database at a time.",
+                        stem.display()
+                    ));
+                }
+                Error::new(format!("Database {} does not exist.", stem.display()))
+            })?;
         let magic: i64 = registry_value(&dbi, &["DbInfo", "MagicNumber"])
             .and_then(|s| s.trim().parse().ok())
             .unwrap_or(0);
@@ -251,40 +281,58 @@ impl Database {
 
         let mdb = with(".mdb");
         if !mdb.exists() {
-            return Err(Error::new(format!(
-                "{} not found: this port reads only the SQLite document table (convert a flat .mdt with Iutil first).",
-                mdb.display()
-            )));
+            return Err(if with(".mdt").exists() {
+                Error::new(format!(
+                    "{} not found: this port reads only the SQLite document table (convert a flat .mdt with Iutil first).",
+                    mdb.display()
+                ))
+            } else {
+                damaged("the list of documents")
+            });
         }
+        let no_documents = |e: rusqlite::Error| {
+            eprintln!("{}: {e}", mdb.display());
+            damaged("the list of documents")
+        };
         let sqlite = rusqlite::Connection::open_with_flags(
             &mdb,
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-
-        let mut dir_paths: HashMap<i64, Vec<u8>> = HashMap::new();
-        {
-            let mut st = sqlite.prepare("SELECT id, path FROM paths")?;
-            let rows = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get_ref(1)?.as_bytes()?.to_vec())))?;
-            for r in rows {
-                let (id, p) = r?;
-                dir_paths.insert(id, full_path(stem.as_os_str().as_encoded_bytes(), &p));
-            }
+        )
+        .map_err(no_documents)?;
+        if crate::fts::end_is_cut_off(&sqlite, &mdb).map_err(no_documents)? {
+            return Err(damaged("the list of documents"));
         }
-
         // One transaction for all that follows. Otherwise SQLite locks the file
         // and looks for changes again for each record.
-        sqlite.execute_batch("BEGIN")?;
-        let total: i64 = sqlite.query_row("SELECT count(*) FROM docs", [], |r| r.get(0))?;
+        let read_paths = || -> rusqlite::Result<(HashMap<i64, Vec<u8>>, i64)> {
+            sqlite.execute_batch("BEGIN")?;
+            let mut st = sqlite.prepare("SELECT id, path FROM paths")?;
+            let rows = st.query_map([], |r| {
+                Ok((r.get::<_, i64>(0)?, full_path(stem.as_os_str().as_encoded_bytes(), r.get_ref(1)?.as_bytes()?)))
+            })?;
+            let paths = rows.collect::<rusqlite::Result<_>>()?;
+            Ok((paths, sqlite.query_row("SELECT count(*) FROM docs", [], |r| r.get(0))?))
+        };
+        let (dir_paths, total) = read_paths().map_err(no_documents)?;
 
-        let fields = load_dfd(&with(".dfd"));
+        // Without any fields there is no such file.
+        let fields = match std::fs::read(with(".dfd")) {
+            Ok(data) => read_dfd(&data).ok_or_else(|| damaged("the list of fields"))?,
+            Err(_) if with(".dfd").exists() || with(".001").exists() => return Err(damaged("the list of fields")),
+            Err(_) => Vec::new(),
+        };
 
         // The .num file holds the number of .inx chunks; with more than
         // one, they are named .inx.1, .inx.2, ...
         let inx = with(".inx");
         let mut chunks = Vec::new();
-        let num = std::fs::read_to_string(with(".num"))
-            .ok()
-            .map(|s| s.trim().parse::<i64>().unwrap_or(0));
+        let num = match std::fs::read(with(".num")) {
+            Ok(text) if text.is_empty() && !with(".fts").exists() => {
+                return Err(damaged("the number of parts of the index"));
+            }
+            Ok(text) => Some(atoi(&text)),
+            Err(_) => None,
+        };
         let setting = |name| registry_value(&dbi, &["DbInfo", name]).unwrap_or_default();
         // IDB::GetFolding: older databases do not say this.
         let strokes = setting("Strokes").trim() == "1";
@@ -314,20 +362,33 @@ impl Database {
         let blank_marks = fold_accents || setting("BlankMarks").trim() == "1";
         let languages = setting("Language");
         let stop_words = StopWords::new(if languages.is_empty() { "en" } else { &languages }, !diacritics);
+        let map_words = |p: PathBuf| match map_file(&p) {
+            Ok(m) if m.len() % 8 == 0 => Ok(m),
+            Ok(_) => Err(damaged("the list of words")),
+            Err(e) => {
+                say_why(&p, &e);
+                Err(damaged("the list of words"))
+            }
+        };
         match num {
             _ if fts.is_some() => {}
             Some(n) if n > 1 => {
                 for k in 1..=n {
                     let mut p = inx.as_os_str().to_owned();
                     p.push(format!(".{k}"));
-                    let p = PathBuf::from(p);
-                    chunks.push(map_file(&p).map_err(|e| Error::new(format!("{}: {e}", p.display())))?);
+                    chunks.push(map_words(PathBuf::from(p))?);
                 }
             }
             Some(n) if n < 1 => {}
-            _ => chunks.push(map_file(&inx).map_err(|e| Error::new(format!("{}: {e}", inx.display())))?),
+            _ => chunks.push(map_words(inx)?),
         }
 
+        // The first databases with FGDC do not have this entry.
+        let doctype = setting("DocType");
+        let has_fgdc = setting("Fgdc").trim() == "1"
+            || doctype.eq_ignore_ascii_case("FGDC")
+            || with(".fgdc-sources").exists()
+            || with(".fgdc-pending").exists();
         Ok(Database {
             stem: stem.to_path_buf(),
             sqlite,
@@ -344,7 +405,59 @@ impl Database {
             strokes,
             diacritics,
             wrong_endian,
+            doctype,
+            problem: RefCell::new(None),
+            has_fgdc: Cell::new(has_fgdc),
+            _in_use: in_use,
         })
+    }
+
+    /// Remembers what is wrong with the files of the database, for take_problem().
+    /// The first one counts.
+    pub(crate) fn set_problem(&self, e: Error) {
+        self.problem.borrow_mut().get_or_insert(e);
+    }
+
+    fn documents_damaged(&self, e: &rusqlite::Error) {
+        if self.problem.borrow().is_none() {
+            eprintln!("{}.mdb: {e}", self.stem.display());
+        }
+        self.set_problem(damaged("the list of documents"));
+    }
+
+    /// The error, if the files of the database could not be read since the last time.
+    /// All results are wrong then.
+    pub fn take_problem(&self) -> Result<(), Error> {
+        self.problem.take().map_or(Ok(()), Err)
+    }
+
+    /// IDB::ValidateFgdcSources: an error if a file with FGDC has changed since it
+    /// was indexed. To be asked before and after a search.
+    pub fn check_fgdc(&self) -> Result<(), Error> {
+        if !self.has_fgdc.get() {
+            return Ok(());
+        }
+        let mut names = BTreeSet::new();
+        let mut read = || -> rusqlite::Result<()> {
+            let mut st = self.sqlite.prepare_cached(
+                "SELECT DISTINCT path, filename FROM docs WHERE deleted=0 AND doctype='FGDC' COLLATE NOCASE",
+            )?;
+            let mut rows = st.query([])?;
+            while let Some(r) = rows.next()? {
+                let path = self.dir_paths.get(&r.get(0)?).cloned().unwrap_or_default();
+                names.insert([path.as_slice(), r.get_ref(1)?.as_bytes()?].concat());
+            }
+            Ok(())
+        };
+        if let Err(e) = read() {
+            self.documents_damaged(&e);
+            return self.take_problem();
+        }
+        if names.is_empty() {
+            self.has_fgdc.set(false);
+            return Ok(());
+        }
+        crate::reader::check_sources(&self.stem, &names)
     }
 
     /// The synonyms given with `Iindex -syn`.
@@ -390,34 +503,38 @@ impl Database {
 
     fn load_all(&self) -> Vec<Doc> {
         let mut out = Vec::with_capacity(self.total);
-        let q = "SELECT id, path, filename, gfs, lrs, lre, deleted, gstart, gend FROM docs";
-        let Ok(mut st) = self.sqlite.prepare(q) else { return out };
-        let Ok(mut rows) = st.query([]) else { return out };
-        // Consecutive records are usually in the same file.
-        let mut last: Option<(i64, Vec<u8>, u32)> = None;
-        while let Ok(Some(r)) = rows.next() {
-            let (Ok(path_id), Ok(name)) = (r.get::<_, i64>(1), r.get_ref(2).and_then(|v| Ok(v.as_bytes()?))) else {
-                continue;
-            };
-            let file_id = match &last {
-                Some((p, n, id)) if *p == path_id && n.as_slice() == name => *id,
-                _ => {
-                    let id = self.file_id(path_id, name);
-                    last = Some((path_id, name.to_vec(), id));
-                    id
-                }
-            };
-            let g = |i| r.get::<_, i64>(i).unwrap_or(0) as u64;
-            out.push(Doc {
-                id: g(0),
-                file_id,
-                gfs: g(3),
-                lrs: g(4),
-                lre: g(5),
-                deleted: g(6) != 0,
-                gstart: g(7),
-                gend: g(8),
-            });
+        let mut read = || -> rusqlite::Result<()> {
+            let q = "SELECT id, path, filename, gfs, lrs, lre, deleted, gstart, gend FROM docs";
+            let mut st = self.sqlite.prepare(q)?;
+            let mut rows = st.query([])?;
+            // Consecutive records are usually in the same file.
+            let mut last: Option<(i64, Vec<u8>, u32)> = None;
+            while let Some(r) = rows.next()? {
+                let (path_id, name) = (r.get::<_, i64>(1)?, r.get_ref(2)?.as_bytes()?);
+                let file_id = match &last {
+                    Some((p, n, id)) if *p == path_id && n.as_slice() == name => *id,
+                    _ => {
+                        let id = self.file_id(path_id, name);
+                        last = Some((path_id, name.to_vec(), id));
+                        id
+                    }
+                };
+                let g = |i| r.get::<_, i64>(i).map(|n| n as u64);
+                out.push(Doc {
+                    id: g(0)?,
+                    file_id,
+                    gfs: g(3)?,
+                    lrs: g(4)?,
+                    lre: g(5)?,
+                    deleted: g(6)? != 0,
+                    gstart: g(7)?,
+                    gend: g(8)?,
+                });
+            }
+            Ok(())
+        };
+        if let Err(e) = read() {
+            self.documents_damaged(&e);
         }
         out.sort_by(|a, b| a.gstart.cmp(&b.gstart).then(b.id.cmp(&a.id)));
         out
@@ -457,29 +574,27 @@ impl Database {
             return self.lookup_gp(gp);
         }
         let q = "SELECT id, path, filename, gfs, lrs, lre, deleted, gstart, gend FROM docs WHERE gstart<=?1 ORDER BY gstart DESC LIMIT 1";
-        let mut st = self.sqlite.prepare_cached(q).ok()?;
-        let d = st.query_row([gp as i64], |r| self.row_doc(r)).ok()?;
+        let found = self
+            .sqlite
+            .prepare_cached(q)
+            .and_then(|mut st| st.query_row([gp as i64], |r| self.row_doc(r)).optional());
+        let d = found.unwrap_or_else(|e| {
+            self.documents_damaged(&e);
+            None
+        })?;
         c.seen.insert(d.gstart, d);
         (gp <= d.gend).then_some(d)
     }
 
-    /// Reads a source file's bytes through a cached memory map; None if the
-    /// file can't be opened (C++ prints the error and treats it as no data).
-    pub fn with_file<R>(&self, file_id: u32, f: impl FnOnce(&[u8]) -> R) -> Option<R> {
-        let mut files = self.files.borrow_mut();
-        let p = files.paths[file_id as usize].clone();
-        let m = files.maps.entry(file_id).or_insert_with(|| match map_file(&p) {
-            Ok(m) => Some(m),
-            Err(e) => {
-                eprintln!("{}: {e}", p.display());
-                None
-            }
-        });
-        m.as_deref().map(f)
+    /// Gives `f` at most `len` bytes of a document's file, from `at` on; fewer if the
+    /// file ends there. None if it cannot be opened.
+    pub fn with_source<R>(&self, file_id: u32, at: u64, len: usize, f: impl FnOnce(&[u8]) -> R) -> Option<R> {
+        let files = &mut *self.files.borrow_mut();
+        files.sources.read(file_id, &files.paths[file_id as usize], at, len, f)
     }
 
     /// Displayable fields for one result, from SQLite.
-    pub fn doc_info(&self, mdt_index: u64) -> DocInfo {
+    pub fn doc_info(&self, mdt_index: u64) -> Result<DocInfo, Error> {
         let q = "SELECT d.key, p.path, d.filename, d.lrs, d.lre FROM docs d JOIN paths p ON p.id=d.path WHERE d.id=?1";
         self.sqlite
             .query_row(q, [mdt_index as i64], |r| {
@@ -493,17 +608,16 @@ impl Database {
                     lre: r.get::<_, i64>(4)? as u64,
                 })
             })
-            .unwrap_or_default()
+            .map_err(|_| damaged("the list of documents"))
     }
 
     /// The field's data file (`<stem>.NNN`), or None if the field is unknown.
     /// Like IDB::DfdtGetFileName, the name is matched upper-cased.
-    pub fn field(&self, name: &str) -> Option<(&Field, PathBuf)> {
-        let up = name.to_ascii_uppercase();
-        let f = self.fields.iter().find(|f| f.name == up)?;
-        let n = if f.file_number > 999 { 0 } else { f.file_number };
+    pub fn field(&self, name: &[u8]) -> Option<(&Field, PathBuf)> {
+        let name = name.to_ascii_uppercase();
+        let f = self.fields.iter().find(|f| f.name == name && (1..=999).contains(&f.file_number))?;
         let mut p = self.stem.as_os_str().to_owned();
-        p.push(format!(".{n:03}"));
+        p.push(format!(".{:03}", f.file_number));
         Some((f, PathBuf::from(p)))
     }
 
@@ -535,6 +649,16 @@ mod tests {
         };
         assert_eq!(of("*.unpacked/%2E%2E/100%25/C%3A/", "m.epub.txt"), "../100%/C:/m.epub");
         assert_eq!(of("/a%25/", "m.txt"), "/a%25/m.txt");
+    }
+
+    #[test]
+    fn fields() {
+        let whole = b"2\n1\n1\n1.2\n1\nGR\xf6SSE\n2\n2\n1.2\n1\nDAY\n1.2\n8\nDATE\n";
+        let read = read_dfd(whole).unwrap();
+        assert_eq!((read[0].name.as_slice(), read[1].field_type.as_str()), (&b"GR\xf6SSE"[..], "DATE"));
+        // Any part that is missing is an error.
+        assert!((0..whole.len()).all(|n| read_dfd(&whole[..n]).is_none()));
+        assert!(read_dfd(b"0\n").unwrap().is_empty());
     }
 
     #[test]
