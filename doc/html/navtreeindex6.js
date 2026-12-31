@@ -27,7 +27,6 @@ var NAVTREEINDEX6 =
 "classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581":[1,0,156,0],
 "classUSMARC.html#ae45378e334b837207277c28e480136fe":[1,0,156,8],
 "classUSPAT.html":[1,0,157],
-"classUSPAT.html#a1086b5d66150b2a15a1407fd46470f4e":[1,0,157,8],
 "classUSPAT.html#a2073443fa5e2134ba7a3854c1227ed41":[1,0,157,5],
 "classUSPAT.html#a2a4ac0f93afa6ce2161f5f641deec132":[1,0,157,3],
 "classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6":[1,0,157,4],
@@ -249,5 +248,6 @@ var NAVTREEINDEX6 =
 "common_8hxx.html#aca504c24670992dda5041123975087de":[2,0,2,5,12],
 "common_8hxx.html#acc921809da76b0da7dea2c5a0ed48b02":[2,0,2,5,20],
 "common_8hxx.html#ae88841add360d2188fc6a4021ca2f8be":[2,0,2,5,45],
-"common_8hxx_source.html":[2,0,2,5]
+"common_8hxx_source.html":[2,0,2,5],
+"config_8cxx.html":[2,0,1,15]
 };

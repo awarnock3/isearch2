@@ -1,6 +1,5 @@
 var NAVTREEINDEX13 =
 {
-"usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d":[2,0,0,81,3],
 "usmarc_8hxx.html#a739a8efbe5dda9c0b74c247d55cd9e00":[2,0,0,81,2],
 "usmarc_8hxx.html#a777a66e9c31e462a1a60be3461abf66c":[2,0,0,81,7],
 "usmarc_8hxx.html#ab45ae1a73e05b28e701830b95920d271":[2,0,0,81,4],

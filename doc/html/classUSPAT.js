@@ -7,6 +7,5 @@ var classUSPAT =
     [ "ParseRecords", "classUSPAT.html#a2a57d159e1a64cda1b22e4a1428006b6", null ],
     [ "Present", "classUSPAT.html#a2073443fa5e2134ba7a3854c1227ed41", null ],
     [ "Patent", "classUSPAT.html#a3bfc3bf7fe6c97b8fd9316f606a95bb4", null ],
-    [ "pato_DBName", "classUSPAT.html#acd3e637f0a140709532eee6b841b0b16", null ],
-    [ "pato_HostName", "classUSPAT.html#a1086b5d66150b2a15a1407fd46470f4e", null ]
+    [ "pato_DBName", "classUSPAT.html#acd3e637f0a140709532eee6b841b0b16", null ]
 ];
