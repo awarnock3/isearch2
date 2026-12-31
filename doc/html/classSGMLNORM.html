@@ -121,15 +121,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad20c6886584a4ab2ca60d0a4f8bfafb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">A document type for SGML in which every start tag has its end tag.  <br /></td></tr>
 <tr class="memitem:a6f5cd3e93eee7ff5131a6c6f44b8b4f9" id="r_a6f5cd3e93eee7ff5131a6c6f44b8b4f9"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a6f5cd3e93eee7ff5131a6c6f44b8b4f9">HasMarkup</a> () const override</td></tr>
 <tr class="memdesc:a6f5cd3e93eee7ff5131a6c6f44b8b4f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The text of the documents is <a class="el" href="classHTML.html">HTML</a> or SGML.  <br /></td></tr>
-<tr class="memitem:a93330344b390036959870d1777d8e0a9" id="r_a93330344b390036959870d1777d8e0a9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a93330344b390036959870d1777d8e0a9">LoadFieldTable</a> ()</td></tr>
-<tr class="memitem:adda53bb075ac653f26a0de522c5f9e7c" id="r_adda53bb075ac653f26a0de522c5f9e7c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adda53bb075ac653f26a0de522c5f9e7c">ParseRecords</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord)</td></tr>
-<tr class="memitem:adb182a1e4c1d49abc9100d91c879511a" id="r_adb182a1e4c1d49abc9100d91c879511a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adb182a1e4c1d49abc9100d91c879511a">ParseFields</a> (<a class="el" href="record_8hxx.html#a037be3872e41da809a0ca58ba281b8bf">PRECORD</a> NewRecord)</td></tr>
-<tr class="memdesc:adb182a1e4c1d49abc9100d91c879511a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a field of each pair of tags, and one of each attribute.  <br /></td></tr>
-<tr class="memitem:a4cd2b017d5689f2ebc36159d6d9750cb" id="r_a4cd2b017d5689f2ebc36159d6d9750cb"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4cd2b017d5689f2ebc36159d6d9750cb">ReplaceWithSpace</a> (PCHR data, INT length)</td></tr>
-<tr class="memdesc:a4cd2b017d5689f2ebc36159d6d9750cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Also takes out codes such as "&amp;eacute;", as their names are no words.  <br /></td></tr>
-<tr class="memitem:a150a882f49c523bd41d27f80f74a1cfc" id="r_a150a882f49c523bd41d27f80f74a1cfc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a150a882f49c523bd41d27f80f74a1cfc">FindEscapes</a> (const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
-<tr class="memdesc:a150a882f49c523bd41d27f80f74a1cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the letters that are written as codes, such as "&amp;eacute;".  <br /></td></tr>
-<tr class="memitem:ae7aec957e0a0f8ba597fb14ba48d67e1" id="r_ae7aec957e0a0f8ba597fb14ba48d67e1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae7aec957e0a0f8ba597fb14ba48d67e1">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer)</td></tr>
+<tr class="memitem:a76307143d4ac19588a59d2f6de2f6d82" id="r_a76307143d4ac19588a59d2f6de2f6d82"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a76307143d4ac19588a59d2f6de2f6d82">LoadFieldTable</a> () override</td></tr>
+<tr class="memitem:ad5fe646fdf06be2a8560c6bbe5b1be27" id="r_ad5fe646fdf06be2a8560c6bbe5b1be27"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad5fe646fdf06be2a8560c6bbe5b1be27">ParseRecords</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;FileRecord) override</td></tr>
+<tr class="memitem:a10894bfed14490167cc25a5538dffeae" id="r_a10894bfed14490167cc25a5538dffeae"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a10894bfed14490167cc25a5538dffeae">ParseFields</a> (<a class="el" href="record_8hxx.html#a037be3872e41da809a0ca58ba281b8bf">PRECORD</a> NewRecord) override</td></tr>
+<tr class="memdesc:a10894bfed14490167cc25a5538dffeae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes a field of each pair of tags, and one of each attribute.  <br /></td></tr>
+<tr class="memitem:a4dd0e0489dcbd0dee5afe4eea765ac3a" id="r_a4dd0e0489dcbd0dee5afe4eea765ac3a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4dd0e0489dcbd0dee5afe4eea765ac3a">ReplaceWithSpace</a> (PCHR data, INT length) override</td></tr>
+<tr class="memdesc:a4dd0e0489dcbd0dee5afe4eea765ac3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Also takes out codes such as "&amp;eacute;", as their names are no words.  <br /></td></tr>
+<tr class="memitem:a6dddba08a6a70bd891368ed9a670d2ad" id="r_a6dddba08a6a70bd891368ed9a670d2ad"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6dddba08a6a70bd891368ed9a670d2ad">FindEscapes</a> (const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes) override</td></tr>
+<tr class="memdesc:a6dddba08a6a70bd891368ed9a670d2ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finds the letters that are written as codes, such as "&amp;eacute;".  <br /></td></tr>
+<tr class="memitem:aba3bd160be9c4be5d0377bf4afd49986" id="r_aba3bd160be9c4be5d0377bf4afd49986"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba3bd160be9c4be5d0377bf4afd49986">Present</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;ElementSet, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) override</td></tr>
 <tr class="memitem:a9166c98aebc722f0c1ffb9fcd294fe2f" id="r_a9166c98aebc722f0c1ffb9fcd294fe2f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a9166c98aebc722f0c1ffb9fcd294fe2f">~SGMLNORM</a> ()</td></tr>
 <tr class="memdesc:a9166c98aebc722f0c1ffb9fcd294fe2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nothing to free.  <br /></td></tr>
 <tr class="memitem:af5c646e79c506dc35a4052df25d0719a" id="r_af5c646e79c506dc35a4052df25d0719a"><td class="memItemLeft">virtual const CHR *&#160;</td><td class="memItemRight"><a class="el" href="#af5c646e79c506dc35a4052df25d0719a">UnifiedName</a> (const CHR *tag) const</td></tr>
@@ -245,8 +245,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a150a882f49c523bd41d27f80f74a1cfc" name="a150a882f49c523bd41d27f80f74a1cfc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a150a882f49c523bd41d27f80f74a1cfc">&#9670;&#160;</a></span>FindEscapes()</h2>
+<a id="a6dddba08a6a70bd891368ed9a670d2ad" name="a6dddba08a6a70bd891368ed9a670d2ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6dddba08a6a70bd891368ed9a670d2ad">&#9670;&#160;</a></span>FindEscapes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -272,7 +272,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -312,8 +312,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a93330344b390036959870d1777d8e0a9" name="a93330344b390036959870d1777d8e0a9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a93330344b390036959870d1777d8e0a9">&#9670;&#160;</a></span>LoadFieldTable()</h2>
+<a id="a76307143d4ac19588a59d2f6de2f6d82" name="a76307143d4ac19588a59d2f6de2f6d82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76307143d4ac19588a59d2f6de2f6d82">&#9670;&#160;</a></span>LoadFieldTable()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -330,7 +330,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -362,11 +362,14 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="adb182a1e4c1d49abc9100d91c879511a" name="adb182a1e4c1d49abc9100d91c879511a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adb182a1e4c1d49abc9100d91c879511a">&#9670;&#160;</a></span>ParseFields()</h2>
+<a id="a10894bfed14490167cc25a5538dffeae" name="a10894bfed14490167cc25a5538dffeae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10894bfed14490167cc25a5538dffeae">&#9670;&#160;</a></span>ParseFields()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void SGMLNORM::ParseFields </td>
@@ -375,14 +378,19 @@ Additional Inherited Members</h2></td></tr>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 <p>Makes a field of each pair of tags, and one of each attribute. </p>
 
 </div>
 </div>
-<a id="adda53bb075ac653f26a0de522c5f9e7c" name="adda53bb075ac653f26a0de522c5f9e7c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adda53bb075ac653f26a0de522c5f9e7c">&#9670;&#160;</a></span>ParseRecords()</h2>
+<a id="ad5fe646fdf06be2a8560c6bbe5b1be27" name="ad5fe646fdf06be2a8560c6bbe5b1be27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5fe646fdf06be2a8560c6bbe5b1be27">&#9670;&#160;</a></span>ParseRecords()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -399,7 +407,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -409,8 +417,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="ae7aec957e0a0f8ba597fb14ba48d67e1" name="ae7aec957e0a0f8ba597fb14ba48d67e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae7aec957e0a0f8ba597fb14ba48d67e1">&#9670;&#160;</a></span>Present()</h2>
+<a id="aba3bd160be9c4be5d0377bf4afd49986" name="aba3bd160be9c4be5d0377bf4afd49986"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba3bd160be9c4be5d0377bf4afd49986">&#9670;&#160;</a></span>Present()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -436,7 +444,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -446,8 +454,8 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="a4cd2b017d5689f2ebc36159d6d9750cb" name="a4cd2b017d5689f2ebc36159d6d9750cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4cd2b017d5689f2ebc36159d6d9750cb">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
+<a id="a4dd0e0489dcbd0dee5afe4eea765ac3a" name="a4dd0e0489dcbd0dee5afe4eea765ac3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4dd0e0489dcbd0dee5afe4eea765ac3a">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -468,7 +476,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

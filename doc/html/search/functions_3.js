@@ -23,7 +23,7 @@ var searchData=
   ['collapseindexfiles_20',['CollapseIndexFiles',['../classIDB.html#a8fcdf890bd35aac0f8bdb7875aa9936a',1,'IDB']]],
   ['colondoc_21',['COLONDOC',['../classCOLONDOC.html#aacbed884732ebedb07d599cf1abc9941',1,'COLONDOC']]],
   ['comparefiles_22',['CompareFiles',['../classIDB.html#a956415cd46b124242369605d326807d6',1,'IDB']]],
-  ['composedbfn_23',['ComposeDbFn',['../classIDB.html#aceb2f79899d13426679a63ab43f73610',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
+  ['composedbfn_23',['ComposeDbFn',['../classIDB.html#a621a0782040fefaf11812dd4c7bc1646',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
   ['computescores_24',['ComputeScores',['../classIRSET.html#a720625a360c01a965c2612bac84e73a2',1,'IRSET']]],
   ['concat_25',['Concat',['../classIRSET.html#a0cf58bad4137df3ac1f586fcb26451e3',1,'IRSET']]],
   ['consume_26',['Consume',['../classJsonReader.html#a80ef8fd719792fed78ea52a4c5f45030',1,'JsonReader']]],

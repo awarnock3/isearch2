@@ -44,7 +44,7 @@ var searchData=
   ['common_2ecxx_41',['common.cxx',['../common_8cxx.html',1,'']]],
   ['common_2ehxx_42',['common.hxx',['../common_8hxx.html',1,'']]],
   ['comparefiles_43',['CompareFiles',['../classIDB.html#a956415cd46b124242369605d326807d6',1,'IDB']]],
-  ['composedbfn_44',['ComposeDbFn',['../classIDB.html#aceb2f79899d13426679a63ab43f73610',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
+  ['composedbfn_44',['ComposeDbFn',['../classIDB.html#a621a0782040fefaf11812dd4c7bc1646',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
   ['computescores_45',['ComputeScores',['../classIRSET.html#a720625a360c01a965c2612bac84e73a2',1,'IRSET']]],
   ['concat_46',['Concat',['../classIRSET.html#a0cf58bad4137df3ac1f586fcb26451e3',1,'IRSET']]],
   ['config_2ecxx_47',['config.cxx',['../config_8cxx.html',1,'']]],

@@ -21,7 +21,7 @@ var searchData=
   ['usclass_18',['UsClass',['../classGREENBOOK.html#aaca7a1978c959f4a5728cc513596082b',1,'GREENBOOK']]],
   ['use_5funified_5fnames_19',['USE_UNIFIED_NAMES',['../doc__conf_8hxx.html#ace2fdf94140ff14f3bfc57f634dfada5',1,'USE_UNIFIED_NAMES:&#160;doc_conf.hxx'],['../filmline_8cxx.html#ace2fdf94140ff14f3bfc57f634dfada5',1,'USE_UNIFIED_NAMES:&#160;filmline.cxx'],['../medline_8cxx.html#ace2fdf94140ff14f3bfc57f634dfada5',1,'USE_UNIFIED_NAMES:&#160;medline.cxx'],['../referbib_8cxx.html#ace2fdf94140ff14f3bfc57f634dfada5',1,'USE_UNIFIED_NAMES:&#160;referbib.cxx']]],
   ['usefulmarcdumpfield_20',['usefulMarcDumpField',['../marcdump_8cxx.html#aa2c23f313bb15058db3c5fe2653d8a5f',1,'marcdump.cxx']]],
-  ['usefulsearchfield_21',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2',1,'TAGLIST::UsefulSearchField()']]],
+  ['usefulsearchfield_21',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#a3aac7d5bfc2e65a192395431bb8632a6',1,'TAGLIST::UsefulSearchField()']]],
   ['usmarc_22',['USMARC',['../classUSMARC.html',1,'USMARC'],['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC::USMARC()']]],
   ['usmarc_2ecxx_23',['usmarc.cxx',['../usmarc_8cxx.html',1,'']]],
   ['usmarc_2ehxx_24',['usmarc.hxx',['../usmarc_8hxx.html',1,'']]],

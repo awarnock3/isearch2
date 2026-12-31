@@ -13,7 +13,7 @@ var searchData=
   ['urlpath_10',['UrlPath',['../cgi-util_8cxx.html#a886a77d0a4370bec9f4ac427efd44c4b',1,'UrlPath(const STRING &amp;Text):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a886a77d0a4370bec9f4ac427efd44c4b',1,'UrlPath(const STRING &amp;Text):&#160;cgi-util.cxx']]],
   ['usclass_11',['UsClass',['../classGREENBOOK.html#aaca7a1978c959f4a5728cc513596082b',1,'GREENBOOK']]],
   ['usefulmarcdumpfield_12',['usefulMarcDumpField',['../marcdump_8cxx.html#aa2c23f313bb15058db3c5fe2653d8a5f',1,'marcdump.cxx']]],
-  ['usefulsearchfield_13',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2',1,'TAGLIST::UsefulSearchField()']]],
+  ['usefulsearchfield_13',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#a3aac7d5bfc2e65a192395431bb8632a6',1,'TAGLIST::UsefulSearchField()']]],
   ['usmarc_14',['USMARC',['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC']]],
   ['uspat_15',['USPAT',['../classUSPAT.html#adb74ca265f608b61bee0c2ff2a71663d',1,'USPAT']]],
   ['uspto_16',['USPTO',['../classUSPTO.html#aa8dcc1c0e63d0e162d46ce6900b4c870',1,'USPTO']]],
