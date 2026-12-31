@@ -23,14 +23,14 @@ var searchData=
   ['collapseindexfiles_20',['CollapseIndexFiles',['../classIDB.html#a8fcdf890bd35aac0f8bdb7875aa9936a',1,'IDB']]],
   ['colondoc_21',['COLONDOC',['../classCOLONDOC.html#aacbed884732ebedb07d599cf1abc9941',1,'COLONDOC']]],
   ['comparefiles_22',['CompareFiles',['../classIDB.html#a956415cd46b124242369605d326807d6',1,'IDB']]],
-  ['composedbfn_23',['ComposeDbFn',['../classIDB.html#aceb2f79899d13426679a63ab43f73610',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
+  ['composedbfn_23',['ComposeDbFn',['../classIDB.html#a621a0782040fefaf11812dd4c7bc1646',1,'IDB::ComposeDbFn()'],['../classIDBOBJ.html#a9904ab458f9be27afbce5748e10b6ac6',1,'IDBOBJ::ComposeDbFn()']]],
   ['computescores_24',['ComputeScores',['../classIRSET.html#a720625a360c01a965c2612bac84e73a2',1,'IRSET']]],
   ['concat_25',['Concat',['../classIRSET.html#a0cf58bad4137df3ac1f586fcb26451e3',1,'IRSET']]],
   ['consume_26',['Consume',['../classJsonReader.html#a80ef8fd719792fed78ea52a4c5f45030',1,'JsonReader']]],
   ['contains_27',['Contains',['../classDATERANGE.html#a50ac5c3ce6a3bda2a8319bc55de681be',1,'DATERANGE']]],
   ['copy_28',['Copy',['../classBITREADER.html#a462921fb33a934a3a776850ff80e0911',1,'BITREADER::Copy()'],['../classTH__PARENT.html#a3338311291fddfc514e2578306193f38',1,'TH_PARENT::Copy()']]],
   ['copyrest_29',['CopyRest',['../classMERGEUNIT.html#ad18705509578fa970157cdf3ed2d21a7',1,'MERGEUNIT']]],
-  ['countseveryword_30',['CountsEveryWord',['../classINDEX.html#a5df031a03b513de9aa186c438a91a615',1,'INDEX']]],
+  ['countseveryword_30',['CountsEveryWord',['../classINDEX.html#abff8b7d6484617e56acc42701e0089a5',1,'INDEX']]],
   ['createtext_31',['CreateText',['../classTEXTDOC.html#a019e7ca7e02088024dc0ece2a16d1280',1,'TEXTDOC']]],
   ['csv_32',['CSV',['../classCSV.html#a25ce6170e5e37f511cfe6571cc0f16ba',1,'CSV']]]
 ];

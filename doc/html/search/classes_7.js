@@ -12,7 +12,7 @@ var searchData=
   ['filetoadd_9',['FILETOADD',['../structFILETOADD.html',1,'']]],
   ['filmline_10',['FILMLINE',['../classFILMLINE.html',1,'']]],
   ['firstline_11',['FIRSTLINE',['../classFIRSTLINE.html',1,'']]],
-  ['found_12',['FOUND',['../structXMLNORM_1_1READER_1_1FOUND.html',1,'XMLNORM::READER']]],
+  ['found_12',['FOUND',['../structUSPTO_1_1READER_1_1FOUND.html',1,'USPTO::READER::FOUND'],['../structXMLNORM_1_1READER_1_1FOUND.html',1,'XMLNORM::READER::FOUND']]],
   ['fprec_13',['FPREC',['../classFPREC.html',1,'']]],
   ['fpt_14',['FPT',['../classFPT.html',1,'']]],
   ['ftp_15',['FTP',['../classFTP.html',1,'']]],

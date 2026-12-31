@@ -282,14 +282,19 @@ public:
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   /// Whether common words are found in this field. They are in the attributes
   /// of XML and SGML, whose fields have a @ in their names, such as
-  /// `VOLUME@NUMBER`: "3" says all there is to say there.
-  static GDT_BOOLEAN CountsEveryWord(const STRING& FieldName);
+  /// `VOLUME@NUMBER`: "3" says all there is to say there. So they are in fields
+  /// of the type `CODE`, such as those of `USPTO` for countries, where "US" is
+  /// one.
+  GDT_BOOLEAN CountsEveryWord(const STRING& FieldName) const;
   /// Whether a search for Term in this field, or everywhere if FieldName is
   /// empty, looks for words, and not for a number, a date or an area.
   bool   HasWords(const STRING& Term, const STRING& FieldName) const;
   /// What was wrong with the files of the database in the last search, or an
   /// empty string. If there is something, the results are not complete.
   const std::string& GetSearchError() const { return SearchError; }
+  /// What a user should know about the last search, such as that there is no
+  /// such field. It is about the query, not about the database.
+  const std::vector<std::string>& GetRemarks() const { return Remarks; }
   /// Closes the last file that was read.
   virtual ~INDEX();
 
@@ -299,9 +304,15 @@ protected:
   /// Says that What, such as "the list of words", is missing or damaged. The
   /// search then fails.
   void SetDamaged(const std::string& What) const;
+  /// Prints a remark about the query, and keeps it for GetRemarks(). Each one
+  /// only once in a search.
+  void Remark(const std::string& Text) const;
+  /// The remark that the database has no such field.
+  void RemarkNoField(const STRING& FieldName) const;
 
 private:
   mutable std::string SearchError;
+  mutable std::vector<std::string> Remarks;
   /// Whether a search in the text of this field is possible: the field exists,
   /// and its file is whole.
   bool HasPlaces(const STRING& FieldName) const;

@@ -49,7 +49,7 @@ public:
   }
 
   /// Makes the records of a file with this XML, and finds their fields.
-  void ReadFile(SCHEMADOC* Type, const std::string& Xml) {
+  void ReadFile(DOCTYPE* Type, const std::string& Xml) {
     std::ofstream(Folder + "/a.xml", std::ios::binary) << Xml;
     RECORD File;
     File.SetPathName(STRING((Folder + "/").c_str()));
@@ -86,13 +86,13 @@ public:
 	const GPTYPE Start = Places[y].GetFieldStart(), End = Places[y].GetFieldEnd();
 	CHECK(End < All.size());
 	if (y > 0) CHECK(Places[y-1].GetFieldEnd() < Start);
-	Result += (y ? "|" : "") + All.substr(Start, End - Start + 1);
+	Result += (Result.empty() ? "" : "|") + All.substr(Start, End - Start + 1);
       }
     }
     return Result;
   }
   /// A record as Isearch shows it.
-  std::string Present(SCHEMADOC* Type, const size_t Number, const char* ElementSet,
+  std::string Present(DOCTYPE* Type, const size_t Number, const char* ElementSet,
 		      const char* Syntax = "") const {
     RESULT Result;
     STRING Path, Name, Shown;

@@ -190,11 +190,12 @@ INT main(int argc, char **argv)
 
   // assume simple search type until told otherwise
   type = SIMPLE;
-  if ((p = cgidata->GetValueByName("SEARCH_TYPE")))
+  if ((p = cgidata->GetValueByName("SEARCH_TYPE"))) {
     if (StrCaseCmp(p, "ADVANCED") == 0)
       type = ADVANCED;
     else if (StrCaseCmp(p, "BOOLEAN") == 0)
       type = BOOLEAN;
+  }
 
   if (SEARCH_TYPE(type) == ADVANCED) {
     // BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiisrch_htmlcxx):
@@ -662,6 +663,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   cout << "<br>\n";
   cout << "<i>Query Time:</i> " << (EndTime - StartTime);
   cout << " seconds<br>" << endl;
+  // BUGFIX #10 (docs/BUG_CATALOG.md#isearch-cgiisrch_htmlcxx): a misspelled
+  // field looked the same as a word that is in no document.
+  for (const std::string& Remark : pdb->GetRemarks())
+    cout << "<i>" << HtmlText(Remark.c_str()) << "</i><br>" << endl;
 
   cout << "<H2>Results</H2>" << endl;
 

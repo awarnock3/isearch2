@@ -42,8 +42,7 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 // formatting helpers (~4500 lines); see the docs/BUG_CATALOG.md entry
 // for this file for the full rationale.
 
-/*@@@
-File:		uspat.cxx
+/*@File:		uspat.cxx
 Version:	1.00
 Description:	Class USPAT - Greenbook-style US Patent text
 Author:		Jim Fullton, Jim.Fullton@cnidr.org
@@ -924,8 +923,10 @@ USPAT::pato_Get_PN(PATO_PATENT* Patent, PCHR S, INT SSize) const
   CHR PS[4000], PPrefix[PATO_MAXSTR], Original[PATO_MAXSTR];
   
   Group = pato_FindGroup(Patent, "PATN");
+  // BUGFIX #14 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was a space, so the
+  // brief record of a deleted file was "( ) ", and not the name of the file.
   if(Group==NULL ){
-    strcpy(S," ");
+    S[0] = '\0';
     return(S);
   }
   pato_GetField(Group, "WKU", PS);
@@ -2364,8 +2365,11 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // also without subclasses (FSS): after the last field a crash, and
+	    // otherwise the next class was left out.
+	    Field = Field->Next;
 	  }
-	  Field = Field->Next;
 	}
 	pato_Write(Output,"</TD></TR>\n");
       }
@@ -3453,8 +3457,11 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // also without subclasses (FSS): after the last field a crash, and
+	    // otherwise the next class was left out.
+	    Field = Field->Next;
 	  }
-	  Field = Field->Next;
 	}
 	pato_Write(Output,"<p>\n");
       }
@@ -3977,35 +3984,6 @@ USPAT::pato_TextElementSet(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 /*
    ###################################################################
    #
-   #	MODULE: 	PatentPath
-   #	AUTHOR:		Nassib Nassar, Jim Fullton
-   #	DATE:		8/30/95
-   #	TYPE:		Private
-   #	COMMENTS:	Generate a proper patent path
-   #			
-   #
-   #
-   ###################################################################
-   */
-
-void 
-USPAT::PatentPath(PCHR fn, PCHR path) const
-{
-  char t[1024], d1[5], d2[5], d3[5], buf[16];
-  if (fn[2] == 'T') {
-    strcpy(path, fn);
-  } else {
-    snprintf(t, sizeof(t), "00%s", fn+2);
-    snprintf(d1, sizeof(d1), "%c%c%c/", t[0], t[1], t[2]);
-    snprintf(d2, sizeof(d2), "%c%c%c/", t[3], t[4], t[5]);
-    snprintf(d3, sizeof(d3), "%c%c%c/", t[6], t[7], t[8]);
-    snprintf(buf, sizeof(buf), "%s%s%s", d1, d2, d3);
-    sprintf(path, "%s%s", buf, fn);
-  }
-}
-/*
-   ###################################################################
-   #
    #	MODULE: 	pato_ClassFixup
    #	AUTHOR:		Nassib Nassar, Jim Fullton
    #	DATE:		8/30/95
@@ -4162,9 +4140,6 @@ USPAT::pato_html_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
     }
     if (Format[0] != '\0') {
       Good = 0;
-      /*
-	 pato_html_FigLinks(Field->Data, Buffer1);
-	 */
       pato_html_Special(Field->Data, Buffer2);
       
       // strcpy(Buffer2, Field->Data);
@@ -4266,7 +4241,6 @@ USPAT::pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
     if (Format[0] != '\0') {
       Good = 0;
       /*
-	 pato_html_FigLinks(Field->Data, Buffer1);
 	 pato_html_Special(Buffer1, Buffer2);
 	 */
       strcpy(Buffer2, Field->Data);
@@ -4289,49 +4263,6 @@ USPAT::pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group) const
     Field = Field->Next;
   }
   /*	pato_html_CloseFormat(Output, Format);*/
-}
-/*
-   ###################################################################
-   #
-   #	MODULE: 	pato_html_FigLinks
-   #	AUTHOR:		Nassib Nassar, Jim Fullton
-   #	DATE:		8/30/95
-   #	TYPE:		Private
-   #	COMMENTS:	Link a reference to a figure to a list of
-   #			figures, or the figure itself.  Not used yet
-   #
-   #
-   ###################################################################
-   */
-void 
-USPAT::pato_html_FigLinks(PCHR Data, PCHR Buffer) const
-{
-  char* p = Data;
-  char* f;
-  char temp;
-  char fig[1024];
-  *Buffer = '\0';
-  while ( (f=strstr(p, "FIG")) != NULL ) {
-    temp = *f;
-    *f = '\0';
-    strcat(Buffer, p);
-    *f = temp;
-    if ( (f[3] == '.') || ( (f[3] == 'S') && (f[4] == '.') ) ) {
-      if (f[3] == '.')
-	strcpy(fig, "FIG.");
-      else
-	strcpy(fig, "FIGS.");
-      sprintf(Buffer, "<A HREF=\"http: //%s/pto/figs.html\">",
-	      pato_HostName);
-      strcat(Buffer, fig);
-      strcat(Buffer, "</A>");
-      p = f + strlen(fig);
-    } else {
-      strcat(Buffer, "FIG");
-      p = f + 3;
-    }
-  }
-  strcat(Buffer, p);
 }
 /*
    ###################################################################

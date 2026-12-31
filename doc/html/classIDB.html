@@ -131,31 +131,32 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af784c5486494ca18cd9292af07a8e566"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false: a virtual database is a <a class="el" href="classVIDB.html">VIDB</a>.  <br /></td></tr>
 <tr class="memitem:aba5484463519a2329ff1d2c4c3ad664b" id="r_aba5484463519a2329ff1d2c4c3ad664b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba5484463519a2329ff1d2c4c3ad664b">GetAllDocTypes</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
 <tr class="memdesc:aba5484463519a2329ff1d2c4c3ad664b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The names of all document types.  <br /></td></tr>
-<tr class="memitem:a97ce09a24603e73f226501502ed2dc82" id="r_a97ce09a24603e73f226501502ed2dc82"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a97ce09a24603e73f226501502ed2dc82">GetDocTypeOptions</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
+<tr class="memitem:a15592d7c6881e77901e222765749b439" id="r_a15592d7c6881e77901e222765749b439"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a15592d7c6881e77901e222765749b439">GetDocTypeOptions</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const override</td></tr>
 <tr class="memitem:a812a80539d2a98abde0155c81321d7f5" id="r_a812a80539d2a98abde0155c81321d7f5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a812a80539d2a98abde0155c81321d7f5">SetDocTypeOptions</a> ()</td></tr>
 <tr class="memitem:abfe7fa2dff7f3cae25fd847cad2efa82" id="r_abfe7fa2dff7f3cae25fd847cad2efa82"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abfe7fa2dff7f3cae25fd847cad2efa82">KeyLookup</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key, <a class="el" href="classRESULT.html">RESULT</a> *ResultBuffer) const</td></tr>
 <tr class="memitem:a09d66262174f45840591aa410bffc8c7" id="r_a09d66262174f45840591aa410bffc8c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09d66262174f45840591aa410bffc8c7">GetDfdt</a> (<a class="el" href="classDFDT.html">DFDT</a> *DfdtBuffer) const</td></tr>
 <tr class="memdesc:a09d66262174f45840591aa410bffc8c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy of the table of fields.  <br /></td></tr>
 <tr class="memitem:a02f9ed0718ed75fbf953892081a0ba6c" id="r_a02f9ed0718ed75fbf953892081a0ba6c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02f9ed0718ed75fbf953892081a0ba6c">GetRecordDfdt</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key, <a class="el" href="classDFDT.html">DFDT</a> *DfdtBuffer) const</td></tr>
 <tr class="memdesc:a02f9ed0718ed75fbf953892081a0ba6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The fields that occur in the document with this key.  <br /></td></tr>
-<tr class="memitem:a6c6f4389e4ff87d3a7948cd9a36dbdb3" id="r_a6c6f4389e4ff87d3a7948cd9a36dbdb3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6c6f4389e4ff87d3a7948cd9a36dbdb3">DfdtAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;NewDfd)</td></tr>
-<tr class="memitem:a02da661e2ac6c10a6e33d818215d35ea" id="r_a02da661e2ac6c10a6e33d818215d35ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a02da661e2ac6c10a6e33d818215d35ea">DfdtGetEntry</a> (const INT Index, <a class="el" href="classDFD.html">DFD</a> *DfdRecord) const</td></tr>
-<tr class="memdesc:a02da661e2ac6c10a6e33d818215d35ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies field number Index, from 1.  <br /></td></tr>
+<tr class="memitem:af1f1940a137394a4f417786c1914ec65" id="r_af1f1940a137394a4f417786c1914ec65"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af1f1940a137394a4f417786c1914ec65">DfdtAddEntry</a> (const <a class="el" href="classDFD.html">DFD</a> &amp;NewDfd) override</td></tr>
+<tr class="memitem:ab59ced02a4d3cc1d4d23144c45b3dcaa" id="r_ab59ced02a4d3cc1d4d23144c45b3dcaa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab59ced02a4d3cc1d4d23144c45b3dcaa">DfdtGetEntry</a> (const INT Index, <a class="el" href="classDFD.html">DFD</a> *DfdRecord) const override</td></tr>
+<tr class="memdesc:ab59ced02a4d3cc1d4d23144c45b3dcaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies field number Index, from 1.  <br /></td></tr>
 <tr class="memitem:aff3fe6ddded968dd2eadc1c7cdd8a2b9" id="r_aff3fe6ddded968dd2eadc1c7cdd8a2b9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff3fe6ddded968dd2eadc1c7cdd8a2b9">FlushFiles</a> ()</td></tr>
-<tr class="memitem:a0181ad80e6206efb3446e8ccf55c0a3d" id="r_a0181ad80e6206efb3446e8ccf55c0a3d"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a0181ad80e6206efb3446e8ccf55c0a3d">DfdtGetTotalEntries</a> () const</td></tr>
-<tr class="memdesc:a0181ad80e6206efb3446e8ccf55c0a3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
+<tr class="memitem:aeaf2b9bcbacafc4ecd675f910c32e7f9" id="r_aeaf2b9bcbacafc4ecd675f910c32e7f9"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#aeaf2b9bcbacafc4ecd675f910c32e7f9">DfdtGetTotalEntries</a> () const override</td></tr>
+<tr class="memdesc:aeaf2b9bcbacafc4ecd675f910c32e7f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
 <tr class="memitem:a8bc5e1ffd2901e87765d240748b736f4" id="r_a8bc5e1ffd2901e87765d240748b736f4"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a8bc5e1ffd2901e87765d240748b736f4">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const override</td></tr>
 <tr class="memdesc:a8bc5e1ffd2901e87765d240748b736f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. If there is none, the default one.  <br /></td></tr>
 <tr class="memitem:aa20f82314fb0536ec3e1cb04cdd145fb" id="r_aa20f82314fb0536ec3e1cb04cdd145fb"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aa20f82314fb0536ec3e1cb04cdd145fb">ValidateDocType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
 <tr class="memitem:acbdde3e9ea0c69328dd86c9577411db2" id="r_acbdde3e9ea0c69328dd86c9577411db2"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#acbdde3e9ea0c69328dd86c9577411db2">GetTotalRecords</a> () const</td></tr>
 <tr class="memdesc:acbdde3e9ea0c69328dd86c9577411db2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of documents, with those marked as deleted.  <br /></td></tr>
 <tr class="memitem:a6cec45de94a3b9dcb9eed5a78045e34f" id="r_a6cec45de94a3b9dcb9eed5a78045e34f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6cec45de94a3b9dcb9eed5a78045e34f">SetIndexingMemory</a> (const UINT4 MemorySize)</td></tr>
-<tr class="memitem:a35d4fcb66d8470c86ca474833c427aa5" id="r_a35d4fcb66d8470c86ca474833c427aa5"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a35d4fcb66d8470c86ca474833c427aa5">GetIndexingMemory</a> () const</td></tr>
-<tr class="memdesc:a35d4fcb66d8470c86ca474833c427aa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">How much memory indexing may use, in bytes.  <br /></td></tr>
+<tr class="memitem:a81f220ff5c7b21fb36923106c5859762" id="r_a81f220ff5c7b21fb36923106c5859762"><td class="memItemLeft">UINT4&#160;</td><td class="memItemRight"><a class="el" href="#a81f220ff5c7b21fb36923106c5859762">GetIndexingMemory</a> () const override</td></tr>
+<tr class="memdesc:a81f220ff5c7b21fb36923106c5859762"><td class="mdescLeft">&#160;</td><td class="mdescRight">How much memory indexing may use, in bytes.  <br /></td></tr>
 <tr class="memitem:a7e4e0fd54c113b95f83bf02af3542794" id="r_a7e4e0fd54c113b95f83bf02af3542794"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4e0fd54c113b95f83bf02af3542794">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a2b870a36a48d777f80882edc0071170b" id="r_a2b870a36a48d777f80882edc0071170b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b870a36a48d777f80882edc0071170b">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memdesc:a2b870a36a48d777f80882edc0071170b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why the last search failed, for the user, or an empty string.  <br /></td></tr>
+<tr class="memitem:ab21850c86e13a8d009373aa46e9b9e4e" id="r_ab21850c86e13a8d009373aa46e9b9e4e"><td class="memItemLeft">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab21850c86e13a8d009373aa46e9b9e4e">GetRemarks</a> () const</td></tr>
 <tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a86ccc36be2e897b899a3712715a4ff39" id="r_a86ccc36be2e897b899a3712715a4ff39"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a86ccc36be2e897b899a3712715a4ff39">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE, const GDT_BOOLEAN Stemming=GDT_FALSE)</td></tr>
@@ -167,13 +168,13 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3f767bcbc83b1e01ba34d82a69e58469" id="r_a3f767bcbc83b1e01ba34d82a69e58469"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3f767bcbc83b1e01ba34d82a69e58469">RememberFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FullName)</td></tr>
 <tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
-<tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memdesc:a14de534bb02fb6b119ef6f0f68dfef5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file with the places of a field, such as db.003.  <br /></td></tr>
-<tr class="memitem:ac3a361346c4f0fb97d7d3ea3a8015131" id="r_ac3a361346c4f0fb97d7d3ea3a8015131"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ac3a361346c4f0fb97d7d3ea3a8015131">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memitem:a7ace0a525415f845f79a26eafdfda279" id="r_a7ace0a525415f845f79a26eafdfda279"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7ace0a525415f845f79a26eafdfda279">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const</td></tr>
-<tr class="memitem:a0366e05dcb944598c903f49b2eb9de17" id="r_a0366e05dcb944598c903f49b2eb9de17"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a0366e05dcb944598c903f49b2eb9de17">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memitem:adf05f574beccd6e454c30e4fd9fc01d5" id="r_adf05f574beccd6e454c30e4fd9fc01d5"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#adf05f574beccd6e454c30e4fd9fc01d5">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, DOUBLE *Buffer) const</td></tr>
-<tr class="memdesc:adf05f574beccd6e454c30e4fd9fc01d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of a number field in a document.  <br /></td></tr>
+<tr class="memitem:a7384aefbfaf8a68dd7ca4efdd3e10a0d" id="r_a7384aefbfaf8a68dd7ca4efdd3e10a0d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7384aefbfaf8a68dd7ca4efdd3e10a0d">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const override</td></tr>
+<tr class="memdesc:a7384aefbfaf8a68dd7ca4efdd3e10a0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The name of the file with the places of a field, such as db.003.  <br /></td></tr>
+<tr class="memitem:aae5da07c2b331ab12835a8a148671ace" id="r_aae5da07c2b331ab12835a8a148671ace"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aae5da07c2b331ab12835a8a148671ace">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const override</td></tr>
+<tr class="memitem:a43b7798c00e7b2abf238c974d5876054" id="r_a43b7798c00e7b2abf238c974d5876054"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a43b7798c00e7b2abf238c974d5876054">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer) const override</td></tr>
+<tr class="memitem:af4457376a67a458213f89335e5498de9" id="r_af4457376a67a458213f89335e5498de9"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af4457376a67a458213f89335e5498de9">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const override</td></tr>
+<tr class="memitem:a322a2912476b02d38be1cea90585ea70" id="r_a322a2912476b02d38be1cea90585ea70"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a322a2912476b02d38be1cea90585ea70">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, DOUBLE *Buffer) const override</td></tr>
+<tr class="memdesc:a322a2912476b02d38be1cea90585ea70"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of a number field in a document.  <br /></td></tr>
 <tr class="memitem:abbc8c9bc719d534b0a573ceb4973e4b2" id="r_abbc8c9bc719d534b0a573ceb4973e4b2"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abbc8c9bc719d534b0a573ceb4973e4b2">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classDATERANGE.html">DATERANGE</a> *Buffer) const</td></tr>
 <tr class="memdesc:abbc8c9bc719d534b0a573ceb4973e4b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value of a date-range field in a document.  <br /></td></tr>
 <tr class="memitem:a1c534c751f076d6a544cb90c1b9a2c38" id="r_a1c534c751f076d6a544cb90c1b9a2c38"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a1c534c751f076d6a544cb90c1b9a2c38">GetFieldData</a> (const <a class="el" href="classRESULT.html">RESULT</a> &amp;ResultRecord, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSRCH__DATE.html">SRCH_DATE</a> *Buffer) const</td></tr>
@@ -191,38 +192,38 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6222afee96155b395d89a17c11c40355"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many entries of the index to leave out when it is printed.  <br /></td></tr>
 <tr class="memitem:aa642b71663b3748ac58ad3734aa3e22e" id="r_aa642b71663b3748ac58ad3734aa3e22e"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#aa642b71663b3748ac58ad3734aa3e22e">IsSystemFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:a92a69df111fa86b995ea99fe82e92041" id="r_a92a69df111fa86b995ea99fe82e92041"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a92a69df111fa86b995ea99fe82e92041">KillAll</a> ()</td></tr>
-<tr class="memitem:aceb2f79899d13426679a63ab43f73610" id="r_aceb2f79899d13426679a63ab43f73610"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aceb2f79899d13426679a63ab43f73610">ComposeDbFn</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer, const CHR *Suffix) const</td></tr>
-<tr class="memitem:ad8fd6498808200675f95a67a8b37c4b7" id="r_ad8fd6498808200675f95a67a8b37c4b7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad8fd6498808200675f95a67a8b37c4b7">GetDbFileStem</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
-<tr class="memdesc:ad8fd6498808200675f95a67a8b37c4b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The path and name of the database, without a suffix.  <br /></td></tr>
+<tr class="memitem:a621a0782040fefaf11812dd4c7bc1646" id="r_a621a0782040fefaf11812dd4c7bc1646"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a621a0782040fefaf11812dd4c7bc1646">ComposeDbFn</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer, const CHR *Suffix) const override</td></tr>
+<tr class="memitem:a09bddebb39398f455fcf1ac3a38c5ce1" id="r_a09bddebb39398f455fcf1ac3a38c5ce1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a09bddebb39398f455fcf1ac3a38c5ce1">GetDbFileStem</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const override</td></tr>
+<tr class="memdesc:a09bddebb39398f455fcf1ac3a38c5ce1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The path and name of the database, without a suffix.  <br /></td></tr>
 <tr class="memitem:ac299bec898e13b5cb2219b10a562713f" id="r_ac299bec898e13b5cb2219b10a562713f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac299bec898e13b5cb2219b10a562713f">GetDbVersionNumber</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memdesc:ac299bec898e13b5cb2219b10a562713f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The version of Isearch that wrote the database last.  <br /></td></tr>
 <tr class="memitem:aa1debe0519a3ba728e58bd5e502f198f" id="r_aa1debe0519a3ba728e58bd5e502f198f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa1debe0519a3ba728e58bd5e502f198f">GetIsearchVersionNumber</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memdesc:aa1debe0519a3ba728e58bd5e502f198f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The version of this Isearch.  <br /></td></tr>
 <tr class="memitem:a20caff17dad9c5501125a2a0f0774882" id="r_a20caff17dad9c5501125a2a0f0774882"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a20caff17dad9c5501125a2a0f0774882">AddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;NewRecord)</td></tr>
-<tr class="memitem:a32060140ccdd88e9fd19e69a6c1ca3cc" id="r_a32060140ccdd88e9fd19e69a6c1ca3cc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a32060140ccdd88e9fd19e69a6c1ca3cc">DocTypeAddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;NewRecord)</td></tr>
+<tr class="memitem:a99e03af93be1d5339e5b942d2bbe3d80" id="r_a99e03af93be1d5339e5b942d2bbe3d80"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a99e03af93be1d5339e5b942d2bbe3d80">DocTypeAddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;NewRecord) override</td></tr>
 <tr class="memitem:a5d776a770c72054cf7acb2ddbd50a906" id="r_a5d776a770c72054cf7acb2ddbd50a906"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d776a770c72054cf7acb2ddbd50a906">SetDbState</a> (const INT4 DbState)</td></tr>
 <tr class="memitem:a87f5e252636fc573cf2e353455fd069c" id="r_a87f5e252636fc573cf2e353455fd069c"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a87f5e252636fc573cf2e353455fd069c">GetDbState</a> ()</td></tr>
 <tr class="memdesc:a87f5e252636fc573cf2e353455fd069c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the database. If the file is not there, it is ready.  <br /></td></tr>
 <tr class="memitem:ada8a2c6c83ecc9fa65eeb32b89c35c3c" id="r_ada8a2c6c83ecc9fa65eeb32b89c35c3c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index</a> ()</td></tr>
 <tr class="memitem:a5aeab0ed356db3183191cc0826f475f4" id="r_a5aeab0ed356db3183191cc0826f475f4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5aeab0ed356db3183191cc0826f475f4">AllowExchange</a> ()</td></tr>
-<tr class="memitem:a2e52c0e6a757a7a46c9259d9dc870524" id="r_a2e52c0e6a757a7a46c9259d9dc870524"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2e52c0e6a757a7a46c9259d9dc870524">ReplaceWithSpace</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record, PCHR data, INT length)</td></tr>
-<tr class="memitem:a0e1043daae5d9af89ddc37995ca15856" id="r_a0e1043daae5d9af89ddc37995ca15856"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e1043daae5d9af89ddc37995ca15856">FindEscapes</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
-<tr class="memitem:a12628a0e614bb724e20b71335946c651" id="r_a12628a0e614bb724e20b71335946c651"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12628a0e614bb724e20b71335946c651">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record)</td></tr>
-<tr class="memdesc:a12628a0e614bb724e20b71335946c651"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lets the document type find the fields of the document.  <br /></td></tr>
-<tr class="memitem:a2d8bcc6104d09a0c5259169254554022" id="r_a2d8bcc6104d09a0c5259169254554022"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2d8bcc6104d09a0c5259169254554022">ParseWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Doctype, CHR *DataBuffer, INT DataLength, INT DataOffset, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpBuffer, INT GpLength)</td></tr>
-<tr class="memdesc:a2d8bcc6104d09a0c5259169254554022"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method called during indexing to build GP list for document.  <br /></td></tr>
-<tr class="memitem:a7b520e752d230610138fef26e4b26a28" id="r_a7b520e752d230610138fef26e4b26a28"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a7b520e752d230610138fef26e4b26a28">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
-<tr class="memitem:ae3f62ede7f5b88afb372b3c3995bc178" id="r_ae3f62ede7f5b88afb372b3c3995bc178"><td class="memItemLeft">FILE *&#160;</td><td class="memItemRight"><a class="el" href="#ae3f62ede7f5b88afb372b3c3995bc178">ffopen</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const CHR *Type)</td></tr>
-<tr class="memdesc:ae3f62ede7f5b88afb372b3c3995bc178"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a file. The same as fopen().  <br /></td></tr>
-<tr class="memitem:aabe0f61fd332444e550f167dfda50134" id="r_aabe0f61fd332444e550f167dfda50134"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#aabe0f61fd332444e550f167dfda50134">ffclose</a> (FILE *FilePointer)</td></tr>
-<tr class="memdesc:aabe0f61fd332444e550f167dfda50134"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes a file. The same as fclose().  <br /></td></tr>
+<tr class="memitem:a65f8b0bbb27ca46c5d057544c7ad5e74" id="r_a65f8b0bbb27ca46c5d057544c7ad5e74"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a65f8b0bbb27ca46c5d057544c7ad5e74">ReplaceWithSpace</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record, PCHR data, INT length) override</td></tr>
+<tr class="memitem:ae91211edf05c09ecbf5b471cb1115934" id="r_ae91211edf05c09ecbf5b471cb1115934"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae91211edf05c09ecbf5b471cb1115934">FindEscapes</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes) override</td></tr>
+<tr class="memitem:a9644c03a854ac6db680f02d8b54b37b4" id="r_a9644c03a854ac6db680f02d8b54b37b4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9644c03a854ac6db680f02d8b54b37b4">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record) override</td></tr>
+<tr class="memdesc:a9644c03a854ac6db680f02d8b54b37b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lets the document type find the fields of the document.  <br /></td></tr>
+<tr class="memitem:a6b132e55e8a80b7b8463ff004e819ee0" id="r_a6b132e55e8a80b7b8463ff004e819ee0"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6b132e55e8a80b7b8463ff004e819ee0">ParseWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Doctype, CHR *DataBuffer, INT DataLength, INT DataOffset, <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *GpBuffer, INT GpLength) override</td></tr>
+<tr class="memdesc:a6b132e55e8a80b7b8463ff004e819ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method called during indexing to build GP list for document.  <br /></td></tr>
+<tr class="memitem:ae33687d727a60331d61c13b8d3cd9c7d" id="r_ae33687d727a60331d61c13b8d3cd9c7d"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#ae33687d727a60331d61c13b8d3cd9c7d">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const override</td></tr>
+<tr class="memitem:ab5aaf930e27ede9ab3d30cd813aec8b7" id="r_ab5aaf930e27ede9ab3d30cd813aec8b7"><td class="memItemLeft">FILE *&#160;</td><td class="memItemRight"><a class="el" href="#ab5aaf930e27ede9ab3d30cd813aec8b7">ffopen</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const CHR *Type) override</td></tr>
+<tr class="memdesc:ab5aaf930e27ede9ab3d30cd813aec8b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens a file. The same as fopen().  <br /></td></tr>
+<tr class="memitem:a157dbbda04623420bea949552d60e1b6" id="r_a157dbbda04623420bea949552d60e1b6"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a157dbbda04623420bea949552d60e1b6">ffclose</a> (FILE *FilePointer) override</td></tr>
+<tr class="memdesc:a157dbbda04623420bea949552d60e1b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes a file. The same as fclose().  <br /></td></tr>
 <tr class="memitem:a8189918d925a701ec63131ea0a10cb38" id="r_a8189918d925a701ec63131ea0a10cb38"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a8189918d925a701ec63131ea0a10cb38">IsWrongEndian</a> () const</td></tr>
 <tr class="memitem:a6f6244f8bebf00f8dd95cf073ae00858" id="r_a6f6244f8bebf00f8dd95cf073ae00858"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6f6244f8bebf00f8dd95cf073ae00858">SetWrongEndian</a> ()</td></tr>
 <tr class="memitem:ac5461cd278475db8cc386cfb66b55ffa" id="r_ac5461cd278475db8cc386cfb66b55ffa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac5461cd278475db8cc386cfb66b55ffa">SetDocumentInfo</a> (const INT Index, const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record)</td></tr>
 <tr class="memitem:a824543721910c44fb87ce7c143f80f43" id="r_a824543721910c44fb87ce7c143f80f43"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a824543721910c44fb87ce7c143f80f43">GetDocumentInfo</a> (const INT Index, <a class="el" href="classRECORD.html">RECORD</a> *RecordBuffer) const</td></tr>
 <tr class="memdesc:a824543721910c44fb87ce7c143f80f43"><td class="mdescLeft">&#160;</td><td class="mdescRight">The key, file, place and type of document number Index, from 1.  <br /></td></tr>
-<tr class="memitem:a447d566531c806e84c35e758a3b6a93b" id="r_a447d566531c806e84c35e758a3b6a93b"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a447d566531c806e84c35e758a3b6a93b">GpFwrite</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const</td></tr>
-<tr class="memitem:a5f765953bfb77c1d249d7947ae7d90b3" id="r_a5f765953bfb77c1d249d7947ae7d90b3"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a5f765953bfb77c1d249d7947ae7d90b3">GpFread</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const</td></tr>
+<tr class="memitem:a85fbb4dac82e68ae96e53fff4f101c88" id="r_a85fbb4dac82e68ae96e53fff4f101c88"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a85fbb4dac82e68ae96e53fff4f101c88">GpFwrite</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const override</td></tr>
+<tr class="memitem:abe363086b52556a6ac1e77b968679331" id="r_abe363086b52556a6ac1e77b968679331"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#abe363086b52556a6ac1e77b968679331">GpFread</a> (<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> *Ptr, SIZE_T Size, SIZE_T NumElements, FILE *Stream) const override</td></tr>
 <tr class="memitem:a853da6e771440fba240cea4b05da51bb" id="r_a853da6e771440fba240cea4b05da51bb"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a853da6e771440fba240cea4b05da51bb">GetDocumentDeleted</a> (const INT Index) const</td></tr>
 <tr class="memdesc:a853da6e771440fba240cea4b05da51bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether document number Index, from 1, is marked as deleted.  <br /></td></tr>
 <tr class="memitem:a2cf1c914e67ef67ac73f4c6b3fdd68b8" id="r_a2cf1c914e67ef67ac73f4c6b3fdd68b8"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a2cf1c914e67ef67ac73f4c6b3fdd68b8">DeleteByKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key)</td></tr>
@@ -237,10 +238,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab830f61f62bd2e5a39f8f0fad4d7b902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tells the document type that the list of results is finished.  <br /></td></tr>
 <tr class="memitem:a8a95bd7c36d5b31da255ec8303f93902" id="r_a8a95bd7c36d5b31da255ec8303f93902"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8a95bd7c36d5b31da255ec8303f93902">WriteCentroid</a> (FILE *fp)</td></tr>
 <tr class="memdesc:a8a95bd7c36d5b31da255ec8303f93902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the words of the index and how often each occurs, as XML.  <br /></td></tr>
-<tr class="memitem:adf62dc14924540d2cb2d36c9ac86dc84" id="r_adf62dc14924540d2cb2d36c9ac86dc84"><td class="memItemLeft"><a class="el" href="classMDT.html">MDT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#adf62dc14924540d2cb2d36c9ac86dc84">GetMainMdt</a> ()</td></tr>
-<tr class="memdesc:adf62dc14924540d2cb2d36c9ac86dc84"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of documents. It belongs to this object.  <br /></td></tr>
-<tr class="memitem:a91a331c6534fc6c73a048cf2355e622d" id="r_a91a331c6534fc6c73a048cf2355e622d"><td class="memItemLeft"><a class="el" href="classDFDT.html">DFDT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a91a331c6534fc6c73a048cf2355e622d">GetMainDfdt</a> ()</td></tr>
-<tr class="memdesc:a91a331c6534fc6c73a048cf2355e622d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of fields. It belongs to this object.  <br /></td></tr>
+<tr class="memitem:a42377b27b9b3c9a9060bad64dc8b9cd5" id="r_a42377b27b9b3c9a9060bad64dc8b9cd5"><td class="memItemLeft"><a class="el" href="classMDT.html">MDT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a42377b27b9b3c9a9060bad64dc8b9cd5">GetMainMdt</a> () override</td></tr>
+<tr class="memdesc:a42377b27b9b3c9a9060bad64dc8b9cd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of documents. It belongs to this object.  <br /></td></tr>
+<tr class="memitem:a7855cab13477f2d09436974152eee5e0" id="r_a7855cab13477f2d09436974152eee5e0"><td class="memItemLeft"><a class="el" href="classDFDT.html">DFDT</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7855cab13477f2d09436974152eee5e0">GetMainDfdt</a> () override</td></tr>
+<tr class="memdesc:a7855cab13477f2d09436974152eee5e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The table of fields. It belongs to this object.  <br /></td></tr>
 <tr class="memitem:a92f96a61241de472907803ca6816bf28" id="r_a92f96a61241de472907803ca6816bf28"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a92f96a61241de472907803ca6816bf28">~IDB</a> ()</td></tr>
 <tr class="memdesc:a92f96a61241de472907803ca6816bf28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes all files. After <a class="el" href="#a71c495c226adc6478e27744a9c438b6a" title="From now on, the tables are printed when the database is closed.">DebugModeOn()</a>, it first prints the tables.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIDBOBJ"><td colspan="2">Public Member Functions inherited from <a class="el" href="classIDBOBJ.html">IDBOBJ</a></td></tr>
@@ -259,7 +260,7 @@ Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a5d02901ddb31e33604cb7cd607ba8394" id="r_a5d02901ddb31e33604cb7cd607ba8394"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d02901ddb31e33604cb7cd607ba8394">IndexingStatus</a> (const INT StatusMessage, const <a class="el" href="classSTRING.html">STRING</a> *FileName, const INT Count) const</td></tr>
+<tr class="memitem:a198b99b1af59b2d28d078ae440c5852d" id="r_a198b99b1af59b2d28d078ae440c5852d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a198b99b1af59b2d28d078ae440c5852d">IndexingStatus</a> (const INT StatusMessage, const <a class="el" href="classSTRING.html">STRING</a> *FileName, const INT Count) const override</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -528,8 +529,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="aceb2f79899d13426679a63ab43f73610" name="aceb2f79899d13426679a63ab43f73610"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aceb2f79899d13426679a63ab43f73610">&#9670;&#160;</a></span>ComposeDbFn()</h2>
+<a id="a621a0782040fefaf11812dd4c7bc1646" name="a621a0782040fefaf11812dd4c7bc1646"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a621a0782040fefaf11812dd4c7bc1646">&#9670;&#160;</a></span>ComposeDbFn()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -550,7 +551,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -632,8 +633,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a6c6f4389e4ff87d3a7948cd9a36dbdb3" name="a6c6f4389e4ff87d3a7948cd9a36dbdb3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c6f4389e4ff87d3a7948cd9a36dbdb3">&#9670;&#160;</a></span>DfdtAddEntry()</h2>
+<a id="af1f1940a137394a4f417786c1914ec65" name="af1f1940a137394a4f417786c1914ec65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1f1940a137394a4f417786c1914ec65">&#9670;&#160;</a></span>DfdtAddEntry()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -650,7 +651,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -660,8 +661,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a02da661e2ac6c10a6e33d818215d35ea" name="a02da661e2ac6c10a6e33d818215d35ea"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02da661e2ac6c10a6e33d818215d35ea">&#9670;&#160;</a></span>DfdtGetEntry()</h2>
+<a id="ab59ced02a4d3cc1d4d23144c45b3dcaa" name="ab59ced02a4d3cc1d4d23144c45b3dcaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab59ced02a4d3cc1d4d23144c45b3dcaa">&#9670;&#160;</a></span>DfdtGetEntry()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -682,7 +683,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -693,8 +694,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a14de534bb02fb6b119ef6f0f68dfef5f" name="a14de534bb02fb6b119ef6f0f68dfef5f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14de534bb02fb6b119ef6f0f68dfef5f">&#9670;&#160;</a></span>DfdtGetFileName()</h2>
+<a id="a7384aefbfaf8a68dd7ca4efdd3e10a0d" name="a7384aefbfaf8a68dd7ca4efdd3e10a0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7384aefbfaf8a68dd7ca4efdd3e10a0d">&#9670;&#160;</a></span>DfdtGetFileName()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -715,7 +716,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -726,8 +727,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a0181ad80e6206efb3446e8ccf55c0a3d" name="a0181ad80e6206efb3446e8ccf55c0a3d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0181ad80e6206efb3446e8ccf55c0a3d">&#9670;&#160;</a></span>DfdtGetTotalEntries()</h2>
+<a id="aeaf2b9bcbacafc4ecd675f910c32e7f9" name="aeaf2b9bcbacafc4ecd675f910c32e7f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeaf2b9bcbacafc4ecd675f910c32e7f9">&#9670;&#160;</a></span>DfdtGetTotalEntries()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -744,7 +745,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -755,8 +756,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a32060140ccdd88e9fd19e69a6c1ca3cc" name="a32060140ccdd88e9fd19e69a6c1ca3cc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a32060140ccdd88e9fd19e69a6c1ca3cc">&#9670;&#160;</a></span>DocTypeAddRecord()</h2>
+<a id="a99e03af93be1d5339e5b942d2bbe3d80" name="a99e03af93be1d5339e5b942d2bbe3d80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99e03af93be1d5339e5b942d2bbe3d80">&#9670;&#160;</a></span>DocTypeAddRecord()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -773,7 +774,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -802,8 +803,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="aabe0f61fd332444e550f167dfda50134" name="aabe0f61fd332444e550f167dfda50134"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aabe0f61fd332444e550f167dfda50134">&#9670;&#160;</a></span>ffclose()</h2>
+<a id="a157dbbda04623420bea949552d60e1b6" name="a157dbbda04623420bea949552d60e1b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a157dbbda04623420bea949552d60e1b6">&#9670;&#160;</a></span>ffclose()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -820,7 +821,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -831,8 +832,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="ae3f62ede7f5b88afb372b3c3995bc178" name="ae3f62ede7f5b88afb372b3c3995bc178"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae3f62ede7f5b88afb372b3c3995bc178">&#9670;&#160;</a></span>ffopen()</h2>
+<a id="ab5aaf930e27ede9ab3d30cd813aec8b7" name="ab5aaf930e27ede9ab3d30cd813aec8b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5aaf930e27ede9ab3d30cd813aec8b7">&#9670;&#160;</a></span>ffopen()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -853,7 +854,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -864,8 +865,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a0e1043daae5d9af89ddc37995ca15856" name="a0e1043daae5d9af89ddc37995ca15856"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0e1043daae5d9af89ddc37995ca15856">&#9670;&#160;</a></span>FindEscapes()</h2>
+<a id="ae91211edf05c09ecbf5b471cb1115934" name="ae91211edf05c09ecbf5b471cb1115934"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae91211edf05c09ecbf5b471cb1115934">&#9670;&#160;</a></span>FindEscapes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -896,7 +897,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -951,8 +952,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="ad8fd6498808200675f95a67a8b37c4b7" name="ad8fd6498808200675f95a67a8b37c4b7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8fd6498808200675f95a67a8b37c4b7">&#9670;&#160;</a></span>GetDbFileStem()</h2>
+<a id="a09bddebb39398f455fcf1ac3a38c5ce1" name="a09bddebb39398f455fcf1ac3a38c5ce1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09bddebb39398f455fcf1ac3a38c5ce1">&#9670;&#160;</a></span>GetDbFileStem()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -969,7 +970,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1063,8 +1064,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a97ce09a24603e73f226501502ed2dc82" name="a97ce09a24603e73f226501502ed2dc82"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a97ce09a24603e73f226501502ed2dc82">&#9670;&#160;</a></span>GetDocTypeOptions()</h2>
+<a id="a15592d7c6881e77901e222765749b439" name="a15592d7c6881e77901e222765749b439"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15592d7c6881e77901e222765749b439">&#9670;&#160;</a></span>GetDocTypeOptions()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1081,7 +1082,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1180,8 +1181,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="ac3a361346c4f0fb97d7d3ea3a8015131" name="ac3a361346c4f0fb97d7d3ea3a8015131"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac3a361346c4f0fb97d7d3ea3a8015131">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[1/6]</span></h2>
+<a id="aae5da07c2b331ab12835a8a148671ace" name="aae5da07c2b331ab12835a8a148671ace"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae5da07c2b331ab12835a8a148671ace">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[1/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1212,7 +1213,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1250,8 +1251,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="adf05f574beccd6e454c30e4fd9fc01d5" name="adf05f574beccd6e454c30e4fd9fc01d5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf05f574beccd6e454c30e4fd9fc01d5">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[3/6]</span></h2>
+<a id="a322a2912476b02d38be1cea90585ea70" name="a322a2912476b02d38be1cea90585ea70"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a322a2912476b02d38be1cea90585ea70">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1277,7 +1278,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1316,8 +1317,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a0366e05dcb944598c903f49b2eb9de17" name="a0366e05dcb944598c903f49b2eb9de17"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0366e05dcb944598c903f49b2eb9de17">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[5/6]</span></h2>
+<a id="af4457376a67a458213f89335e5498de9" name="af4457376a67a458213f89335e5498de9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4457376a67a458213f89335e5498de9">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[5/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1343,7 +1344,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1353,8 +1354,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a7ace0a525415f845f79a26eafdfda279" name="a7ace0a525415f845f79a26eafdfda279"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ace0a525415f845f79a26eafdfda279">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[6/6]</span></h2>
+<a id="a43b7798c00e7b2abf238c974d5876054" name="a43b7798c00e7b2abf238c974d5876054"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43b7798c00e7b2abf238c974d5876054">&#9670;&#160;</a></span>GetFieldData() <span class="overload">[6/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1380,7 +1381,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1426,8 +1427,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a35d4fcb66d8470c86ca474833c427aa5" name="a35d4fcb66d8470c86ca474833c427aa5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35d4fcb66d8470c86ca474833c427aa5">&#9670;&#160;</a></span>GetIndexingMemory()</h2>
+<a id="a81f220ff5c7b21fb36923106c5859762" name="a81f220ff5c7b21fb36923106c5859762"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81f220ff5c7b21fb36923106c5859762">&#9670;&#160;</a></span>GetIndexingMemory()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1444,7 +1445,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1500,8 +1501,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a91a331c6534fc6c73a048cf2355e622d" name="a91a331c6534fc6c73a048cf2355e622d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91a331c6534fc6c73a048cf2355e622d">&#9670;&#160;</a></span>GetMainDfdt()</h2>
+<a id="a7855cab13477f2d09436974152eee5e0" name="a7855cab13477f2d09436974152eee5e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7855cab13477f2d09436974152eee5e0">&#9670;&#160;</a></span>GetMainDfdt()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1518,7 +1519,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1529,8 +1530,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="adf62dc14924540d2cb2d36c9ac86dc84" name="adf62dc14924540d2cb2d36c9ac86dc84"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf62dc14924540d2cb2d36c9ac86dc84">&#9670;&#160;</a></span>GetMainMdt()</h2>
+<a id="a42377b27b9b3c9a9060bad64dc8b9cd5" name="a42377b27b9b3c9a9060bad64dc8b9cd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42377b27b9b3c9a9060bad64dc8b9cd5">&#9670;&#160;</a></span>GetMainMdt()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1547,7 +1548,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1578,6 +1579,24 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The fields that occur in the document with this key. </p>
+
+</div>
+</div>
+<a id="ab21850c86e13a8d009373aa46e9b9e4e" name="ab21850c86e13a8d009373aa46e9b9e4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21850c86e13a8d009373aa46e9b9e4e">&#9670;&#160;</a></span>GetRemarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::string &gt; &amp; IDB::GetRemarks </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>What a user should know about the last search, such as that there is no such field. </p>
 
 </div>
 </div>
@@ -1653,8 +1672,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a5f765953bfb77c1d249d7947ae7d90b3" name="a5f765953bfb77c1d249d7947ae7d90b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f765953bfb77c1d249d7947ae7d90b3">&#9670;&#160;</a></span>GpFread()</h2>
+<a id="abe363086b52556a6ac1e77b968679331" name="abe363086b52556a6ac1e77b968679331"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe363086b52556a6ac1e77b968679331">&#9670;&#160;</a></span>GpFread()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1685,7 +1704,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1695,8 +1714,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a447d566531c806e84c35e758a3b6a93b" name="a447d566531c806e84c35e758a3b6a93b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a447d566531c806e84c35e758a3b6a93b">&#9670;&#160;</a></span>GpFwrite()</h2>
+<a id="a85fbb4dac82e68ae96e53fff4f101c88" name="a85fbb4dac82e68ae96e53fff4f101c88"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85fbb4dac82e68ae96e53fff4f101c88">&#9670;&#160;</a></span>GpFwrite()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1727,7 +1746,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1755,8 +1774,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a5d02901ddb31e33604cb7cd607ba8394" name="a5d02901ddb31e33604cb7cd607ba8394"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5d02901ddb31e33604cb7cd607ba8394">&#9670;&#160;</a></span>IndexingStatus()</h2>
+<a id="a198b99b1af59b2d28d078ae440c5852d" name="a198b99b1af59b2d28d078ae440c5852d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a198b99b1af59b2d28d078ae440c5852d">&#9670;&#160;</a></span>IndexingStatus()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1782,7 +1801,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1866,8 +1885,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a7b520e752d230610138fef26e4b26a28" name="a7b520e752d230610138fef26e4b26a28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b520e752d230610138fef26e4b26a28">&#9670;&#160;</a></span>IsStopWord()</h2>
+<a id="ae33687d727a60331d61c13b8d3cd9c7d" name="ae33687d727a60331d61c13b8d3cd9c7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae33687d727a60331d61c13b8d3cd9c7d">&#9670;&#160;</a></span>IsStopWord()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1888,7 +1907,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2008,8 +2027,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a12628a0e614bb724e20b71335946c651" name="a12628a0e614bb724e20b71335946c651"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a12628a0e614bb724e20b71335946c651">&#9670;&#160;</a></span>ParseFields()</h2>
+<a id="a9644c03a854ac6db680f02d8b54b37b4" name="a9644c03a854ac6db680f02d8b54b37b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9644c03a854ac6db680f02d8b54b37b4">&#9670;&#160;</a></span>ParseFields()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2026,7 +2045,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2037,8 +2056,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a2d8bcc6104d09a0c5259169254554022" name="a2d8bcc6104d09a0c5259169254554022"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d8bcc6104d09a0c5259169254554022">&#9670;&#160;</a></span>ParseWords()</h2>
+<a id="a6b132e55e8a80b7b8463ff004e819ee0" name="a6b132e55e8a80b7b8463ff004e819ee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b132e55e8a80b7b8463ff004e819ee0">&#9670;&#160;</a></span>ParseWords()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2079,7 +2098,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -2224,8 +2243,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a2e52c0e6a757a7a46c9259d9dc870524" name="a2e52c0e6a757a7a46c9259d9dc870524"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e52c0e6a757a7a46c9259d9dc870524">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
+<a id="a65f8b0bbb27ca46c5d057544c7ad5e74" name="a65f8b0bbb27ca46c5d057544c7ad5e74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65f8b0bbb27ca46c5d057544c7ad5e74">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2251,7 +2270,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

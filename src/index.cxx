@@ -171,6 +171,23 @@ INDEX::SetDamaged(const std::string& What) const {
 }
 
 
+// BUGFIX #36 (docs/BUG_CATALOG.md#srcindexcxx): only people at a terminal could
+// see why a query found nothing. The programs for the web did not pass it on.
+void
+INDEX::Remark(const std::string& Text) const {
+  if (std::find(Remarks.begin(), Remarks.end(), Text) != Remarks.end()) return;
+  Remarks.push_back(Text);
+  fprintf(stderr, "%s\n", Text.c_str());
+}
+
+
+void
+INDEX::RemarkNoField(const STRING& FieldName) const {
+  Remark("Field " + std::string((const char*)FieldName) +
+	 " not present in this index.");
+}
+
+
 // BUGFIX #27 (docs/BUG_CATALOG.md#srcindexcxx): a missing or damaged file was
 // the same as a word that is in no document, or ended the program.
 bool
@@ -179,9 +196,7 @@ INDEX::HasPlaces(const STRING& FieldName) const {
   DFD Field;
   if (Fields) Fields->GetDfdRecord(FieldName, &Field);
   if (Field.GetFileNumber() == 0) {
-    fprintf(stderr, "Field ");
-    FieldName.Print(stderr);
-    fprintf(stderr, " not present in this index.\n");
+    RemarkNoField(FieldName);
     return false;
   }
   STRING FileName;
@@ -1598,8 +1613,12 @@ INDEX::BuildGpList(
 
 
 GDT_BOOLEAN
-INDEX::CountsEveryWord(const STRING& FieldName) {
-  return FieldName.Search('@') > 0 ? GDT_TRUE : GDT_FALSE;
+INDEX::CountsEveryWord(const STRING& FieldName) const {
+  if (FieldName.Search('@') > 0) return GDT_TRUE;
+  if (FieldName.GetLength() == 0) return GDT_FALSE;
+  STRING FieldType;
+  Parent->FieldTypes.GetValue(FieldName, &FieldType);
+  return FieldType.CaseEquals("CODE") ? GDT_TRUE : GDT_FALSE;
 }
 
 
@@ -1842,6 +1861,7 @@ PIRSET
 INDEX::Search(const SQUERY& SearchQuery)
 {
   SearchError.clear();
+  Remarks.clear();
   // Flip OPSTACK upside-down to convert so we can
   // pop from it in RPN order.
   OPSTACK Stack;
@@ -2009,6 +2029,9 @@ INDEX::Search(const SQUERY& SearchQuery)
   }
   TempStack >> NewIrset;
   //  NewIrset->SortByScore();
+  if (NewIrset && NewIrset->IsIgnored())
+    Remark("The query has only very common words, or single letters or digits. "
+	   "They are not searched for.");
   
   return NewIrset;
 }
@@ -2608,7 +2631,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   Parent->ComposeDbFn(&CheckName, ".num");
   
   Parent->FieldTypes.GetValue(FieldName,&FieldType);
-  if (FieldType.GetLength() == 0)
+  if (FieldType.GetLength() == 0 || FieldType.CaseEquals("CODE"))
     FieldType = "TEXT";
   QueryTerm = Query;
   if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS)
@@ -2850,9 +2873,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
       }
     } else {
       // field file not found - return an empty irset
-      fprintf(stderr,"Field ");
-      FieldName.Print(stderr);
-      fprintf(stderr," not present in this index.\n"); 
+      RemarkNoField(FieldName);
       delete Pfct;
       delete [] gplist;
       return pirset;

@@ -162,19 +162,23 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa5e296c8d47732a334a0efee7d2471ee" id="r_aa5e296c8d47732a334a0efee7d2471ee"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa5e296c8d47732a334a0efee7d2471ee">SetFolding</a> (const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
+<tr class="memitem:abff8b7d6484617e56acc42701e0089a5" id="r_abff8b7d6484617e56acc42701e0089a5"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abff8b7d6484617e56acc42701e0089a5">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
 <tr class="memitem:ad2413cda5395c7c5ec57763de8e9d982" id="r_ad2413cda5395c7c5ec57763de8e9d982"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad2413cda5395c7c5ec57763de8e9d982">HasWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
 <tr class="memitem:a8684e2ef255263e2af9e52f3e8754ef4" id="r_a8684e2ef255263e2af9e52f3e8754ef4"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8684e2ef255263e2af9e52f3e8754ef4">GetSearchError</a> () const</td></tr>
+<tr class="memitem:af45f130e36a1041d1f0a042eb72b786a" id="r_af45f130e36a1041d1f0a042eb72b786a"><td class="memItemLeft">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af45f130e36a1041d1f0a042eb72b786a">GetRemarks</a> () const</td></tr>
 <tr class="memitem:aced6fafa8d8ef9ecbe520a2dce101dc4" id="r_aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#aced6fafa8d8ef9ecbe520a2dce101dc4">~INDEX</a> ()</td></tr>
 <tr class="memdesc:aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the last file that was read.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
-<tr class="memitem:a5df031a03b513de9aa186c438a91a615" id="r_a5df031a03b513de9aa186c438a91a615"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5df031a03b513de9aa186c438a91a615">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a34f7eabbf197d58e6a23b2ed08a9497e" id="r_a34f7eabbf197d58e6a23b2ed08a9497e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a34f7eabbf197d58e6a23b2ed08a9497e">SetDamaged</a> (const std::string &amp;What) const</td></tr>
+<tr class="memitem:aee36d47e900ce46fc19df947da9aea96" id="r_aee36d47e900ce46fc19df947da9aea96"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aee36d47e900ce46fc19df947da9aea96">Remark</a> (const std::string &amp;Text) const</td></tr>
+<tr class="memitem:ae28dfbfa83bb344fbb3d16de1c1ee230" id="r_ae28dfbfa83bb344fbb3d16de1c1ee230"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae28dfbfa83bb344fbb3d16de1c1ee230">RemarkNoField</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
+<tr class="memdesc:ae28dfbfa83bb344fbb3d16de1c1ee230"><td class="mdescLeft">&#160;</td><td class="mdescRight">The remark that the database has no such field.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -389,29 +393,21 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a5df031a03b513de9aa186c438a91a615" name="a5df031a03b513de9aa186c438a91a615"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5df031a03b513de9aa186c438a91a615">&#9670;&#160;</a></span>CountsEveryWord()</h2>
+<a id="abff8b7d6484617e56acc42701e0089a5" name="abff8b7d6484617e56acc42701e0089a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abff8b7d6484617e56acc42701e0089a5">&#9670;&#160;</a></span>CountsEveryWord()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">GDT_BOOLEAN INDEX::CountsEveryWord </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldName</em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-<p>Whether common words are found in this field. They are in the attributes of XML and SGML, whose fields have a @ in their names, such as <span class="tt">VOLUME@NUMBER</span>: "3" says all there is to say there. </p>
+<p>Whether common words are found in this field. They are in the attributes of XML and SGML, whose fields have a @ in their names, such as <span class="tt">VOLUME@NUMBER</span>: "3" says all there is to say there. So they are in fields of the type <span class="tt">CODE</span>, such as those of <span class="tt"><a class="el" href="classUSPTO.html">USPTO</a></span> for countries, where "US" is one. </p>
 
 </div>
 </div>
@@ -473,6 +469,32 @@ Friends</h2></td></tr>
 <p>Prints the index: each word with its position and document. DebugSkip is how many entries to leave out at the start. </p>
 
 <p>Reimplemented in <a class="el" href="classFTSINDEX.html#a72051a56de049a6a20c46e00bc33c346">FTSINDEX</a>.</p>
+
+</div>
+</div>
+<a id="af45f130e36a1041d1f0a042eb72b786a" name="af45f130e36a1041d1f0a042eb72b786a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af45f130e36a1041d1f0a042eb72b786a">&#9670;&#160;</a></span>GetRemarks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::string &gt; &amp; INDEX::GetRemarks </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>What a user should know about the last search, such as that there is no such field. It is about the query, not about the database. </p>
 
 </div>
 </div>
@@ -888,6 +910,59 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Reads place number X, from 0, from the file of a field: its first and last position. </p>
+
+</div>
+</div>
+<a id="aee36d47e900ce46fc19df947da9aea96" name="aee36d47e900ce46fc19df947da9aea96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee36d47e900ce46fc19df947da9aea96">&#9670;&#160;</a></span>Remark()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void INDEX::Remark </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>Text</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Prints a remark about the query, and keeps it for <a class="el" href="#af45f130e36a1041d1f0a042eb72b786a">GetRemarks()</a>. Each one only once in a search. </p>
+
+</div>
+</div>
+<a id="ae28dfbfa83bb344fbb3d16de1c1ee230" name="ae28dfbfa83bb344fbb3d16de1c1ee230"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae28dfbfa83bb344fbb3d16de1c1ee230">&#9670;&#160;</a></span>RemarkNoField()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void INDEX::RemarkNoField </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldName</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The remark that the database has no such field. </p>
 
 </div>
 </div>

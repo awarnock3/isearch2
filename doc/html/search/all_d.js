@@ -10,7 +10,7 @@ var searchData=
   ['lastsub_7',['lastsub',['../structmarc__field.html#a5de411e7e5d59ddbe187cf6cc6194e04',1,'marc_field']]],
   ['laterror_8',['LatERROR',['../nlatlon_8hxx.html#afcda166097c372c65e1095ec0fb12e23',1,'nlatlon.hxx']]],
   ['leader_9',['leader',['../structmarc__rec.html#ae4016a0530db5e4b23b0f683924aa4e0',1,'marc_rec']]],
-  ['leavesout_10',['LeavesOut',['../classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a',1,'ISO19115::LeavesOut()'],['../classSCHEMADOC.html#a95fbe478588bccd5c6db58081fcf8cb3',1,'SCHEMADOC::LeavesOut()'],['../classXMLNORM.html#a584d523adeb043cc5f534ecb41207574',1,'XMLNORM::LeavesOut()']]],
+  ['leavesout_10',['LeavesOut',['../classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a',1,'ISO19115::LeavesOut()'],['../classSCHEMADOC.html#a95fbe478588bccd5c6db58081fcf8cb3',1,'SCHEMADOC::LeavesOut()'],['../classUSPTO.html#abf99c8bcd01e5d98f91e5c1771c3261e',1,'USPTO::LeavesOut()'],['../classXMLNORM.html#a584d523adeb043cc5f534ecb41207574',1,'XMLNORM::LeavesOut()']]],
   ['length_11',['Length',['../structFIELDDOC_1_1VALUE.html#a0baea19227b7075c8e6512d539eeae18',1,'FIELDDOC::VALUE::Length'],['../structJSONTEXT_1_1PIECE.html#afbc0b883f233234d42b520798b75222b',1,'JSONTEXT::PIECE::Length'],['../structTEXTESCAPE.html#a1d8b82ea7a17022b8dce7ed7ba69a672',1,'TEXTESCAPE::Length']]],
   ['length_12',['length',['../structEntryType.html#a5232698760fe594a4ac7bdd55ecfaa89',1,'EntryType::length'],['../structmde.html#a128715b2f93a05839fb86f0371965a83',1,'mde::length'],['../structmarc__field.html#a2f96b163fff9a7d7b69e722c8db20935',1,'marc_field::length'],['../structmarc__rec.html#ac00dc52566342853ea069cb5540cfedf',1,'marc_rec::length']]],
   ['lenlenf_13',['LenLenF',['../structmarc__leader__over.html#aca93c962e86cfa44459b213fee986f40',1,'marc_leader_over']]],
@@ -35,7 +35,7 @@ var searchData=
   ['listdigest_2ecxx_32',['listdigest.cxx',['../listdigest_8cxx.html',1,'']]],
   ['listdigest_2ehxx_33',['listdigest.hxx',['../listdigest_8hxx.html',1,'']]],
   ['loadapiconfig_34',['LoadApiConfig',['../api__config_8cxx.html#a85f16cb240d61463d7c349938b22e2ca',1,'LoadApiConfig():&#160;api_config.cxx'],['../api__config_8hxx.html#a85f16cb240d61463d7c349938b22e2ca',1,'LoadApiConfig():&#160;api_config.cxx']]],
-  ['loadfieldtable_35',['LoadFieldTable',['../classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c',1,'DOCTYPE::LoadFieldTable()'],['../classSGMLNORM.html#a93330344b390036959870d1777d8e0a9',1,'SGMLNORM::LoadFieldTable()']]],
+  ['loadfieldtable_35',['LoadFieldTable',['../classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c',1,'DOCTYPE::LoadFieldTable()'],['../classSGMLNORM.html#a76307143d4ac19588a59d2f6de2f6d82',1,'SGMLNORM::LoadFieldTable()']]],
   ['loadfromfile_36',['LoadFromFile',['../classREGISTRY.html#a934fc54a3c00a45d7566ba393b68b27e',1,'REGISTRY']]],
   ['loadtable_37',['LoadTable',['../classDFDT.html#ac4886e9cb5fbef80b3bdca0c253d6044',1,'DFDT::LoadTable()'],['../classRSET.html#ad7b6d8015bfc18fa2b768e1f7f67992e',1,'RSET::LoadTable()'],['../classTH__PARENT__LIST.html#a5abd3891ef75d17c78f95a7db7dd3748',1,'TH_PARENT_LIST::LoadTable()'],['../classTH__ENTRY__LIST.html#a11eaeb56b57e95bd1160931efec1b622',1,'TH_ENTRY_LIST::LoadTable()']]],
   ['local_38',['Local',['../structXMLNORM_1_1NAME.html#a3e7ec3e41a24f30534868b3b3b781ba4',1,'XMLNORM::NAME']]],
@@ -47,5 +47,6 @@ var searchData=
   ['lookup_44',['Lookup',['../classATTRLIST.html#a58ca22791f3769e3da86308aacca7378',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType) const'],['../classATTRLIST.html#a9aea851f9ae69e748d2329bad4a96e73',1,'ATTRLIST::Lookup(const STRING &amp;SetId, const INT AttrType, const INT AttrValue) const']]],
   ['lookupbygp_45',['LookupByGp',['../classMDT.html#a2c591b9173a310d9639f9fd55af2500b',1,'MDT::LookupByGp()'],['../classMdtFlat.html#a0df2a65570880ff77da15d56f1fd7749',1,'MdtFlat::LookupByGp()'],['../classMdtSqlite.html#a9ca9e48dc038fceeaf37ab0057e61252',1,'MdtSqlite::LookupByGp()']]],
   ['lookupbykey_46',['LookupByKey',['../classMDT.html#a7093e59c6f4ee1f087f15a22b8f19f86',1,'MDT::LookupByKey()'],['../classMdtFlat.html#a6dcfdba5dce8168044bcaeadb39b2955',1,'MdtFlat::LookupByKey()'],['../classMdtSqlite.html#a9a14343d6edc484363bd8640031c5fe1',1,'MdtSqlite::LookupByKey()']]],
-  ['lrecl_47',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
+  ['low_47',['LOW',['../structGREENBOOK_1_1PIECE.html#a7620d89614b68201e6ab3dfd4063eea2aa4736449ec307b1e9c9b06899e779630',1,'GREENBOOK::PIECE']]],
+  ['lrecl_48',['LRECL',['../structmarc__leader__over.html#a0aa82f8cf66e2efbf41312eda12848f6',1,'marc_leader_over']]]
 ];

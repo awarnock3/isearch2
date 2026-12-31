@@ -10,5 +10,6 @@ var structApiSearchMeta =
     [ "search_type", "structApiSearchMeta.html#a9b5f38f78067e02d2f997f8d311cc512", null ],
     [ "start", "structApiSearchMeta.html#a57848757610c53ac00b102b9444aec76", null ],
     [ "total_database_records", "structApiSearchMeta.html#a565d2b363812f1ff0ca5c3f352ae9114", null ],
-    [ "total_retrieved", "structApiSearchMeta.html#ace1b1102c9b6baacacca85df975ce549", null ]
+    [ "total_retrieved", "structApiSearchMeta.html#ace1b1102c9b6baacacca85df975ce549", null ],
+    [ "warnings", "structApiSearchMeta.html#a6bb8f684e3f1fd3d38f7466b441fc7b8", null ]
 ];
