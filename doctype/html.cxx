@@ -129,6 +129,7 @@ Copyright:	Basis Systeme netzwerk, Munich
 #include "isearch.hxx"
 //#include "common.hxx"
 #include "html.hxx"
+#include "nestedtags.hxx"
 
 #if BSN_EXTENSIONS < 1
 # define BRIEF_MAGIC "B" /* This is what CNIDR uses */
@@ -453,6 +454,9 @@ void HTML::ParseFields (PRECORD NewRecord)
       goto error;		// ERROR
     }
 
+  // BUGFIX #2 (docs/BUG_CATALOG.md#doctypehtmlcxx): a list inside an item of
+  // another list ended the outer item at the first "</li>".
+  const std::vector<CHR*> Ends = NestedEnds (tags, NameWithEnd);
   // The names of tags without an end. If there was none for the first one, there
   // is none for the others.
   std::set<std::string> NoEnd;
@@ -471,11 +475,10 @@ void HTML::ParseFields (PRECORD NewRecord)
 	continue;
 #endif
 
-      std::string Name;
-      for (const char *c = *tags_ptr; *c && !isspace ((UCHR)*c); c++)
-	Name += (char)tolower ((UCHR)*c);
-      const char *p = NoEnd.count (Name) ? nullptr
-	: find_end_tag (tags_ptr, *tags_ptr);
+      const std::string Name = TagName (*tags_ptr);
+      const char *p = Ends[tags_ptr - tags];
+      if (p == nullptr && !NoEnd.count (Name))
+	p = find_end_tag (tags_ptr, *tags_ptr);
       const size_t Length = strlen (*tags_ptr);
       // One such as <a id="x"/> says nothing about the others.
       if (p == nullptr && Length > 0 && (*tags_ptr)[Length - 1] != '/')

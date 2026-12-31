@@ -64,7 +64,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 #include "fprec.hxx"
 #include "fpt.hxx"
 #include "registry.hxx"
-#include "idb.hxx"
+#include "vidb.hxx"
 //#include "tokengen.hxx"
 //#include "infix2rpn.hxx"
 #include "config.hxx"
@@ -157,7 +157,7 @@ int main(int argc, char **argv)
 	
   STRING DBPathName;
   STRING DBRootName;
-  IDB *pdb;
+  VIDB *pdb;
   INT FieldCount;
   DFDT dfdt;
   DFD dfd;
@@ -172,7 +172,7 @@ int main(int argc, char **argv)
     type=SIMPLE;
   }
 
-  pdb = new IDB(DBPathName, DBRootName);
+  pdb = new VIDB(DBPathName, DBRootName);
 	
   // Is the database valid?
   if (pdb->GetTotalRecords() <= 0) {
@@ -226,7 +226,7 @@ int main(int argc, char **argv)
     cout << "\">" << endl;
   }
 
-  pdb->GetDfdt(&dfdt);
+  pdb->GetAllFields(&dfdt);
   FieldCount = dfdt.GetTotalEntries();
 
   STRING Field;

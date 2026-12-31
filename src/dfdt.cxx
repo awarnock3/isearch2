@@ -273,7 +273,11 @@ DFDT::SaveTable(const STRING& FileName)
       }
       delete AttrList;
     }
-    fclose(fp);
+    const bool Failed = ferror(fp) != 0;
+    if (fclose(fp) != 0 || Failed) {
+      perror(FileName);
+      exit(1);
+    }
   }
   Changed = 0;
 }
@@ -295,6 +299,11 @@ DFDT::AddEntry(const DFD& DfdRecord)
     }
   }
   
+  // It would get the file number 0, as all the others after it. See BUGFIX #34
+  // in index.cxx.
+  if (TotalEntries >= MaxFields)
+    return;
+
   DFD Dfd;
   Dfd = DfdRecord;
   if (TotalEntries == MaxEntries)

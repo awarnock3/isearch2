@@ -36,6 +36,7 @@
 #include "idbobj.hxx"
 #include "doctype.hxx"
 #include "sgmltag.hxx"
+#include "nestedtags.hxx"
 
 #include <cstdio>
 #include <cstring>
@@ -173,4 +174,42 @@ TEST_CASE("SGMLTAG::ParseFields does not leak the file-name buffer on a missing 
 	record.SetRecordEnd(0);
 	dt.ParseFields(&record);  // Should return cleanly, not leak or crash.
 	SUCCEED();
+}
+
+static std::vector<std::string> EndsOf(std::vector<std::string> Tags) {
+	std::vector<char*> List;
+	for (std::string& Tag : Tags) List.push_back(&Tag[0]);
+	List.push_back(nullptr);
+	std::vector<std::string> Ends;
+	for (const char* End : NestedEnds(List.data(), NameWithEnd)) {
+		if (!End) { Ends.push_back(""); continue; }
+		for (size_t x = 0; x < Tags.size(); x++)
+			if (List[x] == End) Ends.push_back(std::to_string(x));
+	}
+	return Ends;
+}
+
+TEST_CASE("NestedEnds finds the end of each element", "[sgmltag]") {
+	// BUGFIX #3 (docs/BUG_CATALOG.md#doctypesgmltagcxx): the first end was
+	// taken for all of them.
+	typedef std::vector<std::string> LIST;
+	REQUIRE(EndsOf({"a", "a", "/a", "/a"}) == LIST{"3", "2", "", ""});
+	REQUIRE(EndsOf({"a x=1", "A", "/A", "a", "/a", "/a"}) ==
+		LIST{"5", "2", "", "4", "", ""});
+	// Not every one has an end, or there is one too many.
+	REQUIRE(EndsOf({"li", "li", "/li", "b", "/b"}) == LIST{"", "", "", "4", ""});
+	REQUIRE(EndsOf({"a", "/a", "/a"}) == LIST{"", "", ""});
+	// "</>" can end anything.
+	REQUIRE(EndsOf({"a", "b", "/", "/a"}) == LIST{"", "", "", ""});
+	REQUIRE(EndsOf({"a", "br/", "a", "/a", "/a"}) == LIST{"4", "", "3", "", ""});
+	REQUIRE(EndsOf({}) == LIST{});
+}
+
+TEST_CASE("IsEmptyElement knows an address from an empty element", "[sgmltag]") {
+	REQUIRE(IsEmptyElement("br/"));
+	REQUIRE(IsEmptyElement("img src=\"x\"/"));
+	REQUIRE(IsEmptyElement("img src=x /"));
+	REQUIRE_FALSE(IsEmptyElement("a href=http://example.org/"));
+	REQUIRE_FALSE(IsEmptyElement("/"));
+	REQUIRE_FALSE(IsEmptyElement(""));
 }

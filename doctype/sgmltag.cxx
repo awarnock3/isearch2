@@ -62,6 +62,7 @@ Changes:	1.02
 #include "isearch.hxx"
 #include "common.hxx"
 #include "sgmltag.hxx"
+#include "nestedtags.hxx"
 
 // Local prototypes
 //char *find_end_tag(char **t, char *tag);
@@ -218,8 +219,15 @@ SGMLTAG::ParseFields(PRECORD NewRecord)
     return;
   }
   tags_ptr = tags;	
+  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypesgmltagcxx): an element ended at the
+  // first end tag of its name, also if that belonged to one inside it.
+  const std::vector<CHR*> Ends = NestedEnds(tags, [](const CHR* Tag) {
+    std::string Name = Tag;	// all of it counts here
+    for (char& c : Name) c = (char)tolower((UCHR)c);
+    return Name; });
   while(*tags_ptr) {
-    p = find_end_tag(tags_ptr, *tags_ptr);
+    p = Ends[tags_ptr - tags];
+    if(!p) p = find_end_tag(tags_ptr, *tags_ptr);
     if(p) {
       // We have a tag pair
       val_start = (*tags_ptr + strlen(*tags_ptr) + 1) - 

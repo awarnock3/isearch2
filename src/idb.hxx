@@ -144,7 +144,7 @@ public:
     //	void GetComments(PSTRING StringBuffer);
     /// Adds a field to the database. If it has one of that name, only the
     /// attributes change.
-    void        DfdtAddEntry(const DFD& NewDfd) { MainDfdt->AddEntry(NewDfd); }
+    void        DfdtAddEntry(const DFD& NewDfd);
     /// Copies field number Index, from 1.
     void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const { 
                     MainDfdt->GetEntry(Index, DfdRecord); }

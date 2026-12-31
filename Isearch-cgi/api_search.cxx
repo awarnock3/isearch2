@@ -357,7 +357,7 @@ int ExecuteSearch(const ApiRequest& req, const ApiConfig& cfg,
     const STRING warning = OutdatedText(full_name, file);
     OriginalFile(&full_name, &file);
     full_name.Cat(file);
-    rs_record.GetKey(&record_key);
+    pdb->GetRecordKey(rs_record, &record_key);
 
     ApiHit hit;
     hit.score = prset->GetScaledScore(rs_record.GetScore(), req.score_scale);

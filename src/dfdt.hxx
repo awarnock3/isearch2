@@ -66,6 +66,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 // number and attributes.
 class DFDT {
 public:
+  /// The most fields that a database can have.
+  static const INT MaxFields = 999;
   /// An empty table.
   DFDT();
   // BUGFIX #1: DFDT owned a heap-allocated Table array but declared no
@@ -82,10 +84,11 @@ public:
   void  Initialize();
   bool  LoadTable(const STRING& FileName);
   /// Writes the table to a file. An empty table has no file. Ends the
-  /// program if the file cannot be opened.
+  /// program if the file cannot be written.
   void  SaveTable(const STRING& FileName);
   /// Adds a field, with a file number of its own. If there is one of that
-  /// name, only its attributes change.
+  /// name, only its attributes change. If there are MaxFields already, a new
+  /// one is not added.
   void  AddEntry(const DFD& DfdRecord);
   /// The same without looking whether there is one of that name.
   void  FastAddEntry(const DFD& DfdRecord);

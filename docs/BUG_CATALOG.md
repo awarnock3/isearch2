@@ -2477,6 +2477,12 @@ code you're not otherwise touching."
    `-funsigned-char`, which gives such a `char` on any computer. Fixed: it is an
    `int`. `BUGFIX #5` in source.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+6. **`SaveToFile()` did not say if it failed** -- see `#16` of
+   [`src/idb.hxx`](#srcidbhxx). Fixed: it returns whether the whole file was
+   written. `BUGFIX #6` in source; test in `tests/src/test_registry.cxx`.
+
 ## src/result.cxx
 
 `RESULT`: one search hit (key/doctype/path/file name, byte span, score,
@@ -2914,6 +2920,13 @@ reprocessing. A file-level doc comment on `DFDT` per GENERAL step 7.
    tests-asan` pass clean (704 test cases, 2359 assertions).
 `dfdt.hxx`'s own `#include`s were already complete (verified by
 compiling it standalone).
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+5. **More than 999 fields shared one file** -- see `#34` of
+   [`src/index.cxx`](#srcindexcxx). Fixed: `AddEntry()` adds no field for which
+   there is no file number, and `SaveTable()` stops if the table could not be
+   written. `BUGFIX #5` in source; test in `tests/src/test_dfdt.cxx`.
 
 ## src/mdt.hxx
 
@@ -3783,6 +3796,59 @@ expected number of documents, with two differences that stay:
     several document types, index the documents again. See `BUGFIX #28` in source;
     test in `integration_tests.sh`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+29. **Only the first 32 bytes of a phrase were compared** -- the index is sorted
+    by that many bytes, and nothing looked at the rest. `"word00 word01 word02
+    word03 word04 word05 nothere"` found a document that ends with other words,
+    and so did a word of more than 32 letters. FTS5 was right. Fixed: `HasTerm()`
+    compares all of it with the text of the document. Several spaces or a line
+    break between two words still count as one space. `BUGFIX #29` in source; test
+    in `tests/test_tools.py`.
+
+30. **The search could miss places in a field that overlap** -- it looks for a
+    place with a binary search, which needs them one after the other. With
+    elements inside one another (`#3` of
+    [`doctype/sgmltag.cxx`](#doctypesgmltagcxx)), they are not. Fixed:
+    `WriteFieldData()` joins those that overlap. It also leaves out an empty place
+    at the end of a file, which was in the next document, see `#15` of
+    [`src/idb.hxx`](#srcidbhxx). `BUGFIX #30` in source; test in
+    `tests/test_tools.py`.
+
+31. **A phrase could go on after the end of the field** -- only its first word had
+    to be in the field: `name/"river bank"` found a row of a table with `river` in
+    the column `name` and `bank` in the next one. FTS5 was right. Fixed for this
+    and for searches with several words at once (`src/multiterm.cxx`). `BUGFIX
+    #31` in source; test in `tests/test_tools.py`.
+
+32. **A blank first line was a document with the whole file** -- a document that
+    begins and ends at 0 means the whole file. So does one that has only the first
+    byte, as the blank first line of a file for `ONELINE`. There was one document
+    too many, and FTS5 found every word twice. Fixed: such a document is left out
+    if there are others in the file. `BUGFIX #32` in source; test in
+    `tests/test_tools.py`.
+
+33. **An index that could not be written was taken for a good one** -- with a
+    limit for the size of a file, `Iindex` ended with status 0 and put a database
+    that finds nothing in the place of the old one. On a full disk it did stop,
+    but for another reason. Fixed: writing and renaming are checked, and the old
+    database stays. `BUGFIX #33` in source; test in `tests/test_tools.py`.
+
+34. **More than 999 different fields** -- the files of fields have numbers with
+    three digits. All fields after the 999th got the file `.000`, so the text of
+    all of them was shown for each, and searches in them found nothing or the
+    wrong thing. There was no message, though `TUTORIAL.md` promises one; only the
+    types for data (`doctype/fielddoc.cxx`) looked at the limit. Fixed for all
+    types: one message, and the other fields are only found without their name.
+    `BUGFIX #34` in source; test in `tests/test_tools.py`.
+
+35. **Phrases that begin with common words found nothing** -- a phrase is looked
+    up by its first word that is in the index. It was cut after 32 bytes, counted
+    from its start and not from that word. Of `"to be or not to be that is the
+    question"` only a `q` was left, which is another word. The same for `"the
+    national aeronautics and space administration"`. FTS5 was right. Fixed: 32
+    bytes after that word. `BUGFIX #35` in source; test in `tests/test_tools.py`.
+
 ## doctype/sgmlnorm.cxx
 
 `class SGMLNORM` (base for the tag-parsing `DOCTYPE`s, e.g. `SGMLTAG`/
@@ -3861,6 +3927,13 @@ Found later, with XML files of 2 to 5 MB:
    seen. `HTML` uses this code too. Fixed by comparing at each place. `BUGFIX #3`
    in source; test in `tests/test_tools.py`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+4. **An element with another one of the same name inside was cut off** -- the same
+   as `#3` of [`doctype/sgmltag.cxx`](#doctypesgmltagcxx), with the same fix. The
+   two small functions for the names of tags are now in `doctype/nestedtags.hxx`,
+   for `HTML` too. `BUGFIX #4` in source; test in `tests/test_tools.py`.
+
 ## doctype/sgmltag.cxx
 
 `class SGMLTAG` is a second, independent tag-parsing `DOCTYPE` (not a
@@ -3916,6 +3989,18 @@ Tests (`tests/doctype/test_sgmltag.cxx`) cover `sgml_parse_tags()`
 and SGMLTAG's stricter no-match case for attribute-bearing tags), a
 `ParseFields()` integration test against a real temp file, and the
 leak regression test described above.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+3. **An element with another one of the same name inside was cut off** -- an
+   element ended at the first end tag of its name, also if that one belonged to an
+   element inside it. In `<sec>birch <sec>maple</sec> cedar</sec>`, `cedar` was
+   not in the field `sec`. Fixed with `NestedEnds()` in `doctype/nestedtags.hxx`,
+   which matches each end tag with the last element of its name that is still
+   open. If not every element of a name has an end, the old rule stays for that
+   name. The places in the file of a field may not overlap, see `#30` of
+   [`src/index.cxx`](#srcindexcxx). INDEX AGAIN. `BUGFIX #3` in source; test in
+   `tests/test_tools.py` and `tests/doctype/test_sgmltag.cxx`.
 
 ## src/strstack.hxx
 
@@ -4557,6 +4642,38 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
     `BUGFIX #14` in source; tests in `integration_tests.sh` and
     `tests/src/test_dfdt.cxx`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+15. **`Iutil -c` could make a field unreadable** -- the first and the last
+    position of a place were looked up each for itself. An empty field at the end
+    of a document, such as `Note:` in the last line, has its last position before
+    the first one, and that could be in another document. If only one of the two
+    was deleted, one number was left over, and all places after it were wrong.
+    With the original engine, searches in the field then said that the database is
+    damaged, and with both engines every later `Iutil -c` and `Iindex -update`
+    failed. Confirmed with `COLONDOC` and `IAFADOC`. Fixed: a place is kept or
+    removed as a whole. A database that is damaged like this has to be indexed
+    again. `BUGFIX #15` in source; test in `tests/test_tools.py`.
+
+16. **Files that could not be written completely** -- nobody noticed it for the
+    list of files to index, the settings, and the files that `Iutil -c` makes.
+    `Iutil -c` put a file that was cut off in the place of a good one. Fixed: the
+    run ends with an error. `BUGFIX #16` in source; test in the same as `#33` of
+    [`src/index.cxx`](#srcindexcxx) and `tests/src/test_registry.cxx`.
+
+17. **A line break in the name of a file ended the run early** -- the list of
+    files to index has a line for each name. After a name with a line break, or
+    one of more than 2,047 bytes, all other files were left out, with status 0.
+    Fixed: such a file is named and left out, and the others are indexed. `BUGFIX
+    #17` in source; test in `tests/test_tools.py`.
+
+18. **A field that never has any text made the database seem damaged** -- its file
+    was made with its first text. `SOIF` with an empty `title{0}:` in all
+    documents: a search in `title` said that the database is damaged, and `Iutil
+    -c` stopped with "No such file or directory". Fixed: `DfdtAddEntry()` makes
+    the file with the field. `BUGFIX #18` in source; test in
+    `tests/test_tools.py`.
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`
@@ -4691,6 +4808,28 @@ already provided a real caller path into `VIDB` through the full
 
 Modernization: the 2 code-level `NULL` uses converted to `nullptr`. No
 `sprintf` calls present. Added a class-level doc comment.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+6. **With a `.vdb` file, results led to the wrong document** -- the key of a
+   result did not say from which database it is. Two results could have the same
+   key, and `Iget`, `isrch_api` and the links of `isrch_srch` then looked in the
+   first database. `KeyLookup()` always understood `1:KEY`, but no program wrote
+   it. Fixed with `GetRecordKey()`, for `Isearch`, `isrch_api`, `isrch_srch` and
+   `isrch_html`. Keys of the first database stay as they are. `isrch_html`,
+   `isrch_fetch` and `search_form` could not open a `.vdb` file at all, and now
+   they can. `BUGFIX #6` in source; test in `tests/test_tools.py`.
+
+7. **With a `.vdb` file, a missing database was not noticed** -- `isrch_api` gave
+   the results of the others with status 200. `Isearch` did refuse. Fixed: the
+   search fails, and the message names the database. `BUGFIX #7` in source; test
+   in `tests/test_tools.py`.
+
+8. **With a `.vdb` file, `isrch_srch` had no links to the fields of some documents** --
+   `GetRecordDfdt()` looked for every document in the first database. Fixed.
+   `/api/v1/databases` still lists the fields of the first database only, as
+   `API-User-Guide.md` says; `search_form` lists those of all, with the new
+   `GetAllFields()`. `BUGFIX #8` in source; test in `tests/test_tools.py`.
 
 ## Isearch-cgi/cgi-util.hxx
 
@@ -6809,6 +6948,14 @@ element set not crashing (full field-lookup behavior needs a live
 `IDBOBJ::GetFieldData()`, out of scope for this DOCTYPE's own test —
 `Present()` itself is a thin wrapper around inherited
 `SGMLNORM::Present()`).
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-31-INDEX.md`:**
+
+2. **A list inside an item of a list ended the item** -- the same as `#3` of
+   [`doctype/sgmltag.cxx`](#doctypesgmltagcxx): in `<li>fruit
+   <ul><li>apples</li></ul> grown</li>`, `grown` was not in the field `li`. Pages
+   where some `</li>` are left out work as before. `BUGFIX #2` in source; test in
+   `tests/test_tools.py`.
 
 ## doctype/htmltag.cxx
 

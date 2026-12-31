@@ -78,7 +78,7 @@ History:
 #include "fprec.hxx"
 #include "fpt.hxx"
 #include "registry.hxx"
-#include "idb.hxx"
+#include "vidb.hxx"
 #include "tokengen.hxx"
 #include "infix2rpn.hxx"
 #include "config.hxx"
@@ -521,7 +521,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   STRING DBPathName;
   STRING DBRootName;
   SQUERY query;
-  IDB *pdb;
+  VIDB *pdb;
   INT HitCount, FieldCount, i;
   DFDT dfdt, rec_dfdt;
   DFD dfd;
@@ -589,7 +589,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   DBPathName=DBPath;
   DBRootName=DBName;
 
-  if ((pdb = new IDB(DBPathName, DBRootName)) == nullptr) {
+  if ((pdb = new VIDB(DBPathName, DBRootName)) == nullptr) {
     printf("Failed to open database [%s]\n", DBName);
     return -1;
   }
@@ -711,7 +711,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
     // Get the unique database key for this record to be use
     // in subsequent retrieval when URL is clicked.
-    RsRecord.GetKey(&RecordKey);
+    pdb->GetRecordKey(RsRecord, &RecordKey);
 
     Score = prset->GetScaledScore(RsRecord.GetScore(),100);
 

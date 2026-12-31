@@ -606,7 +606,7 @@ int main(int argc, char** argv) {
       JsonResult.GetFileName(&JsonFile);
       const STRING JsonWarning = OutdatedText(JsonPath, JsonFile);
       OriginalFile(&JsonPath, &JsonFile);
-      JsonResult.GetKey(&JsonKey);
+      pdb->GetRecordKey(JsonResult, &JsonKey);
 
       JsonTotalBrief = "";
       JsonTempElementSet = ElementSet;
@@ -707,7 +707,7 @@ int main(int argc, char** argv) {
       PathName.Print();
       FileName.Print();
       
-      result.GetKey(&ResultKey);
+      pdb->GetRecordKey(result, &ResultKey);
       if(TerseFlag) {
 	printf(" | ");
 	ResultKey.Print();

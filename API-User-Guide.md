@@ -628,7 +628,7 @@ A successful `200 OK` search response has the following structure:
 | `score`        | integer      | Relevance score, scaled to `score_scale`.                                                      |
 | `filename`     | string       | Source file name for this record.                                                              |
 | `headline`     | string       | The brief record: the title, or else the file name. Empty if `include_headline=false`.         |
-| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. Empty if `include_record_key=false`. |
+| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. In a virtual database, a number and a colon can be in front, as in `1:249`: send all of it to `fetch`. Empty if `include_record_key=false`. |
 | `url`          | string (URI) | Path of the document on this web server, or `null` if it is not below the document root or `include_url=false`. |
 | `warning`      | string       | Only there if the text is outdated, as for [fetch](#7-endpoint-fetch-record). |
 

@@ -251,3 +251,21 @@ TEST_CASE("parseMetaDefaults doesn't leak across multiple data tokens", "[regist
 	delete metadef;
 	SUCCEED("did not leak");
 }
+
+TEST_CASE("REGISTRY SaveToFile says whether the file was written", "[registry]") {
+	// BUGFIX #6 (docs/BUG_CATALOG.md#srcregistrycxx): a full disk was not noticed.
+	REGISTRY registry("Isearch");
+	STRLIST position, value;
+	position.AddEntry("DbInfo");
+	position.AddEntry("Language");
+	value.AddEntry("fr");
+	registry.SetData(position, value);
+	char tmpl[] = "/tmp/isearch2_test_registry_save_XXXXXX";
+	int fd = mkstemp(tmpl);
+	REQUIRE(fd != -1);
+	close(fd);
+	REQUIRE(registry.SaveToFile(STRING(tmpl), position));
+	remove(tmpl);
+	if (access("/dev/full", W_OK) == 0)
+		REQUIRE_FALSE(registry.SaveToFile(STRING("/dev/full"), position));
+}

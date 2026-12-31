@@ -64,7 +64,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 #include "fprec.hxx"
 #include "fpt.hxx"
 #include "registry.hxx"
-#include "idb.hxx"
+#include "vidb.hxx"
 //#include "tokengen.hxx"
 //#include "infix2rpn.hxx"
 #include "config.hxx"
@@ -74,7 +74,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 int main(int argc, char **argv)
 {
   STRING DBPathName, DBRootName, Record;
-  IDB *pdb;
+  VIDB *pdb;
   RESULT RsRecord;
   STRING RecordKey, ESet;
   STRING pathDb;
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
   ESet = argv[4];
 
   // Open database
-  pdb = new IDB(DBPathName, DBRootName);
+  pdb = new VIDB(DBPathName, DBRootName);
   
   // Is the database valid?
   if(pdb->GetTotalRecords() <= 0) {

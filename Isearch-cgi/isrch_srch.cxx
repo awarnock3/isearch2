@@ -862,7 +862,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 
     // Get the unique database key for this record to be use
     // in subsequent retrieval when URL is clicked.
-    RsRecord.GetKey(&RecordKey);
+    pdb->GetRecordKey(RsRecord, &RecordKey);
 
     Score = prset->GetScaledScore(RsRecord.GetScore(),ScoreScale);
 
@@ -929,7 +929,6 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
       }
       cout << Headline;
 
-      STRING TempDbName;
       if (!ESName.Equals("F")) {
 	pdb->GetRecordDfdt(RecordKey, &rec_dfdt);
 	FieldCount = rec_dfdt.GetTotalEntries();
@@ -944,10 +943,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 #else
 	  cout << "<a href=\"ifetch?";
 #endif
-	  // From Rami Heinisuo <rami@eduix.com>
-	  //        cout << DBRootName;
-	  pdb->GetDbNameByNumber(RsRecord.GetDbNum(),&TempDbName);
-	  cout << UrlPath(TempDbName);
+	  cout << UrlPath(DBRootName);
 	  cout << "+";
 	  cout << UrlPath(RecordKey);
 	  cout << "+F\">[<i>Full</i>]</a>  " << endl;
@@ -960,10 +956,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
 	  dfd.GetFieldName(&Field);
 	  cout << "<a href=\"ifetch?";
 
-	  // From Rami Heinisuo <rami@eduix.com>
-	  //        cout << DBRootName;
-	  pdb->GetDbNameByNumber(RsRecord.GetDbNum(),&TempDbName);
-	  cout << UrlPath(TempDbName);
+	  cout << UrlPath(DBRootName);
 
 	  cout << "+";
 	  cout << UrlPath(RecordKey);
