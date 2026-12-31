@@ -45,6 +45,11 @@ protected:
 private:
   bool NumericTypesReady = false;
   std::set<std::string> NumericDefined;
+  /// The last file that was read. Null if the file cannot be read, with an
+  /// Error.
+  const struct FGDC_FILE* ReadFile(const std::string& Name,
+                                   std::string* Error);
+  std::shared_ptr<const struct FGDC_FILE> Last;
 };
 
 typedef FGDC* PFGDC;

@@ -410,7 +410,7 @@ main(int argc, char** argv) {
     fprintf(stderr,"Database ");
     DBName.Print(stderr);
     fprintf(stderr," does not exist.\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
 
   // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): only one program at a time

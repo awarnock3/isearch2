@@ -394,7 +394,8 @@ int main(int argc, char** argv) {
     fprintf(stderr,"Database ");
     DBName.Print(stderr);
     fprintf(stderr," does not exist.\n");
-    RETURN_ZERO;
+    // BUGFIX #6 (docs/BUG_CATALOG.md#srcisearchcxx): this was not an error.
+    RETURN_ERROR;
   }
 
   DBPathName = DBName;
@@ -497,7 +498,10 @@ int main(int argc, char** argv) {
   // empty virtual-database registry, not just a defensive guess. The
   // very next line used to dereference pirset unconditionally.
   if (!pirset) {
-    fprintf(stderr,"ERROR: Search failed (no usable databases).\n");
+    // If there is an error, it has been printed.
+    pdb->GetSearchError(&QueryError);
+    if (QueryError.GetLength() == 0)
+      fprintf(stderr,"ERROR: Search failed (no usable databases).\n");
     delete [] WordList;
     delete pdb;
     RETURN_ERROR;

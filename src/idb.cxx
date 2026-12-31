@@ -216,6 +216,16 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   MainRegistry->LoadFromFile(DbInfoFn, Position);
   SetWrongEndian();
 
+  // Only a damaged database has words and no documents. Opening the list of
+  // documents makes a new one.
+  STRING PartsFn, FtsFn;
+  ComposeDbFn(&PartsFn, ".num");
+  ComposeDbFn(&FtsFn, DbExtFts);
+  OpenError = "";
+  if (!MDT::Exists(ReaderStem) && (IsFile(PartsFn) || IsFile(FtsFn)))
+    OpenError = "The database is damaged: the list of documents is missing. "
+      "Index the documents again.";
+
   // Create INDEX
   OpenIndex();
 
@@ -233,7 +243,12 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
   MainDfdt = new DFDT();
-  MainDfdt->LoadTable(DFDTFN);
+  // Without any fields there is no such file.
+  STRING FirstFieldFn;
+  ComposeDbFn(&FirstFieldFn, ".001");
+  if (!MainDfdt->LoadTable(DFDTFN) && (IsFile(DFDTFN) || IsFile(FirstFieldFn)))
+    OpenError = "The database is damaged: the list of fields cannot be read. "
+      "Index the documents again.";
 
   // Now, load up the field type STRLIST
   INT j, i, n;
@@ -636,7 +651,9 @@ IDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const {
     DfdtGetFileName(FieldName, &Fn);
     FieldTypes.GetValue(FieldName, &FieldType);
     if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
-      if (!FIELDVALUE::ReadAll(Fn, FieldType, MdtS, MdtE).empty())
+      std::vector<FIELDVALUE> Values;
+      FIELDVALUE::ReadAll(Fn, FieldType, &Values, MdtS, MdtE);
+      if (!Values.empty())
 	DfdtBuffer->AddEntry(dfd);
       continue;
     }
@@ -761,65 +778,64 @@ IDB::SetIndexingMemory(const UINT4 MemorySize) {
 }
 
 
+static const CHR* const FgdcError =
+  "FGDC sources changed or are unavailable; rebuild the index.";
+
+// BUGFIX #14 (docs/BUG_CATALOG.md#srcidbhxx): a search in a database with a
+// missing or damaged file gave no results, or not all, and no error.
 IRSET*
-IDB::AndSearch(const SQUERY& SearchQuery) {
+IDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
+  LastSearchError = "";
   STRING SourceError;
   if (!ValidateFgdcSources(&SourceError)) {
     fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
+    LastSearchError = FgdcError;
     return nullptr;
   }
   if (!IsDbCompatible()) {
     return (new IRSET(this));
   }
+  if (OpenError.GetLength() > 0) {
+    LastSearchError = OpenError;
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)LastSearchError);
+    return nullptr;
+  }
+
   STRING GlobalDoctype;
   GetGlobalDocType(&GlobalDoctype);
-  DOCTYPE *DoctypePtr;
-  DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
+  DOCTYPE *DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
   SQUERY Query;
   Query = SearchQuery;
   DoctypePtr->BeforeSearching(&Query);
-  IRSET *RsetPtr;
-  RsetPtr = MainIndex->AndSearch(Query);
+  IRSET *RsetPtr = And ? MainIndex->AndSearch(Query) :
+    MainIndex->Search(Query);
+  const std::string& Damage = MainIndex->GetSearchError();
+  if (!Damage.empty()) {
+    LastSearchError = Damage.c_str();
+    fprintf(stderr, "ERROR: %s\n", Damage.c_str());
+    delete RsetPtr;
+    return nullptr;
+  }
   RsetPtr = DoctypePtr->AfterSearching(RsetPtr);
   if (!ValidateFgdcSources(&SourceError)) {
     fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
+    LastSearchError = FgdcError;
     delete RsetPtr;
     return nullptr;
   }
   return RsetPtr;
-  //  return MainIndex->AndSearch(SearchQuery);
+}
+
+
+IRSET*
+IDB::AndSearch(const SQUERY& SearchQuery) {
+  return RunSearch(SearchQuery, GDT_TRUE);
 }
 
 
 IRSET*
 IDB::Search(const SQUERY& SearchQuery) {
-  STRING SourceError;
-  if (!ValidateFgdcSources(&SourceError)) {
-    fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
-    return nullptr;
-  }
-  if (!IsDbCompatible()) {
-    return (new IRSET(this));
-  }
-
-  STRING GlobalDoctype;
-  DOCTYPE *DoctypePtr;
-  SQUERY Query;
-  IRSET *RsetPtr;
-
-  GetGlobalDocType(&GlobalDoctype);
-  DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
-  Query = SearchQuery;
-
-  DoctypePtr->BeforeSearching(&Query);
-  RsetPtr = MainIndex->Search(Query);
-  RsetPtr = DoctypePtr->AfterSearching(RsetPtr);
-  if (!ValidateFgdcSources(&SourceError)) {
-    fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
-    delete RsetPtr;
-    return nullptr;
-  }
-  return RsetPtr;
+  return RunSearch(SearchQuery, GDT_FALSE);
 }
 
 
@@ -923,11 +939,12 @@ IDB::GetValues(const RESULT& ResultRecord, const STRING& FieldName,
   MDTREC Record;
   ResultRecord.GetKey(&Key);
   if (!MainMdt->GetMdtRecord(Key, &Record)) return {};
-  return FIELDVALUE::ReadAll(FileName, *FieldType,
-			     Record.GetGlobalFileStart() +
-			     Record.GetLocalRecordStart(),
-			     Record.GetGlobalFileStart() +
-			     Record.GetLocalRecordEnd());
+  std::vector<FIELDVALUE> Values;
+  FIELDVALUE::ReadAll(FileName, *FieldType, &Values,
+		      Record.GetGlobalFileStart() +
+		      Record.GetLocalRecordStart(),
+		      Record.GetGlobalFileStart() + Record.GetLocalRecordEnd());
+  return Values;
 }
 
 
@@ -1438,7 +1455,6 @@ IDB::Index() {
         }
         Sources[Source] = Before;
       }
-      MainIndex->SetDocTypePtr(DocTypePtr); // added by aw3
     }
   } while (s == "#");
   IDB::ffclose(fp);
@@ -1987,6 +2003,20 @@ IDB::CleanupDb() {
       //      EXIT_ERROR;
       exit(1);
     }
+    // BUGFIX #13 (docs/BUG_CATALOG.md#srcidbhxx): a damaged file was made an
+    // empty one, and nobody was told that all values in it were lost.
+    const GDT_BOOLEAN HasValues =
+      FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS;
+    std::vector<FIELDVALUE> Values;
+    Fseek64(Fpo, 0, SEEK_END);
+    const FOFF Entry = (FOFF)(sizeof(GPTYPE) * (FileNum > 0 ? 2 : 1));
+    if (HasValues ? !FIELDVALUE::ReadAll(Fn, FieldType, &Values) :
+	Ftell64(Fpo) % Entry != 0) {
+      fprintf(stderr, "ERROR: %s is damaged. Index the documents again.\n",
+	      (const CHR*)Fn);
+      exit(1);
+    }
+    Fseek64(Fpo, 0, SEEK_SET);
     if ( (Fpn = fopen(TempFn, "wb")) == nullptr) {
       perror(TempFn);
       //      EXIT_ERROR;
@@ -1994,8 +2024,8 @@ IDB::CleanupDb() {
     }
     // BUGFIX #8 (docs/BUG_CATALOG.md#srcidbhxx): the numbers in the file of a
     // field were also taken for positions, and most of them were left out.
-    if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
-      for (FIELDVALUE& Value : FIELDVALUE::ReadAll(Fn, FieldType)) {
+    if (HasValues) {
+      for (FIELDVALUE& Value : Values) {
 	MDTSPAN Span;
 	if (MainMdt->GetSpan(Value.Gp, &Span) == 0 || Span.Deleted) continue;
 	Value.Gp -= GpList[Span.Index-1];

@@ -94,7 +94,8 @@ public:
   /// one database.
   GDT_BOOLEAN IsDbVirtual(void);
   /// Searches all databases and returns one list of results, each with the
-  /// number of its database. The caller deletes it.
+  /// number of its database. The caller deletes it. Null if one of them
+  /// cannot be searched.
   IRSET*      Search(const SQUERY& SearchQuery);
   /// The same with "and" in place of every operator except for near.
   IRSET*      AndSearch(const SQUERY& SearchQuery);
@@ -144,6 +145,8 @@ private:
   INT4		c_dbcount;
   GDT_BOOLEAN	c_inconsistent_doctypes;
   STRING LastSearchError;
+  /// Search() and AndSearch().
+  IRSET* RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And);
 
 };
 

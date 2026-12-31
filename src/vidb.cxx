@@ -243,185 +243,48 @@ VIDB::IsDbVirtual(void) {
 }
 
 
+// Searches one database after the other. If one cannot be searched, there are
+// no results at all: they would look complete.
 IRSET*
-VIDB::Search(const SQUERY& SearchQuery) 
-{
+VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
   LastSearchError = "";
-
-  STRING GlobalDoctype;
-  IRSET *RsetPtr, **RsetPtrs;
-  DOCTYPE **DoctypePtrs;
-  SQUERY Query;
-  INT n_hits;
-  MDT *pMDT;
-
-  RsetPtr = nullptr;
-
-  // Bail out if no databases
-  if (c_dbcount <= 0)
-    return RsetPtr;
-  for (INT i = 0; i < c_dbcount; ++i) {
-    STRING Error;
-    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
-      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
-      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
-      return nullptr;
-    }
-  }
-
-  //  GetGlobalDocType(&GlobalDoctype);
-  Query = SearchQuery;
-  n_hits = 0;
-
-  // Make a list of doctype pointers
-  DoctypePtrs = new PDOCTYPE[c_dbcount];
-
-  // Make a list of result set pointers
-  RsetPtrs = new PIRSET[c_dbcount];
-
-  // Loop over the databases
+  IRSET *Result = nullptr;
   for (INT i = 0; i < c_dbcount; i++) {
-    c_dblist[i]->GetGlobalDocType(&GlobalDoctype);
-    pMDT = c_dblist[i]->GetMainMdt();
-    DoctypePtrs[i] = c_dblist[i]->DocTypeReg->GetDocTypePtr(GlobalDoctype);
-    DoctypePtrs[i]->BeforeSearching(&Query);
-
-    // Do the search
-    RsetPtrs[i] = c_dblist[i]->MainIndex->Search(Query);
-
-    // BUGFIX #3 (docs/BUG_CATALOG.md#srcvidbcxx): MainIndex->Search()
-    // (INDEX::Search(), src/index.cxx) returns nullptr when Query's
-    // OPSTACK has zero operands (an empty/degenerate search term) --
-    // its final `TempStack >> NewIrset;` explicitly sets it to nullptr
-    // via OPSTACK::Pop()'s empty-stack branch. RsetPtrs[i] was
-    // dereferenced immediately below with no null check. Confirmed
-    // with a real crash via Isearch-cgi/isrch_srch.cxx (SIGSEGV inside
-    // IRSET::StoreDbNum() called through a null this). Fixed the same
-    // way INDEX::Search() itself already handles an analogous case
-    // (`if (!NewIrset) NewIrset = new IRSET(Parent);`): substitute an
-    // empty result set instead of a null one.
-    if (!RsetPtrs[i])
-      RsetPtrs[i] = new IRSET(c_dblist[i]);
-
-    // Stash the database number in each record
-    RsetPtrs[i]->StoreDbNum(i);
-    RsetPtrs[i]->SetMdt(*pMDT);
-
-    // How many hits did we get?
-    n_hits += RsetPtrs[i]->GetTotalEntries();
-
-    RsetPtrs[i] = DoctypePtrs[i]->AfterSearching(RsetPtrs[i]);
-
-    // Combine results
-    if (i==0)
-      RsetPtr = RsetPtrs[i];
-    else {
-      RsetPtr->Concat(*(RsetPtrs[i]));	// makes a copy
-      delete RsetPtrs[i];	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
-    }
-  }
-
-  if (DoctypePtrs)
-    delete [] DoctypePtrs;
-  if (RsetPtrs)
-    delete [] RsetPtrs;
-  for (INT i = 0; i < c_dbcount; ++i) {
-    STRING Error;
-    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
-      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
-      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
-      delete RsetPtr;
+    IDB *Database = c_dblist[i];
+    IRSET *Found = And ? Database->AndSearch(SearchQuery) :
+      Database->Search(SearchQuery);
+    Database->GetSearchError(&LastSearchError);
+    if (LastSearchError.GetLength() > 0) {
+      delete Found;
+      delete Result;
       return nullptr;
     }
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srcvidbcxx): there is no list if the query
+    // has no words.
+    if (!Found) Found = new IRSET(Database);
+    // Each result has the number of its database.
+    Found->StoreDbNum(i);
+    Found->SetMdt(*Database->GetMainMdt());
+    if (!Result) {
+      Result = Found;
+    } else {
+      Result->Concat(*Found);	// makes a copy
+      delete Found;	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
+    }
   }
-  //  printf("Got %d hits\n",n_hits);
-  return RsetPtr;
+  return Result;
 }
 
 
 IRSET*
-VIDB::AndSearch(const SQUERY& SearchQuery) 
-{
-  LastSearchError = "";
+VIDB::Search(const SQUERY& SearchQuery) {
+  return RunSearch(SearchQuery, GDT_FALSE);
+}
 
-  STRING GlobalDoctype;
-  IRSET *RsetPtr, **RsetPtrs;
-  DOCTYPE **DoctypePtrs;
-  SQUERY Query;
-  INT n_hits;
 
-  RsetPtr = nullptr;
-
-  // Bail out if no databases
-  if (c_dbcount <= 0)
-    return RsetPtr;
-  for (INT i = 0; i < c_dbcount; ++i) {
-    STRING Error;
-    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
-      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
-      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
-      return nullptr;
-    }
-  }
-
-  //  GetGlobalDocType(&GlobalDoctype);
-  Query = SearchQuery;
-  n_hits = 0;
-
-  // Make a list of doctype pointers
-  DoctypePtrs = new PDOCTYPE[c_dbcount];
-
-  // Make a list of result set pointers
-  RsetPtrs = new PIRSET[c_dbcount];
-
-  // Loop over the databases
-  for (INT i = 0; i < c_dbcount; i++) {
-    c_dblist[i]->GetGlobalDocType(&GlobalDoctype);
-    DoctypePtrs[i] = c_dblist[i]->DocTypeReg->GetDocTypePtr(GlobalDoctype);
-    DoctypePtrs[i]->BeforeSearching(&Query);
-
-    // Do the search
-    RsetPtrs[i] = c_dblist[i]->MainIndex->AndSearch(Query);
-
-    // BUGFIX #3, continued (docs/BUG_CATALOG.md#srcvidbcxx): same
-    // missing null check as VIDB::Search() above --
-    // INDEX::AndSearch() itself just delegates to INDEX::Search()
-    // (src/index.cxx), so it can return nullptr the same way.
-    if (!RsetPtrs[i])
-      RsetPtrs[i] = new IRSET(c_dblist[i]);
-
-    // And stash the database number in each record
-    RsetPtrs[i]->StoreDbNum(i);
-
-    // How many hits did we get?
-    n_hits += RsetPtrs[i]->GetTotalEntries();
-
-    RsetPtrs[i] = DoctypePtrs[i]->AfterSearching(RsetPtrs[i]);
-
-    // Combine results
-    if (i==0)
-      RsetPtr = RsetPtrs[i];
-    else {
-      RsetPtr->Concat(*(RsetPtrs[i]));	// makes a copy
-      delete RsetPtrs[i];	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
-    }
-  }
-
-  if (DoctypePtrs)
-    delete [] DoctypePtrs;
-  if (RsetPtrs)
-    delete [] RsetPtrs;
-  for (INT i = 0; i < c_dbcount; ++i) {
-    STRING Error;
-    if (!c_dblist[i]->ValidateFgdcSources(&Error)) {
-      LastSearchError = "FGDC sources changed or are unavailable; rebuild the index.";
-      fprintf(stderr, "ERROR: %s\n", (const CHR*)Error);
-      delete RsetPtr;
-      return nullptr;
-    }
-  }
-  //  printf("Got %d hits\n",n_hits);
-  return RsetPtr;
+IRSET*
+VIDB::AndSearch(const SQUERY& SearchQuery) {
+  return RunSearch(SearchQuery, GDT_TRUE);
 }
 
 

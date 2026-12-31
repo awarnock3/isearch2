@@ -80,7 +80,7 @@ public:
   DFDT& operator=(const DFDT& OtherDfdt);
   /// Sets up an empty table. A table that is already there is not freed.
   void  Initialize();
-  void  LoadTable(const STRING& FileName);
+  bool  LoadTable(const STRING& FileName);
   /// Writes the table to a file. An empty table has no file. Ends the
   /// program if the file cannot be opened.
   void  SaveTable(const STRING& FileName);

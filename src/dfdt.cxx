@@ -114,7 +114,7 @@ DFDT::operator=(const DFDT& OtherDfdt) {
  * available data, keeping whatever complete entries were already
  * loaded.
  */
-void
+bool
 DFDT::LoadTable(const STRING& FileName) {
   PCHR b;
   INT4 RecStart,RecEnd,ActualLength,len;
@@ -126,7 +126,7 @@ DFDT::LoadTable(const STRING& FileName) {
 
   // Make sure we actually have a valid file name
   if (FileName.GetLength() == 0)
-    return;
+    return false;
 
   // This has to be opened as a text file or NT gets confused
 #if defined(_MSDOS) || defined(_WIN32)
@@ -137,7 +137,7 @@ DFDT::LoadTable(const STRING& FileName) {
 
   // Bring the entire file into memory
   if (!fp) {
-    return;
+    return false;
   }
   //  fseek(fp, 0, 2);
   Fseek64(fp, 0L, SEEK_END);
@@ -172,6 +172,7 @@ DFDT::LoadTable(const STRING& FileName) {
   // truncated partway through a record is just as reachable as one
   // that's empty from the start, and would otherwise crash at
   // whichever token ran out first.
+  const bool WholeLines = ActualLength > 0 && b[ActualLength-1] == '\n';
   pBuf = strtok(b,"\n");
   DfdCount = pBuf ? atoi(pBuf) : 0;
 
@@ -214,6 +215,7 @@ DFDT::LoadTable(const STRING& FileName) {
   }
   delete [] b;
   Changed = 0;
+  return WholeLines && x == DfdCount;
 }
 
 

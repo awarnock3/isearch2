@@ -226,6 +226,39 @@ TEST_CASE("CGIAPP::GetName and GetValue give nullptr after the last field", "[cg
 	REQUIRE(cgi.GetName(-1) == nullptr);
 }
 
+TEST_CASE("ReadRequestBody checks the length of the body", "[cgi-util]") {
+	// BUGFIX #9: it read any number of bytes.
+	setenv("ISEARCH_MAX_BODY", "10", 1);
+	struct { const char *length, *body; INT status; const char *result; } cases[] = {
+		{ "10", "0123456789", 0, "0123456789" },
+		{ "3", "0123456789", 0, "012" },
+		{ "0", "0123456789", 0, "" },
+		{ "11", "0123456789a", 413, "" },
+		{ "99999999999999999999999999", "", 413, "" },
+		{ "10", "012345678", 400, "012345678" },
+		{ "-1", "0123", 400, "" },
+		{ "3x", "0123", 400, "" },
+		{ "", "0123456789", 0, "0123456789" },
+		{ "", "0123456789a", 413, "" }
+	};
+	for (const auto& entry : cases) {
+		CAPTURE(entry.length, entry.body);
+		StdinRedirect in(entry.body);
+		setenv("CONTENT_LENGTH", entry.length, 1);
+		std::string body;
+		STRING error;
+		CHECK(ReadRequestBody(&body, &error) == entry.status);
+		CHECK(body == entry.result);
+		CHECK((error.GetLength() > 0) == (entry.status != 0));
+	}
+	unsetenv("ISEARCH_MAX_BODY");
+	// The default is 1 MB.
+	StdinRedirect in(std::string(1048577, 'a'));
+	std::string body;
+	STRING error;
+	CHECK(ReadRequestBody(&body, &error) == 413);
+}
+
 TEST_CASE("UrlEncode keeps separators in a value apart from those of the URL", "[cgi-util]") {
 	REQUIRE(UrlEncode("AT&T a=b \"x/y\"") == "AT%26T+a%3Db+%22x%2Fy%22");
 	REQUIRE(UrlEncode("") == "");

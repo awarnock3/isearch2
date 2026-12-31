@@ -90,6 +90,17 @@ Version 2.00
   and during Iutil -c and -optimize: these change a copy (NAME.updating), which
   then takes the place of the database.  If Iindex fails, the old database is
   still there.  It needs more space on the disk; -inplace works as before.
+- A search in a damaged database fails with a message, and status 1 or 500.  It
+  gave no results, or not all, as if there were no more.  Isearch and Iutil also
+  end with status 1 if there is no such database.
+- Iutil -c no longer deletes the numbers, dates or areas of a field if it cannot
+  read them.
+- Iindex -update with files of several document types: the numbers, dates and
+  areas of some of them were lost.  INDEX SUCH DATABASES AGAIN.
+- FGDC files with many records are indexed quickly: 2,000 in half a second, not a
+  minute.
+- Search API: a request with more than 1 MB is refused (ISEARCH_MAX_BODY), and so
+  is one with a database in the path and another one in its parameters.
 - Iindex -f no longer deletes the old database if there is no such list of files.
   Names of any length are read from it, and empty lines are left out.
 - Only one program at a time can change a database.  Two at once spoiled it

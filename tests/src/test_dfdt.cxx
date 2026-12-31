@@ -175,7 +175,7 @@ TEST_CASE("DFDT LoadTable tolerates a file truncated right after the entry count
 	fclose(fp);
 
 	DFDT dt;
-	dt.LoadTable(STRING(tmpl));
+	REQUIRE_FALSE(dt.LoadTable(STRING(tmpl)));
 	REQUIRE(dt.GetTotalEntries() == 0);  // truncated before any complete entry
 
 	remove(tmpl);
@@ -195,8 +195,12 @@ TEST_CASE("DFDT LoadTable keeps complete entries and discards a truncated traili
 	fclose(fp);
 
 	DFDT dt;
-	dt.LoadTable(STRING(tmpl));
+	REQUIRE_FALSE(dt.LoadTable(STRING(tmpl)));
 	REQUIRE(dt.GetTotalEntries() == 1);  // entry 0 kept; entry 1 discarded
+
+	dt.SaveTable(STRING(tmpl));
+	REQUIRE(dt.LoadTable(STRING(tmpl)));
+	REQUIRE(dt.GetTotalEntries() == 1);
 
 	remove(tmpl);
 }

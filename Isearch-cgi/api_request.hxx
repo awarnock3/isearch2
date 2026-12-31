@@ -70,6 +70,11 @@ struct ApiRequest {
   ApiRequest();
 };
 
+/// Makes the database in the path of the URL that of the request. False if the
+/// request names another one.
+bool ChooseDatabase(const STRING& path_database, STRING* database,
+                    STRING& error_detail);
+
 /// Reads a search request from the URL or a JSON body. False if it is not
 /// valid, and then error_detail says why.
 bool ParseRequest(CGIAPP* cgi, const CHR* method, const CHR* body,

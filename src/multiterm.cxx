@@ -138,8 +138,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
   fx=Parent->ffopen(CheckName,"r");
   if (!fx || !fgets(buf,256,fx)) {
     if (fx) fclose(fx);
-    delete pirset;
-    return nullptr;
+    SetDamaged("the number of parts of the index");
+    return pirset;
   }
   fclose(fx);
   IndexNum=atoi(buf);
@@ -172,11 +172,8 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
     }
 
     // Open the index file
-    PFILE fpi = Parent->ffopen(TmpIndexFileName, "rb");
-    if (!fpi) {
-      perror(TmpIndexFileName);
-      EXIT_ERROR;
-    }
+    PFILE fpi = OpenWords(TmpIndexFileName);
+    if (!fpi) return pirset;
 
     // Set up the searching variables
     done = 0;

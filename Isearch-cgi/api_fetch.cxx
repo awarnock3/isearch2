@@ -26,16 +26,9 @@ ApiFetchResult::ApiFetchResult() {}
 // Helpers
 // ---------------------------------------------------------------------------
 
-/// A parameter of the request, or an empty string. A database in the path
-/// of the URL goes before one in the parameters.
+/// A parameter of the request, or an empty string.
 static STRING GetParam(CGIAPP* cgi, const CHR* name)
 {
-  if (name != nullptr && StrCaseCmp(name, "database") == 0) {
-    const CHR *db_from_path = getenv("ISEARCH_API_DB_FROM_PATH");
-    if (db_from_path != nullptr && db_from_path[0] != '\0') {
-      return db_from_path;
-    }
-  }
   if (cgi == nullptr || name == nullptr) {
     return "";
   }
@@ -142,11 +135,6 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
   }
 
   if (is_post) {
-    std::string stdin_body;
-    if (body == nullptr) {
-      stdin_body = ReadRequestBody();
-      body = stdin_body.c_str();
-    }
     if (body == nullptr || body[0] == '\0') {
       error_detail = "Request body is empty.";
       return false;
@@ -154,17 +142,21 @@ bool ParseFetchRequest(CGIAPP* cgi, const CHR* method, const CHR* body,
     if (!ParseJsonBody(body, out, error_detail)) {
       return false;
     }
-    // BUGFIX #2 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
-    // the database named in the path was ignored for POST.
-    if (out.database.GetLength() == 0) {
-      out.database = GetParam(nullptr, "database");
-    }
   } else {
     out.database      = GetParam(cgi, "database");
     out.record_key    = GetParam(cgi, "record_key");
     out.element_set   = GetParam(cgi, "element_set");
     out.record_syntax = GetParam(cgi, "record_syntax");
     out.request_id    = GetParam(cgi, "request_id");
+  }
+
+  // BUGFIX #2 and #6 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+  // the database in the path was ignored for POST, and one in the request that
+  // was not the same was ignored for GET.
+  const CHR *path_database = getenv("ISEARCH_API_DB_FROM_PATH");
+  if (!ChooseDatabase(path_database != nullptr ? path_database : "",
+                      &out.database, error_detail)) {
+    return false;
   }
 
   if (out.database.GetLength() == 0) {

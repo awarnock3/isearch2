@@ -159,7 +159,7 @@ public:
     INT         DfdtGetTotalEntries() const { 
                     return MainDfdt->GetTotalEntries(); };
     /// The document type of this name. If there is none, the default one.
-    DOCTYPE    *GetDocTypePtr(const STRING& DocType) const;
+    DOCTYPE    *GetDocTypePtr(const STRING& DocType) const override;
     /// Whether there is a document type of this name. An empty name is
     /// right too: it means the default one.
     GDT_BOOLEAN ValidateDocType(const STRING& DocType) const;
@@ -177,7 +177,10 @@ public:
     /// Searches the database. The document type of the database may change
     /// the query before and the result after. The caller deletes the
     /// result.
+    /// Null if that fails, or if there are no words in the query.
     IRSET      *Search(const SQUERY& SearchQuery);
+    /// Why the last search failed, for the user, or an empty string.
+    void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
     /// FALSE, with a message for the user, if this database cannot do the
     /// query, such as one with NEAR.
     GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
@@ -425,6 +428,11 @@ private:
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;
     bool FgdcSnapshotPending = false;
+    /// What was wrong with the database when it was opened, or an empty string.
+    STRING OpenError;
+    STRING LastSearchError;
+    /// Search() and AndSearch().
+    IRSET *RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And);
     /// The files of all FGDC documents. Fast if there are none.
     std::set<std::string> FgdcFiles() const;
     //	STRLIST FieldTypes;

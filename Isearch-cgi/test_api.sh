@@ -227,6 +227,47 @@ params = parse_qs(urlsplit(d["links"]["next"]).query)
 assert [float(v) for v in params["rect"][0].split(",")] == [80, -80, -179.123456789, 179.987654321], params
 '
 
+# A damaged index is an error, and not an empty list.
+for file in "$DB_PATH"/GEOtest.*; do cp "$file" "$DB_PATH/BADtest.${file##*.}"; done
+rm "$DB_PATH"/BADtest.0*
+printf '%s\n' GEOtest BADtest > "$DB_PATH/HALF.vdb"
+: > "$DB_PATH/HALF.mdb"
+for database in BADtest HALF; do
+  run_get "/v1/api/$database/search" "q=ocean&rect=10,-10,175,179"
+  assert_status "500" "$RESPONSE_STATUS" "damaged index $database"
+  printf '%s' "$RESPONSE_BODY" | grep -q "The database is damaged" || fail "damaged index $database: $RESPONSE_BODY"
+done
+
+# The database in the path and the one in the request.
+for endpoint in search fetch; do
+  run_get "/v1/api/none/$endpoint" "database=GEOtest&q=ocean"
+  [ $endpoint = search ] || run_get "/v1/api/none/$endpoint" "database=GEOtest&record_key=0"
+  assert_status "400" "$RESPONSE_STATUS" "GET $endpoint with two databases"
+  body='{"database":"GEOtest","q":"ocean"}'
+  [ $endpoint = search ] || body='{"database":"GEOtest","record_key":"0"}'
+  run_post "/v1/api/none/$endpoint" "$body"
+  assert_status "400" "$RESPONSE_STATUS" "POST $endpoint with two databases"
+done
+run_post "/v1/api/GEOtest/search" '{"database":"GEOtest","q":"ocean"}'
+assert_status "200" "$RESPONSE_STATUS" "POST search with the same database twice"
+
+# The largest start
+for start in 2147483647 2147483600; do
+  run_get "/v1/api/GEOtest/search" "q=ocean&start=$start"
+  assert_status "200" "$RESPONSE_STATUS" "GET /search start=$start"
+  printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["links"]["next"] is None
+'
+done
+
+# Bodies that are too large
+big=$(python3 -c 'print("{\"q\":\"" + "a" * 2000000 + "\"}")')
+for endpoint in search fetch; do
+  run_post "/v1/api/GEOtest/$endpoint" "$big"
+  assert_status "413" "$RESPONSE_STATUS" "POST $endpoint, 2 MB"
+done
+
 # 3) GET /v1/api/XMLtest/search?q=dust -> matching_record_count > 0
 run_get "/v1/api/XMLtest/search" "q=dust"
 assert_status "200" "$RESPONSE_STATUS" "GET /search dust"

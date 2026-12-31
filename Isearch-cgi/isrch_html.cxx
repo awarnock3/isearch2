@@ -654,9 +654,9 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   // this exact path.
   if (!pirset) {
     STRING Error;
-    cout << "<B>" << (!pdb->ValidateFgdcSources(&Error) ?
-                      "FGDC sources changed or are unavailable; rebuild the index." :
-                      "Unable to process query.") << "</B>" << endl;
+    pdb->GetSearchError(&Error);
+    if (Error.GetLength() == 0) Error = "Unable to process query.";
+    cout << "<B>" << HtmlText(Error) << "</B>" << endl;
     delete pdb;
     return -1;
   }

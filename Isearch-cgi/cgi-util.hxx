@@ -96,8 +96,11 @@ public:
 };
 
 /// Reads a POST body from stdin: CONTENT_LENGTH bytes if the web server gives
-/// a length, otherwise everything up to end of file.
-std::string ReadRequestBody();
+/// a length, otherwise everything up to end of file. Returns 0, or the HTTP
+/// status with an Error for the user: 413 if there are more bytes than
+/// ISEARCH_MAX_BODY says (1048576 if it is not set), 400 if CONTENT_LENGTH is no
+/// number or if there are fewer.
+INT ReadRequestBody(std::string* Body, STRING* Error);
 
 /// Turns each "+" into a space, in place.
 void plustospace(PCHR p);

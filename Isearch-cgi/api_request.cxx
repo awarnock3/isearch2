@@ -782,6 +782,24 @@ static bool PathProvidesDatabase(STRING *database_out)
   return true;
 }
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+// with two different names, a search took the one in the request, and the log of
+// the web server had the other one.
+bool ChooseDatabase(const STRING& path_database, STRING* database,
+                    STRING& error_detail)
+{
+  if (path_database.GetLength() == 0) {
+    return true;
+  }
+  if (database->GetLength() > 0 && !(*database == path_database)) {
+    SetError(error_detail,
+             "The database in the path and the one in the request differ.");
+    return false;
+  }
+  *database = path_database;
+  return true;
+}
+
 /// Reads a request from the parameters of the URL. One that it does not
 /// know is an error.
 static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
@@ -1044,15 +1062,16 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
   value = cgi->GetValueByName("request_id");
   if (value != nullptr && value[0] != '\0') out.request_id = value;
 
-  if (out.database.GetLength() == 0) {
-    PathProvidesDatabase(&out.database);
+  STRING path_database;
+  PathProvidesDatabase(&path_database);
+  if (!ChooseDatabase(path_database, &out.database, error_detail)) {
+    return false;
   }
 
   return ValidateRequest(out, error_detail);
 }
 
-/// Reads a request from a JSON body, which it takes from the standard input
-/// if body is null.
+/// Reads a request from a JSON body.
 static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_detail)
 {
   const CHR *content_type = getenv("CONTENT_TYPE");
@@ -1064,15 +1083,6 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
     return false;
   }
 
-  std::string stdin_body;
-  if (body == nullptr) {
-    // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
-    // this used to read until end of file. A web server need not close stdin
-    // after the body (RFC 3875 section 4.2), and then the request never ended.
-    stdin_body = ReadRequestBody();
-    body = stdin_body.c_str();
-  }
-
   if (body == nullptr || body[0] == '\0') {
     SetError(error_detail, "POST body is required.");
     return false;
@@ -1082,8 +1092,10 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
     return false;
   }
 
-  if (out.database.GetLength() == 0) {
-    PathProvidesDatabase(&out.database);
+  STRING path_database;
+  PathProvidesDatabase(&path_database);
+  if (!ChooseDatabase(path_database, &out.database, error_detail)) {
+    return false;
   }
 
   return ValidateRequest(out, error_detail);

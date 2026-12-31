@@ -42,7 +42,8 @@ http://localhost/api/v1/health
 
 `/v1/api` works as well as `/api/v1`. For a search, the database can also be
 in the path: `/api/v1/XMLtest/search?q=dust` is the same as
-`/api/v1/search?database=XMLtest&q=dust`.
+`/api/v1/search?database=XMLtest&q=dust`. If a request names the database in both
+places, the names have to be the same; otherwise the answer is `400`.
 
 **Media types**
 
@@ -671,11 +672,12 @@ NEXT=$(curl -s "http://localhost/api/v1/search?database=XMLtest&q=dust&start=1&m
 | Status                       | Meaning                | Likely cause                                                                               |
 | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
 | `200 OK`                     | Success                | Request was valid and search completed.                                                    |
-| `400 Bad Request`            | Invalid parameters     | Missing `database`; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
+| `400 Bad Request`            | Invalid parameters     | Missing `database`, or two different ones; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
 | `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; or an unrecognized endpoint path. |
 | `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header asks for `application/problem+json` and not for `application/json`.   |
+| `413 Content Too Large`      | Request too large      | The body of the POST request has more than 1 MB, or than the limit that the server sets.   |
 | `415 Unsupported Media Type` | Wrong content type     | POST body sent without `Content-Type: application/json`.                                   |
 | `422 Unprocessable Entity`   | Query parse failure    | The query could not be read, or uses `near` and the database does not have it.             |
-| `500 Internal Server Error`  | Engine failure         | An unexpected error occurred inside the search engine.                                     |
+| `500 Internal Server Error`  | Engine failure         | A file of the database is missing or damaged (`detail` says so), or another error inside the search engine. |
 
 All error responses include a `Problem` document (see [Error Responses](#3-error-responses)).

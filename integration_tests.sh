@@ -356,6 +356,54 @@ for engine in isearch fts5; do
   assert_contains "$out" "3 document(s) matched 1 document(s) matched 0 document(s) matched 1 document(s) matched" "FGDC: Iindex -update brings it up to date ($engine)"
 done
 
+# Files of several types in one run: each type reads its own numbers and areas.
+for engine in isearch fts5; do
+  for other in a z; do
+    rm -f "$U"/maps/* "$U"/MAPS.*; map m Alpha -80; echo "plain words" >"$U/maps/$other.txt"
+    "$IINDEX" -d "$U/MAPS" -engine $engine -t FGDC "$U/maps/m.xml" >/dev/null 2>&1
+    "$IINDEX" -d "$U/MAPS" -a -t SIMPLE "$U/maps/$other.txt" >/dev/null 2>&1
+    map m Longer -90; echo "more plain words" >"$U/maps/$other.txt"
+    "$IINDEX" -d "$U/MAPS" -update "$U"/maps/* >/dev/null 2>&1
+    assert_contains "$(maps 'bounding/RECT{35 34 -95 -85}') $(maps 'westbc/-90')" "1 document(s) matched 1 document(s) matched" "Iindex -update with FGDC and $other.txt of type SIMPLE ($engine)"
+  done
+done
+
+# A file with many FGDC records. It was read again for each of them.
+{ echo "<all>"; for n in $(seq 1000); do echo "<metadata><idinfo><title>map number$n</title><bounding><westbc>-$((n % 90 + 80))</westbc><eastbc>-70</eastbc><northbc>40</northbc><southbc>30</southbc></bounding></idinfo></metadata>"; done; echo "</all>"; } >"$U/many.xml"
+"$IINDEX" -d "$U/MANY" -t FGDC "$U/many.xml" >/dev/null 2>&1
+out=$("$ISEARCH" -d "$U/MANY" title/number777 2>&1 </dev/null; "$ISEARCH" -d "$U/MANY" 'westbc/-137' 2>&1 </dev/null)
+assert_contains "$(echo "$out" | grep -o '^[0-9]* document(s) matched' | tr '\n' ' ')" "1 document(s) matched 11 document(s) matched" "FGDC: many records in one file"
+
+# A search in a damaged database fails. It must not look as if nothing was found.
+G="$U/damage"
+for engine in isearch fts5; do
+  rm -rf "$G"; mkdir "$G"; rm -f "$U"/maps/*; map a Alpha -80; map b Beta -90
+  "$IINDEX" -d "$G/OK" -engine $engine -t FGDC "$U"/maps/*.xml >/dev/null 2>&1
+  words=inx; [ $engine = fts5 ] && words=fts
+  numbers=$(awk 'prev ~ /^[0-9]+$/ && /^2$/ { number = prev } /^WESTBC$/ { printf "%03d", number } { prev = $0 }' "$G/OK.dfd")
+  for damage in gone short; do
+    result=""
+    for pair in "$words title/alpha" "mdb title/alpha" "dfd title/alpha" "$numbers westbc/-80"; do
+      set -- $pair
+      rm -f "$G"/BAD.*; for f in "$G"/OK.*; do cp -p "$f" "$G/BAD.${f##*.}"; done
+      if [ $damage = gone ]; then rm "$G/BAD.$1"; else truncate -s -3 "$G/BAD.$1"; fi
+      [ $damage$1 = shortmdb ] && continue	# SQLite reads it
+      out=$("$ISEARCH" -d "$G/BAD" "$2" 2>&1 </dev/null); status=$?
+      result="$result$1:$status:$(echo "$out" | grep -c 'ERROR: The database is damaged'):$(echo "$out" | grep -c matched) "
+    done
+    expected="$words:1:1:0 mdb:1:1:0 dfd:1:1:0 $numbers:1:1:0 "
+    [ $damage = short ] && expected="$words:1:1:0 dfd:1:1:0 $numbers:1:1:0 "
+    assert_contains "=$result=" "=$expected=" "Isearch: a file of the database is $damage ($engine)"
+  done
+  # Iutil -c made an empty file of it.
+  before=$(cksum <"$G/BAD.$numbers")
+  "$IUTIL" -d "$G/BAD" -del 1 >/dev/null 2>&1
+  "$IUTIL" -d "$G/BAD" -c >/dev/null 2>&1; status=$?
+  assert_contains "$status $(cksum <"$G/BAD.$numbers")" "1 $before" "Iutil -c leaves a damaged database as it is ($engine)"
+done
+"$ISEARCH" -d "$G/none" word >/dev/null 2>&1 </dev/null
+assert_contains "$?" "1" "Isearch: no such database"
+
 # Searches go on while Iindex works: it changes a copy of the database.
 L="$WORK_DIR/live"; mkdir -p "$L/docs" "$L/books"
 for n in $(seq 300); do echo "zebra number$n" >"$L/docs/$n.txt"; done
@@ -1688,7 +1736,7 @@ if printf '%s' "$near" | grep -q "QuickStart.html" && printf '%s' "$near3" | gre
 else
   fail "GET /api/v1/search (near with an FTS5 database) $near $near3"
 fi
-out=$(curl_api -sS "$API_BASE/api/v1/databases" | tr '{' '\n')
+out=$(curl_api -sS "$API_BASE/api/v1/databases" | sed 's/{"name"/\n&/g')
 if printf '%s' "$out" | grep FTStest | grep -q '"near"' && ! printf '%s' "$out" | grep HTMLtest | grep -q '"near"'; then
   pass "GET /api/v1/databases says which database has near"
 else
