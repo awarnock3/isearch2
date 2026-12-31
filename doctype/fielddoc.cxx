@@ -222,7 +222,7 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
   for (const VALUE& Value : Values) {
     if (Value.Length == 0) continue;
     const std::string Type = GetFieldType(Value.Name);
-    if (!Type.empty()) {
+    if (FIELDVALUE::GetKind(Type.c_str()) != FIELDVALUE::WORDS) {
       DOUBLE Unused[4];
       if (Value.IsGroup) continue;
       if (!ReadValue(Type, Text.substr(Value.Start, Value.Length), Unused)) {

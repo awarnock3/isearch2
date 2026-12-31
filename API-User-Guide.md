@@ -229,7 +229,7 @@ curl -s http://localhost/api/v1/databases
 | `databases[].doctype`       | string           | The database's global document type; left out if it has none      |
 | `databases[].total_records` | integer          | Number of records                                                 |
 | `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
-| `databases[].field_types`   | object           | Field names mapped to indexed types, such as `TEXT`, `NUM`, `DATE`, `DATE-RANGE`, and `GPOLY`. An unspecified type is reported as `TEXT`. |
+| `databases[].field_types`   | object           | Field names mapped to indexed types, such as `TEXT`, `NUM`, `DATE`, `DATE-RANGE`, `GPOLY`, and `CODE` for words such as `US`, none of which is ignored. An unspecified type is reported as `TEXT`. |
 | `databases[].operators`     | array of strings | The operators it has: `near` only if it was made with `Iindex -engine fts5` |
 | `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 

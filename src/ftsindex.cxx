@@ -473,7 +473,8 @@ FTSINDEX::AddExtents(const RECORD& Record, const GPTYPE Start,
     const STRING& Name = Fields.EntryRef(x).FieldNameRef();
     STRING Type;
     Parent->FieldTypes.GetValue(Name, &Type);
-    if (Type.GetLength() > 0 && !Type.CaseEquals("text"))
+    if (Type.GetLength() > 0 && !Type.CaseEquals("text") &&
+	!Type.CaseEquals("code"))
       continue;		// a number or a date; INDEX has those
     Fields.EntryRef(x).FctRef().GetAll(&Places);
     std::vector<std::pair<int, int>>& Extents = FieldExtents[Text(Name)];

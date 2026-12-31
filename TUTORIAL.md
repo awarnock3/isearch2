@@ -237,7 +237,8 @@ Isearch -d MAIL patent tapes:-1
 ### Common words
 
 Very common words, such as "the", "and" and "is", and single letters and
-digits are not indexed, except in the [attributes](#xml) of XML. Searches ignore them: `-and the patent` finds the same
+digits are not indexed, except in the [attributes](#xml) of XML and the codes in
+[patents](#us-patents). Searches ignore them: `-and the patent` finds the same
 as `patent`, and a search for "the" alone finds nothing. In a phrase they
 count, as long as the phrase also has another word: `"the patent office"` finds
 just that. The list is in `src/sw.hxx`. For documents that are not in English,
@@ -316,7 +317,8 @@ Without `-t`, each file is one document of plain text, without fields.
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
-| `USPAT` | US patents in the Green Book format; use it with `-s PATN` |
+| `USPTO` | [US patents](#us-patents) in XML, from 2002 on; every patent is a document |
+| `USPAT` | US patents until 2001, in the Green Book format; use it with `-s PATN` |
 | `BIBTEX` | [bibliographies](#bibliographies-in-bibtex) for BibTeX and biblatex; every entry is a document |
 | `REFERBIB`, `MEDLINE`, `FILMLINE` | other bibliographies |
 | `USMARC`, `MARCDUMP` | library records |
@@ -510,6 +512,55 @@ The files are searched as they are, without a copy. If one of them has changed o
 is gone, every search in the database stops with a message, until the database is
 brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of
 `Iindex -a` or `-inplace` was interrupted, make the database again.
+
+### US patents
+
+`USPTO` is for the patents that the US Patent and Trademark Office publishes in
+XML: the weekly files of *Patent Grant Full Text* since 2002, such as
+`ipg260428.xml`, and those of *Patent Application Full Text*. A file has some
+thousands of patents, one after the other. Unpack the ZIP files first:
+
+```bash
+Iindex -d PATENTS -engine fts5 -t USPTO ipg*.xml
+Isearch -d PATENTS 'TTL/"heat exchanger"'
+Isearch -d PATENTS -infix 'CLMS/battery and CPC/h01m and APD/>=20240101'
+```
+
+Use `-engine fts5` for them. The text has tags in the middle of words, and only
+this engine joins them again: `h2o` finds H<sub>2</sub>O. A week in 2026, with 6,460
+patents in 737 MB, takes about a minute and a half and 170 MB of memory. The index
+has 162 MB. The files are searched where they are, without a copy, so keep them.
+
+The fields have the names that the office used in its own searches:
+
+| Field | What it finds |
+|---|---|
+| `PN`, `KD` | the number of the patent without zeros before it, `PN/7640626` or `PN/D452720`, and its kind, such as `B2` |
+| `ISD`, `APD` | the [dates](#numbers-dates-and-areas) when it was granted and filed: `ISD/2026`, `APD/20190101..20190630` |
+| `APN` | the number of the application |
+| `TTL`, `ABST`, `CLMS`, `SPEC` | the title, the abstract, the claims, the description |
+| `CPC`, `ICL` | the classes: `CPC/c08j`, `CPC/"C08J 7/12"`; `ICL` has the international ones |
+| `CCL`, `LOC` | the older US classes, and those of designs |
+| `IN`, `IC`, `IS`, `ICN` | an inventor and their city, state and country: `IN/"Linden Ada"`, `IC/portland` |
+| `AN`, `AC`, `AS`, `ACN` | the assignee, who owns the patent, and where they are |
+| `AANM`, `AACI`, `AAST`, `AACO` | the applicant, and where they are |
+| `LREP`, `EXP`, `EXA` | the attorney and the examiners |
+| `REF`, `OREF` | the numbers of cited patents, and other cited documents |
+
+From 2005 on, the last name is before the first name. In the files of 2002 to 2004
+it is after it, and people in the United States have only a state, not a country.
+In the fields with numbers, classes, states and countries, every word counts, also
+those that searches [ignore](#common-words) elsewhere: `IS/or` finds Oregon and
+`ICN/us` the United States.
+
+`-p B` shows the number and the title, `-p S` the fields with their names. `-p F`
+shows the patent as a page to read, with its claims, tables and formulas. With
+`-f HTML` it is a web page. The pictures are in other files of the office, and
+only their places are marked.
+
+If there is an error in the XML of a patent, only that one is not indexed, and
+`Iindex` says where it is. Lists of genes, which are in the same files, are left out.
+If you add the file of a new week, use `Iindex -a`.
 
 ### Tables and JSON
 
