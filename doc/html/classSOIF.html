@@ -178,7 +178,9 @@ Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pro_attribs_classDOCTYPE"><td colspan="2">Protected Attributes inherited from <a class="el" href="classDOCTYPE.html">DOCTYPE</a></td></tr>
 <tr class="memitem:ab9e9480bfd2c023f0820303f34c5d17d pro_attribs_classDOCTYPE" id="r_ab9e9480bfd2c023f0820303f34c5d17d"><td class="memItemLeft"><a class="el" href="classIDBOBJ.html">IDBOBJ</a> *&#160;</td><td class="memItemRight"><a class="el" href="classDOCTYPE.html#ab9e9480bfd2c023f0820303f34c5d17d">Db</a></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>The document type for <a class="el" href="classSOIF.html">SOIF</a> (Summary Object Interchange Format), the records of Harvest. Each object of a file is a document. It begins with a line such as <span class="tt">@FILE { <a href="http://x.org/">http://x.org/</a></span>, whose address is the field <span class="tt">url</span>, and ends with <span class="tt">}</span>. Between them are attributes such as <span class="tt">title{5}:</span>, a tab and 5 bytes of text; each is a field. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a54cf4d0c03f7d5c985f69728c6239991" name="a54cf4d0c03f7d5c985f69728c6239991"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a54cf4d0c03f7d5c985f69728c6239991">&#9670;&#160;</a></span>SOIF()</h2>
 
@@ -259,7 +261,7 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Splits a file into records and gives each one to <a class="el" href="classIDBOBJ.html#af3ea32b3b2ee0929118df92a529b0bf0">IDBOBJ::DocTypeAddRecord()</a>. Here the whole file is one record. </p>
+<p>Makes a document of each object. If there is only one, or none, the whole file is one document. </p>
 
 <p>Reimplemented from <a class="el" href="classDOCTYPE.html#a088c0353acc6b984b9ca4f3497cef52d">DOCTYPE</a>.</p>
 

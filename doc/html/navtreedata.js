@@ -75,8 +75,8 @@ var NAVTREEINDEX =
 "globals_i.html",
 "marcdefs_8hxx.html#ad3bf0c112b4f13c88698007f5ca6b1ac",
 "registry_8hxx_source.html",
-"structMDTSPAN.html#a6f41a274b0b538ee499425240b78952b",
-"usmarc_8hxx.html#a4d30b6cf0d56569eefd836bded400c60"
+"structMDTSPAN.html#a8ff989c866389113ea0d7ae1a026570b",
+"usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';
