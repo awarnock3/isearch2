@@ -145,6 +145,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8b7804bd6dd64deec479dfd64625b2d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the table has changed since it was read.  <br /></td></tr>
 <tr class="memitem:ad724850d928be2121b8b8bc195ccfa7f" id="r_ad724850d928be2121b8b8bc195ccfa7f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad724850d928be2121b8b8bc195ccfa7f">~DFDT</a> ()</td></tr>
 <tr class="memdesc:ad724850d928be2121b8b8bc195ccfa7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees the entries.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:aaf9c4ac1ad5059bfe83ec2039c933f29" id="r_aaf9c4ac1ad5059bfe83ec2039c933f29"><td class="memItemLeft">static const INT&#160;</td><td class="memItemRight"><a class="el" href="#aaf9c4ac1ad5059bfe83ec2039c933f29">MaxFields</a> = 999</td></tr>
+<tr class="memdesc:aaf9c4ac1ad5059bfe83ec2039c933f29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The most fields that a database can have.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a98559b9e6541205b1ffef1de91813956" name="a98559b9e6541205b1ffef1de91813956"></a>
@@ -219,7 +224,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Adds a field, with a file number of its own. If there is one of that name, only its attributes change. </p>
+<p>Adds a field, with a file number of its own. If there is one of that name, only its attributes change. If there are MaxFields already, a new one is not added. </p>
 
 </div>
 </div>
@@ -476,7 +481,32 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Writes the table to a file. An empty table has no file. Ends the program if the file cannot be opened. </p>
+<p>Writes the table to a file. An empty table has no file. Ends the program if the file cannot be written. </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="aaf9c4ac1ad5059bfe83ec2039c933f29" name="aaf9c4ac1ad5059bfe83ec2039c933f29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf9c4ac1ad5059bfe83ec2039c933f29">&#9670;&#160;</a></span>MaxFields</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const INT DFDT::MaxFields = 999</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The most fields that a database can have. </p>
 
 </div>
 </div>

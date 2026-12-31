@@ -14,6 +14,7 @@ var classVIDB =
     [ "GetFolding", "classVIDB.html#ac5a68b9a96a7713db42c291f69ab3fc7", null ],
     [ "GetGlobalDocType", "classVIDB.html#a03e20af7d966bef2b5bde8f738998502", null ],
     [ "GetRecordDfdt", "classVIDB.html#a266952f062feae23ed0b7ee6850da7f6", null ],
+    [ "GetRecordKey", "classVIDB.html#a0ae52d42c0081a3bf50be841b8e90013", null ],
     [ "GetSearchError", "classVIDB.html#a930aa8ed479ae6b7a1efdc33e2782209", null ],
     [ "GetStemming", "classVIDB.html#ac88ca084d19836c24c05207ec5711e60", null ],
     [ "GetTotalRecords", "classVIDB.html#a9310da7447c8aae8a5c55520a8af4aa5", null ],

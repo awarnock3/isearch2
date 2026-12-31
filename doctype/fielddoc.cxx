@@ -14,7 +14,7 @@ Description:	Class FIELDDOC - what document types for data have in common
 #include "fieldvalue.hxx"
 
 // The file numbers of fields have three digits.
-static const INT MaxFields = 999;
+static const INT MaxFields = DFDT::MaxFields;
 // More than this of a text without a title is not a title.
 static const size_t MaxTitle = 100;
 

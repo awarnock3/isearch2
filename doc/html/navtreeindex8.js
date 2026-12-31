@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"docx_8cxx.html":[2,0,0,9],
+"docx_8hxx.html":[2,0,0,10],
 "docx_8hxx.html#afdb4018507322148761370124c7f1ec6":[2,0,0,10,1],
 "docx_8hxx_source.html":[2,0,0,10],
 "dtconf_8cxx.html":[2,0,0,11],
@@ -247,7 +249,5 @@ var NAVTREEINDEX8 =
 "globals_vars_o.html":[2,1,2,10],
 "globals_vars_p.html":[2,1,2,11],
 "globals_vars_q.html":[2,1,2,12],
-"globals_vars_r.html":[2,1,2,13],
-"globals_vars_s.html":[2,1,2,14],
-"globals_vars_t.html":[2,1,2,15]
+"globals_vars_r.html":[2,1,2,13]
 };

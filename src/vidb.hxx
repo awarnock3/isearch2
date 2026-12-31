@@ -125,14 +125,18 @@ public:
   /// The document type of the databases, or VIRTUAL if they do not all have
   /// the same.
   void        GetGlobalDocType(STRING *StringBuffer) const;
-  /// The fields of the first database. Those of the others are left out.
+  /// The fields of all databases, each name once, with the type that it has in
+  /// the first one that has it.
   void        GetDfdt(DFDT *DfdtBuffer) const;
-  /// The fields of a document. It looks for it in the first database only.
+  /// The fields of a document. Key is as in KeyLookup().
   void        GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const;
   /// Finds a document by its key. The number of the database and a colon
   /// may be in front, as in 2:key, from 0. Without them it looks in the
   /// first database only.
   void        KeyLookup(const STRING& Key, RESULT *ResultBuffer) const;
+  /// The key with which KeyLookup() finds this result again: with the number
+  /// of the database in front if it is not the first one.
+  void        GetRecordKey(const RESULT& ResultRecord, STRING *Key) const;
   /// The name of database number DbNumber, from 0. If there is none, DbName
   /// stays as it is.
   void        GetDbNameByNumber(INT DbNumber, STRING *DbName);

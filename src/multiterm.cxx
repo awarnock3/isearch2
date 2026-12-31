@@ -439,13 +439,15 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	    continue;
 	}
 	  
+	GPTYPE FieldEnd = 0;
 	if (CheckField==1) {
 	  if (Disk==1) {
-	    if (DiskValidateInField(gplist[ip], fpf, Total)) {
+	    if (DiskValidateInField(gplist[ip], fpf, Total, &FieldEnd)) {
 	      OK=1;
 	    }
 	  } else if (ValidateInField(gplist[ip], fpf, Total, Disk, 
-				     Cache, CacheSize, CacheBase)) { 
+				     Cache, CacheSize, CacheBase,
+				     &FieldEnd)) { 
 	    OK = 1;
 	  }
 	} else
@@ -458,7 +460,10 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
           w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
 	  GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
 
-	  if (!EndsBefore(gplist[ip], GlobalRecEnd, Prepared.FullLength))
+	  // Nor past the end of the field: BUGFIX #31 in index.cxx.
+	  if (CheckField==1 && Prepared.IsPhrase)
+	    GlobalRecEnd = std::min(GlobalRecEnd, FieldEnd);
+	  if (!HasTerm(Prepared, gplist[ip], GlobalRecEnd))
 	    continue;
 
 	  // Skip deleted records

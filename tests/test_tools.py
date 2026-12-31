@@ -8,7 +8,9 @@ Usage: python3 tests/test_tools.py [folder of Isearch]
 import json
 import os
 import re
+import resource
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -52,12 +54,16 @@ def write(name, content):
     return path(name)
 
 
-def index(doctype, *files):
+ENGINES = ('isearch', 'fts5')
+
+
+def index(doctype, *files, engine='isearch'):
     """Makes a new database of these files, and gives its name."""
     global number
     number += 1
     db = path('db%d' % number)
-    code, said = run('bin/Iindex', '-d', db, '-t', doctype, *files)
+    code, said = run('bin/Iindex', '-d', db, '-t', doctype, '-engine', engine,
+                     *files)
     if code != 0:
         print(code, said)
     return db
@@ -330,6 +336,202 @@ def other_tools():
     check('<isearch:error_text>' in said, 'zpresent: the tags of an error', said)
 
 
+def nested_tags():
+    """An element inside another one of the same name."""
+    text = ('<title>Trees</title><sec>birch <sec>maple</sec> cedar <sec>willow'
+            '</sec> spruce</sec><p>outside</p>')
+    items = ('<html><body><ul><li>fruit <ul><li>apples</li></ul> grown</li>'
+             '<li>pears<br>plums</li></ul></body></html>')
+    # Where one is not closed, the types go on as before.
+    unclosed = '<title>Forest</title><sec>birch <sec>maple</sec><sec>cedar'
+    for engine in ENGINES:
+        for doctype in ('SGMLTAG', 'SGMLNORM'):
+            db = index(doctype, write('nested.sgml', text), engine=engine)
+            found = [w for w in ('birch', 'maple', 'cedar', 'willow', 'spruce')
+                     if hits(db, 'sec/' + w) == 1]
+            check(len(found) == 5 and hits(db, 'sec/outside') == 0,
+                  '%s, %s: elements in an element of the same name' %
+                  (doctype, engine), found)
+            db = index(doctype, write('open.sgml', unclosed), engine=engine)
+            check(hits(db, 'sec/birch') == 1 and hits(db, 'title/forest') == 1,
+                  '%s, %s: an element that is not closed' % (doctype, engine))
+        db = index('HTML', write('nested.html', items), engine=engine)
+        found = [w for w in ('fruit', 'apples', 'grown', 'pears', 'plums')
+                 if hits(db, 'li/' + w) == 1]
+        check(len(found) == 5, 'HTML, %s: a list in a list' % engine, found)
+
+
+def phrases():
+    title = 'the national aeronautics and space administration'
+    files = [write('phrase1', 'Report of %s today.' % title),
+             write('phrase2', 'to be or not to be that is the question'),
+             write('phrase3', 'word00 word01 word02 word03 word04 word05 word06'),
+             write('phrase4', 'x' * 40 + 'one'), write('phrase5', 'x' * 40 + 'two')]
+    for engine in ENGINES:
+        db = index('SIMPLE', *files, engine=engine)
+        for query, right in (
+                ('"%s"' % title, 1),
+                ('"%s"' % title.replace('space', 'spice'), 0),
+                ('"to be or not to be that is the question"', 1),
+                ('"to be or not to be that is the answer"', 0),
+                ('"word00 word01 word02 word03 word04 word05 word06"', 1),
+                ('x' * 40 + 'one', 1), ('x' * 40 + 'none', 0)):
+            seen = hits(db, query)
+            check(seen == right, '%s: %s' % (engine, query), seen)
+        start = 'word00 word01 word02 word03 word04 word05 '
+        db = index('SIMPLE', write('long1', start + 'word06\n'),
+                   write('long2', start + 'other\n'), write('long3', 'nothere\n'),
+                   engine=engine)
+        seen = hits(db, '"%snothere"' % start)
+        check(seen == 0, '%s: only the end of a long phrase is different' % engine,
+              seen)
+        # The index is sorted by 32 bytes.
+        db = index('SIMPLE', write('size1', 'x' * 32), write('size2', 'x' * 40),
+                   write('size3', start[:28] + 'word'),
+                   write('size4', start[:28] + 'wordy'), engine=engine)
+        for query, right in (('x' * 31, 0), ('x' * 32, 1), ('x' * 33, 0),
+                             ('x' * 40, 1), ('x' * 32 + '*', 2), ('x' * 31 + '*', 2),
+                             ('"%sword"' % start[:28], 1),
+                             ('"%sword*"' % start[:28], 2)):
+            seen = hits(db, query)
+            check(seen == right, '%s: about 32 bytes: %s' % (engine, query), seen)
+        db = index('CSV', write('field.csv', 'name,text\nriver,bank of the sea\n'
+                                'river bank,none\n'), engine=engine)
+        seen = hits(db, 'name/"river bank"')
+        check(seen == 1, '%s: a phrase that goes past the end of the field' %
+              engine, seen)
+
+
+def index_files():
+    """What Iindex and Iutil write."""
+    for engine in ENGINES:
+        db = index('ONELINE', write('blank', '\nred storm\nblue sky\n'),
+                   engine=engine)
+        check(hits(db, 'storm') == 1, '%s: a file that begins with a blank line' %
+              engine, hits(db, 'storm'))
+
+        # The last field of note1 is empty.
+        db = index('COLONDOC', write('note1', 'Title: birch\nNote:'),
+                   write('note2', 'Title: maple\nNote: willow\n'),
+                   write('note3', 'Title: cedar\nNote: spruce\n'), engine=engine)
+        key = search(db, 'title/maple')[0]['key']
+        run('bin/Iutil', '-d', db, '-del', key)
+        code, said = run('bin/Iutil', '-d', db, '-c')
+        again, more = run('bin/Iutil', '-d', db, '-c')
+        check(code == 0 and again == 0 and hits(db, 'note/spruce') == 1 and
+              hits(db, 'note/willow') == 0,
+              '%s: deleting the document after one with an empty field' % engine,
+              said + more)
+
+        files = [write('soif%d' % x, '@FILE { \ntitle{0}:\t\nbody{6}:\tfindme\n}\n')
+                 for x in range(2)]
+        db = index('SOIF', *files, engine=engine)
+        code, said = run('bin/Isearch', '-d', db, '-q', '-t', 'title/findme')
+        run('bin/Iutil', '-d', db, '-del', search(db, 'findme')[0]['key'])
+        again, more = run('bin/Iutil', '-d', db, '-c')
+        check('damaged' not in said and again == 0 and hits(db, 'findme') == 1,
+              '%s: a field that never has any text' % engine, said + more)
+
+    many = write('many.sgml', ''.join('<f%d>word%d</f%d>\n' % (x, x, x)
+                                      for x in range(1100)))
+    for engine in ENGINES:
+        db = path('fields' + engine)
+        code, said = run('bin/Iindex', '-d', db, '-t', 'SGMLTAG', '-engine', engine,
+                         many)
+        check(code == 0 and '999' in said and hits(db, 'f500/word500') == 1 and
+              hits(db, 'word1050') == 1, '%s: 1100 fields, with a message' % engine,
+              said)
+        code, said = show(db, 'word1050', elements='F1050')
+        check('word1099' not in said, '%s: a field after number 999 is not shown '
+              'as the text of others' % engine, said)
+
+    name = write('line\nbreak', 'odd river')
+    db = path('names')
+    code, said = run('bin/Iindex', '-d', db, name, write('usual', 'usual river'))
+    check(hits(db, 'usual') == 1 and 'Not indexed' in said,
+          'Iindex: the files after one with a line break in its name', said)
+
+    def small_files():
+        signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+        resource.setrlimit(resource.RLIMIT_FSIZE, (200000, 200000))
+    text = write('large', ' '.join('storm%d' % x for x in range(60000)))
+    small = write('small', 'a small storm')
+    for engine in ENGINES:
+        db = index('SIMPLE', small, engine=engine)
+        done = subprocess.run([os.path.join(ROOT, 'bin/Iindex'), '-d', db,
+                               '-engine', engine, text], preexec_fn=small_files,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=60)
+        check(done.returncode != 0, '%s: an index that cannot be written' % engine,
+              done.stdout)
+
+
+def several_databases():
+    """A .vdb file."""
+    folder = path('several')
+    write('several/a.csv', 'name,colour\nstone one,red\n')
+    write('several/b.csv', 'name,curves\nstone two,round\n')
+    for name in 'ab':
+        run('bin/Iindex', '-d', path('several', name.upper()), '-t', 'CSV',
+            path('several', name + '.csv'))
+    write('several/ALL.vdb', 'A\nB\n')
+    write('several/BAD.vdb', 'A\nNONE\n')
+    db = path('several', 'ALL')
+    found = search(db, 'stone')
+    keys = [f['key'] for f in found]
+    check(len(set(keys)) == 2, 'Isearch -json: each document has its own key', keys)
+    texts = [run('bin/Iget', '-d', db, '-id', k, '-p', 'F')[1] for k in keys]
+    check('one' in ''.join(texts) and 'two' in ''.join(texts),
+          'Iget: documents of both databases', texts)
+
+    def api(what, **fields):
+        return run('Isearch-cgi/isrch_api', WORK, REQUEST_METHOD='GET',
+                   PATH_INFO='/api/v1/' + what, ISEARCH_DB_PATH=folder,
+                   QUERY_STRING=urllib.parse.urlencode(fields))[1]
+    said = api('search', database='ALL', q='stone')
+    keys = re.findall(r'"record_key":"([^"]*)"', said)
+    texts = [api('fetch', database='ALL', record_key=k) for k in keys]
+    check(len(set(keys)) == 2 and 'one' in ''.join(texts) and
+          'two' in ''.join(texts), 'isrch_api: documents of both databases',
+          (said, texts))
+    write('several/EMPTY.vdb', '')
+    listed = {d.pop('name'): d for d in json.loads(
+        api('databases').split('\n\n', 1)[1])['databases']}
+    check(sorted(listed) == ['A', 'ALL', 'B', 'BAD', 'EMPTY'] and
+          listed['BAD'] == {} and listed['EMPTY'] == {},
+          'isrch_api: /databases has .vdb files, and only the name of bad ones', listed)
+    listed = listed.get('ALL', {}).get('fields', [])
+    check(sorted(listed) == ['COLOUR', 'CURVES', 'NAME'],
+          'isrch_api: /databases has the fields of both databases, each once', listed)
+    counts = {f: api('search', database='ALL', q=f + '/' + w).count('"record_key"')
+              for f, w in (('NAME', 'stone'), ('COLOUR', 'red'), ('CURVES', 'round'))}
+    check(counts == {'NAME': 2, 'COLOUR': 1, 'CURVES': 1},
+          'isrch_api: each field in the list can be searched', counts)
+    said = api('search', database='BAD', q='stone')
+    check('The database NONE' in said and 'record_key' not in said,
+          'isrch_api: one of the databases is missing', said)
+
+    def form(program, *arguments, **fields):
+        body = urllib.parse.urlencode(fields)
+        return run('Isearch-cgi/' + program, folder, *arguments,
+                   text=body.encode(), REQUEST_METHOD='POST',
+                   CONTENT_LENGTH=str(len(body)))[1]
+    page = form('isrch_srch', DATABASE='ALL', ISEARCH_TERM='stone',
+                SEARCH_TYPE='ADVANCED', ELEMENT_SET='B')
+    links = re.findall(r'ifetch\?([^"+]*)\+([^"+]*)\+([^"+]*)"', page)
+    texts = {field: form('isrch_fetch', urllib.parse.unquote(name),
+                         urllib.parse.unquote(key), field)
+             for name, key, field in links}
+    check('round' in texts.get('CURVES', '') and 'red' in texts.get('COLOUR', ''),
+          'isrch_srch: links to the fields of both databases', (page, texts))
+    page = form('isrch_html', DATABASE='ALL', ISEARCH_TERM='stone',
+                SEARCH_TYPE='ADVANCED')
+    check(' of 2' in page, 'isrch_html: both databases', page)
+    page = form('search_form', 'ALL')
+    check('CURVES' in page and 'COLOUR' in page, 'search_form: fields of both '
+          'databases', page)
+
+
 def web_programs():
     os.mkdir(path('web'))
     words = ['longword%d' % x for x in range(40)]
@@ -361,7 +563,8 @@ def web_programs():
 WORK = tempfile.mkdtemp()
 try:
     for test in (html_and_xml, mail, lists, one_line, patents, library, indexing,
-                 replacing, other_tools, web_programs):
+                 replacing, other_tools, nested_tags, phrases, index_files,
+                 several_databases, web_programs):
         try:
             test()
         except Exception as problem:		# go on with the other tests

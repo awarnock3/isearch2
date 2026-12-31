@@ -1021,9 +1021,9 @@ components:
             type: string
           description: >-
             Field names mapped to their indexed types (for example TEXT, NUM,
-            DATE, DATE-RANGE, or GPOLY). For virtual databases, fields and
-            types describe the first constituent only. Omitted if the database
-            is empty or cannot be opened.
+            DATE, DATE-RANGE, or GPOLY). A virtual database has the fields of
+            all its constituents, each with the type of the first constituent
+            that has it. Omitted if the database is empty or cannot be opened.
         operators:
           type: array
           items:

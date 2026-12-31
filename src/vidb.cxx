@@ -248,6 +248,18 @@ VIDB::IsDbVirtual(void) {
 IRSET*
 VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
   LastSearchError = "";
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srcvidbhxx): a database of the list that is
+  // not there had no results, and those of the others looked complete.
+  for (INT i = 0; DbisVirtual && i < c_dbcount; i++) {
+    if (!c_dblist[i]->IsDbCompatible()) {
+      LastSearchError = "The database ";
+      LastSearchError.Cat(c_dblist[i]->DbFileName);
+      LastSearchError.Cat(", a part of ");
+      LastSearchError.Cat(DatabaseName);
+      LastSearchError.Cat(", is missing or cannot be read by this version.");
+      return nullptr;
+    }
+  }
   IRSET *Result = nullptr;
   for (INT i = 0; i < c_dbcount; i++) {
     IDB *Database = c_dblist[i];
@@ -259,7 +271,7 @@ VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
       delete Result;
       return nullptr;
     }
-    // BUGFIX #3 (docs/BUG_CATALOG.md#srcvidbcxx): there is no list if the query
+    // BUGFIX #3 (docs/BUG_CATALOG.md#srcvidbhxx): there is no list if the query
     // has no words.
     if (!Found) Found = new IRSET(Database);
     // Each result has the number of its database.
@@ -269,7 +281,7 @@ VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
       Result = Found;
     } else {
       Result->Concat(*Found);	// makes a copy
-      delete Found;	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbcxx)
+      delete Found;	// BUGFIX #5 (docs/BUG_CATALOG.md#srcvidbhxx)
     }
   }
   return Result;
@@ -437,6 +449,21 @@ VIDB::KeyLookup(const STRING& Key, RESULT *ResultBuffer) const {
 }
 
 
+// BUGFIX #6 (docs/BUG_CATALOG.md#srcvidbhxx): the key of a result was shown
+// without its database, so the first database was asked for it.
+void
+VIDB::GetRecordKey(const RESULT& ResultRecord, STRING *Key) const {
+  ResultRecord.GetKey(Key);
+  const INT DbNumber = ResultRecord.GetDbNum();
+  if (DbNumber > 0) {
+    STRING WithNumber = STRING(DbNumber);
+    WithNumber.Cat(':');
+    WithNumber.Cat(*Key);
+    *Key = WithNumber;
+  }
+}
+
+
 void
 VIDB::GetDbNameByNumber(INT DbNumber, STRING *DbName) {
   // From Rami Heinisuo <rami@eduix.com>
@@ -464,6 +491,23 @@ VIDB::GetDfdt(DFDT *DfdtBuffer) const
   if (c_dbcount <= 0)
     return;
   c_dblist[0]->GetDfdt(DfdtBuffer);
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srcvidbhxx): the fields that only the other
+  // databases have were left out, though they can be searched.
+  for (INT i = 1; i < c_dbcount; i++) {
+    DFDT Fields;
+    DFD Field, Known;
+    STRING Name, KnownName;
+    c_dblist[i]->GetDfdt(&Fields);
+    for (INT x = 1; x <= Fields.GetTotalEntries(); x++) {
+      Fields.GetEntry(x, &Field);
+      Field.GetFieldName(&Name);
+      Known = DFD();
+      DfdtBuffer->GetDfdRecord(Name, &Known);
+      Known.GetFieldName(&KnownName);
+      // The type is that of the first database that has the field.
+      if (KnownName.GetLength() == 0) DfdtBuffer->AddEntry(Field);
+    }
+  }
 }
 
 void
@@ -472,7 +516,17 @@ VIDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const
   // BUGFIX #1 (continued): same as GetDfdt() just above.
   if (c_dbcount <= 0)
     return;
-  c_dblist[0]->GetRecordDfdt(Key,DfdtBuffer);
+  // BUGFIX #8 (docs/BUG_CATALOG.md#srcvidbhxx): this looked for every document
+  // in the first database.
+  RESULT Record;
+  KeyLookup(Key, &Record);
+  STRING OwnKey;
+  Record.GetKey(&OwnKey);
+  if (OwnKey.GetLength() == 0) {
+    *DfdtBuffer = DFDT();
+    return;
+  }
+  c_dblist[Record.GetDbNum()]->GetRecordDfdt(OwnKey, DfdtBuffer);
 }
 
 

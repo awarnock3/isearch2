@@ -427,10 +427,71 @@ ParseValue(PDOCTYPE Type, const STRING& FieldName, const STRING& FieldType,
 }
 
 
+// BUGFIX #32 (docs/BUG_CATALOG.md#srcindexcxx): a first record of one byte, such
+// as the empty first line of a file for ONELINE, begins and ends at 0. That means
+// the whole file, so every word in it was found twice.
+/// Whether Record is only the first byte of its file, because the next one in
+/// the list is in the same file.
+static bool
+IsBlankStart(FILE* List, const RECORD& Record) {
+  if (Record.GetRecordStart() != 0 || Record.GetRecordEnd() != 0) return false;
+  const FOFF Place = Ftell64(List);
+  STRING Flag, Name, NextName;
+  RECORD Next;
+  bool Result = false;
+  Flag.FGet(List, 3);
+  if (Flag == "#") {
+    Next.Read(List);
+    Record.GetFullFileName(&Name);
+    Next.GetFullFileName(&NextName);
+    Result = Next.GetRecordStart() > 0 && Name.Equals(NextName);
+  }
+  Fseek64(List, Place, SEEK_SET);
+  return Result;
+}
+
+
+// BUGFIX #34 (docs/BUG_CATALOG.md#srcindexcxx): only FIELDDOC looked at the limit.
+// The fields that had no number left all got the file ".000", so that the text of
+// all of them was shown for each.
+void
+INDEX::KeepKnownFields(RECORD* Record) {
+  const INT Total = Parent->DfdtGetTotalEntries();
+  if (Total < DFDT::MaxFields) return;
+  if (KnownFields.empty()) {
+    for (INT x = 1; x <= Total; x++) {
+      DFD Field;
+      STRING Name;
+      Parent->DfdtGetEntry(x, &Field);
+      Field.GetFieldName(&Name);
+      if (Field.GetFileNumber() != 0) KnownFields.insert((const char*)Name);
+    }
+  }
+  const DFT& Old = Record->DftRef();
+  DFT Kept;
+  for (INT x = 1; x <= Old.GetTotalEntries(); x++) {
+    const STRING& Name = Old.EntryRef(x).FieldNameRef();
+    STRING Upper = Name;
+    Upper.UpperCase();
+    if (KnownFields.count((const char*)Upper) ||
+	KnownFields.count((const char*)Name)) {
+      Kept.AddEntry(Old.EntryRef(x));
+    } else if (!TooManyFields) {
+      printf("Warning: there are more than %d different fields. The text of "
+	     "the others, such as %s, is only found without the name of the "
+	     "field.\n", DFDT::MaxFields, (const char*)Name);
+      TooManyFields = true;
+    }
+  }
+  if (Kept.GetTotalEntries() < Old.GetTotalEntries()) Record->SetDft(Kept);
+}
+
+
 // Writes where the fields of a record are, or their values. The files of the
 // fields stay in the order of the documents.
 void
-INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
+INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset,
+		      const GPTYPE Length)
 {
   const DFT& dft = Record.DftRef();
   INT total = dft.GetTotalEntries();
@@ -463,10 +524,27 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
     
     std::stable_sort(Entry.second.begin(), Entry.second.end(), [](FC a, FC b) {
       return a.GetFieldStart() < b.GetFieldStart(); });
+    const bool IsWords = FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS;
+    if (IsWords) {
+      // BUGFIX #30 (docs/BUG_CATALOG.md#srcindexcxx): the search cannot find its
+      // way among places that overlap, as those of a list in a list do.
+      std::vector<FC> Places;
+      for (FC& Place : Entry.second) {
+	// An empty one at the end would be in the next document.
+	if (Place.GetFieldStart() >= Length) continue;
+	if (!Places.empty() && Place.GetFieldStart() <= Places.back().GetFieldEnd() &&
+	    Places.back().GetFieldStart() <= Places.back().GetFieldEnd())
+	  Places.back().SetFieldEnd(std::max(Places.back().GetFieldEnd(),
+					     Place.GetFieldEnd()));
+	else
+	  Places.push_back(Place);
+      }
+      Entry.second.swap(Places);
+    }
     for (FC& fc : Entry.second) {
       
       gp = fc.GetFieldStart() + GpOffset;
-      if (FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS) {
+      if (IsWords) {
 	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
 	gp = fc.GetFieldEnd() + GpOffset;
 	Parent->GpFwrite(&gp, 1, sizeof(GPTYPE), fp);
@@ -522,7 +600,8 @@ INDEX::GetFieldFile(const STRING& FieldName)
 void
 INDEX::CloseFieldFile(const FIELDFILE& File)
 {
-  if (fclose(File.Fp) != 0) {
+  const bool Failed = ferror(File.Fp) != 0;
+  if (fclose(File.Fp) != 0 || Failed) {
     perror("Error writing field data");
     EXIT_ERROR;
   }
@@ -683,6 +762,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 	
 	if (!Break) {
 	  record.Read(RecordListFp);
+	  if (IsBlankStart(RecordListFp, record)) continue;
 	}
 	Break = GDT_FALSE;
 	record.GetFullFileName(&DataFileName);
@@ -817,6 +897,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif
          
 	  Parent->ParseFields(&record);
+	  KeepKnownFields(&record);
 	  GPTYPE nRecordStart,nRecordEnd;
 
 	  record.GetDocumentType(&s);
@@ -960,7 +1041,7 @@ INDEX::AddRecordList(PFILE RecordListFp)
 #endif
 	  
 	  WriteFieldData(record, mdtrec.GetGlobalFileStart() +
-			 mdtrec.GetLocalRecordStart());
+			 mdtrec.GetLocalRecordStart(), DataFileSize);
 	}
 	if (Break) {
 	  break;
@@ -1013,9 +1094,14 @@ INDEX::AddRecordList(PFILE RecordListFp)
     STRING CheckName;
     Parent->ComposeDbFn(&CheckName, ".num");
   
+    // BUGFIX #33 (docs/BUG_CATALOG.md#srcindexcxx): if this or an index part could
+    // not be written, the run ended as if all were well.
     fy=Parent->ffopen(CheckName,"w");
-    fprintf(fy,"%d\n",IndexNum);
-    Parent->ffclose(fy);
+    const bool Written = fy && fprintf(fy,"%d\n",IndexNum) > 0;
+    if ((fy && Parent->ffclose(fy) != 0) || !Written) {
+      perror(CheckName);
+      EXIT_ERROR;
+    }
 
     CHR *oldpath,*newpath;
     struct stat info;
@@ -1025,7 +1111,10 @@ INDEX::AddRecordList(PFILE RecordListFp)
       newpath = CheckName.NewCString();
       CheckName.Cat(".1");
       oldpath = CheckName.NewCString();
-      rename(oldpath,newpath);
+      if (rename(oldpath,newpath) != 0) {
+	perror(newpath);
+	EXIT_ERROR;
+      }
       delete [] oldpath;
       delete [] newpath;
     } else if (IndexNum > 1) {
@@ -1035,7 +1124,10 @@ INDEX::AddRecordList(PFILE RecordListFp)
       if (stat(oldpath, &info) ==0) {
 	CheckName.Cat(".1");
 	newpath = CheckName.NewCString();
-	rename(oldpath,newpath);
+	if (rename(oldpath,newpath) != 0) {
+	  perror(newpath);
+	  EXIT_ERROR;
+	}
 	delete [] newpath;
       }
       delete [] oldpath;
@@ -1207,8 +1299,13 @@ INDEX::FlushIndexFiles(CHR *MemoryData, INT MemoryDataLength,
     NewMemoryIndex[i]+=GlobalStart;
     //  cout << NewMemoryIndex[i]<<endl;
   }
-  Parent->GpFwrite(NewMemoryIndex, 1, MemoryIndexLength*sizeof(GPTYPE), fp);
-  Parent->ffclose(fp);
+  const SIZE_T Bytes = (SIZE_T)MemoryIndexLength*sizeof(GPTYPE);
+  const bool Written =
+    Parent->GpFwrite(NewMemoryIndex, 1, Bytes, fp) == Bytes;
+  if (Parent->ffclose(fp) != 0 || !Written) {	// see BUGFIX #33
+    perror(TmpIndexFileName);
+    EXIT_ERROR;
+  }
   
 }
 
@@ -1578,7 +1675,7 @@ INDEX::ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS, GPTYPE* GpE) const
 // of ValidateInField(), used when Disk mode is forced.
 GDT_BOOLEAN
 INDEX::DiskValidateInField(const GPTYPE HitGp,
-			   FILE *Fp, GPSIGNED Total)
+			   FILE *Fp, GPSIGNED Total, GPTYPE* End)
 {
   
   if (Total <= 0)
@@ -1593,6 +1690,7 @@ INDEX::DiskValidateInField(const GPTYPE HitGp,
     OX = X;
     ReadGpPair(Fp, X, &GpS, &GpE);
     if ( (HitGp >= GpS) && (HitGp <= GpE) ) {
+      *End = GpE;
       return GDT_TRUE;
     }
     
@@ -1635,7 +1733,7 @@ GDT_BOOLEAN
 INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
 		       GPSIGNED Total, INT Disk, 
 		       GPTYPE *Cache, INT CacheSize, 
-		       GPSIGNED& CacheBase) 
+		       GPSIGNED& CacheBase, GPTYPE* End) 
 {
   
   // Hit Gps increase.  So, when are over 5% out of the cache  
@@ -1667,6 +1765,7 @@ INDEX::ValidateInField(const GPTYPE HitGp, FILE *Fp,
     }
     
     if ( (HitGp >= GpS) && (HitGp <= GpE) ) {
+      *End = GpE;
       if(Current==0) {
 	++OutCache;
 	if(Accesses>10) {
@@ -2308,7 +2407,9 @@ INDEX::Match(const CHR *QueryTerm, const INT TermLength,
        << gp << "] >>" << Buffer;
 #endif
 
-  if ( QueryTerm[TermLength - 1] == '*' ) 
+  if ( TermLength > StringCompLength )
+    z = StrNCaseCmp(QueryTerm, Buffer, StringCompLength); // then see HasTerm()
+  else if ( QueryTerm[TermLength - 1] == '*' ) 
     z = StrNCaseCmp(QueryTerm, Buffer, TermLength - 1);
   else {
     z = StrNCaseCmp(QueryTerm, Buffer, TermLength);
@@ -2360,6 +2461,37 @@ TrimPunctuation(STRING *Term) {
 }
 
 
+/// The text with small letters, and a space for everything that is not a letter
+/// or a digit.
+static std::string
+Cleaned(std::string Text) {
+  const CHARTABLE& Chars = CharTable();
+  for (char& c : Text) c = (char)Chars.Clean[(UCHR)c];
+  return Text;
+}
+
+
+/// Whether Text, which is cleaned, begins with the words of Term. There can be
+/// more than one space between two words. With WholeWord, no letter or digit
+/// may follow.
+static bool
+BeginsWith(const std::string& Text, const std::string& Term,
+	   const bool WholeWord) {
+  size_t x = 0;
+  for (size_t n = 0; n < Term.size(); ) {
+    if (x >= Text.size() || Text[x] != Term[n]) return false;
+    if (Term[n] != ' ') {
+      n++;
+      x++;
+      continue;
+    }
+    while (n < Term.size() && Term[n] == ' ') n++;
+    while (x < Text.size() && Text[x] == ' ') x++;
+  }
+  return !WholeWord || x >= Text.size() || Text[x] == ' ';
+}
+
+
 // Because of sorting unpleasantness, what is not a letter or a digit in a
 // phrase becomes a space. The search starts at the first word that is indexed,
 // so the common words before it are only counted here and compared later. A word
@@ -2398,10 +2530,20 @@ INDEX::PrepareTerm(const STRING& Query, const GDT_BOOLEAN EveryWord) const {
   Term.Begin = (INT)Term.Text.size();
   Term.Text += Comparable(Raw.substr(Begin));
   Term.FullLength = (INT)(Term.Text.size() - (Raw.size() - End));
+  Term.IsPhrase = Term.Text.find(' ', Term.Begin) != std::string::npos ||
+    Term.Begin > 0;
   // BUGFIX #21 (docs/BUG_CATALOG.md#srcindexcxx): the rest of a longer phrase
-  // is not compared, but it was written behind the end of the buffer.
-  if (Term.Text.size() > (size_t)StringCompLength)
-    Term.Text.resize(StringCompLength);
+  // was written behind the end of the buffer. HasTerm() compares it, and looks
+  // whether the last word ends there if the buffer is just full.
+  if (Term.Text.size() >= (size_t)StringCompLength) {
+    Term.Whole = Cleaned(Term.Text.substr(0, Term.FullLength));
+    Term.AnyEnd = Star;
+  }
+  // BUGFIX #35 (docs/BUG_CATALOG.md#srcindexcxx): this counted from the start of
+  // the phrase, not of the first indexed word. What was left of that one after
+  // "to be or not to be that is the" was a "q", which is another word.
+  if (Term.Text.size() > (size_t)(Term.Begin + StringCompLength))
+    Term.Text.resize(Term.Begin + StringCompLength);
   return Term;
 }
 
@@ -2418,6 +2560,39 @@ INDEX::EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd, const INT Length) {
   const INT Got = GetIndirectBuffer(Gp, &Raw[0], 0, (INT)Bytes);
   Raw.resize((size_t)std::max(Got, 0));
   return Comparable(Raw).size() >= (size_t)Length ? GDT_TRUE : GDT_FALSE;
+}
+
+
+// BUGFIX #29 (docs/BUG_CATALOG.md#srcindexcxx): the index is sorted by the first
+// StringCompLength bytes, and nothing else of a longer phrase was compared. So
+// the last words of it could be any others.
+GDT_BOOLEAN
+INDEX::HasTerm(const SEARCHTERM& Term, const GPTYPE Gp, const GPTYPE End) {
+  if (Term.Whole.empty())
+    return EndsBefore(Gp, End, Term.FullLength);
+  if (End < Gp)
+    return GDT_FALSE;
+  for (size_t Bytes = 2 * Term.Whole.size() + 64; ; Bytes *= 2) {
+    std::string Raw(Bytes + 1, '\0');
+    const size_t Length =
+      (size_t)std::max(GetIndirectBuffer(Gp, &Raw[0], 0, (INT)Bytes), 0);
+    Raw.resize(Length);
+    // What is cut off at the end may be the rest of a letter.
+    const std::string Text = Cleaned(Comparable(Raw));
+    size_t Spaces = 0;
+    for (size_t x = 1; x < Text.size(); x++)
+      Spaces += (Text[x] == ' ' && Text[x-1] == ' ');
+    if (Text.size() < Spaces + Term.Whole.size() + 8 && Length == Bytes &&
+	Bytes < 1000000)
+      continue;
+    if (!BeginsWith(Text, Term.Whole, !Term.AnyEnd))
+      return GDT_FALSE;
+    if (End - Gp + 1 >= Length)
+      return GDT_TRUE;
+    Raw.resize((size_t)(End - Gp + 1));
+    return BeginsWith(Cleaned(Comparable(Raw)), Term.Whole, false)
+      ? GDT_TRUE : GDT_FALSE;
+  }
 }
 
 
@@ -2699,13 +2874,14 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
 	  continue;
       }
       
+      GPTYPE FieldEnd = 0;
       if(CheckField==1) {
 	if (Disk==1) {
-	  if (DiskValidateInField(gplist[ip], fpf, Total)) {
+	  if (DiskValidateInField(gplist[ip], fpf, Total, &FieldEnd)) {
 	    OK=1;
 	  }
 	} else if (ValidateInField(gplist[ip], fpf, Total, Disk, 
-				   Cache, CacheSize, CacheBase)) { 
+				   Cache, CacheSize, CacheBase, &FieldEnd)) { 
 	  OK = 1;
 	}
       } else
@@ -2718,7 +2894,11 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
 	MDTSPAN span;
 	w = Parent->GetMainMdt()->GetSpan(gplist[ip], &span);
 	GlobalRecEnd = span.GlobalFileStart + span.LocalRecordEnd;
-	if (!EndsBefore(gplist[ip], GlobalRecEnd, Prepared.FullLength))
+	// BUGFIX #31 (docs/BUG_CATALOG.md#srcindexcxx): nor past the end of
+	// the field.
+	if (CheckField==1 && Prepared.IsPhrase)
+	  GlobalRecEnd = std::min(GlobalRecEnd, FieldEnd);
+	if (!HasTerm(Prepared, gplist[ip], GlobalRecEnd))
 	  continue;
 	// Skip deleted records
 	if (span.Deleted == GDT_TRUE)

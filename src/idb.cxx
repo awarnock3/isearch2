@@ -859,6 +859,24 @@ IDB::EndRsetPresent(const STRING& RecordSyntax) {
 }
 
 
+void
+IDB::DfdtAddEntry(const DFD& NewDfd) {
+  const INT Before = MainDfdt->GetTotalEntries();
+  MainDfdt->AddEntry(NewDfd);
+  if (MainDfdt->GetTotalEntries() == Before) return;
+  // BUGFIX #18 (docs/BUG_CATALOG.md#srcidbhxx): the file of a field was made
+  // with its first text. If it never had any, the database seemed damaged.
+  STRING Name, Fn;
+  NewDfd.GetFieldName(&Name);
+  DfdtGetFileName(Name, &Fn);
+  PFILE Fp = fopen(Fn, "ab");
+  if (!Fp || fclose(Fp) != 0) {
+    perror(Fn);
+    EXIT_ERROR;
+  }
+}
+
+
 void 
 IDB::DfdtGetFileName(const STRING& FieldName, STRING *StringBuffer) const 
 {
@@ -1256,6 +1274,23 @@ IDB::RemoveFiles(const std::set<std::string>& Names) {
 
 void 
 IDB::AddRecord(const RECORD& NewRecord) {
+  // BUGFIX #17 (docs/BUG_CATALOG.md#srcidbhxx): the list has a line for each
+  // name. A line break in one, or a very long one, ended the list there, and
+  // the files after it were left out without a word.
+  STRING PathName, FileName;
+  NewRecord.GetPathName(&PathName);
+  NewRecord.GetFileName(&FileName);
+  if (strpbrk(PathName, "\r\n") || strpbrk(FileName, "\r\n") ||
+      PathName.GetLength() >= (STRINGINDEX)DocPathNameSize ||
+      FileName.GetLength() >= (STRINGINDEX)DocFileNameSize) {
+    fprintf(stderr, "Not indexed: the name of this file %s:\n   ",
+	    strpbrk(PathName, "\r\n") || strpbrk(FileName, "\r\n")
+	    ? "has a line break in it" : "is too long");
+    PathName.Print(stderr);
+    FileName.Print(stderr);
+    fprintf(stderr, "\n");
+    return;
+  }
   STRING IndexingQueueFn;
   ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue1);
   PFILE fp;
@@ -1270,7 +1305,11 @@ IDB::AddRecord(const RECORD& NewRecord) {
   }
   fprintf(fp, "#\n");
   NewRecord.Write(fp);
-  IDB::ffclose(fp);
+  const bool Failed = ferror(fp) != 0;
+  if (IDB::ffclose(fp) != 0 || Failed) {	// see BUGFIX #16
+    perror(IndexingQueueFn);
+    exit(1);
+  }
 }
 
 
@@ -1463,7 +1502,8 @@ IDB::Index() {
   MainMdt->Resize(MainMdt->GetTotalEntries() + TotalRecordsQueued);
   ComposeDbFn(&IqFn, DbExtIndexQueue2);
   if (QueueFp) {
-    if (fclose(QueueFp) != 0) {
+    const bool Failed = ferror(QueueFp) != 0;
+    if (fclose(QueueFp) != 0 || Failed) {
       perror(IqFn);
       exit(1);
     }
@@ -2033,16 +2073,27 @@ IDB::CleanupDb() {
       }
       Fseek64(Fpo, 0, SEEK_END);
     }
-    //should I bail if this doesnt work? -jem.
-    GPTYPE Gp;
-    while (GpFread(&Gp, 1, sizeof(GPTYPE), Fpo)) {
+    // BUGFIX #15 (docs/BUG_CATALOG.md#srcidbhxx): the first and the last
+    // position of a place in a field were looked up each for itself. The last one
+    // of an empty place is before the first, and can be in another document. If
+    // only one of the two was deleted, all places after it were unreadable.
+    bool Written = true;
+    GPTYPE Gp[2];
+    while (GpFread(Gp, 1, (SIZE_T)Entry, Fpo) == (SIZE_T)Entry) {
       MDTSPAN Span;
-      if (MainMdt->GetSpan(Gp, &Span) != 0 && Span.Deleted == GDT_FALSE) {
-	Gp -= GpList[Span.Index-1];
-	GpFwrite(&Gp, 1, sizeof(GPTYPE), Fpn);
+      if (MainMdt->GetSpan(Gp[0], &Span) != 0 && Span.Deleted == GDT_FALSE) {
+	Gp[0] -= GpList[Span.Index-1];
+	if (FileNum > 0) Gp[1] -= GpList[Span.Index-1];
+	Written = GpFwrite(Gp, 1, (SIZE_T)Entry, Fpn) == (SIZE_T)Entry && Written;
       }
     }
-    fclose(Fpn);
+    // BUGFIX #16 (docs/BUG_CATALOG.md#srcidbhxx): on a full disk, a file that was
+    // cut off took the place of a good one.
+    Written = !ferror(Fpn) && Written;
+    if (fclose(Fpn) != 0 || !Written) {
+      perror(TempFn);
+      exit(1);
+    }
     fclose(Fpo);
     CHR *Temp1, *Temp2;
     Temp1 = Fn.NewCString();
@@ -2058,7 +2109,10 @@ IDB::CleanupDb() {
     remove(Temp1);
 #endif
  
-    rename(Temp2, Temp1);
+    if (rename(Temp2, Temp1) != 0) {
+      perror(Temp1);
+      exit(1);
+    }
     delete [] Temp1;
     delete [] Temp2;
     
@@ -2200,7 +2254,10 @@ IDB::FlushFiles() {
       Position.AddEntry("DbInfo");
       STRING DbInfoFn;
       ComposeDbFn(&DbInfoFn, DbExtDbInfo);
-      MainRegistry->SaveToFile(DbInfoFn, Position);
+      if (!MainRegistry->SaveToFile(DbInfoFn, Position)) {	// see BUGFIX #16
+	perror(DbInfoFn);
+	exit(1);
+      }
     }
 
     STRING DFDTFN;

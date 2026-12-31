@@ -376,7 +376,7 @@ REGISTRY::fprint(FILE* fp, const INT level) const
 }
 
 
-void 
+GDT_BOOLEAN
 REGISTRY::SaveToFile(const STRING& FileName, const STRLIST&
 			  Position) {
 	REGISTRY* node = FindNode(Position);
@@ -384,11 +384,10 @@ REGISTRY::SaveToFile(const STRING& FileName, const STRLIST&
 		CHR* fn = FileName.NewCString();
 		FILE* fp = fopen(fn, "w");
 		delete [] fn;
-		if (fp) {
-			STRING s;
-			node->fprint(fp);
-			fclose(fp);
-		}
+		if (!fp) return GDT_FALSE;
+		node->fprint(fp);
+		const bool Failed = ferror(fp) != 0;
+		if (fclose(fp) != 0 || Failed) return GDT_FALSE;
 	}
 	/*
 	  PCHR Fn = FileName.NewCString();
@@ -399,6 +398,7 @@ REGISTRY::SaveToFile(const STRING& FileName, const STRLIST&
 	  Ofs << *Node;
 	  }
 	*/
+	return GDT_TRUE;
 }
 
 

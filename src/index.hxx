@@ -49,6 +49,8 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #define INDEX_HXX
 
 #include <memory>
+#include <set>
+#include <string>
 #include <vector>
 #include "defs.hxx"
 #include "idbobj.hxx"
@@ -138,7 +140,11 @@ public:
   /// Writes where the fields of a record are, and the values of number and
   /// date fields, to the files of the fields. GpOffset is added to each
   /// position.
-  void        WriteFieldData(const RECORD& Record, const GPTYPE GpOffset);
+  void        WriteFieldData(const RECORD& Record, const GPTYPE GpOffset,
+			     const GPTYPE Length);
+  /// Takes the fields that the database has no number for out of a record,
+  /// with a message for the first one.
+  void        KeepKnownFields(RECORD* Record);
 #ifdef DICTIONARY
   void        CreateDictionary(void);
   void        CreateCentroid(void);
@@ -150,16 +156,17 @@ public:
   /// Whether HitGp is inside one of the places of a field. fp is the
   /// field's file with Entries places, Cache a part of it that begins at
   /// CacheBase. It looks in the file where Cache does not reach, or
-  /// everywhere if Disk is set.
+  /// everywhere if Disk is set. End gets the last position of the place.
   GDT_BOOLEAN ValidateInField(const GPTYPE HitGp, FILE *fp, GPSIGNED Entries,
 			      INT Disk, GPTYPE *Cache, INT CacheSize, 
-			      GPSIGNED& CacheBase );
+			      GPSIGNED& CacheBase, GPTYPE* End);
   /// Reads place number X, from 0, from the file of a field: its first and
   /// last position.
   void        ReadGpPair(FILE *Fp, const GPSIGNED X, GPTYPE* GpS,
 			 GPTYPE* GpE) const;
   /// The same as ValidateInField(), without a cache.
-  GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total);
+  GDT_BOOLEAN DiskValidateInField(const GPTYPE HitGp, FILE *Fp, GPSIGNED Total,
+				  GPTYPE* End);
   /// Does nothing, and returns no result.
   PIRSET      RsetOr(const OPOBJ& Set1, const OPOBJ& Set2) const;
   /// Searches the index. The caller deletes the result. If this engine
@@ -334,11 +341,16 @@ private:
   GDT_BOOLEAN MarksAreBlank = GDT_FALSE;
   LETTERFOLD Folding = FOLD_NOTHING;
   bool CodesSeen = false;	// KeepText() has given its message
+  bool TooManyFields = false;	// KeepKnownFields() has given its message
+  std::set<std::string> KnownFields;	// all of them, if there is no room for more
   /// A word or phrase as TermSearch() looks for it.
   struct SEARCHTERM {
-    std::string Text;		// at most StringCompLength bytes
+    std::string Text;		// at most StringCompLength bytes after Begin
     INT Begin;			// where its first indexed word is
     INT FullLength;		// before it was cut, without a * at the end
+    bool IsPhrase = false;	// more than one word
+    std::string Whole;		// all of it if it was cut, cleaned
+    bool AnyEnd = false;	// Whole had a * at the end
   };
   /// Takes a word or phrase after BlankMarks() and without other signs around.
   /// With EveryWord, common words are looked for too.
@@ -348,6 +360,10 @@ private:
   /// record ends.
   GDT_BOOLEAN EndsBefore(const GPTYPE Gp, const GPTYPE RecordEnd,
 			 const INT Length);
+  /// Whether all of a term that was found at Gp by its first bytes is there,
+  /// and ends at End or before.
+  GDT_BOOLEAN HasTerm(const SEARCHTERM& Term, const GPTYPE Gp,
+		      const GPTYPE End);
   /// Text from a file as it is compared, before the signs in it are cleaned.
   std::string Comparable(std::string Text) const;
   /// The text at a global position plus Offset as it is compared:

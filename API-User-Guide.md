@@ -234,8 +234,12 @@ curl -s http://localhost/api/v1/databases
 | `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 
 A database that is empty or cannot be opened has only a `name`.
-For a virtual database, `fields` and `field_types` describe its first
-constituent only; other constituents can have different fields or types.
+
+A virtual database is a `.vdb` file with the names of several databases. It is in
+the list too, or only its `name` if one of its constituents is missing. Its
+`fields` and `field_types` have the fields of all its constituents, each name
+once. If a field has different types in them, the type is that of the first
+constituent that has the field.
 
 If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
 are returned, and only those can be searched or fetched from.
@@ -628,7 +632,7 @@ A successful `200 OK` search response has the following structure:
 | `score`        | integer      | Relevance score, scaled to `score_scale`.                                                      |
 | `filename`     | string       | Source file name for this record.                                                              |
 | `headline`     | string       | The brief record: the title, or else the file name. Empty if `include_headline=false`.         |
-| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. Empty if `include_record_key=false`. |
+| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. In a virtual database, a number and a colon can be in front, as in `1:249`: send all of it to `fetch`. Empty if `include_record_key=false`. |
 | `url`          | string (URI) | Path of the document on this web server, or `null` if it is not below the document root or `include_url=false`. |
 | `warning`      | string       | Only there if the text is outdated, as for [fetch](#7-endpoint-fetch-record). |
 

@@ -1002,6 +1002,11 @@ MAIL
 
 Then search them together with `Isearch -d ALL`.
 
+From the second database on, the key of a result has the number of the database in
+front, counted from 0: `1:249` is document `249` of `ARTICLES`. Use it like that with
+`Iget -d ALL -id 1:249`. If one of the databases is missing, the search says so and
+gives no results.
+
 ### Erasing a database
 
 `Iutil -d MAIL -erase` deletes the index, not your documents.

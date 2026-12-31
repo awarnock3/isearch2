@@ -110,6 +110,25 @@ Version 2.00
   message.  isrch_html shows at most 1000 documents in one page.
 - Documents with a zero byte are shown completely.  In a file of mails, the ones
   after it are no longer cut at the wrong place.  INDEX SUCH FILES AGAIN.
+- Long phrases with the original engine: only the first 32 bytes were compared, so
+  the last words could be any others.  Those that begin with common words, such as
+  "to be or not to be that is the question", found nothing.
+- A phrase in a field has to end in that field, with the original engine too.
+- SGMLTAG, SGMLNORM and HTML: an element goes up to its own end if there are others
+  of the same name in it, such as a list in a list.  INDEX SUCH FILES AGAIN.
+- Iutil -c could make a field unreadable if the last field of a document was empty,
+  or if a field never had any text.  INDEX AGAIN if Isearch or Iutil says that the
+  database is damaged.
+- More than 999 different fields: there is a message, and the others are found
+  without their name.  Each showed the text of all of them.  INDEX AGAIN.
+- Iindex stops if the index cannot be written.  It could put one that finds nothing
+  in the place of the old database.
+- A file whose name has a line break in it no longer hides the ones after it.
+- Several databases as one (.vdb): results from the second one on have the number
+  of the database in their key, such as 1:KEY.  Without it, Iget and the web
+  programs showed documents of the first one.  All web programs can use .vdb files,
+  and the search fails if one of the databases is missing.  The search API lists
+  .vdb files too, with the fields of all their databases.
 - MEDLINE: the byte 0xFF no longer ends the file.  On Linux for ARM, Iindex never
   ended with this type.  INDEX SUCH FILES AGAIN.
 - HTML and SGMLNORM: a comment that ends with ---> no longer hides the fields after
