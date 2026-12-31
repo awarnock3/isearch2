@@ -379,3 +379,25 @@ TEST_CASE("HtmlText makes text harmless in a web page", "[common]") {
 	// Letters in UTF-8 stay as they are.
 	CHECK(HtmlText("caf\xC3\xA9 < 1") == "caf\xC3\xA9 &lt; 1");
 }
+
+TEST_CASE("A text with a zero byte is shown completely", "[common]") {
+	const STRING Text("a\0<b", 4);
+	REQUIRE(JsonQuoted(Text) == "\"a\\u0000<b\"");
+	const STRING Html = HtmlText(Text);
+	REQUIRE(std::string(Html, Html.GetLength()) == std::string("a\0&lt;b", 7));
+}
+
+TEST_CASE("AfterLine counts zero bytes", "[common]") {
+	FILE* const Fp = tmpfile();
+	REQUIRE(Fp != nullptr);
+	fwrite("one\ntw\0o\nthree", 1, 14, Fp);
+	rewind(Fp);
+	CHR Line[100];
+	GPTYPE Position = 0;
+	for (const GPTYPE Expected : {4, 9, 14}) {
+		REQUIRE(fgets(Line, sizeof(Line), Fp) != nullptr);
+		Position = AfterLine(Fp, Line, Position);
+		REQUIRE(Position == Expected);
+	}
+	fclose(Fp);
+}

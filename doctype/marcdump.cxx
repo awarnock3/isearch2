@@ -61,7 +61,7 @@ int          SplitLine(const STRING& TheLine, STRING* Tag, STRING* Buffer);
 GDT_BOOLEAN  HasSubfield(const STRING& TheContents, STRING* tag);
 /// Whether a line has this subfield.
 GDT_BOOLEAN  HasSubfieldTag(const STRING& TheContents, STRING& tag);
-/// Gets the text after the code of this subfield, up to the end of the line.
+/// Gets the text after the code of this subfield, up to the next one.
 GDT_BOOLEAN  GetSubfield(const STRING& TheContents, const STRING& SubfieldTag,
 			 STRING* Buffer);
 /// Makes a list of entries such as "$a=text" of a line. Returns how many.
@@ -456,8 +456,11 @@ MARCDUMP::PresentHtml(const RESULT& ResultRecord, const STRING& ElementSet,
     Buffer.Cat("</TITLE>\n</HEAD>\n");
     Buffer.Cat("<BODY BGCOLOR=\"#ffffff\" TEXT=\"#000000\">\n");
 
-    for (i=1;i<nLines;i++) {
+    // BUGFIX #5 (docs/BUG_CATALOG.md#doctypemarcdumpcxx): the last line of the
+    // record was left out.
+    for (i=1;i<=nLines;i++) {
       FullRecord.GetEntry(i,&TheLine);
+      if (TheLine.GetLength() <= 1) continue;	// between two records
       intTag = SplitLine(TheLine,&TheTag,&Contents);
       if (intTag == 5)
 	continue;
@@ -767,8 +770,16 @@ GetSubfield(const STRING& TheContents, const STRING& SubfieldTag,
   pField = TheContents.NewCString();
   *Buffer="";
 
-  if ((ptr=strstr(pField,pTag))) {
-    *Buffer = ptr+3;
+  if ((ptr=strstr(pField,pTag)) && strlen(ptr) >= 3) {
+    ptr += 3;
+    // BUGFIX #6 (docs/BUG_CATALOG.md#doctypemarcdumpcxx): the subfields after it
+    // were taken for a part of it, so links did not work.
+    for (CHR* p = ptr; (p = strstr(p, " $")); p++)
+      if (isalnum((unsigned char)p[2]) && p[3] == ' ') {
+	*p = '\0';
+	break;
+      }
+    *Buffer = ptr;
     status = GDT_TRUE;
   }
   delete [] pTag;

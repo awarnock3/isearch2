@@ -81,6 +81,7 @@ US Patent Document Types added
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <errno.h>
 #include <algorithm>
 #include <ctype.h>
@@ -91,6 +92,14 @@ US Patent Document Types added
 
 #include "common.hxx"
 #include "uspat.hxx"
+
+/// Copies a text into a buffer of PATO_MAXSTR bytes, as much of it as fits.
+static void
+CopyText(CHR (&To)[PATO_MAXSTR], const CHR* From) {
+  To[0] = '\0';
+  strncat(To, From, PATO_MAXSTR - 1);
+}
+
 
 //
 // You can have this doctype parse any field from greenbook by
@@ -1092,31 +1101,24 @@ USPAT::pato_GetField(PATO_GROUP* Group, const CHR* Field, PCHR S, size_t SSize) 
 void 
 USPAT::AddCommas(PCHR S1, PCHR S2) const
 {
-  INT SL = strlen(S1);
-  CHR S[1024];
-  PCHR p = S;
-  INT x;
-  INT y = 0;
-  for (x=SL-1; x>=0; x--) {
-    if ( isdigit(S1[x]) ) {
-      if (y > 2) {
-	y = 0;
-	*(p++) = ',';
-      }
-      y++;
+  // BUGFIX #10 (docs/BUG_CATALOG.md#doctypeuspatcxx): the commas went into a
+  // buffer that could be too short for them, and the result into that of the
+  // caller, which has PATO_MAXSTR bytes.
+  std::string Result;
+  const size_t Length = strlen(S1);
+  size_t Digits = 0;		// from here to the next character that is none
+  while (Digits < Length && isdigit((unsigned char)S1[Digits])) Digits++;
+  for (size_t x = 0; x < Length; x++) {
+    if (!isdigit((unsigned char)S1[x])) {
+      Result += S1[x];
+      for (Digits = 0; x + 1 + Digits < Length &&
+	     isdigit((unsigned char)S1[x + 1 + Digits]); ) Digits++;
+      continue;
     }
-    else y = 0;
-    *(p++) = S1[x];
+    Result += S1[x];
+    if (--Digits > 0 && Digits % 3 == 0) Result += ',';
   }
-  
-  *p = '\0';
-  
-  p = S2;
-  SL = strlen(S);
-  for (x=SL-1; x>=0; x--) {
-    *(p++) = S[x];
-  }
-  *p = '\0';
+  snprintf(S2, PATO_MAXSTR, "%s", Result.c_str());
 }
 
 /*
@@ -1701,7 +1703,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	S[2] = '\0';
 	strcat(S, T);
 	S[strlen(S)] = '\0';
-	strcpy(T, S);
+	CopyText(T, S);
       }
       
       pato_Write(Output,"<TR><TD ALIGN=LEFT WIDTH=50%>");
@@ -1906,7 +1908,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    GDT_BOOLEAN hit;
 	    CHR* p;
 	    
-	    strcpy(T,pno);
+	    CopyText(T, pno);
 	    p = T+strlen(T);
 	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
@@ -1968,8 +1970,10 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, T);
 	    pato_Write(Output, "</B></TD><TD></TD></TR>\n");
 	  }
-	  Group = Group->Next;		// goto next
 	}
+	// BUGFIX #9 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was inside the "if",
+	// so that a group without COD made the loop endless.
+	Group = Group->Next;		// goto next
       }
       if (USPN)
         fclose(USPN);
@@ -2044,7 +2048,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    GDT_BOOLEAN hit;
 	    CHR* p;
 	    
-	    strcpy(T,pno);
+	    CopyText(T, pno);
 	    p = T+strlen(T);
 	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
@@ -2402,7 +2406,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	// S has raw patent number. Put in STRING and call KeyLookup.
 	// if a result is returned, it exists.
 	// We need to strip of prefixes from S for pntlookup to work - gem
-	strcpy(T,S);
+	CopyText(T, S);
 	p = T+strlen(T);
 	while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	p = T;
@@ -2679,7 +2683,9 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       Field = pato_FindField(Group, "NCL");
       if (Field != NULL) {
 	INT i;
-	CHR fBuf[1024];
+	// BUGFIX #13 (docs/BUG_CATALOG.md#doctypeuspatcxx): with 0 claims, this was
+	// shown without a value.
+	CHR fBuf[1024] = "";
 	
 	i=atoi(Field->Data);
 	if(i>1)
@@ -2831,7 +2837,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	S[2] = '\0';
 	strcat(S, T);
 	S[strlen(S)] = '\0';
-	strcpy(T, S);
+	CopyText(T, S);
       }
       
       Group = pato_FindGroup(Patent, "INVT");
@@ -3010,7 +3016,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    GDT_BOOLEAN hit;
 	    CHR* p;
 	    
-	    strcpy(T,pno);
+	    CopyText(T, pno);
 	    p = T+strlen(T);
 	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
@@ -3065,8 +3071,10 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, T);
 	    pato_Write(Output, "</B><p>\n");
 	  }
-	  Group = Group->Next;		// goto next
 	}
+	// BUGFIX #9 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was inside the "if",
+	// so that a group without COD made the loop endless.
+	Group = Group->Next;		// goto next
       }
       if (USPN)
         fclose(USPN);
@@ -3140,7 +3148,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    GDT_BOOLEAN hit;
 	    CHR* p;
 	    
-	    strcpy(T,pno);
+	    CopyText(T, pno);
 	    p = T+strlen(T);
 	    while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	    p = T;
@@ -3485,7 +3493,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	// S has raw patent number. Put in STRING and call KeyLookup.
 	// if a result is returned, it exists.
 	// We need to strip of prefixes from S for pntlookup to work - gem
-	strcpy(T,S);
+	CopyText(T, S);
 	p = T+strlen(T);
 	while ( p > T && !isdigit((unsigned char)p[-1]) ) *(--p) = '\0';
 	p = T;
@@ -3747,7 +3755,9 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
       Field = pato_FindField(Group, "NCL");
       if (Field != NULL) {
 	INT i;
-	CHR fBuf[1024];
+	// BUGFIX #13 (docs/BUG_CATALOG.md#doctypeuspatcxx): with 0 claims, this was
+	// shown without a value.
+	CHR fBuf[1024] = "";
 	
 	i=atoi(Field->Data);
 	if(i>1)
@@ -4524,6 +4534,12 @@ USPAT::pato_ExpandDate(PCHR S, PCHR Buffer) const
 {
   int x;
   char T[PATO_MAXSTR];
+  // BUGFIX #11 (docs/BUG_CATALOG.md#doctypeuspatcxx): a date that is not there
+  // was made of what the buffer had before, such as a patent number.
+  if (strlen(S) < 8) {
+    snprintf(Buffer, PATO_MAXSTR, "%s", S);
+    return;
+  }
   snprintf(T, sizeof(T), "%c%c", S[4], S[5]);
   x = atoi(T);
   pato_GetMonth(x, T);
@@ -4913,10 +4929,11 @@ PDFT GB::BuildDft(PIDBOBJ Db, STRLIST& FieldNameList, STRLIST& HierarchiesList)
   GDT_BOOLEAN 	InH;
   STRING 		H;
   
-  INT Done=0;
+  // BUGFIX #12 (docs/BUG_CATALOG.md#doctypeuspatcxx): the loop ended before the
+  // last field, so its words were found only without a field name.
   InH = GDT_FALSE;
-  Done = GetFieldName(Start, &Name, &NextFieldStart);
-  while (!Done) {
+  INT Done = GetFieldName(Start, &Name, &NextFieldStart);
+  while (Done != 2 && NextFieldStart > Start) {
     // Name is field name
     // Start is starting position
     // (NextFieldStart - 1) is ending position
@@ -4989,6 +5006,7 @@ PDFT GB::BuildDft(PIDBOBJ Db, STRLIST& FieldNameList, STRLIST& HierarchiesList)
     //COUT << "," << NextFieldStart-1 << "]" << endl;
     //cin.ignore();
     
+    if (Done) break;
     Start = NextFieldStart;
     Done=GetFieldName(Start, &Name, &NextFieldStart);
   }
@@ -5000,7 +5018,8 @@ PDFT GB::BuildDft(PIDBOBJ Db, STRLIST& FieldNameList, STRLIST& HierarchiesList)
 // 	Start points to first character of a field name in c_record.
 // 	Name will contain the name of the field on return.
 // 	NextFieldStart will contain the position of the next field in c_record.
-//		If no more fields exist, this value will be 0.
+//		If no more fields exist, this value will be the end.
+//	Returns 1 if this is the last field, and 2 if there is none at Start.
 //
 /// Both the initial 4-byte tag read at Start and the subsequent
 /// blank-column scan are bounds-checked against c_length (see BUGFIX #3
@@ -5020,7 +5039,7 @@ INT GB::GetFieldName(const INT4 Start, STRING *Name, INT4 *NextFieldStart)
   // ordinary and common case, not an edge case.
   if (Start + 4 > c_length) {
     *NextFieldStart = strlen(c_record);
-    return 1;
+    return 2;
   }
 
   CHR tmp[5];

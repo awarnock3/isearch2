@@ -574,8 +574,9 @@ STRING::CaseEquals(const CHR* CString) const {
 
 void 
 STRING::Print() const {
-//  cout.write(Buffer, Length);
-  printf("%s", Buffer);
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcstringhxx): this stopped at the first zero
+  // byte, so the rest of the document was not shown.
+  fwrite(Buffer, 1, Length, stdout);
 }
 
 

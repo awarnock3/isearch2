@@ -292,4 +292,8 @@ void        trimWhitespace(char* s);
 /// -99999999.0 if the date portion isn't digits.
 DOUBLE      ParseIsoDate(const STRING DateString);
 
+/// Where the next line of a file begins, after fgets() has read Line at
+/// Position. Line can have zero bytes in it, which strlen() stops at.
+GPTYPE      AfterLine(FILE* Fp, const CHR* Line, const GPTYPE Position);
+
 #endif

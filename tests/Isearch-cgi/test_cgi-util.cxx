@@ -22,6 +22,7 @@
 #include "string.hxx"
 #include "cgi-util.hxx"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
@@ -72,20 +73,26 @@ TEST_CASE("CGIAPP handles a GET request with no QUERY_STRING at all", "[cgi-util
 	REQUIRE(app.GetValueByName("anything") == nullptr);
 }
 
-TEST_CASE("CGIAPP truncates (not overflows) an overlong GET field", "[cgi-util]") {
+TEST_CASE("CGIAPP reads a long GET field completely", "[cgi-util]") {
 	// BUGFIX #2: the GET-branch copy loops had no bound on the write
 	// index at all -- QUERY_STRING is fully attacker-controlled with no
 	// length limit. Confirmed a real stack-buffer-overflow with a
 	// standalone ASan repro (a 400-byte field name) before fixing.
+	// BUGFIX #10: later, it was cut after 255 bytes without a message.
 	setenv("REQUEST_METHOD", "GET", 1);
 	std::string longName(400, 'A');
 	std::string qs = longName + "=x";
 	setenv("QUERY_STRING", qs.c_str(), 1);
 	CGIAPP app;
-	// Should not have crashed; the truncated name (255 chars, the most
-	// that fits in the 256-byte internal buffer minus the terminator)
-	// won't match the full 400-char name.
-	REQUIRE(app.GetValueByName(longName.c_str()) == nullptr);
+	REQUIRE(STRING(app.GetValueByName(longName.c_str())) == "x");
+
+	std::string words;
+	for (int x = 0; x < 100; x++) words += "word" + std::to_string(x) + "+";
+	setenv("QUERY_STRING", ("q=" + words + "end&b=2").c_str(), 1);
+	CGIAPP query;
+	std::replace(words.begin(), words.end(), '+', ' ');
+	REQUIRE(std::string(query.GetValueByName("q")) == words + "end");
+	REQUIRE(STRING(query.GetValueByName("b")) == "2");
 }
 
 TEST_CASE("CGIAPP parses a normal POST body", "[cgi-util]") {
@@ -98,7 +105,7 @@ TEST_CASE("CGIAPP parses a normal POST body", "[cgi-util]") {
 	REQUIRE(STRING(app.GetValueByName("b")) == "hello world");
 }
 
-TEST_CASE("CGIAPP does not overflow on an overlong POST field with no '&'", "[cgi-util]") {
+TEST_CASE("CGIAPP reads a long POST field with no '&' completely", "[cgi-util]") {
 	// BUGFIX #1: this told getline the buffer was ContentLen+1 bytes
 	// (attacker-controlled via Content-Length) when the real buffer is
 	// a fixed 256-byte stack array. Confirmed a real stack-buffer-
@@ -109,10 +116,8 @@ TEST_CASE("CGIAPP does not overflow on an overlong POST field with no '&'", "[cg
 	setenv("CONTENT_LENGTH", std::to_string(body.size()).c_str(), 1);
 	StdinRedirect redirect(body);
 	CGIAPP app;
-	// Should not have crashed; the field was truncated to fit.
 	std::string value = app.GetValueByName("a") ? app.GetValueByName("a") : "";
-	REQUIRE(value.size() <= 255);
-	REQUIRE(value.size() > 0);
+	REQUIRE(value == std::string(400, 'B'));
 }
 
 TEST_CASE("CGIAPP stops reading a POST body at CONTENT_LENGTH", "[cgi-util]") {

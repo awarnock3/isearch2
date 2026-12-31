@@ -254,3 +254,29 @@ TEST_CASE("DBREADER: nothing to wait for without the files", "[dbcopy]") {
   Reader.Release();
   SUCCEED();
 }
+
+TEST_CASE("DBCOPY puts a database in the place of another", "[dbcopy]") {
+	COPYFOLDER Files;
+	const fs::path New = Files.Path / "sub";
+	fs::create_directories(New / "fresh.unpacked");
+	for (const char* File : {"fresh.dbi", "fresh.mdb", "fresh.inx",
+				 "fresh.unpacked/c.txt", "fresh.old.dbi"})
+		Files.Write(New / File, std::string("new ") + File);
+	auto Expected = Files.All();
+	for (const char* File : {"DB.dfd", "DB.num", "DB.inx.1", "DB.inx.2", "DB.001",
+				 "DB.002", "DB.syn", "DB.unpacked/books/a.epub.txt"})
+		Expected.erase(File);
+	Expected["DB.dbi"] = "new fresh.dbi";
+	Expected["DB.mdb"] = "new fresh.mdb";
+	Expected["DB.inx"] = "new fresh.inx";
+	Expected["DB.unpacked/c.txt"] = "new fresh.unpacked/c.txt";
+	{
+		DBCOPY Copy;
+		REQUIRE(Copy.StartFrom(Files.Db(), STRING((New / "fresh").c_str())));
+		REQUIRE(Files.All().at("DB.dbi") == "old DB.dbi");	// until Finish()
+		REQUIRE(Copy.Finish());
+	}
+	auto Seen = Files.All();
+	Seen.erase("DB.use");
+	REQUIRE(Seen == Expected);
+}

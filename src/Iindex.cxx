@@ -633,6 +633,17 @@ GetDocTypeNames(std::vector<std::string>& Names) {
 /// Parses indexing flags (-d/-t/-s/-r/-f/-m/-meta/-gils/-merge/-syn/...),
 /// builds or appends to the named database from the given files (or
 /// file list / recursive glob), then indexes and flushes it.
+/// Whether there is such a document type. No name is plain text.
+static bool
+IsDocumentType(const STRING& Name) {
+  if (Name.Equals("")) return true;
+  std::vector<std::string> Names;
+  GetDocTypeNames(Names);
+  return std::any_of(Names.begin(), Names.end(), [&](const std::string& Known) {
+    return strcasecmp(Known.c_str(), Name) == 0; });
+}
+
+
 int
 main(int argc, char** argv) {
   fprintf(stderr,"Iindex v%s\n", IsearchVersion);
@@ -681,7 +692,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-o")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No option specified after -o.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	STRING S;
 	S = argv[x];
@@ -691,7 +702,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-d")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No database name specified after -d.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	DBName = argv[x];
 	LastUsed = x;
@@ -699,7 +710,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-f")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -f.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	FileList = argv[x];
 	LastUsed = x;
@@ -707,7 +718,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-t")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No document type name specified after -t.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	DocumentType = argv[x];
 	LastUsed = x;
@@ -715,7 +726,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-s")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No separator string specified after -s.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	Separator = argv[x];
 	LastUsed = x;
@@ -731,7 +742,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-meta")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -meta.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	MetaFn = argv[x];
 	LastUsed = x;
@@ -739,7 +750,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-m")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No memory usage specified after -m.\n\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	{
 	  // More than this would overflow the buffer size, which is in bytes.
@@ -996,12 +1007,12 @@ main(int argc, char** argv) {
   
   if ( (FileList.Equals("")) && (NumFiles == 0) ) {
     fprintf(stderr,"ERROR: No files specified for indexing!\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
   
   if ( (!FileList.Equals("")) && (NumFiles != 0) ) {
     fprintf(stderr,"ERROR: Unable to handle -f and file names at the same time.\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
 	
   // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): two programs that changed one
@@ -1046,6 +1057,31 @@ main(int argc, char** argv) {
     }
   } else if (!ReadFileList(FileList, &Files)) {
     fprintf(stderr,"ERROR: Can't find file list (-f).\n");
+    RETURN_ERROR;
+  }
+
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srciindexcxx): a file that was not there was
+  // skipped without a message. If it was the only one, an empty database took the
+  // place of the old one.
+  if (!Update) {
+    std::vector<std::string> Found;
+    for (const std::string& File : Files) {
+      std::error_code Ignored;
+      if (std::filesystem::exists(File, Ignored)) Found.push_back(File);
+      else fprintf(stderr,"Warning: there is no file %s.\n", File.c_str());
+    }
+    Files = Found;
+    if (Files.empty()) {
+      fprintf(stderr,"ERROR: There are no files to index. Nothing was changed.\n");
+      RETURN_ERROR;
+    }
+  }
+  if (Synonyms && !IsFile(SynonymFileName)) {
+    fprintf(stderr,"ERROR: Can't find the file of synonyms (-syn).\n");
+    RETURN_ERROR;
+  }
+  if (!IsDocumentType(DocumentType)) {
+    fprintf(stderr,"ERROR: Unknown document type specified.\n");
     RETURN_ERROR;
   }
 
@@ -1138,11 +1174,6 @@ main(int argc, char** argv) {
 
   pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
   
-  if (!pdb->ValidateDocType(DocumentType)) {
-    fprintf(stderr,"ERROR: Unknown document type specified.\n");
-    delete pdb;
-    RETURN_ZERO;
-  }
 
   std::vector<FILETOADD> ToAdd;
   for (const std::string& File : Files) {
@@ -1209,7 +1240,7 @@ main(int argc, char** argv) {
       fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
       fprintf(stderr,"You cannot append to a database created with a different version.\n");
       delete pdb;
-      RETURN_ZERO;
+      RETURN_ERROR;
     }
     if (Update) {
       GDT_BOOLEAN Removed;
@@ -1327,7 +1358,7 @@ main(int argc, char** argv) {
       fprintf(stderr,"Error: Could not find any files to index\n");
       if (Copy.IsStarted()) printf("The database was not changed.\n");
       delete pdb;
-      RETURN_ZERO;
+      RETURN_ERROR;
     }
     // With -update, documents may have been removed, and the files are not to be
     // tried again each time.
@@ -1397,14 +1428,12 @@ main(int argc, char** argv) {
 
       STRLIST position;
       metadef->PrintSgml(fp, position);
+      pdb->WriteCentroid(fp);
+      fprintf(fp, "</Locator>\n");
+      fclose(fp);
+    } else {
+      perror(GilsFile);
     }
-
-    //    GilsBuffer.WriteFile(GilsFile);
-
-    pdb->WriteCentroid(fp);
-    fprintf(fp, "</Locator>\n");
-    fclose(fp);
-     
   }
 
   // Do we need to create a thesaurus?

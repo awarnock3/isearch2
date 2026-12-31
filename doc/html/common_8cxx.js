@@ -2,6 +2,7 @@ var common_8cxx =
 [
     [ "AccentedLetter", "common_8cxx.html#a001c8d263942865fb5adc7be184a0b69", null ],
     [ "AddTrailingSlash", "common_8cxx.html#ac2fa370e560d21ad0412f59f240976a5", null ],
+    [ "AfterLine", "common_8cxx.html#a2dcb2065e59d855505a96bf5f7af42f4", null ],
     [ "AppendUtf8", "common_8cxx.html#a180523593fb3688756d36ede6f35b080", null ],
     [ "BlankHtmlCodes", "common_8cxx.html#aa6c5a227741b3c8b7b2e3e19569e9ebe", null ],
     [ "BlankMarks", "common_8cxx.html#a138316e0793571f49da8c8c05a9f99a4", null ],

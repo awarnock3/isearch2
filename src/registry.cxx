@@ -604,7 +604,9 @@ parseMetaDefaults(const STRING& filename) {
   // fixes both.
   STRLIST* data = 0;
   if (fp) {
-    char c;
+    // BUGFIX #5 (docs/BUG_CATALOG.md#srcregistrycxx): this was a char. Where
+    // that has no sign (Linux on ARM), it is never EOF and the loop never ended.
+    int c;
     while ( ! eof ) {
       // get token
 	   tagging = 0;
@@ -621,19 +623,19 @@ parseMetaDefaults(const STRING& filename) {
 	  if (c == '>') {
 	    tokenReady = 1;
 	  } else if (tokenEnd < tokenLimit) {
-	    *(tokenEnd++) = c;
+	    *(tokenEnd++) = (char)c;
 	  }
 	} else {
 	  if (c == '<') {
 	    if (tokenEnd == token) {
 	      tagging = 1;
-	      *(tokenEnd++) = c;
+	      *(tokenEnd++) = (char)c;
 	    } else {
 	      ungetc(c, fp);
 	      tokenReady = 1;
 	    }
 	  } else if (tokenEnd < tokenLimit) {
-	    *(tokenEnd++) = c;
+	    *(tokenEnd++) = (char)c;
 	  }
 	}
       }

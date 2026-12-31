@@ -129,6 +129,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ade042ebfcadbd30f53a7cecbd631129a" id="r_ade042ebfcadbd30f53a7cecbd631129a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ade042ebfcadbd30f53a7cecbd631129a">SortKeyIndex</a> () override</td></tr>
 <tr class="memitem:a6dcfdba5dce8168044bcaeadb39b2955" id="r_a6dcfdba5dce8168044bcaeadb39b2955"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a6dcfdba5dce8168044bcaeadb39b2955">LookupByKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key) override</td></tr>
 <tr class="memdesc:a6dcfdba5dce8168044bcaeadb39b2955"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the document with this key, or 0.  <br /></td></tr>
+<tr class="memitem:aaa2f88318828168e035f7762f92d1772" id="r_aaa2f88318828168e035f7762f92d1772"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aaa2f88318828168e035f7762f92d1772">HasKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key) override</td></tr>
+<tr class="memdesc:aaa2f88318828168e035f7762f92d1772"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a document has this key, without putting the index in order.  <br /></td></tr>
 <tr class="memitem:ab2a3094d504daca1327f4ce92d9bbe60" id="r_ab2a3094d504daca1327f4ce92d9bbe60"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab2a3094d504daca1327f4ce92d9bbe60">SortGpIndex</a> () override</td></tr>
 <tr class="memitem:a0df2a65570880ff77da15d56f1fd7749" id="r_a0df2a65570880ff77da15d56f1fd7749"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a0df2a65570880ff77da15d56f1fd7749">LookupByGp</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Gp) override</td></tr>
 <tr class="memitem:a2d1d368f88aa9902dfb969c7c673beaf" id="r_a2d1d368f88aa9902dfb969c7c673beaf"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a2d1d368f88aa9902dfb969c7c673beaf">GetTotalEntries</a> () const override</td></tr>
@@ -394,6 +396,35 @@ Additional Inherited Members</h2></td></tr>
 <p>The number of documents, with those marked as deleted. </p>
 
 <p>Implements <a class="el" href="classMDT.html#a98d72f2390cdfe06304a4768e34d8b10">MDT</a>.</p>
+
+</div>
+</div>
+<a id="aaa2f88318828168e035f7762f92d1772" name="aaa2f88318828168e035f7762f92d1772"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa2f88318828168e035f7762f92d1772">&#9670;&#160;</a></span>HasKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool MdtFlat::HasKey </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Key</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether a document has this key, without putting the index in order. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#ac5e8434a0a5581f099ce722da2aad260">MDT</a>.</p>
 
 </div>
 </div>

@@ -297,6 +297,7 @@ void MAILFOLDER::ParseRecords (const RECORD& FileRecord)
 
   // Read lines from file and search for record seperation
   GDT_BOOLEAN Look=GDT_TRUE;
+  bool AtStart = true;		// of a line; a long one is read in parts
   do
     {
       /*
@@ -316,8 +317,11 @@ void MAILFOLDER::ParseRecords (const RECORD& FileRecord)
 	      Start = SavePosition;
 	    }
 	}
-      Look = (buf[0] == '\n' || buf[0] == '\r') ? GDT_TRUE : GDT_FALSE;
-      Position += strlen(buf);
+      Look = (AtStart && (buf[0] == '\n' || buf[0] == '\r')) ? GDT_TRUE : GDT_FALSE;
+      // BUGFIX #8 (docs/BUG_CATALOG.md#doctypemailfoldercxx)
+      Position = AfterLine(Fp, buf, Position);
+      const size_t Length = strlen(buf);
+      AtStart = Length > 0 && buf[Length-1] == '\n';
     }
   while (fgets(buf,sizeof(buf)/sizeof(char)-1,Fp) != nullptr);
 

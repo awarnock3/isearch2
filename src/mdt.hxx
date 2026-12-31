@@ -46,6 +46,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <map>
 #include <set>
 #include <string>
+#include <unordered_set>
 #include "defs.hxx"
 #include "string.hxx"
 #include "mdtrec.hxx"
@@ -148,6 +149,8 @@ public:
 	virtual void SortKeyIndex() = 0;
 	/// The number of the document with this key, or 0.
 	virtual SIZE_T LookupByKey(const STRING& Key) = 0;
+	/// Whether a document has this key. AddEntry() can come in between.
+	virtual bool HasKey(const STRING& Key) { return LookupByKey(Key) != 0; }
 	/// Puts the index of positions in order. LookupByGp() does it when
 	/// needed.
 	virtual void SortGpIndex() = 0;
@@ -216,6 +219,8 @@ public:
 	void Resize(const SIZE_T Entries) override;
 	void SortKeyIndex() override;
 	SIZE_T LookupByKey(const STRING& Key) override;
+	/// Whether a document has this key, without putting the index in order.
+	bool HasKey(const STRING& Key) override;
 	void SortGpIndex() override;
 	SIZE_T LookupByGp(const GPTYPE Gp) override;
 	SIZE_T GetTotalEntries() const override;
@@ -230,6 +235,7 @@ private:
 	void WriteEntry(MDTREC MdtRecord);
 	STRING FileStem;
 	FILE* MdtFp;
+	std::unordered_set<std::string> Keys;	// for HasKey(), once it was called
 	KEYREC* KeyIndex;
 	GPREC* GpIndex;
 	SIZE_T TotalEntries;

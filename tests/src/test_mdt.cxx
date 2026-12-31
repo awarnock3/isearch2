@@ -154,6 +154,20 @@ TEST_CASE("MDT GetUniqueKey produces distinct keys across calls", "[mdt]") {
 	REQUIRE(!(a == b));
 }
 
+TEST_CASE("MDT GetUniqueKey passes over a key that a document has", "[mdt]") {
+	// BUGFIX #7: the next key is the next number, and the "7" after it.
+	TempMdt Tmp;
+	for (int x = 0; x < 3; x++) {	// the second time, there is a list of keys
+		STRING Key("7"), Other("7");
+		Tmp.Mdt->GetUniqueKey(&Key);
+		const int Number = std::stoi((const CHR*)Key) / 10;
+		const std::string Taken = std::to_string(Number + 1) + "7";
+		Tmp.AddDoc(Taken.c_str(), 100 * x, 0, 9);
+		Tmp.Mdt->GetUniqueKey(&Other);
+		REQUIRE(std::string((const CHR*)Other) == std::to_string(Number + 2) + "7");
+	}
+}
+
 TEST_CASE("MDT survives destruction after FlushMDTIndexes writes the on-disk indexes", "[mdt]") {
 	// Same shape of concern as the original bug (see
 	// docs/AUTOPILOT_LOG.md#srcmdthxx): the crash happened one level

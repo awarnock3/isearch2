@@ -27,6 +27,10 @@ public:
 	/// if WithFiles. False if that is not possible, with a message; the
 	/// program then has to change the database itself.
 	GDT_BOOLEAN Start(const STRING& DbStem, const GDT_BOOLEAN WithFiles);
+	/// Makes the folder, and copies the files of the database Source into it, to
+	/// take the place of the database DbStem. False if that failed, with a
+	/// message.
+	GDT_BOOLEAN StartFrom(const STRING& DbStem, const STRING& Source);
 	/// Whether there is a copy now.
 	GDT_BOOLEAN IsStarted() const { return !Folder.empty(); }
 	/// The path and name of the copy, as for -d.

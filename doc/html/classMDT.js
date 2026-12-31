@@ -19,6 +19,7 @@ var classMDT =
     [ "GetSpan", "classMDT.html#a94e32129c817889f1be0707e920fbbfc", null ],
     [ "GetTotalEntries", "classMDT.html#a98d72f2390cdfe06304a4768e34d8b10", null ],
     [ "GetUniqueKey", "classMDT.html#a2caec9b301a011477492594059a25c6c", null ],
+    [ "HasKey", "classMDT.html#ac5e8434a0a5581f099ce722da2aad260", null ],
     [ "IndexSortByIndex", "classMDT.html#a1de048ab02fa58b8e0a4da05dbcb30c3", null ],
     [ "LookupByGp", "classMDT.html#a2c591b9173a310d9639f9fd55af2500b", null ],
     [ "LookupByKey", "classMDT.html#a7093e59c6f4ee1f087f15a22b8f19f86", null ],

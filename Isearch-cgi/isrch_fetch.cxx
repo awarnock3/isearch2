@@ -122,6 +122,15 @@ int main(int argc, char **argv)
   }
 
   pdb->KeyLookup(RecordKey, &RsRecord);
+  // BUGFIX #6 (docs/BUG_CATALOG.md#isearch-cgiisrch_fetchcxx): for a key that is
+  // not there, this showed an empty page.
+  STRING FoundKey;
+  RsRecord.GetKey(&FoundKey);
+  if (FoundKey.Equals("")) {
+    cout << "<p>There is no document " << HtmlText(RecordKey) << ".\n";
+    delete pdb;
+    return -1;
+  }
   STRING Path;
   RsRecord.GetPathName(&Path);
   RsRecord.GetFileName(&File);

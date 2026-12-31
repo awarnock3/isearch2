@@ -121,6 +121,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:addc0e61934c3379a8d444f94be21a92b" id="r_addc0e61934c3379a8d444f94be21a92b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#addc0e61934c3379a8d444f94be21a92b">~DBCOPY</a> ()</td></tr>
 <tr class="memdesc:addc0e61934c3379a8d444f94be21a92b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deletes the copy, unless <a class="el" href="#a84fdd3ecb573cb6714d80d0b34e64f42">Finish()</a> has used it.  <br /></td></tr>
 <tr class="memitem:ab9bc76b87fe5071a41c90412f6bf4e84" id="r_ab9bc76b87fe5071a41c90412f6bf4e84"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ab9bc76b87fe5071a41c90412f6bf4e84">Start</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const GDT_BOOLEAN WithFiles)</td></tr>
+<tr class="memitem:a211c8935857e44e3ecc3eafc11b98db9" id="r_a211c8935857e44e3ecc3eafc11b98db9"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a211c8935857e44e3ecc3eafc11b98db9">StartFrom</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbStem, const <a class="el" href="classSTRING.html">STRING</a> &amp;Source)</td></tr>
 <tr class="memitem:aeddfd5a892d6d5556b3977bcd7b614d2" id="r_aeddfd5a892d6d5556b3977bcd7b614d2"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aeddfd5a892d6d5556b3977bcd7b614d2">IsStarted</a> () const</td></tr>
 <tr class="memdesc:aeddfd5a892d6d5556b3977bcd7b614d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether there is a copy now.  <br /></td></tr>
 <tr class="memitem:a138a7fa0b2f131fd97c7a0cd94669921" id="r_a138a7fa0b2f131fd97c7a0cd94669921"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a138a7fa0b2f131fd97c7a0cd94669921">GetStem</a> () const</td></tr>
@@ -288,6 +289,28 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Makes the folder, and copies the files of the database DbStem into it if WithFiles. False if that is not possible, with a message; the program then has to change the database itself. </p>
+
+</div>
+</div>
+<a id="a211c8935857e44e3ecc3eafc11b98db9" name="a211c8935857e44e3ecc3eafc11b98db9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a211c8935857e44e3ecc3eafc11b98db9">&#9670;&#160;</a></span>StartFrom()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN DBCOPY::StartFrom </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbStem</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Source</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Makes the folder, and copies the files of the database Source into it, to take the place of the database DbStem. False if that failed, with a message. </p>
 
 </div>
 </div>

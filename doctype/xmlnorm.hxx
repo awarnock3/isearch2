@@ -72,9 +72,11 @@ protected:
   public:
     /// Prepares to read one file. It never opens others.
     PARSER();
+    static const size_t MaxDepth = 1000;
     /// Closes the XML parser.
     virtual ~PARSER();
-    /// Reads all of a file. If that is not possible, Error says why.
+    /// Reads all of a file. If that is not possible, Error says why. It is not if
+    /// more than MaxDepth elements are inside one another.
     bool Read(const std::string& Xml, std::string* Error);
 
   protected:
@@ -98,6 +100,7 @@ protected:
     struct EVENTS;
 
     XML_ParserStruct* Parser;
+    size_t Depth;		// how many elements are open
   };
 
   /// The name of the field for the last element of Path, which begins at the

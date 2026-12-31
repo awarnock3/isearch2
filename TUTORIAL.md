@@ -1057,8 +1057,9 @@ tells how to set that up.
 - "The database is damaged": one of its files is missing or not whole. Index the
   documents again.
 
-After an error, the exit status of `Isearch` is 1. If only no document matches, it
-is 0.
+After an error, the exit status of `Isearch`, `Iindex` and `Iutil` is 1. If only no
+document matches, that of `Isearch` is 0. `Iindex` names files that do not exist and
+indexes the others. If there is none at all, it changes nothing, and the status is 1.
 
 ## Options
 
@@ -1098,6 +1099,7 @@ The ones used most:
 | `-del KEY`, `-undel KEY`, `-c` | remove documents |
 | `-optimize` | join the parts of the index |
 | `-newpaths` | the files have moved |
+| `-replace NAME` | put the database of `-d` in the place of the database NAME |
 | `-erase` | delete the database |
 
 ---

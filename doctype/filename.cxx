@@ -11,6 +11,7 @@ Author:      Erik Scott, Scott Technologies, Inc.
 
 #include <ctype.h>
 #include "isearch.hxx"
+#include "common.hxx"
 #include "filename.hxx"
 
 FILENAME::FILENAME(PIDBOBJ DbParent) : DOCTYPE(DbParent) {
@@ -47,6 +48,18 @@ void FILENAME::ParseRecords(const RECORD& FileRecord) {
 
   // Now that we have the new filename, let's open it for writing, stick the old
   // file name in there, and close up that file.
+
+  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypefilenamecxx): a file of that name was
+  // overwritten, whatever it was. Only one from an earlier run can go.
+  if (IsFile(newfilename)) {
+    STRING Old;
+    Old.ReadFile(newfilename);
+    if (Old != Fn) {
+      cout << "Not indexed: '" << Fn << "': there is already another file "
+	   << newfilename << ".\n";
+      return;
+    }
+  }
 
   FILE *fnfp = fopen(newfilename,"wb");
   if (fnfp == nullptr) {
@@ -138,7 +151,7 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   PFILE fp = fopen (hackedFN, "rb");
   if (!fp)
     {
-      cout << "Could not access '" << hackedFN << "'\n";
+      cerr << "Could not access '" << hackedFN << "'\n";
       return;			// File not accessed
 
     }
@@ -146,8 +159,8 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   
 
   if(Fseek64(fp, 0L, SEEK_END) == -1) {
-    cout << "FILENAME::Present(): Seek failed (I) - ";
-    cout << hackedFN << "\n";
+    cerr << "FILENAME::Present(): Seek failed (I) - ";
+    cerr << hackedFN << "\n";
     fclose(fp);
     return;	
   }
@@ -155,15 +168,15 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   GPTYPE RecStart = 0;
   GPTYPE RecEnd = Ftell64(fp);
   if(RecEnd == 0) {
-    cout << "FILENAME::Present(): Skipping ";
-    cout << " zero-length record -" << hackedFN << "...\n";
+    cerr << "FILENAME::Present(): Skipping ";
+    cerr << " zero-length record -" << hackedFN << "...\n";
     fclose(fp);
     return;
   }
 
 
   if(Fseek64(fp, (FOFF)RecStart, SEEK_SET) == -1) {
-    cout << "FILENAME::Present(): Seek failed (II) - " << hackedFN << "\n";
+    cerr << "FILENAME::Present(): Seek failed (II) - " << hackedFN << "\n";
     fclose(fp);
     return;	
   }
@@ -172,24 +185,24 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	
   PCHR RecBuffer = new CHR[RecLength + 2];
   if(!RecBuffer) {
-    cout << "FILENAME::Present(): Failed to allocate ";
-    cout << RecLength + 1 << " bytes - " << hackedFN << "\n";
+    cerr << "FILENAME::Present(): Failed to allocate ";
+    cerr << RecLength + 1 << " bytes - " << hackedFN << "\n";
     fclose(fp);
     return;
   }
 
   GPTYPE ActualLength = (GPTYPE)fread(RecBuffer, 1, RecLength, fp);
   if(ActualLength == 0) {
-    cout << "FILENAME::Present(): Failed to fread\n";
+    cerr << "FILENAME::Present(): Failed to fread\n";
     delete [] RecBuffer;
     fclose(fp);
     return;
   }
   fclose(fp);
   if(ActualLength != RecLength) {
-    cout << "FILENAME::Present(): Failed to fread ";
-    cout << RecLength << " bytes.  Actually read " << ActualLength;
-    cout << " bytes - " << hackedFN << "\n";
+    cerr << "FILENAME::Present(): Failed to fread ";
+    cerr << RecLength << " bytes.  Actually read " << ActualLength;
+    cerr << " bytes - " << hackedFN << "\n";
     delete [] RecBuffer;
     return;
   }
@@ -203,7 +216,10 @@ void FILENAME::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   // call leaked the whole file buffer -- same bug shape as
   // doctype/bibtex.cxx's BUGFIX #1 and doctype/emacsinfo.cxx's
   // BUGFIX #1.
-  *StringBufferPtr = RecBuffer;
+  // BUGFIX #2 (docs/BUG_CATALOG.md#doctypefilenamecxx): the text ended at the
+  // first zero byte, though this type is for files such as pictures. The messages
+  // above were printed among the results; they now go to stderr.
+  StringBufferPtr->Set((const UCHR*)RecBuffer, ActualLength);
   delete [] RecBuffer;
 
 }
