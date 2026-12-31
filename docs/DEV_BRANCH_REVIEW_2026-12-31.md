@@ -286,10 +286,11 @@ Line numbers are those of `6b192d7`. The recommendation is what was done.
 The tests covered ordinary files well, and damaged ones hardly at all. New is
 `tests/test_tools.py`, which runs the finished programs, also as part of
 `integration_tests.sh`. With the programs from before, 49 of its 57 tests fail; now
-none does. There are 955 unit tests and 679 integration tests, and all pass.
+none does. There are 955 unit tests and 674 integration tests, and all pass.
 
 The new tests also run without an error in a build with AddressSanitizer and
-UndefinedBehaviorSanitizer, and in one with `-funsigned-char`.
+UndefinedBehaviorSanitizer, and in one with `-funsigned-char`. So do all integration
+tests.
 
 Not tested: real MEDLINE and USPAT files with damage, as there were none; ARM hardware.
 

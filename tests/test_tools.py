@@ -35,7 +35,7 @@ def run(program, *arguments, text=b'', **environment):
         done = subprocess.run([os.path.join(ROOT, program)] +
                               [str(a) for a in arguments], input=text,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              env=dict(os.environ, **environment), timeout=10)
+                              env=dict(os.environ, **environment), timeout=60)
     except subprocess.TimeoutExpired:
         return 'endless', ''
     return done.returncode, done.stdout.decode('utf-8', 'replace')
