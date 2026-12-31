@@ -1,6 +1,6 @@
 /*@@@
 File:		uspto.cxx
-Description:	Class USPTO - US patents in the XML of the patent office
+Description:	Class USPTO - US patents in the files of the patent office
 @@@*/
 
 #include <ctype.h>
@@ -12,6 +12,8 @@ Description:	Class USPTO - US patents in the XML of the patent office
 
 #include "isearch.hxx"
 #include "common.hxx"
+#include "greenbook.hxx"
+#include "uspat.hxx"
 #include "uspto.hxx"
 
 // Each patent refers to a DTD for its characters and pictures. That is never
@@ -310,7 +312,8 @@ USPTO::ParseRecords(const RECORD& FileRecord) {
     std::cerr << "Not indexed: '" << Name << "': cannot read it.\n";
     return;
   }
-  static const std::string Mark = "<?xml ";
+  std::string Mark;		// at the beginning of every document
+  bool IsBook = false;		// in the format until 2001
   std::string Text;		// what is not done yet
   std::vector<char> Buffer(1 << 20);
   GPTYPE Place = 0;		// of Text in the file
@@ -318,7 +321,13 @@ USPTO::ParseRecords(const RECORD& FileRecord) {
   auto AddDocument = [&](const size_t Length) {
     size_t Start = 0, End = 0;
     std::string Error;
-    if (FindPatent(Text.substr(0, Length), &Start, &End, &Error)) {
+    if (IsBook) {
+      // Before the first patent is a line about the file.
+      const std::string Patent = Text.substr(0, Length);
+      if (!GREENBOOK::IsPatent(Patent)) return;
+      AddRecord(FileRecord, Place, Place + Patent.find_last_not_of(" \t\r\n") + 1);
+      Count++;
+    } else if (FindPatent(Text.substr(0, Length), &Start, &End, &Error)) {
       AddRecord(FileRecord, Place + Start, Place + End);
       Count++;
     } else if (!Error.empty() &&
@@ -330,11 +339,20 @@ USPTO::ParseRecords(const RECORD& FileRecord) {
   for (;;) {
     const size_t Got = fread(Buffer.data(), 1, Buffer.size(), Fp);
     Text.append(Buffer.data(), Got);
+    if (Mark.empty()) {
+      IsBook = GREENBOOK::IsPatent(Text) ||
+	(Text.compare(0, 3, "HHH") == 0 && Text.find("\nPATN") != std::string::npos);
+      Mark = IsBook ? "PATN" : "<?xml ";
+    }
     size_t Next, Done = 0;
     while ((Next = Text.find(Mark, Looked)) != std::string::npos) {
+      // What comes after it is not read yet.
+      if (IsBook && Next + Mark.size() == Text.size() && Got > 0) break;
       Looked = Next + 1;
       // Somebody's patent may be about XML.
-      if (Text[Next-1] != '\n' && Text[Next-1] != '>') continue;
+      if (Text[Next-1] != '\n' && (IsBook || Text[Next-1] != '>')) continue;
+      if (IsBook && !GREENBOOK::IsPatent(Text.substr(Next, Mark.size() + 1)))
+	continue;
       Text.erase(0, Done);
       Place += Done;
       Next -= Done;
@@ -353,8 +371,8 @@ USPTO::ParseRecords(const RECORD& FileRecord) {
   if (!Good)
     std::cerr << "Not indexed: the end of '" << Name << "': cannot read it.\n";
   else if (Count == 0)
-    std::cerr << "Not indexed: '" << Name << "': there is no patent in the XML of "
-      "the US patent office in it.\n";
+    std::cerr << "Not indexed: '" << Name << "': there is no US patent in it, as "
+      "the files of the patent office have them.\n";
 }
 
 
@@ -367,6 +385,10 @@ USPTO::ParseFields(PRECORD NewRecord) {
 void
 USPTO::FindValues(const STRING&, const std::string& Text,
 		  std::vector<VALUE>* Values, std::string* Error) {
+  if (GREENBOOK::IsPatent(Text)) {
+    FindOldValues(Text, Values);
+    return;
+  }
   READER Reader;
   Reader.Read(Prolog + Text, Error);
   std::stable_sort(Reader.Found.begin(), Reader.Found.end(),
@@ -374,9 +396,108 @@ USPTO::FindValues(const STRING&, const std::string& Text,
     return a.Range.first < b.Range.first; });
   for (const READER::FOUND& Found : Reader.Found) {
     const size_t Start = Found.Range.first, Length = Found.Range.second - Start;
-    Values->push_back({ Found.Field, Start, Length,
-			Plain(Text.substr(Start, Length)), false });
+    std::string Value = Text.substr(Start, Length);
+    if (Found.Field == "CCL" || Found.Field == "ICL") {
+      // Without the tags in it, if there are some.
+      const std::string Class = WithoutTags(Value);
+      Value = Found.Field == "CCL" ? GREENBOOK::UsClass(Class) :
+	Value.find("<class>") == std::string::npos ? GREENBOOK::WorldClass(Class) :
+	Plain(Value);
+    } else {
+      Value = Plain(Value);
+      // Nobody writes the zeros of 07640626 and D0452720.
+      size_t Zeros = 0;
+      while (Zeros < Value.size() && isalpha((UCHR)Value[Zeros])) Zeros++;
+      if (Found.Field == "PN")
+	while (Zeros + 1 < Value.size() && Value[Zeros] == '0')
+	  Value.erase(Zeros, 1);
+    }
+    Values->push_back({ Found.Field, Start,
+			ClassLength(Found.Field, Value, Length, Text.size() - Start),
+			Value, false });
   }
+}
+
+
+size_t
+USPTO::ClassLength(const std::string& Field, const std::string& Value,
+		   const size_t Length, const size_t Most) {
+  // "5085215" is searched as "508/521.5", which goes on after the field: the "5"
+  // would be outside it. What comes next is always a name or a tag.
+  if (Field != "CCL" && Field != "ICL") return Length;
+  return std::min(std::max(Length, Value.size()), std::max(Length, Most));
+}
+
+
+void
+USPTO::FindOldValues(const std::string& Text,
+		     std::vector<VALUE>* Values) const {
+  static const std::map<std::string, const char*> Fields = {
+    { "PATN WKU", "PN" }, { "PATN APN", "APN" }, { "PATN APD", "APD" },
+    { "PATN TTL", "TTL" }, { "PATN ISD", "ISD" }, { "PATN EXP", "EXP" },
+    { "PATN EXA", "EXA" }, { "INVT NAM", "IN" }, { "INVT CTY", "IC" },
+    { "INVT STA", "IS" }, { "INVT CNT", "ICN" }, { "ASSG NAM", "AN" },
+    { "ASSG CTY", "AC" }, { "ASSG STA", "AS" }, { "ASSG CNT", "ACN" },
+    { "CLAS OCL", "CCL" }, { "CLAS XCL", "CCL" }, { "CLAS ICL", "ICL" },
+    { "UREF PNO", "REF" }, { "FREF PNO", "REF" }, { "OREF PAL", "OREF" },
+    { "LREP FRM", "LREP" }, { "LREP FR2", "LREP" }
+  };
+  // These are fields as a whole.
+  static const std::map<std::string, const char*> Sections = {
+    { "ABST", "ABST" }, { "PARN", "SPEC" }, { "GOVT", "SPEC" }, { "BSUM", "SPEC" },
+    { "DRWD", "SPEC" }, { "DETD", "SPEC" }, { "CLMS", "CLMS" }, { "DCLM", "CLMS" }
+  };
+  const std::vector<GREENBOOK::ENTRY> Entries = GREENBOOK::Read(Text);
+  std::string Series;
+  bool IsDesign = false;
+  for (size_t x = 0; x < Entries.size(); x++) {
+    const GREENBOOK::ENTRY& Entry = Entries[x];
+    const std::string Written = Text.substr(Entry.Start, Entry.End - Entry.Start);
+    if (Entry.Name == "SRC") Series = Written;
+    const auto Section = Sections.find(Entry.Section);
+    if (Section != Sections.end()) {
+      const size_t Start = Entry.Start;
+      while (x + 1 < Entries.size() && Entries[x+1].Section == Entry.Section) x++;
+      Values->push_back({ Section->second, Start, Entries[x].End - Start,
+			  Plain(Text.substr(Start, Entries[x].End - Start), true), false });
+      continue;
+    }
+    const auto Found = Fields.find(Entry.Section + " " + Entry.Name);
+    if (Found == Fields.end() || Written.empty()) continue;
+    std::string Field = Found->second, Value;
+    if (Field == "PN") {
+      Value = GREENBOOK::Number(Written);
+      IsDesign = Value[0] == 'D';
+    } else if (Field == "APN") {
+      Value = GREENBOOK::Application(Written, Series);
+    } else if (Field == "CCL") {
+      Value = GREENBOOK::UsClass(Written);
+    } else if (Field == "ICL") {
+      if (IsDesign) Field = "LOC";
+      Value = GREENBOOK::WorldClass(Written);
+    } else if (Field == "ICN" || Field == "ACN") {
+      // Codes with an X, such as JPX.
+      Value = Written.substr(0, 2);
+    } else {
+      Value = Plain(Written, true);
+    }
+    Values->push_back({ Field, Entry.Start,
+			ClassLength(Field, Value, Entry.End - Entry.Start,
+				    Text.size() - Entry.Start), Value, false });
+  }
+}
+
+
+std::string
+USPTO::WithoutTags(const std::string& Xml) {
+  std::string Result;
+  bool InTag = false;
+  for (const char c : Xml) {
+    if (c == '<') InTag = true;
+    if (!InTag) Result += c;
+    if (c == '>') InTag = false;
+  }
+  return Result;
 }
 
 
@@ -391,10 +512,25 @@ USPTO::FindCodes(const std::string& Xml) const {
     return true;
   };
   bool InNumber = false;	// of the patent itself
-  std::string Tag;		// the last one
+  std::string Tag, List;	// the last one, and that for the list of a class
+  std::string Class;		// one that the next tags are written with
+  size_t ClassStart = 0;
   for (size_t x = 0; x < Parts.size(); x++) {
     size_t Start = Parts[x].Range.first;
     if (Parts[x].Kind == PART::TEXT) {
+      const std::string Written =
+	Xml.substr(Start, Parts[x].Range.second - Start);
+      if (List == "classification-national" || List == "B521" || List == "B522")
+	Class = GREENBOOK::UsClass(Written);
+      else if (List == "classification-ipc" || List == "B511" || List == "B512")
+	Class = GREENBOOK::WorldClass(Written);
+      if (Class == Written || (Tag != "PDAT" && Tag != "main-classification" &&
+			       Tag != "further-classification"))
+	Class.clear();
+      if (!Class.empty()) {
+	ClassStart = Start;
+	continue;
+      }
       // Nobody writes the zeros of 07640626 and D0452720.
       if (!InNumber || (Tag != "doc-number" && Tag != "PDAT")) continue;
       while (Start < Parts[x].Range.second && !isdigit((UCHR)Xml[Start])) Start++;
@@ -406,6 +542,7 @@ USPTO::FindCodes(const std::string& Xml) const {
     if (Parts[x].Kind == PART::CODE) {
       const size_t Size = Parts[x].Range.second - Start;
       const std::string Code = Xml.substr(Start, Size);
+      Class.clear();
       Result.push_back({ (INT)Start, (INT)Size,
 			 IsPlainCode(Code) ? Decoded(Code) : ReadName(Code) });
       continue;
@@ -413,7 +550,7 @@ USPTO::FindCodes(const std::string& Xml) const {
     // All tags up to the next text, with the ends of lines between them.
     std::string Text;
     bool InWord = true, Power = false;
-    const char* Class = nullptr;
+    const char* Between = nullptr; // the parts of a class
     size_t End = Start, Last = x;
     for (size_t y = x; y < Parts.size(); y++) {
       if (IsBlank(Parts[y])) continue;
@@ -427,20 +564,29 @@ USPTO::FindCodes(const std::string& Xml) const {
       const std::string Name =
 	Xml.substr(First, Xml.find_first_of(" \t\r\n/>", First) - First);
       Tag = Name;
+      if (Name == "classification-national" || Name == "classification-ipc" ||
+	  Name.compare(0, 3, "B51") == 0 || Name.compare(0, 3, "B52") == 0)
+	List = Closes ? "" : Name;
       if (Name == "publication-reference" || Name == "B110") InNumber = !Closes;
       if (IsPower(Name)) Power = !Closes;
       else if (!IsInWord(Name)) InWord = false;
-      if (!Closes && (Name == "class" || Name == "subclass")) Class = "";
-      if (!Closes && Name == "subgroup") Class = "/";
+      if (!Closes && (Name == "class" || Name == "subclass")) Between = "";
+      if (!Closes && Name == "subgroup") Between = "/";
     }
     const bool Letter = End < Xml.size() && isalnum((UCHR)Xml[End]);
-    if (Class) Text = Class;
+    if (Between) Text = Between;
     else if (!InWord) Text = " ";
     else if (Power) Text = "^";
     // "m<sup>2</sup>K" is not "m2K".
     else if (Letter && Xml.compare(End - 1, 1, ">") == 0 &&
 	     (Xml.compare(Start, 5, "</sup") == 0 ||
 	      Xml.compare(Start, 4, "</SP") == 0)) Text = " ";
+    // A class can be longer with its "/" than it was, but not with the tag.
+    if (!Class.empty()) {
+      Start = ClassStart;
+      Text = Class + " ";
+      Class.clear();
+    }
     Result.push_back({ (INT)Start, (INT)(End - Start), Text });
     x = Last;
   }
@@ -449,19 +595,40 @@ USPTO::FindCodes(const std::string& Xml) const {
 
 
 void
+USPTO::ReplaceWithSpace(PCHR Data, INT Length) {
+  const std::string Text((const char*)Data, (size_t)Length);
+  if (!GREENBOOK::IsPatent(Text)) {
+    XMLNORM::ReplaceWithSpace(Data, Length);
+    return;
+  }
+  size_t Last = 0;
+  for (const GREENBOOK::ENTRY& Entry : GREENBOOK::Read(Text)) {
+    memset(Data + Last, ' ', Entry.Start - Last);
+    Last = Entry.End;
+    for (const GREENBOOK::PIECE& Piece : GREENBOOK::FindPieces(Text, Entry))
+      memset(Data + Piece.Start, ' ', Piece.End - Piece.Start);
+  }
+  DOCTYPE::ReplaceWithSpace(Data, Length);
+}
+
+
+void
 USPTO::FindEscapes(const CHR* Text, const INT Length,
 		   std::vector<TEXTESCAPE>* Escapes) {
+  const std::string All((const char*)Text, (size_t)Length);
   const std::vector<TEXTESCAPE> Found =
-    FindCodes(std::string((const char*)Text, (size_t)Length));
+    GREENBOOK::IsPatent(All) ? GREENBOOK::FindCodes(All) : FindCodes(All);
   Escapes->insert(Escapes->end(), Found.begin(), Found.end());
 }
 
 
 std::string
-USPTO::Plain(const std::string& Xml) const {
+USPTO::Plain(const std::string& Xml, const bool Book) const {
   std::string Text, Result;
   size_t Next = 0;
-  for (const TEXTESCAPE& Code : FindCodes(Xml)) {
+  // What is no XML is from an older patent.
+  for (const TEXTESCAPE& Code :
+       Book ? GREENBOOK::FindCodes(Xml, true) : FindCodes(Xml)) {
     Text.append(Xml, Next, (size_t)Code.Start - Next);
     Text += Code.Text;
     Next = (size_t)(Code.Start + Code.Length);
@@ -536,6 +703,12 @@ public:
 	else Child.FindAll(Names, Found);
       }
     }
+    /// All the text in it, with its blanks.
+    std::string GetWritten() const {
+      std::string Result = Text;
+      for (const NODE& Child : Children) Result += Child.GetWritten();
+      return Result;
+    }
     /// All the text in it, on one line.
     std::string GetText() const {
       std::string All, Result;
@@ -562,7 +735,12 @@ public:
   };
 
   /// Reads the XML of a patent. If there is an error in it, that is all until there.
+  /// One until 2001 becomes a tree with the same names.
   explicit TREE(const std::string& Xml) {
+    if (GREENBOOK::IsPatent(Xml)) {
+      ReadBook(Xml);
+      return;
+    }
     std::string Error;
     Stack.push_back(&Root);
     Read(Prolog + Xml, &Error);
@@ -587,19 +765,198 @@ private:
     Children.back().Text.append(Value, Length);
   }
 
+  /// Reads a patent until 2001.
+  void ReadBook(const std::string& Text);
+  /// An element with one entry of such a patent in it.
+  static NODE MakeNode(const std::string& Name, const std::string& Text,
+		       const GREENBOOK::ENTRY& Entry);
+  /// An element with this text in it.
+  static NODE MakeNode(const std::string& Name, const std::string& Text) {
+    NODE Result, Inside;
+    Result.Name = Name;
+    Inside.Text = Text;
+    Result.Children.push_back(Inside);
+    return Result;
+  }
+
   std::vector<NODE*> Stack;
 };
+
+
+USPTO::TREE::NODE
+USPTO::TREE::MakeNode(const std::string& Name, const std::string& Text,
+		      const GREENBOOK::ENTRY& Entry) {
+  NODE Result, High;		// what is above or below the line
+  Result.Name = Name;
+  auto Add = [&](const std::string& New) {
+    NODE Piece;
+    Piece.Text = New;
+    (High.Name.empty() ? Result : High).Children.push_back(Piece);
+  };
+  size_t Next = Entry.Start;
+  for (const GREENBOOK::PIECE& Piece : GREENBOOK::FindPieces(Text, Entry)) {
+    Add(Text.substr(Next, Piece.Start - Next));
+    Next = Piece.End;
+    if (Piece.Kind == GREENBOOK::PIECE::SIGN) {
+      Add(Piece.Text);
+      continue;
+    }
+    if (!High.Name.empty()) Result.Children.push_back(High);
+    High = NODE();
+    if (Piece.Kind == GREENBOOK::PIECE::LOW) High.Name = "sub";
+    if (Piece.Kind == GREENBOOK::PIECE::HIGH) High.Name = "sup";
+  }
+  Add(Text.substr(Next, Entry.End - Next));
+  return Result;
+}
+
+
+void
+USPTO::TREE::ReadBook(const std::string& Text) {
+  NODE Patent, Number, Filed, Abstract, Description, Claims;
+  Number.Name = "publication-reference";
+  Filed.Name = "application-reference";
+  Abstract.Name = "abstract";
+  Description.Name = "description";
+  Claims.Name = "claims";
+  Patent.Name = "us-patent-grant";
+  std::string Series;
+  // Whoever or whatever the last entries were about.
+  NODE Item, Classes, Claim;
+  bool IsDesign = false;
+  auto Finish = [&]() {
+    if (!Item.Name.empty()) Patent.Children.push_back(Item);
+    Item = NODE();
+    if (!Claim.Name.empty()) Claims.Children.push_back(Claim);
+    Claim = NODE();
+  };
+  // A name is "Linden; Ada" if it is that of a person.
+  auto AddPerson = [&](NODE* Party, const std::string& Name) {
+    const size_t Sign = Name.find(';');
+    if (Sign == std::string::npos) {
+      Party->Children.push_back(MakeNode("orgname", Name));
+    } else {
+      Party->Children.push_back(MakeNode("last-name", Name.substr(0, Sign)));
+      Party->Children.push_back(MakeNode("first-name", Name.substr(Sign + 1)));
+    }
+  };
+  // Whether a claim is about another one, as in "the cup of claim 1".
+  auto Refers = [](const std::string& Words) {
+    for (size_t At = 0; (At = Words.find("claim", At)) != std::string::npos; ) {
+      At += 5;
+      if (At < Words.size() && Words[At] == 's') At++;
+      At = std::min(Words.find_first_not_of(" \t\r\n", At), Words.size());
+      if (At < Words.size() && isdigit((UCHR)Words[At])) return true;
+    }
+    return false;
+  };
+
+  for (const GREENBOOK::ENTRY& Entry : GREENBOOK::Read(Text)) {
+    const std::string& Section = Entry.Section;
+    const std::string& Name = Entry.Name;
+    const std::string Written = Text.substr(Entry.Start, Entry.End - Entry.Start);
+    const bool IsText = Name.compare(0, 2, "PA") == 0;
+    if (Section == "PATN") {
+      if (Name == "WKU") {
+	const std::string Digits = GREENBOOK::Number(Written);
+	IsDesign = Digits[0] == 'D';
+	Number.Children.push_back(MakeNode("doc-number", Digits));
+      } else if (Name == "ISD") {
+	Number.Children.push_back(MakeNode("date", Written));
+      } else if (Name == "SRC") {
+	Series = Written;
+      } else if (Name == "APN") {
+	Filed.Children.push_back(
+	  MakeNode("doc-number", GREENBOOK::Application(Written, Series)));
+      } else if (Name == "APD") {
+	Filed.Children.push_back(MakeNode("date", Written));
+      } else if (Name == "TTL") {
+	Patent.Children.push_back(MakeNode("invention-title", Text, Entry));
+      } else if (Name == "EXP") {
+	NODE Party;
+	Party.Name = "primary-examiner";
+	AddPerson(&Party, Written);
+	Patent.Children.push_back(Party);
+      }
+    } else if (Section == "INVT" || Section == "ASSG" || Section == "UREF" ||
+	       Section == "FREF") {
+      // The first entry of each one.
+      if (Name == "NAM" || Name == "PNO") {
+	if (Section[1] != 'R' || Name == "PNO") Finish();
+	if (Item.Name.empty())
+	  Item.Name = Section == "INVT" ? "inventor" :
+	    Section == "ASSG" ? "assignee" : "patcit";
+      }
+      if (Item.Name.empty()) continue;
+      if (Name == "PNO") Item.Children.push_back(MakeNode("doc-number", Written));
+      else if (Name == "ISD") Item.Children.push_back(MakeNode("date", Written));
+      else if (Name == "NAM" && Item.Name == "patcit")
+	Item.Children.push_back(MakeNode("name", Written));
+      else if (Name == "NAM") AddPerson(&Item, Written);
+      else if (Name == "CTY") Item.Children.push_back(MakeNode("city", Written));
+      else if (Name == "STA") Item.Children.push_back(MakeNode("state", Written));
+      else if (Name == "CNT") {
+	NODE Address;
+	Address.Name = "address";
+	Address.Children.push_back(MakeNode("country", Written.substr(0, 2)));
+	Item.Children.push_back(Address);
+      }
+    } else if (Section == "CLAS") {
+      if (Name == "OCL" || Name == "XCL" || (Name == "ICL" && !IsDesign)) {
+	NODE List;
+	List.Name = Name == "ICL" ? "classification-ipc" : "classification-national";
+	List.Children.push_back(MakeNode("main-classification", Written));
+	Classes.Children.push_back(List);
+      }
+    } else if (Section == "OREF") {
+      if (IsText) {
+	Finish();
+	Patent.Children.push_back(MakeNode("othercit", Text, Entry));
+      }
+    } else if (Section == "ABST") {
+      if (IsText) Abstract.Children.push_back(MakeNode("p", Text, Entry));
+    } else if (Section == "CLMS" || Section == "DCLM") {
+      if (Name == "NUM" || (Section == "DCLM" && IsText)) Finish();
+      if (Claim.Name.empty() && (Name == "NUM" || IsText)) Claim.Name = "claim";
+      if (IsText || Name == "TBL" || Name == "EQU") {
+	const bool First = Claim.Children.empty();
+	Claim.Name = "claim";
+	Claim.Children.push_back(MakeNode(Name == "TBL" ? "pre" :
+					  First ? "claim-text" : "CLMSTEP",
+					  Text, Entry));
+	if (Refers(Written)) Claim.Children.push_back(MakeNode("claim-ref", ""));
+      }
+    } else if (Section == "PARN" || Section == "GOVT" || Section == "BSUM" ||
+	       Section == "DRWD" || Section == "DETD") {
+      if (Name == "PAC" || IsText || Name == "TBL" || Name == "EQU")
+	Description.Children.push_back(
+	  MakeNode(Name == "PAC" ? "heading" : Name == "TBL" ? "pre" : "p",
+		   Text, Entry));
+    }
+  }
+  Finish();
+  Classes.Name = "us-bibliographic-data-grant";
+  for (const NODE& Child : { Number, Filed, Classes, Abstract, Description, Claims })
+    Patent.Children.push_back(Child);
+  Root.Children.push_back(Patent);
+}
 
 
 // ----------------------------------------------------------- USPTO::PAGE
 
 class USPTO::PAGE {
 public:
+  /// The parts of a page. Each has a name as an element set.
+  typedef std::set<std::string> PARTS;
+
   /// Prepares to write HTML or text.
   explicit PAGE(const bool IsHtml)
     : Html(IsHtml), Line(0), Step(0), InClaim(false) {}
-  /// All of a patent.
-  std::string Write(const TREE::NODE& Patent);
+  /// These parts of a patent.
+  std::string Write(const TREE::NODE& Patent, const PARTS& Parts);
+  /// The parts that an element set such as "F" or "FRO,CLM" stands for. None if
+  /// something else is in it.
+  static PARTS PartsOf(const std::string& ElementSet);
 
 private:
   typedef TREE::NODE NODE;
@@ -628,6 +985,8 @@ private:
   void Wrap(const NODE& Node, const std::string& HtmlTag, const size_t Lines);
   /// A table. It can have several parts with other columns, such as its head.
   void Table(const NODE& Node);
+  /// The number and the title, and who has made it, when, and so on.
+  void Front(const NODE& Patent);
   /// The patents and papers that it refers to.
   void Cited(const NODE& Patent);
 
@@ -636,11 +995,30 @@ private:
   size_t Line;			// ends that are due before the next text
   size_t Step;			// how far to indent a line, in text
   bool InClaim;			// the next <claim-text> is a step in it
+  bool InTable = false;		// blanks and ends of lines count
+  size_t Margin = 0;		// blanks to leave out in this line of a table
 };
 
 
 void
 USPTO::PAGE::Say(const std::string& Text) {
+  if (InTable) {
+    if (!Html && Line > 0 && !Out.empty()) Out += "\n\n";
+    Line = 0;
+    std::string Drawn;
+    for (const char c : Text) {
+      // The first line has a name in front instead of these blanks.
+      if (c == '\r') continue;
+      if (c == ' ' && Margin > 0) {
+	Margin--;
+	continue;
+      }
+      Margin = (c == '\n') ? 5 : 0;
+      Drawn += c;
+    }
+    Out += Html ? Shown(Drawn, true) : Drawn;
+    return;
+  }
   if (Html) {
     Out += Shown(Text, true);
     return;
@@ -893,6 +1271,16 @@ USPTO::PAGE::Body(const NODE& Node) {
     if (!Html) Say("- ");
     Wrap(Node, "li", 0);
     Break(1);
+  } else if (Name == "pre") {
+    // A table that was drawn with blanks and lines.
+    Break(2);
+    Tag("<pre>");
+    InTable = true;
+    Margin = 0;
+    Inside(Node);
+    InTable = false;
+    Tag("</pre>\n");
+    Break(2);
   } else if (Name == "br") {
     Tag("<br>");
     Break(1);
@@ -957,8 +1345,8 @@ USPTO::PAGE::Cited(const NODE& Patent) {
 }
 
 
-std::string
-USPTO::PAGE::Write(const NODE& Patent) {
+void
+USPTO::PAGE::Front(const NODE& Patent) {
   auto All = [&](const std::set<std::string>& Names) {
     std::vector<const NODE*> Found;
     Patent.FindAll(Names, &Found);
@@ -992,29 +1380,7 @@ USPTO::PAGE::Write(const NODE& Patent) {
   const NODE& Grant = First({ "publication-reference", "B100" });
   const NODE& Filed = First({ "application-reference", "B200" });
   const std::string Kind = Grant.GetText({ "kind", "B130" });
-  Tag("<style>\n"
-      ".uspto{line-height:1.5;max-width:48em}\n"
-      ".uspto h1{font-size:1.5em;line-height:1.25;margin:.1em 0 .8em}\n"
-      ".uspto h2{font-size:1.15em;margin:1.8em 0 .6em;padding-bottom:.25em;"
-      "border-bottom:1px solid #b98a2f}\n"
-      ".uspto h3{font-size:1em;margin:1.6em 0 .4em}\n"
-      ".uspto dl{display:grid;grid-template-columns:minmax(6em,9em) 1fr;"
-      "gap:.3em 1em;margin:0}\n"
-      ".uspto dt{color:#5a6b70}\n.uspto dd{margin:0}\n"
-      ".uspto .claim{margin:.9em 0}\n"
-      ".uspto .depends{border-left:3px solid #e4c88a;margin:.5em 0 .5em .8em;"
-      "padding-left:.8em}\n"
-      ".uspto .step{padding-left:1.4em}\n"
-      ".uspto .table{overflow-x:auto}\n"
-      ".uspto table{border-collapse:collapse;font-size:.9em}\n"
-      ".uspto td,.uspto th{padding:.15em .7em .15em 0;text-align:left;"
-      "vertical-align:top}\n"
-      ".uspto .line>*{border-top:1px solid #b9c4c6}\n"
-      ".uspto .wide{text-align:center}\n"
-      ".uspto .picture{color:#5a6b70}\n"
-      ".uspto .formula{margin:.8em 0;overflow-x:auto}\n"
-      ".uspto summary h2{display:inline-block;margin-bottom:.3em}\n"
-      "</style>\n<div class=\"uspto\">\n<div>");
+  Tag("<div>");
   Say("United States Patent " +
       std::string(Patent.Find({ "us-patent-application" }) ? "Application " : "") +
       Number(Grant.GetText({ "doc-number", "B110" })) + " " + Kind);
@@ -1042,29 +1408,94 @@ USPTO::PAGE::Write(const NODE& Patent) {
   Detail("Applicant", Applicants, "; ");
   Detail("Classes (CPC)", Classes({ "classifications-cpc" }, "classification-cpc"),
 	 ", ");
+  std::vector<std::string> UsClasses;
+  for (const NODE* About : All({ "us-bibliographic-data-grant",
+				 "us-bibliographic-data-application", "B500" }))
+    for (const NODE& List : About->Children)
+      if (List.Name == "classification-national" || List.Name == "B520")
+	for (const NODE& Child : List.Children)
+	  if (Child.Name == "main-classification" || Child.Name == "B521" ||
+	      Child.Name == "further-classification" || Child.Name == "B522")
+	    UsClasses.push_back(GREENBOOK::UsClass(Child.GetWritten()));
+  Detail("Classes (US)", UsClasses, ", ");
   std::vector<std::string> Known =
     Classes({ "classifications-ipcr" }, "classification-ipcr");
   for (const NODE* List : All({ "classification-ipc", "B510" }))
     for (const NODE& Child : List->Children)
       if (Child.Name == "main-classification" || Child.Name == "B511" ||
 	  Child.Name == "further-classification" || Child.Name == "B512")
-	Known.push_back(Child.GetText());
+	Known.push_back(GREENBOOK::WorldClass(Child.GetWritten()));
   Detail("International", Known, ", ");
   Detail("Examiner", People({ "primary-examiner", "B746" }), "; ");
   Tag("</dl>\n");
+}
 
-  static const struct { const char* Title; std::set<std::string> Names; } Parts[] = {
-    { "Abstract", { "abstract", "SDOAB" } },
-    { "Claims", { "claims", "SDOCL" } },
-    { "Description", { "description", "SDODE" } }
+
+USPTO::PAGE::PARTS
+USPTO::PAGE::PartsOf(const std::string& ElementSet) {
+  // The names are those of the document type USPAT, and more. "OF" was there to
+  // show no marks on the words that were found.
+  static const PARTS Whole = { "COMPACT", "AB", "CLM", "DES", "CIT" };
+  static const std::map<std::string, PARTS> Names = {
+    { "F", Whole }, { "OF", Whole }, { "FT", Whole }, { "FRO", { "COMPACT", "AB" } },
+    { "COMPACT", { "COMPACT" } }, { "AB", { "AB" } }, { "CLM", { "CLM" } },
+    { "DES", { "DES" } }, { "CIT", { "CIT" } }
   };
-  for (const auto& Part : Parts) {
-    const NODE& Found = First(Part.Names);
-    if (Found.Children.empty()) continue;
-    Head(Part.Title);
-    Inside(Found);
+  PARTS Result;
+  for (size_t At = 0; At <= ElementSet.size(); ) {
+    const size_t End = std::min(ElementSet.find(',', At), ElementSet.size());
+    const auto Found = Names.find(ElementSet.substr(At, End - At));
+    if (Found == Names.end()) return PARTS();
+    Result.insert(Found->second.begin(), Found->second.end());
+    At = End + 1;
   }
-  Cited(Patent);
+  return Result;
+}
+
+
+std::string
+USPTO::PAGE::Write(const NODE& Patent, const PARTS& Parts) {
+  Tag("<style>\n"
+      ".uspto{line-height:1.5;max-width:48em}\n"
+      ".uspto h1{font-size:1.5em;line-height:1.25;margin:.1em 0 .8em}\n"
+      ".uspto h2{font-size:1.15em;margin:1.8em 0 .6em;padding-bottom:.25em;"
+      "border-bottom:1px solid #b98a2f}\n"
+      ".uspto h3{font-size:1em;margin:1.6em 0 .4em}\n"
+      ".uspto dl{display:grid;grid-template-columns:minmax(6em,9em) 1fr;"
+      "gap:.3em 1em;margin:0}\n"
+      ".uspto dt{color:#5a6b70}\n.uspto dd{margin:0}\n"
+      ".uspto .claim{margin:.9em 0}\n"
+      ".uspto .depends{border-left:3px solid #e4c88a;margin:.5em 0 .5em .8em;"
+      "padding-left:.8em}\n"
+      ".uspto .step{padding-left:1.4em}\n"
+      ".uspto .table{overflow-x:auto}\n"
+      ".uspto table{border-collapse:collapse;font-size:.9em}\n"
+      ".uspto td,.uspto th{padding:.15em .7em .15em 0;text-align:left;"
+      "vertical-align:top}\n"
+      ".uspto .line>*{border-top:1px solid #b9c4c6}\n"
+      ".uspto .wide{text-align:center}\n"
+      ".uspto pre{overflow-x:auto;font-size:.85em}\n"
+      ".uspto .picture{color:#5a6b70}\n"
+      ".uspto .formula{margin:.8em 0;overflow-x:auto}\n"
+      ".uspto summary h2{display:inline-block;margin-bottom:.3em}\n"
+      "</style>\n<div class=\"uspto\">\n");
+  if (Parts.count("COMPACT") > 0) Front(Patent);
+  static const struct {
+    const char *Part, *Title;
+    std::set<std::string> Names;
+  } Texts[] = {
+    { "AB", "Abstract", { "abstract", "SDOAB" } },
+    { "CLM", "Claims", { "claims", "SDOCL" } },
+    { "DES", "Description", { "description", "SDODE" } }
+  };
+  for (const auto& Text : Texts) {
+    if (Parts.count(Text.Part) == 0) continue;
+    const NODE* const Found = Patent.Find(Text.Names);
+    if (!Found || Found->Children.empty()) continue;
+    Head(Text.Title);
+    Inside(*Found);
+  }
+  if (Parts.count("CIT") > 0) Cited(Patent);
   Tag("</div>\n");
   if (!Html) Out += '\n';
   return Out;
@@ -1081,17 +1512,43 @@ USPTO::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 void
 USPTO::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	       const STRING& RecordSyntax, PSTRING StringBuffer) {
-  if (!ElementSet.Equals("F")) {
-    XMLNORM::Present(ResultRecord, ElementSet, RecordSyntax, StringBuffer);
+  const std::string Set = (const CHR*)ElementSet;
+  const PAGE::PARTS Parts = PAGE::PartsOf(Set);
+  if (Parts.empty() && Set.find(',') != std::string::npos) {
+    // Several fields.
+    STRING Text;
+    *StringBuffer = "";
+    for (size_t At = 0; At <= Set.size(); ) {
+      const size_t End = std::min(Set.find(',', At), Set.size());
+      Present(ResultRecord, Set.substr(At, End - At).c_str(), RecordSyntax, &Text);
+      if (At > 0) StringBuffer->Cat(" | ");
+      StringBuffer->Cat(Text);
+      At = End + 1;
+    }
+    return;
+  }
+  if (Parts.empty() && Set != "SOURCE" && Set != "CLASSIC") {
+    XMLNORM::Present(ResultRecord, Set == "TI" ? STRING("TTL") : ElementSet,
+		     RecordSyntax, StringBuffer);
     return;
   }
   STRING Record;
   ResultRecord.GetRecordData(&Record);
   const std::string Xml((const char*)(const CHR*)Record, (size_t)Record.GetLength());
+  if (Set == "SOURCE") {
+    const std::string Source = Shown(Xml, RecordSyntax.Equals(HtmlRecordSyntax));
+    *StringBuffer = STRING(Source.data(), (STRINGINDEX)Source.size());
+    return;
+  }
+  if (Set == "CLASSIC" && GREENBOOK::IsPatent(Xml)) {
+    USPAT(Db).Present(ResultRecord, "F", RecordSyntax, StringBuffer);
+    return;
+  }
   std::string Text;
   // The XML parser leaves out codes that it does not know.
   size_t Next = 0;
-  for (const PART& Part : Split(Xml)) {
+  for (const PART& Part :
+       GREENBOOK::IsPatent(Xml) ? std::vector<PART>() : Split(Xml)) {
     const std::string Code =
       Xml.substr(Part.Range.first, Part.Range.second - Part.Range.first);
     if (Part.Kind != PART::CODE || IsPlainCode(Code)) continue;
@@ -1106,6 +1563,7 @@ USPTO::Present(const RESULT& ResultRecord, const STRING& ElementSet,
   if (Tree.Root.Children.empty() || !IsPatent(Tree.Root.Children[0].Name))
     Result = Shown(Xml, RecordSyntax.Equals(HtmlRecordSyntax));
   else
-    Result = PAGE(RecordSyntax.Equals(HtmlRecordSyntax)).Write(Tree.Root);
+    Result = PAGE(RecordSyntax.Equals(HtmlRecordSyntax))
+      .Write(Tree.Root, Parts.empty() ? PAGE::PartsOf("F") : Parts);
   *StringBuffer = STRING(Result.data(), (STRINGINDEX)Result.size());
 }

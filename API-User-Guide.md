@@ -258,6 +258,10 @@ Retrieves the full rendered content of a single indexed record using its
 response. Use this to display a complete document without needing to go back
 to the source file system.
 
+Some document types have more element sets than `F`, `B` and `S`, such as the claims of
+a patent with `CLM`. `TUTORIAL.md` names them. The name of a field is an element set
+too, and several can be given with commas: `TTL,ISD`.
+
 ### Parameters
 
 | Parameter       | Required | Default | Description                                                                                                  |

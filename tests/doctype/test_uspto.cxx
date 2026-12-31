@@ -1,4 +1,7 @@
+#include <algorithm>
 #include "schemadb.hxx"
+#include "greenbook.hxx"
+#include "uspat.hxx"
 #include "uspto.hxx"
 
 namespace {
@@ -158,11 +161,11 @@ TEST_CASE("USPTO leaves out only the patent with an error", "[uspto]") {
 TEST_CASE("USPTO says if there is no patent in a file", "[uspto]") {
   SCHEMADB Db;
   USPTO Type(&Db);
-  for (const char* Text : { "", "PATN\nWKU 1", "<html></html>" }) {
+  for (const char* Text : { "", "PATNX\nWKU 1", "<html></html>" }) {
     MESSAGES Messages;
     Db.ReadFile(&Type, Text);
     CHECK(Db.Records.empty());
-    CHECK(Messages.Out.str().find("there is no patent") != std::string::npos);
+    CHECK(Messages.Out.str().find("there is no US patent") != std::string::npos);
   }
 }
 
@@ -311,6 +314,35 @@ TEST_CASE("USPTO shows a patent as a page", "[uspto]") {
   CHECK(Page.find("Applicant") == std::string::npos);
 }
 
+TEST_CASE("USPTO shows parts of a patent", "[uspto]") {
+  SCHEMADB Db;
+  USPTO Type(&Db);
+  const std::string Text = Grant("<invention-title>Cup</invention-title>"
+    "<patcit><doc-number>9800002</doc-number></patcit>",
+    "<abstract><p>Warm.</p></abstract><description><p>Pour.</p></description>"
+    "<claims><claim><claim-text>1. A cup.</claim-text></claim></claims>");
+  Db.ReadFile(&Type, Head + Text);
+  REQUIRE(Db.Records.size() == 1);
+  const std::string Front = "United States Patent 9,900,001 B2\nCup\n\nGranted: "
+    "January 6, 2026\nFiled: February 29, 2024\nApplication: 18900001\n";
+  CHECK(Db.Present(&Type, 0, "COMPACT") == Front);
+  CHECK(Db.Present(&Type, 0, "FRO") == Front + "\nAbstract\n\nWarm.\n");
+  CHECK(Db.Present(&Type, 0, "CLM,FRO") ==
+	Front + "\nAbstract\n\nWarm.\n\nClaims\n\n1. A cup.\n");
+  CHECK(Db.Present(&Type, 0, "AB") == "Abstract\n\nWarm.\n");
+  CHECK(Db.Present(&Type, 0, "DES") == "Description\n\nPour.\n");
+  CHECK(Db.Present(&Type, 0, "CIT") ==
+	"Cited documents (1)\n\n- US 9,800,002\n");
+  CHECK(Db.Present(&Type, 0, "OF") == Db.Present(&Type, 0, "F"));
+  CHECK(Db.Present(&Type, 0, "CLASSIC") == Db.Present(&Type, 0, "F"));
+  CHECK(Db.Present(&Type, 0, "SOURCE") == Text);
+  CHECK(Db.Present(&Type, 0, "SOURCE", HtmlRecordSyntax).find("&lt;claims&gt;") !=
+	std::string::npos);
+  CHECK(Db.Present(&Type, 0, "TI") == "Cup");
+  CHECK(Db.Present(&Type, 0, "PN") == "9900001");
+  CHECK(Db.Present(&Type, 0, "PN,TI,ISD") == "9900001 | Cup | 20260106");
+}
+
 TEST_CASE("USPTO joins the parts of a table", "[uspto]") {
   // The title is as wide as the columns, which do not have the same edges.
   const std::string Rule =
@@ -347,4 +379,166 @@ TEST_CASE("USPTO shows something else in a changed file as it is", "[uspto]") {
     Db.Present(&Type, 0, "S");
     Db.Present(&Type, 0, "B");
   }
+}
+
+TEST_CASE("GREENBOOK writes numbers and classes as people do", "[uspto]") {
+  CHECK(GREENBOOK::Number("058638741") == "5863874");
+  CHECK(GREENBOOK::Number("D04045351") == "D404535");
+  CHECK(GREENBOOK::Number("RE0360711") == "RE36071");
+  CHECK(GREENBOOK::Number("PP0107770") == "PP10777");
+  CHECK(GREENBOOK::Number("0000") == "0");
+  CHECK(GREENBOOK::Number("") == "");
+  CHECK(GREENBOOK::Application("9269584", "8") == "08926958");
+  CHECK(GREENBOOK::Application("084053&", "D") == "29084053");
+  CHECK(GREENBOOK::Application("658960", "8") == "658960");
+  CHECK(GREENBOOK::Application("9269584", "") == "9269584");
+  for (const auto& Pair : std::vector<std::pair<std::string, std::string>>{
+	 { "508521", "508/521" }, { " 40406", "40/406" }, { "450 95", "450/95" },
+	 { "  2 47", "2/47" }, { "  2  1", "2/1" }, { "D 1101", "D1/101" },
+	 { " D1118", "D1/118" }, { "D34 25", "D34/25" }, { "3405225", "340/522.5" },
+	 { "128 9011", "128/90.11" }, { "340522.5", "340/522.5" },
+	 { "PLT 741", "PLT/74.1" }, { "435 691", "435/69.1" }, { "D13182", "D13/182" }, { "42811-13", "428/11-13" },
+	 { "508/521", "508/521" }, { "508", "508" }, { "", "" } })
+    CHECK(GREENBOOK::UsClass(Pair.first) == Pair.second);
+  for (const auto& Pair : std::vector<std::pair<std::string, std::string>>{
+	 { "C10M12926", "C10M 129/26" }, { "G09F 1900", "G09F 19/00" },
+	 { "A47G  922", "A47G 9/22" }, { "H04L012403", "H04L 012/403" },
+	 { "A47G 19/22", "A47G 19/22" }, { "0101", "0101" }, { "G06 1730", "G06 1730" },
+	 { "", "" } })
+    CHECK(GREENBOOK::WorldClass(Pair.first) == Pair.second);
+}
+
+TEST_CASE("GREENBOOK joins formulas", "[uspto]") {
+  auto Joined = [](const std::string& Text) {
+    std::string Result;
+    size_t Next = 0;
+    for (const TEXTESCAPE& Escape : GREENBOOK::FindCodes(Text, true)) {
+      REQUIRE((size_t)Escape.Start >= Next);
+      Result += Text.substr(Next, Escape.Start - Next) + Escape.Text;
+      Next = Escape.Start + Escape.Length;
+    }
+    return Result + Text.substr(Next);
+  };
+  CHECK(Joined("H.sub.2 O") == "H2O");
+  CHECK(Joined("CH.sub.3 (CH.sub.2).sub.n COOH") == "CH3 (CH2)nCOOH");
+  CHECK(Joined("CO.sub.2 gas") == "CO2 gas");
+  CHECK(Joined("CO.sub.2 In the") == "CO2 In the");
+  CHECK(Joined("V.sub.1 COUNT") == "V1 COUNT");
+  CHECK(Joined("H.sub.2 \r\n      SO.sub.4, ") == "H2SO4, ");
+  CHECK(Joined("10.sup.-9 sec at 5.degree. C.") == "10^-9 sec at 5\xC2\xB0 C.");
+  CHECK(Joined("x.sup.a.sub.1 y") == "x^a1 y");
+  CHECK(Joined(".DELTA. .delta. .Iadd.new.Iaddend.") == "\xCE\x94 \xCE\xB4 new");
+  CHECK(Joined("e.g. this. and. www.site.com .sub") ==
+	"e.g. this. and. www.site.com .sub");
+  CHECK(Joined("a.sub.") == "a");
+}
+
+TEST_CASE("USPTO reads the patents until 2001", "[uspto]") {
+  for (const char* End : { "\n", "\r\n" }) {
+    INFO("lines of " << strlen(End));
+    std::string Book;
+    for (const char* Line : {
+	   "HHHHHT        APS1        ISSUE - 990105", "PATN", "WKU  059000064",
+	   "SRC  8", "APN  9000065", "APD  19970910",
+	   "TTL  Teapot with a layer of CO.sub.2", "      foam", "ISD  19990105",
+	   "INVT", "NAM  Rowan; Lee", "CTY  Osaka", "CNT  JPX", "INVT",
+	   "NAM  Linden; Max", "STA  OR", "CLAS", "OCL  508521", "XCL   40406",
+	   "ICL  A47G 1922", "UREF", "PNO  9800007", "ISD  19781200", "NAM  Birch",
+	   "OCL  12690", "ABST", "PAL  Tea & <milk>.", "BSUM", "PAC  USE", "PAR  Pour.",
+	   "TBL  ____", "     a  b", "       c", "DETD", "PAR  Drink.", "CLMS", "STM  I claim:",
+	   "NUM  1.", "PAR  1. A pot:", "PA1  a wall", "NUM  2.",
+	   "PAR  2. The pot of claims", "      1 with a lid.", "PATN", "WKU  D09900081",
+	   "TTL  PATN pending", "CLAS", "ICL  0701" })
+      Book += std::string(Line) + End;
+    SCHEMADB Db;
+    USPTO Type(&Db);
+    Db.ReadFile(&Type, Book);
+    REQUIRE(Db.Records.size() == 2);
+    CHECK(Db.Field(0, "PN") == "059000064");
+    CHECK(Db.Field(0, "TTL") == std::string("Teapot with a layer of CO.sub.2") + End +
+	  "      foam");
+    CHECK(Db.Field(0, "IN") == "Rowan; Lee|Linden; Max");
+    CHECK(Db.Field(0, "ICN") == "JPX");
+    // One place more, for the "/" of "508/521".
+    std::string Classes = Db.Field(0, "CCL");
+    Classes.erase(std::remove_if(Classes.begin(), Classes.end(),
+				 [](const char c) { return c == '\r' || c == '\n'; }),
+		  Classes.end());
+    CHECK(Classes == "508521| 40406");
+    CHECK(Db.Field(0, "ISD") == "19990105");
+    CHECK(Db.Field(0, "REF") == "9800007");
+    CHECK(Db.Field(1, "LOC") == "0701");
+    CHECK(Db.Field(1, "ICL") == "");
+    const std::string Words = Read(&Type, Db.Text(0));
+    for (const char* Piece : { " 5900006 ", " 08900006 ", " CO2", " JP ", " 508/521 ",
+			       " 40/406 ", " A47G 19/22 " }) {
+      INFO(Piece << " in " << Words);
+      CHECK(Words.find(Piece) != std::string::npos);
+    }
+    CHECK(Words.find("INVT") == std::string::npos);
+    std::string Blank = Db.Text(0);
+    Type.ReplaceWithSpace((CHR*)&Blank[0], (INT)Blank.size());
+    CHECK(Blank.find("sub") == std::string::npos);
+    CHECK(Blank.find("osaka") != std::string::npos);
+
+    CHECK(Db.Present(&Type, 1, "B") == "(D990,008) PATN pending");
+    CHECK(Db.Present(&Type, 0, "F") ==
+	  "United States Patent 5,900,006\nTeapot with a layer of CO2 foam\n\n"
+	  "Granted: January 5, 1999\nFiled: September 10, 1997\nApplication: 08900006\n"
+	  "Inventors: Lee Rowan (Osaka, JP); Max Linden (OR)\n"
+	  "Classes (US): 508/521, 40/406\nInternational: A47G 19/22\n\n"
+	  "Abstract\n\nTea & <milk>.\n\n"
+	  "Claims\n\n1. A pot:\n  a wall\n\n2. The pot of claims 1 with a lid.\n\n"
+	  "Description\n\nUSE\n\nPour.\n\n____\na  b\n  c\n\nDrink.\n\n"
+	  "Cited documents (1)\n\n- US 9,800,007, Birch, December 1978\n");
+    const std::string Page = Db.Present(&Type, 0, "F", HtmlRecordSyntax);
+    for (const char* Piece : { "<p>Tea &amp; &lt;milk&gt;.</p>", "CO<sub>2</sub>",
+			       "<pre>____\na  b\n  c</pre>",
+			       "<div class=\"claim depends\">2. The pot" }) {
+      INFO(Piece << " in " << Page);
+      CHECK(Page.find(Piece) != std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("USPTO has the pages of USPAT for older patents", "[uspto]") {
+  SCHEMADB Db;
+  USPTO Type(&Db);
+  USPAT Old(&Db);
+  Db.ReadFile(&Type, "PATN\nWKU  059000064\nSRC  8\nAPN  9000065\nTTL  Teapot\n"
+	      "ABST\nPAL  Warm.\n");
+  REQUIRE(Db.Records.size() == 1);
+  for (const char* Syntax : { SutrsRecordSyntax, HtmlRecordSyntax }) {
+    const std::string Page = Db.Present(&Type, 0, "CLASSIC", Syntax);
+    CHECK(Page.find("Teapot") != std::string::npos);
+    CHECK(Page == Db.Present(&Old, 0, "F", Syntax));
+  }
+  CHECK(Db.Present(&Type, 0, "SOURCE").substr(0, 9) == "PATN\nWKU ");
+}
+
+TEST_CASE("USPTO finds older patents in a file larger than its buffer", "[uspto]") {
+  SCHEMADB Db;
+  USPTO Type(&Db);
+  std::string All = "HHHHHT\r\n";
+  for (int x = 0; x < 250; x++)
+    All += "PATN\r\nWKU  0" + std::to_string(5000000 + x) + "1\r\nABST\r\nPAL  " +
+      std::string(10000 + x, 'x') + "\r\n";
+  Db.ReadFile(&Type, All);
+  REQUIRE(Db.Records.size() == 250);
+  for (int x : { 0, 100, 101, 102, 249 })
+    CHECK(Db.Present(&Type, x, "PN").find(std::to_string(5000000 + x)) !=
+	  std::string::npos);
+}
+
+TEST_CASE("USPTO writes the older classes in XML with a sign between", "[uspto]") {
+  SCHEMADB Db;
+  USPTO Type(&Db);
+  CHECK(Read(&Type, "<classification-national><country>US</country>"
+	     "<main-classification> 40406</main-classification><further-classification>"
+	     "3405225</further-classification></classification-national>") ==
+	" US 40/406 340/522.5 ");
+  CHECK(Read(&Type, "<B510><B511><PDAT>G09F 1900</PDAT></B511></B510><B520><B521>"
+	     "<PDAT> 40406</PDAT></B521></B520>") == " G09F 19/00 40/406 ");
+  CHECK(Read(&Type, "<classification-locarno><main-classification>1303"
+	     "</main-classification></classification-locarno>") == " 1303 ");
 }
