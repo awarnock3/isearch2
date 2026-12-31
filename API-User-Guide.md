@@ -234,8 +234,9 @@ curl -s http://localhost/api/v1/databases
 | `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 
 A database that is empty or cannot be opened has only a `name`.
-For a virtual database, `fields` and `field_types` describe its first
-constituent only; other constituents can have different fields or types.
+For a virtual database, `fields` and `field_types` have the fields of all its
+constituents, each name once. If a field has different types in them, the type
+is that of the first constituent that has the field.
 
 If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
 are returned, and only those can be searched or fetched from.

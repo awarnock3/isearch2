@@ -125,12 +125,9 @@ public:
   /// The document type of the databases, or VIRTUAL if they do not all have
   /// the same.
   void        GetGlobalDocType(STRING *StringBuffer) const;
-  /// The fields of the first database only, as the guide of the search API says
-  /// for /databases.
-  void        GetDfdt(DFDT *DfdtBuffer) const;
   /// The fields of all databases, each name once, with the type that it has in
   /// the first one that has it.
-  void        GetAllFields(DFDT *DfdtBuffer) const;
+  void        GetDfdt(DFDT *DfdtBuffer) const;
   /// The fields of a document. Key is as in KeyLookup().
   void        GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const;
   /// Finds a document by its key. The number of the database and a colon

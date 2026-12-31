@@ -491,13 +491,8 @@ VIDB::GetDfdt(DFDT *DfdtBuffer) const
   if (c_dbcount <= 0)
     return;
   c_dblist[0]->GetDfdt(DfdtBuffer);
-}
-
-
-void
-VIDB::GetAllFields(DFDT *DfdtBuffer) const
-{
-  GetDfdt(DfdtBuffer);
+  // BUGFIX #9 (docs/BUG_CATALOG.md#srcvidbhxx): the fields that only the other
+  // databases have were left out, though they can be searched.
   for (INT i = 1; i < c_dbcount; i++) {
     DFDT Fields;
     DFD Field, Known;

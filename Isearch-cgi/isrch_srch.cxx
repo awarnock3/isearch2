@@ -628,7 +628,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   SQUERY query;
   VIDB *pdb;
   INT HitCount, FieldCount, i;
-  DFDT dfdt, rec_dfdt;
+  DFDT rec_dfdt;
   DFD dfd;
   time_t StartTime, EndTime;
 
@@ -828,9 +828,6 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     }
     return 0;
   } else if (!JsonOutput) cout << "<HR>";
-
-  pdb->GetDfdt(&dfdt);
-  FieldCount = dfdt.GetTotalEntries();
 
   // Build the HTML output.  You'll probably want to customize here
   RESULT RsRecord;

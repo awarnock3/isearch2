@@ -4827,9 +4827,15 @@ Modernization: the 2 code-level `NULL` uses converted to `nullptr`. No
 
 8. **With a `.vdb` file, `isrch_srch` had no links to the fields of some documents** --
    `GetRecordDfdt()` looked for every document in the first database. Fixed.
-   `/api/v1/databases` still lists the fields of the first database only, as
-   `API-User-Guide.md` says; `search_form` lists those of all, with the new
-   `GetAllFields()`. `BUGFIX #8` in source; test in `tests/test_tools.py`.
+   `BUGFIX #8` in source; test in `tests/test_tools.py`.
+
+9. **With a `.vdb` file, the lists of fields had those of the first database only** --
+   in `/api/v1/databases` and `search_form`. The other fields could be searched, but
+   nobody could know that. `API-User-Guide.md` described it as it was; the maintainer
+   decided that a `.vdb` database should show the fields of all. Fixed in `GetDfdt()`:
+   each name is there once, with the type from the first database that has it.
+   `BUGFIX #9` in source; tests in `Isearch-cgi/test_api.sh` and
+   `tests/test_tools.py`.
 
 ## Isearch-cgi/cgi-util.hxx
 

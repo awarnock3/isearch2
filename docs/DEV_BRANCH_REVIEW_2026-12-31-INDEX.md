@@ -163,9 +163,9 @@ Line numbers are those of `210ded6`. The recommendation is what was done. The te
   of 6 MB are shown in at most 1.3 seconds in all types and formats.
 - **An empty file** is a document without words, whose end is before its start. No program
   has trouble with it, and it is left as it is.
-- **A question for the maintainers:** for a `.vdb` database, `/api/v1/databases` lists
-  the fields of the first database only. The API guide says so and `test_api.sh` checks
-  it, so it was left. `VIDB::GetAllFields()` could give all of them.
+- **Decided by the maintainer:** for a `.vdb` database, `/api/v1/databases` listed the
+  fields of the first database only, as the API guide said. A `.vdb` database should look
+  like any other, so it now lists the fields of all of them.
 - **Not used:** `INDEX::SoundexSearch()` (`src/index.cxx:2057`) and
   `TOKENGEN::SetQuoteStripping()` have no callers. The first one would not end if it had.
 - **Left as it is:** `TAGLIST` has the simple rule of finding 4. Its list of tags is

@@ -120,7 +120,12 @@ dbs = {db["name"]: db for db in json.load(sys.stdin)["databases"]}
 iso = dbs["ISOtest"]["field_types"]
 assert iso["DATESTAMP"] == "DATE", iso
 assert iso["EX_GEOGRAPHICBOUNDINGBOX"] == "GPOLY", iso
-assert dbs["VIRTUAL"]["field_types"] == dbs["GEOtest"]["field_types"], dbs["VIRTUAL"]
+# A virtual database has the fields of all its databases. The first one that has a
+# field decides its type.
+both = dbs["VIRTUAL"]
+assert both["field_types"] == {**iso, **dbs["GEOtest"]["field_types"]}, both
+assert len(both["fields"]) == len(set(both["fields"])), both
+assert set(both["fields"]) == set(both["field_types"]), both
 '
 
 # A rectangle filters the query, rather than being silently ignored.

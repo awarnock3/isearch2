@@ -522,8 +522,7 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   STRING DBRootName;
   SQUERY query;
   VIDB *pdb;
-  INT HitCount, FieldCount, i;
-  DFDT dfdt, rec_dfdt;
+  INT HitCount, i;
   DFD dfd;
   time_t StartTime, EndTime;
 
@@ -670,9 +669,6 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     cout << "<p>\n<b>No matches found.</b>\n<p>" << endl;
     return 0;
   } else cout << "<HR>";
-
-  pdb->GetDfdt(&dfdt);
-  FieldCount = dfdt.GetTotalEntries();
 
   // Build the HTML output.  You'll probably want to customize here
   RESULT RsRecord;

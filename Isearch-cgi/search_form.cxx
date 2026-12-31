@@ -226,7 +226,7 @@ int main(int argc, char **argv)
     cout << "\">" << endl;
   }
 
-  pdb->GetAllFields(&dfdt);
+  pdb->GetDfdt(&dfdt);
   FieldCount = dfdt.GetTotalEntries();
 
   STRING Field;

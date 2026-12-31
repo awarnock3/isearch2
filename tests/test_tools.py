@@ -494,6 +494,14 @@ def several_databases():
     check(len(set(keys)) == 2 and 'one' in ''.join(texts) and
           'two' in ''.join(texts), 'isrch_api: documents of both databases',
           (said, texts))
+    listed = {d['name']: d for d in json.loads(
+        api('databases').split('\n\n', 1)[1])['databases']}['ALL']['fields']
+    check(sorted(listed) == ['COLOUR', 'CURVES', 'NAME'],
+          'isrch_api: /databases has the fields of both databases, each once', listed)
+    counts = {f: api('search', database='ALL', q=f + '/' + w).count('"record_key"')
+              for f, w in (('NAME', 'stone'), ('COLOUR', 'red'), ('CURVES', 'round'))}
+    check(counts == {'NAME': 2, 'COLOUR': 1, 'CURVES': 1},
+          'isrch_api: each field in the list can be searched', counts)
     said = api('search', database='BAD', q='stone')
     check('The database NONE' in said and 'record_key' not in said,
           'isrch_api: one of the databases is missing', said)
