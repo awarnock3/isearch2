@@ -11,6 +11,7 @@ use rusqlite::OptionalExtension;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::fts::FtsIndex;
@@ -112,6 +113,8 @@ pub struct Database {
     /// What was wrong with the files of the database: INDEX::SearchError. If
     /// there is something, the results are not complete.
     problem: RefCell<Option<Error>>,
+    /// What the last search told the user about the query.
+    remarks: RefCell<Vec<Vec<u8>>>,
     /// Whether there may be FGDC documents.
     has_fgdc: Cell<bool>,
     /// As long as this is there, Iindex does not exchange the files.
@@ -280,14 +283,19 @@ impl Database {
         let wrong_endian = big != cfg!(target_endian = "big");
 
         let mdb = with(".mdb");
-        if !mdb.exists() {
-            return Err(if with(".mdt").exists() {
+        // SQLite takes a file of 0 or 1 bytes for a list without documents. The
+        // header of such a file alone has 100 bytes.
+        if !mdb.metadata().is_ok_and(|m| m.len() >= 100) {
+            return Err(if !mdb.exists() && with(".mdt").exists() {
                 Error::new(format!(
                     "{} not found: this port reads only the SQLite document table (convert a flat .mdt with Iutil first).",
                     mdb.display()
                 ))
             } else {
-                damaged("the list of documents")
+                Error::new(
+                    "ERROR: The database is damaged: the list of documents is missing. Index the documents again."
+                        .into(),
+                )
             });
         }
         let no_documents = |e: rusqlite::Error| {
@@ -407,9 +415,31 @@ impl Database {
             wrong_endian,
             doctype,
             problem: RefCell::new(None),
+            remarks: RefCell::default(),
             has_fgdc: Cell::new(has_fgdc),
             _in_use: in_use,
         })
+    }
+
+    /// INDEX::Remark: tells the user something about the query, such as that there
+    /// is no such field. Each remark comes only once in a search.
+    pub(crate) fn remark(&self, parts: &[&[u8]]) {
+        let line = [parts.concat().as_slice(), b"\n"].concat();
+        let mut remarks = self.remarks.borrow_mut();
+        if !remarks.contains(&line) {
+            let _ = std::io::stderr().write_all(&line);
+            remarks.push(line);
+        }
+    }
+
+    /// The remark that the database has no such field. The name need not be UTF-8.
+    pub(crate) fn remark_no_field(&self, field: &[u8]) {
+        self.remark(&[b"Field ", field, b" not present in this index."]);
+    }
+
+    /// Forgets the remarks, for the next search.
+    pub(crate) fn clear_remarks(&self) {
+        self.remarks.borrow_mut().clear();
     }
 
     /// Remembers what is wrong with the files of the database, for take_problem().

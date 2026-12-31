@@ -1,0 +1,55 @@
+# For databases of the type USPTO: fields of codes, where common words count,
+# and queries about which the programs have something to say.
+icn/us
+icn/de
+ICN/US
+icn/jp
+is/or
+is/ca
+is/in
+"is/or icn/us"
+-and is/or cooling
+-infix "is/or and (method or the)"
+-infix "the and patent"
+-infix "icn/us and the"
+-infix "the and and"
+the
+"to be or not to be"
+the*
+a the of
+-and the of
+isd/1999
+isd/1999-01
+isd/>=2026
+isd/notadate
+"isd/notadate isd/notadate"
+"isd/x apd/y isd/x"
+nosuch/a
+"nosuch/a nosuch/b"
+"nosuch/a other/b NOSUCH/c"
+ttl/method
+ttl/the
+in/smith
+in/a
+ccl/"508/521.5"
+ccl/508*
+ccl/428
+ccl/D14
+cpc/"H04L 9/32"
+kd/B2
+kd/b2
+kd/a
+wku/"RE036"
+RECT{50 40 -10 20}
+RECT{50 40}
+"RECT{50 40}"
+isd/RECT{50 40 -10 20}
+ttl/RECT{50 40 -10 20}
+-infix "method andnot the"
+-infix "the andnot method"
+-rpn "the of or"
+-rpn "is/or icn/us and"
+is/or*
+is/o
+is/"or"
+"is/on or"

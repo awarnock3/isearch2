@@ -59,7 +59,10 @@ def damaged_files(engine):
         name = f"{engine}.{ending}"
         with open(name, "rb") as f:
             whole = f.read()
-        for how, data in (("missing", None), ("cut off", whole[:-3]), ("half", whole[: len(whole) // 2 + 1])):
+        ways = [("missing", None), ("cut off", whole[:-3]), ("half", whole[: len(whole) // 2 + 1])]
+        if ending == "mdb":  # For SQLite, such a file is a database without tables.
+            ways += [("empty", b""), ("of one byte", whole[:1])]
+        for how, data in ways:
             os.remove(name)
             if data is not None:
                 write(name, data)

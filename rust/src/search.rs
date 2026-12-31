@@ -14,16 +14,9 @@ use crate::query::{self, Op, Operator, Term};
 use crate::text::{blank_marks, comparable};
 use crate::values::{self, Kind};
 use crate::Error;
-use std::io::Write;
 
 /// How many characters are compared (StringCompLength in src/defs.hxx).
 pub const STRING_COMP_LENGTH: usize = 32;
-
-/// INDEX::CountsEveryWord: common words are found in the attributes of XML and
-/// SGML, whose fields have a `@` in their names.
-fn counts_every_word(field: Option<&[u8]>) -> bool {
-    field.is_some_and(|f| f.contains(&b'@'))
-}
 
 /// IsAlnum (src/common.cxx) under the C or a UTF-8 locale: anything that
 /// is not a space, control or punctuation character, plus `_`. Bytes of
@@ -31,12 +24,6 @@ fn counts_every_word(field: Option<&[u8]>) -> bool {
 #[inline]
 pub fn is_alnum(c: u8) -> bool {
     c >= 0x80 || c.is_ascii_alphanumeric() || c == b'_'
-}
-
-/// The message for a field that the database does not have. The name need not be
-/// UTF-8.
-pub(crate) fn not_present(field: &[u8]) {
-    let _ = std::io::stderr().write_all(&[b"Field ", field, b" not present in this index.\n"].concat());
 }
 
 /// strncasecmp over NUL-terminated strings; `a` and `b` are treated as if
@@ -388,12 +375,12 @@ impl<'a> Searcher<'a> {
                     return pirset;
                 }
                 None => {
-                    not_present(f);
+                    db.remark_no_field(f);
                     return pirset;
                 }
             },
         };
-        let prepared = self.prepare_term(query_term, counts_every_word(field));
+        let prepared = self.prepare_term(query_term, self.counts_every_word(field));
         let (orig, phrase_beg) = (&prepared.text, prepared.begin);
         if phrase_beg >= orig.len() {
             return pirset; // only common words
@@ -606,6 +593,16 @@ impl<'a> Searcher<'a> {
         (name, field_type)
     }
 
+    /// INDEX::CountsEveryWord: whether common words are found in this field. They
+    /// are in the attributes of XML and SGML, whose fields have a `@` in their
+    /// names, and in fields of the type `CODE`, such as those of `USPTO` for
+    /// countries, where "US" is one.
+    fn counts_every_word(&self, field: Option<&[u8]>) -> bool {
+        field.is_some_and(|name| {
+            name.contains(&b'@') || self.db.field(name).is_some_and(|(f, _)| f.field_type.eq_ignore_ascii_case("CODE"))
+        })
+    }
+
     /// INDEX::HasWords: whether `t` is to be searched for as words.
     fn has_words(&self, t: &Term) -> bool {
         let (name, field_type) = self.field_of(t);
@@ -643,7 +640,7 @@ impl<'a> Searcher<'a> {
             set.compute_scores(weight, self.db.total_docs());
             return Ok(set);
         }
-        if self.is_too_common(t) && !counts_every_word(field) {
+        if self.is_too_common(t) && !self.counts_every_word(field) {
             return Ok(IrSet { ignored: true, ..IrSet::new() });
         }
         Ok(match &self.db.fts {
@@ -702,6 +699,7 @@ impl<'a> Searcher<'a> {
 
     /// INDEX::Search: evaluates the postfix query, which prepare() has seen.
     pub fn search(&self, ops: &[Op]) -> Result<IrSet, Error> {
+        self.db.clear_remarks();
         let mut stack: Vec<IrSet> = Vec::new();
         for op in ops {
             match op {
@@ -731,7 +729,13 @@ impl<'a> Searcher<'a> {
                 }
             }
         }
-        Ok(stack.pop().unwrap_or_default())
+        let set = stack.pop().unwrap_or_default();
+        if set.ignored {
+            self.db.remark(&[
+                b"The query has only very common words, or single letters or digits. They are not searched for.",
+            ]);
+        }
+        Ok(set)
     }
 }
 
