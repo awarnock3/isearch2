@@ -117,8 +117,10 @@ public:
 #endif
   /// The length of the document in bytes.
   LONG GetRecordSize() const;
-  /// The text of the document, read from its file. Ends the program if the
-  /// file cannot be opened.
+  /// Whether the file of the document can be read. It can have been deleted.
+  GDT_BOOLEAN HasFile() const;
+  /// The text of the document, read from its file. Empty, with a message, if
+  /// the file cannot be opened.
   void GetRecordData(STRING* StringBuffer) const;
   /// Only implemented when DO_HIGHLIGHTING is defined (it isn't
   /// anywhere in this build); a no-op otherwise.

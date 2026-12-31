@@ -244,11 +244,11 @@ RESULT::GetRecordData(STRING* StringBuffer) const {
   STRING fn;
   GetFullFileName(&fn);
   PFILE fp = fopen(fn, "rb");
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcresultcxx): this ended the program. One
+  // file that was deleted after it was indexed cut off the list of results.
   if (!fp) {
     perror(fn);
-    EXIT_ERROR
-      }
-  else {
+  } else {
     // BUGFIX #3: rs/re/size were INT (signed 32-bit), narrowed from
     // GPTYPE (unsigned 32-bit) RecordStart/RecordEnd -- an offset past
     // INT_MAX (~2GB into a large indexed corpus) would go negative,
@@ -267,6 +267,17 @@ RESULT::GetRecordData(STRING* StringBuffer) const {
     *StringBuffer = p;
     delete [] p;
   }
+}
+
+
+GDT_BOOLEAN
+RESULT::HasFile() const {
+  STRING fn;
+  GetFullFileName(&fn);
+  PFILE fp = fopen(fn, "rb");
+  if (!fp) return GDT_FALSE;
+  fclose(fp);
+  return GDT_TRUE;
 }
 
 

@@ -232,6 +232,14 @@ int ExecuteFetch(const ApiFetchRequest& req, const ApiConfig& cfg,
     return 404;
   }
 
+  // BUGFIX #7 (docs/BUG_CATALOG.md#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx):
+  // there was no answer at all.
+  if (!rs_record.HasFile()) {
+    error_detail = "The file of this record is not there any more, or cannot be read.";
+    delete pdb;
+    return 404;
+  }
+
   STRING record_syntax_str = req.record_syntax;
   if (record_syntax_str.CaseEquals("SUTRS")) {
     record_syntax_str = SutrsRecordSyntax;

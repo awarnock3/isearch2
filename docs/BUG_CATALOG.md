@@ -2544,6 +2544,20 @@ file-level comment added to `result.hxx`. Already used `snprintf` in
   build flags reproduces a real defect to justify blocking the whole
   file over it.
 
+**Added 2026-12-31, found while the Rust port was compared with the C++:**
+
+4. **One deleted file cut off all results** -- `GetRecordData()` ended the program
+   if the file of a document could not be opened. With the engine `fts5`, a search
+   still finds a document whose file was deleted. For the types that read the text
+   for the brief record (CSV, JSON, MARKDOWN, XMLNORM, USPAT, SIMPLE, ONELINE, FTP and
+   EMACSINFO), `Isearch -json` and `isrch_api` stopped in the middle of the list,
+   which was not JSON any more, and `Isearch` left out the results after it. Fixed:
+   the text is empty, and the name of the file is the brief record. The message "Could
+   not access" of `doctype/fielddoc.cxx` came on the standard output, in the middle of
+   the JSON; it is on the standard error output now. The new `HasFile()` is for
+   programs that show one document. `BUGFIX #4` in source; tests in
+   `tests/test_tools.py`.
+
 ## src/fprec.cxx
 
 `FPREC`: one entry in `FPT`'s (`src/fpt.hxx`, Order 42, still pending)
@@ -4673,6 +4687,15 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
     -c` stopped with "No such file or directory". Fixed: `DfdtAddEntry()` makes
     the file with the field. `BUGFIX #18` in source; test in
     `tests/test_tools.py`.
+
+**Added 2026-12-31, found while the Rust port was compared with the C++:**
+
+19. **A list of documents whose end was missing gave fewer results** -- SQLite reads
+    the last page of an `.mdb` that was cut off as if the rest were zeros. A search
+    for a word in 3,000 documents found 2,999 of them without the last 3 bytes, and
+    2,965 without the last 2,000, with no message. Fixed: the programs end with an
+    error and exit code 1, as for an `.fts` file, and `Iindex` can still make the
+    database again. `BUGFIX #19` in `src/mdtsqlite.cxx`; test in `tests/test_tools.py`.
 
 ## src/vidb.hxx
 
@@ -8892,6 +8915,13 @@ CLAUDE.md) would be one way to get broader integration coverage across
    goes on to the next key, and its exit status is 1 if one was missing.
    `BUGFIX #3` in source; tests in `integration_tests.sh`.
 
+**Added 2026-12-31, found while the Rust port was compared with the C++:**
+
+4. **A deleted file left out the other documents** -- `Iget -id` with several keys
+   ended at the first one whose file was not there. Fixed: there is a message for it, the
+   others are shown, and the exit code is 1. `BUGFIX #4` in source; test in
+   `tests/test_tools.py`.
+
 ## src/Iindex.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -11107,6 +11137,11 @@ tree).
 6. **An empty page for a document that is not there** -- Fixed: "There is no
    document 123." `BUGFIX #6` in source; test in `tests/test_tools.py`.
 
+**Added 2026-12-31, found while the Rust port was compared with the C++:**
+
+7. **The page ended if the file of a document was deleted** -- Fixed: the page says so.
+   `BUGFIX #7` in source; test in `tests/test_tools.py`.
+
 ## Isearch-cgi/isrch_html.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as
@@ -12413,6 +12448,12 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
    Fixed: if both are there and differ, the answer is 400, for `/search` and
    `/fetch`, GET and POST. `BUGFIX #6` in source; tests in
    `tests/Isearch-cgi/test_api_fetch.cxx` and `Isearch-cgi/test_api.sh`.
+
+**Added 2026-12-31, found while the Rust port was compared with the C++:**
+
+7. **No answer for a document whose file was deleted** -- the program ended without
+   any output, which a web server shows as an error of its own. Fixed: status 404 with
+   the reason. `BUGFIX #7` in source; test in `tests/test_tools.py`.
 
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 
