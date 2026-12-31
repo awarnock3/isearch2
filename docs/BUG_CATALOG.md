@@ -2555,8 +2555,10 @@ file-level comment added to `result.hxx`. Already used `snprintf` in
    the text is empty, and the name of the file is the brief record. The message "Could
    not access" of `doctype/fielddoc.cxx` came on the standard output, in the middle of
    the JSON; it is on the standard error output now. The new `HasFile()` is for
-   programs that show one document. `BUGFIX #4` in source; tests in
-   `tests/test_tools.py`.
+   programs that show one document. If a file is deleted between that question and
+   the reading, they show the name of the file instead. For library records,
+   `doctype/usmarc.cxx` no longer says that a record is bad if its file is gone.
+   `BUGFIX #4` in source; tests in `tests/test_tools.py`.
 
 ## src/fprec.cxx
 
@@ -4696,6 +4698,12 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
     2,965 without the last 2,000, with no message. Fixed: the programs end with an
     error and exit code 1, as for an `.fts` file, and `Iindex` can still make the
     database again. `BUGFIX #19` in `src/mdtsqlite.cxx`; test in `tests/test_tools.py`.
+
+20. **An empty list of documents was taken for a good one** -- SQLite reads an `.mdb`
+    of 0 or 1 bytes as a table without documents. Every search then found nothing,
+    with exit code 0. Found in a review that Archie Warnock had made. Fixed: if there
+    is an index of words beside a file that is shorter than the header of SQLite, the
+    database is damaged. `BUGFIX #20` in source; test in `tests/test_tools.py`.
 
 ## src/vidb.hxx
 
@@ -8652,6 +8660,13 @@ of groups and fields are `const`, and `COUT` is no longer defined twice.
 
 13. **A number of claims that is 0** -- was shown from memory that had no value.
     Found by reading. Fixed. `BUGFIX #13` in source.
+
+**Added 2026-12-31, after a review that Archie Warnock had made:**
+
+14. **The brief record of a deleted patent was `( )`** -- and not the name of the
+    file, as `#4` of [`src/result.cxx`](#srcresultcxx) says. `pato_Get_PN()` gave a
+    space for a patent without a number, and that was taken for one. Fixed: it
+    gives nothing. `BUGFIX #14` in source; test in `tests/test_tools.py`.
 
 ## doctype/medline.cxx
 

@@ -43,6 +43,22 @@ def run(program, *arguments, text=b'', **environment):
     return done.returncode, done.stdout.decode('utf-8', 'replace')
 
 
+def answer(program, *arguments, **environment):
+    """Runs a program that writes JSON. Gives that, or None if it is none, and
+    what was written on the standard error output."""
+    done = subprocess.run([os.path.join(ROOT, program)] +
+                          [str(a) for a in arguments], stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          env=dict(os.environ, **environment), timeout=60)
+    text = done.stdout.decode('utf-8', 'replace')
+    if 'REQUEST_METHOD' in environment:
+        text = text.partition('\n\n')[2]		# after the HTTP header
+    try:
+        return json.loads(text), done.stderr.decode('utf-8', 'replace')
+    except ValueError:
+        return None, text
+
+
 def path(*names):
     return os.path.join(WORK, *names)
 
@@ -435,11 +451,11 @@ def index_files():
     trees = write('trees', ''.join('walnut %d\n' % x for x in range(3000)))
     for engine in ENGINES:
         db = index('ONELINE', trees, engine=engine)
-        with open(db + '.mdb', 'r+b') as table:
-            table.truncate(os.path.getsize(db + '.mdb') - 2000)
-        code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'walnut')
-        check(code == 1 and 'is damaged' in said, '%s: the end of the list of '
-              'documents is missing' % engine, said)
+        for size in (os.path.getsize(db + '.mdb') - 2000, 1, 0):
+            os.truncate(db + '.mdb', size)
+            code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'walnut')
+            check(code == 1 and 'is damaged' in said,
+                  '%s: only %d bytes of the list of documents' % (engine, size), said)
         code, said = run('bin/Iindex', '-d', db, '-engine', engine, '-t', 'ONELINE',
                          trees)
         check(code == 0 and hits(db, 'walnut') == 3000,
@@ -551,24 +567,32 @@ def missing_files():
               'MARKDOWN': '# stone %d\n\ntext\n', 'USPAT': 'PATN\nTTL  stone %d\n',
               'XMLNORM': '<a><title>stone %d</title></a>\n', 'SIMPLE': 'stone %d\n',
               'ONELINE': 'stone %d\n', 'FTP': 'stone %d\n', 'HTML':
-              '<title>stone %d</title>\n'}
+              '<title>stone %d</title>\n', 'EMACSINFO': '\x1f\nFile: x,  Node: '
+              'stone%d,  Up: (dir)\n\nstone\n', 'USMARC': None}
     for name, body in bodies.items():
         folder = 'missing/' + name
-        files = [write('%s/%d.txt' % (folder, x), body % x) for x in range(3)]
+        files = [write('%s/%d.txt' % (folder, x), body % x if body else marc(
+            ('245', '10\x1fastone %d' % x))) for x in range(3)]
         db = path(folder, 'DB')
         run('bin/Iindex', '-d', db, '-engine', 'fts5', '-t', name, *files)
         keys = {f['file']: f['key'] for f in search(db, 'stone')}
         os.remove(files[1])
-        code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'stone')
-        found = re.findall(r'"file":"([^"]*)"', said)
-        check(code == 0 and sorted(found) == ['0.txt', '1.txt', '2.txt'] and
-              said.rstrip().endswith(']}'),
-              name + ': Isearch -json shows all results if one file is deleted', said)
-        said = run('Isearch-cgi/isrch_api', path(folder), REQUEST_METHOD='GET',
-                   PATH_INFO='/api/v1/DB/search', ISEARCH_DB_PATH=path(folder),
-                   QUERY_STRING='q=stone')[1]
-        check(said.count('"record_key"') == 3 and said.rstrip().endswith('}}'),
-              name + ': isrch_api shows all results if one file is deleted', said)
+        for program, brief, (found, said) in (
+                ('Isearch -json', 'brief', answer('bin/Isearch', '-d', db, '-q',
+                                                  '-json', 'stone')),
+                ('isrch_api', 'headline', answer(
+                    'Isearch-cgi/isrch_api', path(folder), REQUEST_METHOD='GET',
+                    PATH_INFO='/api/v1/DB/search', ISEARCH_DB_PATH=path(folder),
+                    QUERY_STRING='q=stone'))):
+            files = {f.get('file', f.get('filename')): f[brief]
+                     for f in (found or {}).get('results', [])}
+            check(sorted(files) == ['0.txt', '1.txt', '2.txt'] and
+                  files['1.txt'].strip() == '1.txt' and files['2.txt'] != '2.txt',
+                  '%s: %s shows all results if one file is deleted' % (name, program),
+                  (found, said))
+            check('1.txt' in said and 'record' not in said,
+                  '%s: %s says which file is missing, and not in the JSON' %
+                  (name, program), said)
     code, said = run('bin/Iget', '-d', db, '-p', 'F', '-id',
                      keys['1.txt'] + ',' + keys['2.txt'])
     check(code == 1 and 'not there any more' in said and 'stone 2' in said,
