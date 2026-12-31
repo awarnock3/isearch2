@@ -50,6 +50,7 @@ var classIDB =
     [ "GetMainDfdt", "classIDB.html#a91a331c6534fc6c73a048cf2355e622d", null ],
     [ "GetMainMdt", "classIDB.html#adf62dc14924540d2cb2d36c9ac86dc84", null ],
     [ "GetRecordDfdt", "classIDB.html#a02f9ed0718ed75fbf953892081a0ba6c", null ],
+    [ "GetRemarks", "classIDB.html#ab21850c86e13a8d009373aa46e9b9e4e", null ],
     [ "GetSearchError", "classIDB.html#a2b870a36a48d777f80882edc0071170b", null ],
     [ "GetStemming", "classIDB.html#aee674bf01c2430e60df58c581115bc32", null ],
     [ "GetTotalRecords", "classIDB.html#acbdde3e9ea0c69328dd86c9577411db2", null ],

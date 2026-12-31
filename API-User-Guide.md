@@ -625,8 +625,25 @@ A successful `200 OK` search response has the following structure:
 | `query_time_seconds`     | number  | Time the engine spent executing the query, in whole seconds.  |
 | `start`                  | integer | First result position returned (1-based).                     |
 | `max_hits`               | integer | Effective `max_hits` used.                                    |
+| `warnings`               | array   | Only there if something is wrong with the query: see below.   |
 | `results`                | array   | Array of `SearchHit` objects (see below).                     |
 | `links`                  | object  | Pagination links (see [Pagination](#12-pagination)).          |
+
+### Warnings about the query
+
+`warnings` has one or more texts for the user, in English. They tell why a query
+finds nothing, or less than expected:
+
+| Query | Text |
+| ----- | ---- |
+| `titel/dust` | `Field TITEL not present in this index.` |
+| `price/cheap` | `Field PRICE has numbers, and "cheap" is none. Examples: 7.5, >=7.5, 7..10` |
+| `RECT{1 2 3}` | `"RECT{1 2 3}" is no area. It has to be RECT{north south west east}, in degrees.` |
+| `the` | `The query has only very common words, or single letters or digits. They are not searched for.` |
+
+There can be results as well, as for `dust titel/storm`. In a virtual database, a
+text is there only if it is true for all of its databases. If a word is simply in
+no record, there is no warning.
 
 ### SearchHit fields
 

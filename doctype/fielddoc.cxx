@@ -24,6 +24,8 @@ static const size_t MaxTitle = 100;
 FILEREADER::FILEREADER(const STRING& FileName)
   : Fp(fopen(FileName, "rb")), Start(0), Next(0), Length(0), Buffer(65536) {
   if (!Fp) {
+    // BUGFIX #4 (docs/BUG_CATALOG.md#srcresultcxx): this went to stdout, into
+    // the middle of the JSON.
     cerr << "Could not access '" << FileName << "'\n";
     return;
   }

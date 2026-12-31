@@ -662,6 +662,10 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
   cout << "<br>\n";
   cout << "<i>Query Time:</i> " << (EndTime - StartTime);
   cout << " seconds<br>" << endl;
+  // BUGFIX #10 (docs/BUG_CATALOG.md#isearch-cgiisrch_htmlcxx): a misspelled
+  // field looked the same as a word that is in no document.
+  for (const std::string& Remark : pdb->GetRemarks())
+    cout << "<i>" << HtmlText(Remark.c_str()) << "</i><br>" << endl;
 
   cout << "<H2>Results</H2>" << endl;
 

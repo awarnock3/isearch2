@@ -101,6 +101,9 @@ public:
   IRSET*      AndSearch(const SQUERY& SearchQuery);
   /// A safe, user-facing explanation of the last search failure, if any.
   void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
+  /// What a user should know about the last search, such as that there is no
+  /// such field. With several databases, only what is true for all of them.
+  const std::vector<std::string>& GetRemarks() const { return Remarks; }
   /// FALSE, with a message for the user, if one of the databases cannot do
   /// the query, such as one with NEAR.
   GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
@@ -149,6 +152,7 @@ private:
   INT4		c_dbcount;
   GDT_BOOLEAN	c_inconsistent_doctypes;
   STRING LastSearchError;
+  std::vector<std::string> Remarks;
   /// Search() and AndSearch().
   IRSET* RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And);
 

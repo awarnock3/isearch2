@@ -251,7 +251,7 @@ TEST_CASE("USPAT::Present shows a short number of a class without what was there
 }
 
 TEST_CASE("USPAT::Present shows a field of search without subclasses", "[uspat]") {
-	// BUGFIX #14: the field after the class was skipped without a look at it:
+	// BUGFIX #15: the field after the class was skipped without a look at it:
 	// a crash at the end of the group, and otherwise a class not shown.
 	const std::string start = "PATN\nWKU  058639503\nTTL  Mower\nCLAS\nOCL  36242\n";
 	for (const char* syntax : {"HTML", "TEXTHTML"}) {

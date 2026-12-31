@@ -218,11 +218,18 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
 
   // Only a damaged database has words and no documents. Opening the list of
   // documents makes a new one.
-  STRING PartsFn, FtsFn;
+  // BUGFIX #20 (docs/BUG_CATALOG.md#srcidbhxx): SQLite takes an .mdb file of 0
+  // or 1 bytes for a list without documents, so every search found nothing.
+  // The header of such a file alone has 100 bytes.
+  STRING PartsFn, FtsFn, ListFn;
   ComposeDbFn(&PartsFn, ".num");
   ComposeDbFn(&FtsFn, DbExtFts);
+  ListFn = ReaderStem;
+  ListFn += DbExtMdtSqlite;
   OpenError = "";
-  if (!MDT::Exists(ReaderStem) && (IsFile(PartsFn) || IsFile(FtsFn)))
+  if ((!MDT::Exists(ReaderStem) ||
+       (IsFile(ListFn) && GetFileSize(ListFn) < 100)) &&
+      (IsFile(PartsFn) || IsFile(FtsFn)))
     OpenError = "The database is damaged: the list of documents is missing. "
       "Index the documents again.";
 
@@ -824,6 +831,13 @@ IDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
     return nullptr;
   }
   return RsetPtr;
+}
+
+
+const std::vector<std::string>&
+IDB::GetRemarks() const {
+  static const std::vector<std::string> None;
+  return MainIndex ? MainIndex->GetRemarks() : None;
 }
 
 

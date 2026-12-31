@@ -181,6 +181,9 @@ public:
     IRSET      *Search(const SQUERY& SearchQuery);
     /// Why the last search failed, for the user, or an empty string.
     void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
+    /// What a user should know about the last search, such as that there is
+    /// no such field.
+    const std::vector<std::string>& GetRemarks() const;
     /// FALSE, with a message for the user, if this database cannot do the
     /// query, such as one with NEAR.
     GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;

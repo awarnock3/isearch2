@@ -863,6 +863,13 @@ components:
         max_hits:
           type: integer
           minimum: 1
+        warnings:
+          type: array
+          items:
+            type: string
+          description: >-
+            Present when there is something to say about the query, for example
+            that the database has no such field. Text for the user.
         results:
           type: array
           items:

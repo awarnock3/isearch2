@@ -411,8 +411,7 @@ PIRSET INDEX::MultiTermSearch(const STRING& QueryTerm,
 	  Cache = FieldCache.get();
 	} else {
 	  // field file not found - return an empty irset
-	  cerr << "Field " << FieldName << " not present in this index." 
-	       << endl;
+	  RemarkNoField(FieldName);
 	  delete Pfct;
 	  delete [] gplist;
 	  return pirset;

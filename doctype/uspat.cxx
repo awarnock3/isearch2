@@ -924,8 +924,10 @@ USPAT::pato_Get_PN(PATO_PATENT* Patent, PCHR S, INT SSize) const
   CHR PS[4000], PPrefix[PATO_MAXSTR], Original[PATO_MAXSTR];
   
   Group = pato_FindGroup(Patent, "PATN");
+  // BUGFIX #14 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was a space, so the
+  // brief record of a deleted file was "( ) ", and not the name of the file.
   if(Group==NULL ){
-    strcpy(S," ");
+    S[0] = '\0';
     return(S);
   }
   pato_GetField(Group, "WKU", PS);
@@ -2364,7 +2366,7 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
-	    // BUGFIX #14 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
 	    // also without subclasses (FSS): after the last field a crash, and
 	    // otherwise the next class was left out.
 	    Field = Field->Next;
@@ -3456,7 +3458,7 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
-	    // BUGFIX #14 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
 	    // also without subclasses (FSS): after the last field a crash, and
 	    // otherwise the next class was left out.
 	    Field = Field->Next;
