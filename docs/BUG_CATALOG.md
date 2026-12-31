@@ -8653,6 +8653,13 @@ of groups and fields are `const`, and `COUT` is no longer defined twice.
 13. **A number of claims that is 0** -- was shown from memory that had no value.
     Found by reading. Fixed. `BUGFIX #13` in source.
 
+14. **A field of search without subclasses ended the program** -- the HTML
+    display (`HTML` and `TEXTHTML`) went one field on after each class (`FSC`),
+    also when no subclasses (`FSS`) followed. When the class was the last field
+    of its group, that was a null pointer; when another class followed, that
+    class was not shown. Found with patents damaged on purpose. Fixed.
+    `BUGFIX #14` in source; test in `tests/doctype/test_uspat.cxx`.
+
 ## doctype/medline.cxx
 
 `MEDLINE` reads lists of articles as MEDLINE exports them. `FILMLINE` uses its code.

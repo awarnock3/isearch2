@@ -225,6 +225,7 @@ Version 2.00
 - New document type USPTO, for the US patents in the XML of the patent office
   since 2002.  Every patent is a document, and is shown as a page to read.  RUN
   ./configure BEFORE make (TUTORIAL.md).
+- USPAT: a patent with a field of search without subclasses ended the program.
 - Document types can have fields in which no word is too common to be found,
   such as the country "US" in patents.
 - New MCP server, so that AI agents can search and read databases

@@ -249,3 +249,18 @@ TEST_CASE("USPAT::Present shows a short number of a class without what was there
 		REQUIRE(shown.find("362/42") != std::string::npos);
 	}
 }
+
+TEST_CASE("USPAT::Present shows a field of search without subclasses", "[uspat]") {
+	// BUGFIX #14: the field after the class was skipped without a look at it:
+	// a crash at the end of the group, and otherwise a class not shown.
+	const std::string start = "PATN\nWKU  058639503\nTTL  Mower\nCLAS\nOCL  36242\n";
+	for (const char* syntax : {"HTML", "TEXTHTML"}) {
+		const std::string last = Show(start + "FSC   56\nCLMS\nSTM  I claim:\n", "F", syntax);
+		INFO(last);
+		REQUIRE(last.find("/CLASSES/56/56.html") != std::string::npos);
+		const std::string two = Show(start + "FSC   56\nFSC   57\nFSS  10;11\nCLMS\nSTM  I claim:\n", "F", syntax);
+		INFO(two);
+		REQUIRE(two.find("/CLASSES/56/56.html") != std::string::npos);
+		REQUIRE(two.find("/CLASSES/57/57.html") != std::string::npos);
+	}
+}
