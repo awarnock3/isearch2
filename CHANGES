@@ -132,11 +132,12 @@ Version 2.00
   programs showed documents of the first one.  All web programs can use .vdb files,
   and the search fails if one of the databases is missing.  The search API lists
   .vdb files too, with the fields of all their databases.
-- A list of documents (.mdb) whose end is missing is an error now.  Searches left out
-  some documents without a message.
+- A list of documents (.mdb) whose end is missing, or that is empty, is an error now.
+  Searches left out some documents, or all, without a message.
 - One file that was deleted after it was indexed no longer cuts off the results of
   a search, in Isearch -json and in the search API.  Iget goes on with the other
-  documents, and fetch in the API answers with status 404.
+  documents, and fetch in the API answers with status 404.  The brief record is the
+  name of the file, also for patents.
 - MEDLINE: the byte 0xFF no longer ends the file.  On Linux for ARM, Iindex never
   ended with this type.  INDEX SUCH FILES AGAIN.
 - HTML and SGMLNORM: a comment that ends with ---> no longer hides the fields after
