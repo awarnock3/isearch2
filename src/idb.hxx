@@ -60,6 +60,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "dtreg.hxx"
 #include "index.hxx"
 #include "date.hxx"
+#include "dblock.hxx"
 
 #ifdef DICTIONARY
 #include "dictionary.hxx"
@@ -307,8 +308,12 @@ public:
     /// The state of the database. If the file is not there, it is ready.
     INT4        GetDbState();
     /// Indexes what AddRecord() has put on the list: it finds the
-    /// documents, then their fields and words.
-    void        Index();
+    /// documents, then their fields and words. False if there is nothing to
+    /// index in any of the files, with a message.
+    GDT_BOOLEAN Index();
+    /// Lets other programs exchange the files of the database from now on, see
+    /// DBCOPY. For a program that waits for its user.
+    void        AllowExchange() { Reader.Release(); }
   /// Lets the document type put spaces in place of what is not to be
   /// indexed.
   void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length);
@@ -405,6 +410,7 @@ private:
     //    MDT*        GetMainMdt() { return MainMdt; }
     //    DFDT*       GetMainDfdt() { return MainDfdt; }
 
+    DBREADER    Reader;
     STRING      DbPathName, DbFileName;
     STRING      Title, Comments;
     DFDT       *MainDfdt;
@@ -425,6 +431,11 @@ private:
 };
 
 typedef IDB* PIDB;
+
+/// Whether FileName, without a folder, is a file of the database DbFileName.
+/// Not for the folder with unpacked text, and not for the .gils file.
+GDT_BOOLEAN
+IsDatabaseFile(const STRING& DbFileName, const STRING& FileName);
 
 /// Writes the start of a GILS record about the database, in XML. The caller
 /// has to add `</Locator>`. PathName and FileName are not used.

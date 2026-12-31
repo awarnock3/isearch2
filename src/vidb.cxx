@@ -192,6 +192,14 @@ VIDB::~VIDB()
 }
 
 
+void
+VIDB::AllowExchange()
+{
+  for (INT4 i=0; i < c_dbcount; i++)
+    c_dblist[i]->AllowExchange();
+}
+
+
 //
 // Turn on debugging mode for all databases
 //

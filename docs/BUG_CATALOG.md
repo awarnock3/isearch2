@@ -8583,6 +8583,28 @@ sites in source instead, matching `src/Iget.cxx`'s precedent.
    lock, gives the right database with both engines. `BUGFIX #7` in source;
    tests in `tests/src/test_dblock.cxx` and `integration_tests.sh`.
 
+**Added 2026-12-31:**
+
+8. **Nobody could search while `Iindex` worked, and a run that failed left no
+   database** -- the old files were deleted first, and `-update` removed the old
+   documents before it added the new ones. Confirmed with two programs that
+   search all the time in a database of 3,000 documents. While `Iindex` made it
+   again, 1,649 of 1,678 searches failed, nearly all with "Database does not
+   exist". During `-update` of 100 files, 110 of 320 searches did not find all
+   documents. After a run with no valid file, the old database was gone. Now
+   `Iindex` works on a copy (`src/dbcopy.cxx`), as `Iutil -c` and `-optimize` do,
+   and searches wait for the few milliseconds in which the files are exchanged
+   (`src/dblock.cxx`). In the same test, with both engines, 1 of 3,046 searches
+   was wrong, for the reason below. In 112 runs that were killed at a random moment, the database was whole each time, and
+   the next run brought it up to date. `BUGFIX #8` in source; tests in
+   `tests/src/test_dbcopy.cxx` and `integration_tests.sh`.
+
+   **Not fixed:** the original engine reads the documents themselves during a
+   search. If another program is writing one of them just then, the search can
+   miss documents. Confirmed without `Iindex`: 6 of 822 searches were wrong while
+   files were overwritten, and 0 of 800 while they were replaced by renaming. The
+   guide says so.
+
 ## src/Isearch.cxx
 
 **Scope note, read first:** same `main()`-only structural limitation as

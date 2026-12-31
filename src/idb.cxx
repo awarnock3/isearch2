@@ -66,6 +66,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 
 #include "ftsindex.hxx"
 #include "idb.hxx"
+#include "thesaurus.hxx"
 
 static FILE* GlobalFcFp;
 static GDT_BOOLEAN GlobalWrongEndian;
@@ -200,6 +201,10 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   ExpandFileSpec(&DbPathName);
   DbFileName = NewFileName;
   RemovePath(&DbFileName);
+
+  STRING ReaderStem;
+  GetDbFileStem(&ReaderStem);
+  Reader.Take(ReaderStem);
 
   // Load DbInfo file
   STRING DbInfoFn;
@@ -1310,10 +1315,10 @@ IDB::GetDbState() {
 // GP stream that MainIndex::AddRecordList() tokenizes into the actual
 // inverted index. Establishes the database's GlobalDocType from the
 // first queued record if one hasn't been set yet.
-void
+GDT_BOOLEAN
 IDB::Index() {
   if (!IsDbCompatible()) {
-    return;
+    return GDT_FALSE;
   }
   STRING SourceError, Manifest, Marker;
   if (!ValidateFgdcSources(&SourceError)) {
@@ -1370,7 +1375,7 @@ IDB::Index() {
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateInvalid);
-    return;
+    return GDT_FALSE;
   }
   STRING s;
   RECORD Record;
@@ -1455,8 +1460,7 @@ IDB::Index() {
     MainMdt->SetFiles(FilesQueued);
     MainMdt->FlushMDTIndexes();
     fprintf(stderr,"No valid files found for indexing...\n");
-    //    EXIT_ERROR;
-    exit(1);
+    return GDT_FALSE;
   }
   if (!Sources.empty()) {
     STRLIST Position, Value;
@@ -1501,6 +1505,7 @@ IDB::Index() {
     FgdcSnapshotPending = true;
   }
   SetDbState(IsearchDbStateReady);
+  return GDT_TRUE;
 }
 
 
@@ -1621,11 +1626,11 @@ IDB::IsSystemFile(const STRING& FileName) {
 }
 */
 
-int 
-IDB::IsSystemFile(const STRING& FileName) {
+GDT_BOOLEAN
+IsDatabaseFile(const STRING& DbFileName, const STRING& FileName) {
   STRINGINDEX i = FileName.SearchReverse('.');
   if (!i)
-    return 0;
+    return GDT_FALSE;
 
   STRING ext = FileName;
   STRING base = FileName;
@@ -1639,12 +1644,12 @@ IDB::IsSystemFile(const STRING& FileName) {
   if (base == part && ext.GetLength() > 1) {
     for (STRINGINDEX j = 2; j <= ext.GetLength(); j++)
       if (!isdigit((unsigned char)ext.GetChr(j)))
-	return 0;
-    return 1;
+	return GDT_FALSE;
+    return GDT_TRUE;
   }
 
   if (base != DbFileName)
-    return 0;
+    return GDT_FALSE;
 
   // BUGFIX #3 (docs/BUG_CATALOG.md#srcidbhxx): the SQLite document table,
   // .num and the numbered index parts (above) were missing, so "Iindex *"
@@ -1654,12 +1659,12 @@ IDB::IsSystemFile(const STRING& FileName) {
   STRING fts = DbExtFts;
   fts.Cat("-");
   if (ext == DbExtFts || ext.Search(fts) == 1)
-    return 1;
+    return GDT_TRUE;
 
   if (ext == DbExtMdtSqlite
       || ext.Search(sqlite) == 1	// .mdb-wal, .mdb-shm, .mdb-journal
       || ext == ".num")
-    return 1;
+    return GDT_TRUE;
 
   // If so, does it have one of the database file extensions?
   if (ext == DbExtIndex
@@ -1669,6 +1674,12 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtDfd
       || ext == DbExtTemp
       || ext == DbExtLock
+      || ext == DbExtUse
+      || ext == DbExtDbSynonyms
+      || ext == DbExtDbSynParents
+      || ext == DbExtDbSynChildren
+      || ext == ".fgdc-sources"
+      || ext == ".fgdc-pending"
       || ext == DbExtIndexQueue1
       || ext == DbExtIndexQueue2
       || ext == DbExtDbInfo
@@ -1676,18 +1687,24 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtCentroid
       || ext == DbExtDict
       || ext == DbExtSparse)
-    return 1;
+    return GDT_TRUE;
 
   // Finally, is it one of the data field tables (i.e. has a 3-digit
   // numerical extension)
   if (ext.GetLength() == 4) {
     for (int i = 2; i <= 4; i++)
       if (!isdigit(ext.GetChr(i)))
-	return 0;
-    return 1;
+	return GDT_FALSE;
+    return GDT_TRUE;
   }
       
-  return 0;
+  return GDT_FALSE;
+}
+
+
+int
+IDB::IsSystemFile(const STRING& FileName) {
+  return IsDatabaseFile(DbFileName, FileName);
 }
 
 // Unlinks every on-disk file belonging to this database (index, MDT,

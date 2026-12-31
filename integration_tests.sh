@@ -356,6 +356,54 @@ for engine in isearch fts5; do
   assert_contains "$out" "3 document(s) matched 1 document(s) matched 0 document(s) matched 1 document(s) matched" "FGDC: Iindex -update brings it up to date ($engine)"
 done
 
+# Searches go on while Iindex works: it changes a copy of the database.
+L="$WORK_DIR/live"; mkdir -p "$L/docs" "$L/books"
+for n in $(seq 300); do echo "zebra number$n" >"$L/docs/$n.txt"; done
+for engine in isearch fts5; do
+  D="$L/$engine"
+  zebras() { "$ISEARCH" -d "$D" -q -enddoc 1 "${1:-zebra}" 2>&1 </dev/null | grep -o '^[0-9]* document(s) matched'; }
+  build() { "$IINDEX" -d "$D" -engine $engine "$@" "$L"/docs/*.txt 2>&1; }
+  build >/dev/null
+  ( for i in 1 2 3 4 5; do build >/dev/null; echo "zebra more" >"$L/docs/more$i.txt"; rm "$L/docs/more$i.txt"; done; touch "$L/end" ) &
+  good=0; bad=0
+  while [ ! -e "$L/end" ]; do
+    if [ "$(zebras)" = "300 document(s) matched" ]; then good=$((good+1)); else bad=$((bad+1)); fi
+  done
+  wait $!; rm "$L/end"
+  assert_contains "$([ $good -gt 0 ] && echo some) $bad" "some 0" "Searches find everything while Iindex makes the database again ($engine)"
+
+  # A run without a result, or one that was killed, leaves the old database.
+  out=$("$IINDEX" -d "$D" -t XMLNORM "$ROOT_DIR/README.md" 2>&1); code=$?
+  assert_contains "$code $(zebras)" "1 300 document(s) matched" "Iindex leaves the old database if no file is valid ($engine)"
+  mkdir "$D.updating"; echo half >"$D.updating/$engine.dbi"
+  echo "zebra late" >"$L/docs/late.txt"
+  build -update >/dev/null
+  assert_contains "$(zebras) $(zebras late) $(ls -d "$D".updating 2>&1 | grep -c 'No such')" "301 document(s) matched 1 document(s) matched 1" "Iindex -update after a run that was killed ($engine)"
+  rm "$L/docs/late.txt"
+  build -update -inplace >/dev/null
+  assert_contains "$(zebras)" "300 document(s) matched" "Iindex -update -inplace ($engine)"
+  build -a >/dev/null
+  key=$("$IUTIL" -d "$D" -v 2>&1 | grep '/5.txt' | head -1 | grep -o '\[[0-9]*\]' | tr -d '[]')
+  "$IUTIL" -d "$D" -del "$key" >/dev/null 2>&1
+  "$IUTIL" -d "$D" -c -optimize >/dev/null 2>&1
+  assert_contains "$(zebras) $(ls "$L" | grep -c "^$engine.inx\.\|updating")" "599 document(s) matched 0" "Iutil -c -optimize ($engine)"
+  "$IINDEX" -d "$D" -engine $engine -gils "$L"/docs/*.txt >/dev/null 2>&1
+  assert_contains "$(grep -o '<Title>.*</Title>' "$D.gils")" "/live/$engine</Title>" "Iindex -gils writes the name of the database ($engine)"
+
+  # The unpacked text of a book that has changed, and of one that has not.
+  cp "$ROOT_DIR/data/EPUB/lighthouse.epub" "$L/books/one.epub"
+  cp "$ROOT_DIR/data/DOCX/harbour-report.docx" "$L/books/two.docx"
+  B="$L/books-$engine"
+  "$IINDEX" -d "$B" -engine $engine -t EPUB "$L/books/one.epub" >/dev/null 2>&1
+  "$IINDEX" -d "$B" -a -t DOCX "$L/books/two.docx" >/dev/null 2>&1
+  texts=$(find "$B.unpacked" -type f | sort)
+  before=$("$ISEARCH" -d "$B" -q harbour lighthouse 2>&1 </dev/null | grep -c '\.')
+  touch "$L/books/two.docx"
+  "$IINDEX" -d "$B" -update "$L"/books/* >/dev/null 2>&1
+  after=$("$ISEARCH" -d "$B" -q harbour lighthouse 2>&1 </dev/null | grep -c '\.')
+  assert_contains "$([ "$before" -gt 2 ] && [ "$before" = "$after" ] && [ "$texts" = "$(find "$B.unpacked" -type f | sort)" ] && echo same)" "same" "Iindex -update keeps the unpacked text of books ($engine)"
+done
+
 # A list of files that is not there used to delete the database.
 "$IINDEX" -d "$U/DB" -f "$U/nolist" >/dev/null 2>&1
 assert_contains "$? $(found fruit)." "1 3." "Iindex -f without a list leaves the database alone"

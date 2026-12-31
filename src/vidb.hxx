@@ -88,6 +88,8 @@ public:
   void        DebugModeOn();
   /// Whether this version can read all of the databases.
   GDT_BOOLEAN IsDbCompatible();
+  /// The same as IDB::AllowExchange(), for all databases.
+  void AllowExchange();
   /// Whether there is a .vdb file, that is, whether this can be more than
   /// one database.
   GDT_BOOLEAN IsDbVirtual(void);

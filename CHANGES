@@ -86,6 +86,10 @@ Version 2.00
   title, with the FTS5 engine.  INDEX AGAIN.
 - Iindex -update brings a database up to date: it indexes the files that are new
   or have changed, and removes those that are gone (TUTORIAL.md).
+- Searches go on while Iindex -update works or Iindex makes a database again,
+  and during Iutil -c and -optimize: these change a copy (NAME.updating), which
+  then takes the place of the database.  If Iindex fails, the old database is
+  still there.  It needs more space on the disk; -inplace works as before.
 - Iindex -f no longer deletes the old database if there is no such list of files.
   Names of any length are read from it, and empty lines are left out.
 - Only one program at a time can change a database.  Two at once spoiled it

@@ -91,6 +91,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "idb.hxx"
 #include "thesaurus.hxx"
 #include "iindex_prompt.hxx"
+#include "dbcopy.hxx"
 #include "dblock.hxx"
 #include <fstream>
 #include <iostream>
@@ -98,6 +99,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <vector>
 #include <algorithm>
 #include <filesystem>
+#include <functional>
 #include <set>
 #include <system_error>
 #include <strings.h>
@@ -173,6 +175,21 @@ static void RemoveByPattern(const STRING& Pattern)
 }
 #endif
 
+/// Whether Dir is the folder of a DBCOPY, where another program is working.
+static bool IsCopy(const std::filesystem::path& Dir)
+{
+  if (Dir.extension() != DbExtUpdating) return false;
+  const std::string Name = Dir.stem().string();
+  std::error_code Error;
+  std::filesystem::directory_iterator Entry(Dir, Error);
+  for (; !Error && Entry != std::filesystem::directory_iterator();
+       Entry.increment(Error)) {
+    if (IsDatabaseFile(Name.c_str(), Entry->path().filename().c_str())) return true;
+  }
+  return false;
+}
+
+
 /// The files in directory Dir and below, in order of name. Visited holds the
 /// directories already read: a symbolic link can lead back to one of them.
 static void FilesBelow(const std::filesystem::path& Dir,
@@ -196,6 +213,7 @@ static void FilesBelow(const std::filesystem::path& Dir,
   std::sort(Entries.begin(), Entries.end());
   for (const fs::path& Path : Entries) {
     std::error_code Ignored;
+    if (IsCopy(Path)) continue;
     if (fs::is_directory(Path, Ignored)) {
       FilesBelow(Path, Visited, Files);
     } else {
@@ -457,10 +475,12 @@ struct FILETOADD {
 
 /// For -update: compares the files in ToAdd with those in the database. Removes
 /// the documents of files that have changed or are gone, and leaves only new and
-/// changed files in ToAdd. Removed says whether documents were removed. False if
-/// nothing could be done, with a message.
+/// changed files in ToAdd. Removed says whether documents were removed. If there
+/// is something to change, BeforeChange is called first; it may open another
+/// database as pdb. False if nothing could be done, with a message.
 static GDT_BOOLEAN
-BringUpToDate(PIDBC pdb, std::vector<FILETOADD>* ToAdd, GDT_BOOLEAN* Removed) {
+BringUpToDate(PIDBC& pdb, std::vector<FILETOADD>* ToAdd, GDT_BOOLEAN* Removed,
+	      const std::function<void()>& BeforeChange) {
   // The database has full names.
   std::vector<std::string> Names;
   for (const FILETOADD& File : *ToAdd) {
@@ -500,6 +520,7 @@ BringUpToDate(PIDBC pdb, std::vector<FILETOADD>* ToAdd, GDT_BOOLEAN* Removed) {
   for (const auto& File : Changed) Old.insert(File.first);
   for (const auto& File : Gone) Old.insert(File.first);
   *Removed = GDT_FALSE;
+  if (!Old.empty() || !New.empty()) BeforeChange();
   if (!Old.empty()) {
     pdb->RemoveFiles(Old);
     *Removed = GDT_TRUE;
@@ -528,7 +549,7 @@ IsKnownFlag(const STRING& Flag) {
   static const char *known[] = {
     "-o", "-d", "-f", "-t", "-s", "-merge", "-gils", "-meta", "-m", "-a",
     "-r", "-V", "-debug", "-erase", "-syn", "-engine",
-    "-diacritics", "-stem", "-language", "-update", "-h", "--help", NULL
+    "-diacritics", "-stem", "-language", "-update", "-inplace", "-h", "--help", NULL
   };
   for (int i = 0; known[i]; i++) {
     if (Flag.Equals(known[i])) return true;
@@ -564,6 +585,8 @@ PrintUsage() {
     fprintf(stderr,"-a      # Add to the database instead of replacing it.\n");
     fprintf(stderr,"-update # Bring the database up to date: index the files that are new or\n");
     fprintf(stderr,"        # have changed, and remove those that are gone.\n");
+    fprintf(stderr,"-inplace  # Change the files of the database directly, not a copy of them.\n");
+    fprintf(stderr,"        # It needs less space on the disk, but searches fail meanwhile.\n");
     fprintf(stderr,"-r      # Recursively descend subdirectories.\n");
     fprintf(stderr,"-meta (X)  # Read default metadata from XML file (X)\n");
     fprintf(stderr,"           # (default=./meta.xml).\n");
@@ -633,6 +656,7 @@ main(int argc, char** argv) {
   INT Recursive = 0;
   INT AppendDb = 0;
   GDT_BOOLEAN Update=GDT_FALSE;
+  GDT_BOOLEAN InPlace=GDT_FALSE;
   GDT_BOOLEAN Merge=GDT_FALSE;
   GDT_BOOLEAN GILS=GDT_FALSE;
   INT x = 0;
@@ -740,6 +764,11 @@ main(int argc, char** argv) {
 			
       if (Flag.Equals("-update")) {
 	Update = GDT_TRUE;
+	LastUsed = x;
+      }
+
+      if (Flag.Equals("-inplace")) {
+	InPlace = GDT_TRUE;
 	LastUsed = x;
       }
 
@@ -981,6 +1010,12 @@ main(int argc, char** argv) {
   static DBLOCK Lock;
   if (!Lock.TakeOrSay(DBName)) RETURN_ERROR;
 
+  // BUGFIX #8 (docs/BUG_CATALOG.md#srciindexcxx): nobody could search while this
+  // program worked, and if it failed, the old database was gone. Now searches go
+  // on in the old files while it works on a copy. Static for the same reason; the lock is given back after the copy is deleted.
+  static DBCOPY Copy;
+  if (!DBCOPY::Recover(DBName)) RETURN_ERROR;
+
   // Without a database, the first update makes one.
   if (Update) AppendDb = MDT::Exists(DBName) ? 1 : 0;
 
@@ -1015,14 +1050,23 @@ main(int argc, char** argv) {
   }
 
   PIDBC pdb;
-  STRING DBPathName, DBFileName;
+  STRING DBPathName, DBFileName, HomePathName;
   
   DBPathName = DBName;
   DBFileName = DBName;
   RemovePath(&DBFileName);
   RemoveFileName(&DBPathName);
+  HomePathName = DBPathName;
+
+  // The path and name of the files that this program writes
+  STRING Target = DBName;
+  if (!AppendDb && !InPlace && Copy.Start(DBName, GDT_FALSE)) {
+    Target = Copy.GetStem();
+    DBPathName = Target;
+    RemoveFileName(&DBPathName);
+  }
 	
-  if (!AppendDb) {
+  if (!AppendDb && !Copy.IsStarted()) {
     STRING KillFile;
 #if defined(_MSDOS) || defined(_WIN32)
     PCHR cKillFile;
@@ -1110,7 +1154,7 @@ main(int argc, char** argv) {
       std::error_code Ignored;
       const bool WithDatabase = std::filesystem::equivalent(
 	PathName.Equals("") ? "." : (const CHR*)PathName,
-	DBPathName.Equals("") ? "." : (const CHR*)DBPathName, Ignored);
+	HomePathName.Equals("") ? "." : (const CHR*)HomePathName, Ignored);
       if ((WithDatabase && pdb->IsSystemFile(FileName)) ||
 	  FileName.Equals("core")) {
 	continue;
@@ -1169,7 +1213,21 @@ main(int argc, char** argv) {
     }
     if (Update) {
       GDT_BOOLEAN Removed;
-      if (!BringUpToDate(pdb, &ToAdd, &Removed)) {
+      // Only if there is something to do, because a copy takes time.
+      const auto UseCopy = [&]() {
+	if (InPlace) return;
+	delete pdb;
+	if (Copy.Start(DBName, GDT_TRUE)) {
+	  Target = Copy.GetStem();
+	  DBPathName = Target;
+	  RemoveFileName(&DBPathName);
+	}
+	pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
+	if (DebugFlag) {
+	  pdb->DebugModeOn();
+	}
+      };
+      if (!BringUpToDate(pdb, &ToAdd, &Removed, UseCopy)) {
 	delete pdb;
 	RETURN_ERROR;
       }
@@ -1185,22 +1243,23 @@ main(int argc, char** argv) {
 	if (Synonyms) {
 	  THESAURUS NewSynonyms(SynonymFileName, DBPathName, DBFileName);
 	}
+	if (!Copy.Finish()) RETURN_ERROR;
 	RETURN_ZERO;
       }
     }
     FILE *fc;
     STRING CheckFile;
-    CheckFile = DBName;
+    CheckFile = Target;
     CheckFile.Cat(".num");
     fc=pdb->ffopen(CheckFile,"r");
     if (fc==NULL) {
       STRING dbn;
-      CheckFile=DBName;
+      CheckFile=Target;
       CheckFile.Cat(".inx.1");
-      dbn=DBName;
+      dbn=Target;
       dbn.Cat(".inx");
       rename(dbn,CheckFile);
-      CheckFile = DBName;
+      CheckFile = Target;
       CheckFile.Cat(".num");
       fc=pdb->ffopen(CheckFile,"w");
       fprintf(fc,"%d\n",1);
@@ -1263,10 +1322,18 @@ main(int argc, char** argv) {
   pdb->SetDbState(IsearchDbStateBusy);
 
   pdb->SetMergeStatus(Merge);
-  pdb->Index();
-  if (pdb->GetDbState() == IsearchDbStateInvalid) {
-    fprintf(stderr,"Error: Could not find any files to index\n");
-    RETURN_ZERO;
+  if (!pdb->Index()) {
+    if (pdb->GetDbState() == IsearchDbStateInvalid) {
+      fprintf(stderr,"Error: Could not find any files to index\n");
+      if (Copy.IsStarted()) printf("The database was not changed.\n");
+      delete pdb;
+      RETURN_ZERO;
+    }
+    // With -update, documents may have been removed, and the files are not to be
+    // tried again each time.
+    delete pdb;
+    if (Update) Copy.Finish();
+    RETURN_ERROR;
   }
 
   pdb->FlushFiles();
@@ -1286,7 +1353,11 @@ main(int argc, char** argv) {
     CHR *date=(CHR*)NULL;
     STRING DbName;
 
-    pdb->GetDbFileStem(&DbName);
+    // Not that of the copy
+    DbName = HomePathName;
+    AddTrailingSlash(&DbName);
+    ExpandFileSpec(&DbName);
+    DbName.Cat(DBFileName);
     
     today = time((time_t *)NULL);
     t = localtime(&today);
@@ -1294,7 +1365,7 @@ main(int argc, char** argv) {
       strftime(date,9,"%Y%m%d",t);
     }
 
-    GilsFile = DBName;
+    GilsFile = Target;
     GilsFile.Cat(".gils");
     FILE* fp = fopen(GilsFile, "wb");
 
@@ -1346,6 +1417,7 @@ main(int argc, char** argv) {
   pdb->SetDbState(IsearchDbStateReady);
 
   delete pdb;
+  if (!Copy.Finish()) RETURN_ERROR;
   printf("Database files saved to disk.\n");
   
   RETURN_ZERO;
