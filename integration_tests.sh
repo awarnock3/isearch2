@@ -1551,6 +1551,7 @@ lang before cafe '8 '
 awk '/^ [+]Diacritics/ {getline; next} {print}' "$L/before.dbi" > "$L/before.tmp"
 mv "$L/before.tmp" "$L/before.dbi"
 rm "$L/before.num"
+truncate -s 4 "$L/before.sta"	# without the sizes of the files
 lang before '"alpha bravo charlie delta echoes foxtrot golfing hotels"' '8 '
 lang before cafe ''
 lang before "$(printf 'caf\303\251')" '8 '

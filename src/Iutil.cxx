@@ -888,9 +888,14 @@ main(int argc, char** argv) {
     }
   }
 
+  const STRING Damage = pdb->GetOpenError();
   delete pdb;
   if (!Copy.Finish()) RETURN_ERROR;
   if ( ! Replace.Equals("") ) {
+    if (Damage.GetLength() > 0) {
+      fprintf(stderr, "ERROR: %s\nNothing was replaced.\n", (const CHR*)Damage);
+      RETURN_ERROR;
+    }
     STRING source, dest;
     source = DBName;
     dest = Replace;

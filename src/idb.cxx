@@ -256,6 +256,7 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   if (!MainDfdt->LoadTable(DFDTFN) && (IsFile(DFDTFN) || IsFile(FirstFieldFn)))
     OpenError = "The database is damaged: the list of fields cannot be read. "
       "Index the documents again.";
+  if (OpenError.GetLength() == 0) OpenError = CheckFileSizes().c_str();
 
   // Now, load up the field type STRLIST
   INT j, i, n;
@@ -1359,6 +1360,104 @@ IDB::SetDbState(const INT4 DbState) {
 }
 
 
+std::vector<std::string>
+IDB::IndexFiles() const {
+  STRING Stem;
+  GetDbFileStem(&Stem);
+  const std::string Database = (const CHR*)Stem;
+  std::vector<std::string> Files = {DbExtIndex, ".num"};
+  for (INT Part = 1; ; Part++) {
+    const std::string File = DbExtIndex + ("." + std::to_string(Part));
+    if (!IsFile((Database + File).c_str())) break;
+    Files.push_back(File);
+  }
+  for (INT x = 1; x <= MainDfdt->GetTotalEntries(); x++) {
+    DFD Field;
+    STRING Name, File;
+    MainDfdt->GetEntry(x, &Field);
+    Field.GetFieldName(&Name);
+    DfdtGetFileName(Name, &File);
+    Files.push_back(std::string((const CHR*)File).substr(Database.size()));
+  }
+  return Files;
+}
+
+
+// The .sta file begins with the state, in 4 bytes. After it come a line break, a
+// line for each file, such as ".inx 11679400", and at the end "end". Versions
+// before January 2027 read only the state.
+void
+IDB::SaveFileSizes() const {
+  STRING Stem, StateFn;
+  GetDbFileStem(&Stem);
+  ComposeDbFn(&StateFn, DbExtDbState);
+  FILE* Fp = fopen(StateFn, "rb");
+  INT4 State = IsearchDbStateReady;
+  if (Fp) {
+    if (fread(&State, 1, sizeof(State), Fp) != sizeof(State))
+      State = IsearchDbStateReady;
+    fclose(Fp);
+  }
+  Fp = fopen(StateFn, "wb");
+  if (!Fp) {
+    perror(StateFn);
+    return;
+  }
+  fwrite(&State, 1, sizeof(State), Fp);
+  fputc('\n', Fp);
+  for (const std::string& File : IndexFiles()) {
+    std::error_code Missing;	// a field without any places has no file
+    const std::uintmax_t Size =
+      std::filesystem::file_size((const CHR*)Stem + File, Missing);
+    if (!Missing) fprintf(Fp, "%s %ju\n", File.c_str(), Size);
+  }
+  fputs("end\n", Fp);
+  if (fclose(Fp) != 0) perror(StateFn);
+}
+
+
+// BUGFIX #21 (docs/BUG_CATALOG.md#srcidbhxx): a file that was cut off between two
+// entries looked whole. The words at its end were in no document any more.
+std::string
+IDB::CheckFileSizes() const {
+  STRING Stem, StateFn;
+  GetDbFileStem(&Stem);
+  ComposeDbFn(&StateFn, DbExtDbState);
+  std::ifstream Lines((const CHR*)StateFn, std::ios::binary);
+  std::map<std::string, std::uintmax_t> Sizes;
+  std::string File;
+  std::uintmax_t Size;
+  Lines.ignore(sizeof(INT4) + 1);
+  while (Lines >> File && File != "end" && Lines >> Size) Sizes[File] = Size;
+  if (File != "end") return "";		// an older database, or half a list
+  for (const auto& Entry : Sizes) {
+    std::error_code Missing;
+    Size = std::filesystem::file_size((const CHR*)Stem + Entry.first, Missing);
+    if (!Missing && Size == Entry.second) continue;
+    return "The database is damaged: " +
+      std::string((const CHR*)DbFileName) + Entry.first + (Missing ?
+      " is missing" : " has " + std::to_string(Size) + " bytes instead of " +
+      std::to_string(Entry.second)) +
+      ". If this is a copy, copy it again. Otherwise index the documents again.";
+  }
+  return "";
+}
+
+
+void
+IDB::StartChange() {
+  if (FilesChanged) return;
+  if (OpenError.GetLength() > 0) {
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)OpenError);
+    exit(1);
+  }
+  FilesChanged = true;
+  // If the program is stopped half-way, there are no sizes, rather than wrong
+  // ones.
+  SetDbState(GetDbState());
+}
+
+
 INT4 
 IDB::GetDbState() {
   INT4 DbState;
@@ -1390,6 +1489,7 @@ IDB::Index() {
   if (!IsDbCompatible()) {
     return GDT_FALSE;
   }
+  StartChange();
   STRING SourceError, Manifest, Marker;
   if (!ValidateFgdcSources(&SourceError)) {
     fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
@@ -1846,6 +1946,8 @@ IDB::KillAll() {
     delete MainDfdt;
   }
   delete DocTypeReg;
+  OpenError = "";
+  FilesChanged = false;
   // Re-init objects
   OpenIndex();
   MainMdt = MDT::Open(FileStem, GDT_FALSE);
@@ -1985,6 +2087,7 @@ UnpackedFile(const STRING& DbStem, const MDTREC& Mdtrec) {
 // MDT::RemoveDeleted(). Returns whatever RemoveDeleted() returns.
 SIZE_T
 IDB::CleanupDb() {
+  StartChange();
   // Compute offset GP changes for each MDTREC
   INT MdtTotalEntries = MainMdt->GetTotalEntries();
   PGPTYPE GpList;
@@ -2241,6 +2344,7 @@ IDB::~IDB() {
   if (MainMdt) {
     delete MainMdt;
   }
+  if (FilesChanged) SaveFileSizes();	// now that nobody writes to them
   if (MainDfdt) {
     delete MainDfdt;
   }

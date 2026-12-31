@@ -461,6 +461,52 @@ def index_files():
         check(code == 0 and hits(db, 'walnut') == 3000,
               '%s: indexing again makes the database whole' % engine, said)
 
+    # Files that end between two entries, as after a copy that was cut off.
+    pets = [write('pet%d.sgml' % x, '<doc><name>zebra n%d</name><size>small</size></doc>'
+                  % x) for x in range(500)]
+    for engine in ENGINES:
+        db = index('SGMLTAG', *pets[:400], engine=engine)
+        run('bin/Iindex', '-d', db, '-a', '-t', 'SGMLTAG', *pets[400:])
+        check(hits(db, 'zebra') == 500, '%s: adding documents keeps the sizes of the '
+              'files up to date' % engine)
+        for ending in ['001', 'num'] + ['inx.1', 'inx.2'] * (engine == 'isearch'):
+            name = db + '.' + ending
+            with open(name, 'rb') as f:
+                whole = f.read()
+            for size in (len(whole) // 32 * 16, 0):
+                os.truncate(name, size)
+                code, said = run('bin/Isearch', '-d', db, '-q', '-json', 'zebra')
+                check(code == 1 and 'is damaged' in said, '%s: only %d bytes of .%s' %
+                      (engine, size, ending), said)
+                for change in (['Iindex', '-a', pets[0]], ['Iutil', '-c'],
+                               ['Iindex', '-update', '-t', 'SGMLTAG', pets[0]]):
+                    code, said = run('bin/' + change[0], '-d', db, *change[1:])
+                    check(code == 1 and 'is damaged' in said and
+                          os.path.getsize(name) == size,
+                          '%s: %s leaves a database with %d bytes of .%s as it is' %
+                          (engine, ' '.join(change[:2]), size, ending), said)
+            write(name, whole)
+        for change in (['-optimize'], ['-inplace', '-c']):
+            run('bin/Iutil', '-d', db, '-del', search(db, 'zebra')[0]['key'])
+            code, said = run('bin/Iutil', '-d', db, *change)
+            check(code == 0 and hits(db, 'zebra') == (499 if '-c' not in change else 498),
+                  '%s: a search after Iutil %s' % (engine, ' '.join(change)), said)
+        good = index('ONELINE', trees, engine=engine)
+        shutil.copy(db + '.001', path('whole'))
+        os.truncate(db + '.001', 16)
+        code, said = run('bin/Iutil', '-d', db, '-replace', good)
+        check(code == 1 and hits(good, 'walnut') == 3000,
+              '%s: a damaged database does not replace a good one' % engine, said)
+        shutil.copy(path('whole'), db + '.001')
+        # A database that has no sizes, from a version before this.
+        os.truncate(db + '.sta', 4)
+        check(hits(db, 'zebra') == 498, '%s: an older database' % engine)
+        os.truncate(db + '.001', 16)
+        code, said = run('bin/Iindex', '-d', db, '-engine', engine, '-t', 'SGMLTAG',
+                         *pets)
+        check(code == 0 and hits(db, 'zebra') == 500,
+              '%s: indexing again after a file was cut off' % engine, said)
+
     many = write('many.sgml', ''.join('<f%d>word%d</f%d>\n' % (x, x, x)
                                       for x in range(1100)))
     for engine in ENGINES:
