@@ -127,12 +127,36 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('idb_8cxx.html'
 <code>#include &lt;unistd.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="ftsindex_8hxx_source.html">ftsindex.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="idb_8hxx_source.html">idb.hxx</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="thesaurus_8hxx_source.html">thesaurus.hxx</a>&quot;</code><br />
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a33acf534aa8a1afeb82b45ac9e1b02b7" id="r_a33acf534aa8a1afeb82b45ac9e1b02b7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a33acf534aa8a1afeb82b45ac9e1b02b7">IsDatabaseFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DbFileName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName)</td></tr>
 <tr class="memitem:a21cfb426b8344ecd8c61a797e31cda01" id="r_a21cfb426b8344ecd8c61a797e31cda01"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a21cfb426b8344ecd8c61a797e31cda01">MakeDbGilsRec</a> (<a class="el" href="classIDB.html">IDB</a> *IdbPtr, <a class="el" href="classSTRING.html">STRING</a> &amp;PathName, <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, <a class="el" href="classSTRING.html">STRING</a> *buffer)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a33acf534aa8a1afeb82b45ac9e1b02b7" name="a33acf534aa8a1afeb82b45ac9e1b02b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33acf534aa8a1afeb82b45ac9e1b02b7">&#9670;&#160;</a></span>IsDatabaseFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IsDatabaseFile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DbFileName</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether FileName, without a folder, is a file of the database DbFileName. Not for the folder with unpacked text, and not for the .gils file. </p>
+
+</div>
+</div>
 <a id="a21cfb426b8344ecd8c61a797e31cda01" name="a21cfb426b8344ecd8c61a797e31cda01"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a21cfb426b8344ecd8c61a797e31cda01">&#9670;&#160;</a></span>MakeDbGilsRec()</h2>
 

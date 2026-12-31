@@ -150,6 +150,9 @@ TEXTDOC::CreateText(const RECORD& FileRecord, RECORD* TextRecord) const {
   TextRecord->GetFullFileName(&FileName);
   std::error_code Problem;
   std::filesystem::create_directories((const CHR*)PathName, Problem);
+  // The old file, if there is one, can also be in the database that is searched
+  // meanwhile (see DBCOPY), so it is replaced and not written to.
+  std::filesystem::remove((const CHR*)FileName, Problem);
   PFILE Fp = fopen(FileName, "wb");
   if (!Fp) perror(FileName);
   return Fp;

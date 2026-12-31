@@ -12,7 +12,7 @@ var searchData=
   ['tagpato_5foutput_9',['tagPATO_OUTPUT',['../structtagPATO__OUTPUT.html',1,'']]],
   ['tagpato_5fpatent_10',['tagPATO_PATENT',['../structtagPATO__PATENT.html',1,'']]],
   ['tags_11',['tags',['../structDISP__FORMAT.html#a5b7ab3f54216b77e2368b66390caae06',1,'DISP_FORMAT']]],
-  ['take_12',['Take',['../classDBLOCK.html#adff019ce646d67da4a778d76d7b53d80',1,'DBLOCK']]],
+  ['take_12',['Take',['../classDBLOCK.html#adff019ce646d67da4a778d76d7b53d80',1,'DBLOCK::Take()'],['../classDBREADER.html#a39d34e389a76a5054a8dcace0a9d4ce8',1,'DBREADER::Take()'],['../classDBEXCHANGE.html#abc8abf654ecb7a55699709d748071812',1,'DBEXCHANGE::Take()']]],
   ['takeorsay_13',['TakeOrSay',['../classDBLOCK.html#a7307e683d2361903ff48aaf138200b37',1,'DBLOCK']]],
   ['taxon_14',['TAXON',['../classTAXON.html',1,'TAXON'],['../classTAXON.html#a5fb60bb4d69e0832fff9fe8ac3727e36',1,'TAXON::TAXON()']]],
   ['taxon_2ecxx_15',['taxon.cxx',['../taxon_8cxx.html',1,'']]],

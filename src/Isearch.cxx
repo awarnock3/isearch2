@@ -761,6 +761,8 @@ int main(int argc, char** argv) {
       FileNum = 0;
     } else {
       printf("\nSelect file #: ");
+      // Iindex does not have to wait for the user.
+      pdb->AllowExchange();
       if (!fgets(Selection,79,stdin)) {
 	FileNum = 0;
       } else {

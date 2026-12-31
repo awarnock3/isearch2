@@ -77,6 +77,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "registry.hxx"
 #include "idb.hxx"
 #include "mdtconvert.hxx"
+#include "dbcopy.hxx"
 #include "dblock.hxx"
 
 /// IDB with a silent IndexingStatus() override; Iutil doesn't index, so it has no progress to report.
@@ -103,7 +104,7 @@ void
 cleanupAfterKillAll(const STRING& db) {
   // BUGFIX #5 (docs/BUG_CATALOG.md#srciutilcxx): the synonym files stayed
   // behind after -erase, and -replace put them next to the new database.
-  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx"};
+  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx", DbExtUse};
   for (const CHR* Extension : SynonymFiles) {
     STRING Fn = db;
     Fn.Cat(Extension);
@@ -158,6 +159,8 @@ main(int argc, char** argv) {
     fprintf(stderr,"-gt (X)      # Set (X) as the global document type for the database.\n");
     fprintf(stderr,"-gt0         # Clear the global document type for the database.\n");
     fprintf(stderr,"-optimize    # Optimize database indexes.\n");
+    fprintf(stderr,"-inplace     # With -c or -optimize: change the files of the database directly,\n");
+    fprintf(stderr,"             # not a copy of them. Searches fail meanwhile.\n");
     fprintf(stderr,"-m (X)       # Load (X) megabytes of data at a time for optimizing\n");
     fprintf(stderr,"             # (default=32).\n");
     fprintf(stderr,"-gilsdocs    # Generate GILS metadata records in XML format for each document\n");
@@ -216,6 +219,7 @@ main(int argc, char** argv) {
   INT DeleteByKey = 0;
   INT UndeleteByKey = 0;
   INT Cleanup = 0;
+  GDT_BOOLEAN InPlace = GDT_FALSE;
   INT Gils = 0;
   INT GilsIndex = 0;
   INT DbState = 0;
@@ -367,6 +371,10 @@ main(int argc, char** argv) {
 	Cleanup = 1;
 	LastUsed = x;
       }
+      if (Flag.Equals("-inplace")) {
+	InPlace = GDT_TRUE;
+	LastUsed = x;
+      }
       if (Flag.Equals("-gilsdocs")) {
 	Gils = 1;
 	LastUsed = x;
@@ -412,6 +420,8 @@ main(int argc, char** argv) {
     EraseAll || PathChange || DeleteByKey || UndeleteByKey || Cleanup ||
     !ConvertMdtTo.Equals("") || !Replace.Equals("");
   if (Changes && !Lock.TakeOrSay(DBName)) RETURN_ERROR;
+  static DBCOPY Copy;
+  if (Changes && !DBCOPY::Recover(DBName)) RETURN_ERROR;
 	
   if (!ConvertMdtTo.Equals("")) {
     // Done before the database is opened: it swaps the table's files.
@@ -436,7 +446,20 @@ main(int argc, char** argv) {
   DBFileName = DBName;
   RemovePath(&DBFileName);
   RemoveFileName(&DBPathName);
-  pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
+  STRING WorkPathName = DBPathName;
+  STRING Parts = DBName, Fts = DBName;
+  Parts.Cat(".inx.1");
+  Fts.Cat(DbExtFts);
+  // These rewrite most of the database, so searches go on in the old files
+  // meanwhile. The other options take a moment, or write the name of the database.
+  if ((Cleanup || ((Optimize || Collapse) &&
+		   (stat(Parts, &info) == 0 || stat(Fts, &info) == 0))) &&
+      !InPlace && !EraseAll && !PathChange && !GilsIndex && !ViewInfo &&
+      Copy.Start(DBName, GDT_TRUE)) {
+    WorkPathName = Copy.GetStem();
+    RemoveFileName(&WorkPathName);
+  }
+  pdb = new IDBC(WorkPathName, DBFileName, DocTypeOptions);
   OptimizerMemory=OptimizerMemory*1024*1024; // in bytes
 	
   if (DebugFlag) {
@@ -837,6 +860,7 @@ main(int argc, char** argv) {
   }
 
   delete pdb;
+  if (!Copy.Finish()) RETURN_ERROR;
   if ( ! Replace.Equals("") ) {
     STRING source, dest;
     source = DBName;
@@ -848,6 +872,7 @@ main(int argc, char** argv) {
       return 1;
     }
     if (!ReplaceLock.TakeOrSay(dest)) RETURN_ERROR;
+    if (!DBCOPY::Recover(dest)) RETURN_ERROR;
     printf("Replacing ");
     dest.Print();
     printf(" with ");

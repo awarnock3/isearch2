@@ -178,6 +178,8 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
 | `.lck` | nothing; it is there while a program changes the database |
+| `.use` | nothing; searches and `Iindex` use it to wait for each other |
+| `.updating` | a folder with the new files, while `Iindex` works; see [the guide](TUTORIAL.md#searching-while-iindex-works) |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
 | `.unpacked` | a folder with the text of EPUB, Word, LibreOffice and `TAXON` files, if there is any |
 

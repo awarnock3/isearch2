@@ -3,6 +3,7 @@ var classVIDB =
     [ "VIDB", "classVIDB.html#ab654b8eba24c69fad661dbccd9829ccf", null ],
     [ "VIDB", "classVIDB.html#a766693627ea51b46aa9612a5c77b8a1d", null ],
     [ "~VIDB", "classVIDB.html#a293779115ab33ac1a7d011d390ce7352", null ],
+    [ "AllowExchange", "classVIDB.html#a4b653577563949f49bebf5543b903f9f", null ],
     [ "AndSearch", "classVIDB.html#acdf0d0b119d6fc7be2972ba0c9531d34", null ],
     [ "BeginRsetPresent", "classVIDB.html#a6c0a2ed832ea30b3272291225058856b", null ],
     [ "CheckQuery", "classVIDB.html#a4470ebb3474eebf7dd58fdcb9d0cb642", null ],

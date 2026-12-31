@@ -8,6 +8,8 @@ var dir_68267d1309a1af8e8297ef4c3efbcdba =
     [ "common.hxx", "common_8hxx.html", "common_8hxx" ],
     [ "date.cxx", "date_8cxx.html", "date_8cxx" ],
     [ "date.hxx", "date_8hxx.html", "date_8hxx" ],
+    [ "dbcopy.cxx", "dbcopy_8cxx.html", null ],
+    [ "dbcopy.hxx", "dbcopy_8hxx.html", "dbcopy_8hxx" ],
     [ "dblock.cxx", "dblock_8cxx.html", "dblock_8cxx" ],
     [ "dblock.hxx", "dblock_8hxx.html", "dblock_8hxx" ],
     [ "Debug.cc", "Debug_8cc.html", null ],

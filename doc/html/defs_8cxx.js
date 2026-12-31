@@ -21,6 +21,8 @@ var defs_8cxx =
     [ "DbExtSparse", "defs_8cxx.html#ac738e5175b29eec1e5036d5d0ad90b98", null ],
     [ "DbExtTemp", "defs_8cxx.html#a52850f636a90847cf8c442bafa057b07", null ],
     [ "DbExtUnpacked", "defs_8cxx.html#acd012cb640fb07ef729cd9e89908442e", null ],
+    [ "DbExtUpdating", "defs_8cxx.html#a82f9f19ae762c21ab9184de5fd79b4db", null ],
+    [ "DbExtUse", "defs_8cxx.html#a13e8a726b769090c82a95c8f402040dd", null ],
     [ "GeoAttributeSet", "defs_8cxx.html#a9b60c1ec6e2a3e4871c7bc79caef7f0e", null ],
     [ "GilsAttributeSet", "defs_8cxx.html#a46b42c162a235d892d8d308352a10188", null ],
     [ "GRS1RecordSyntax", "defs_8cxx.html#ada2c4f8f831c1308838b221f5d9c3c51", null ],

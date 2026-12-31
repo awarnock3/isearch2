@@ -509,7 +509,7 @@ others such as `srcscale`, are numbers. Dates such as `pubdate` are words here:
 The files are searched as they are, without a copy. If one of them has changed or
 is gone, every search in the database stops with a message, until the database is
 brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of
-`Iindex` was interrupted, make the database again.
+`Iindex -a` or `-inplace` was interrupted, make the database again.
 
 ### Tables and JSON
 
@@ -803,9 +803,29 @@ nothing. While a database is being changed, there is a file `WEB.lck` next to
 it. If a program was killed and the file is still there, you can ignore it. On
 Windows there is no such lock.
 
-You can search during a run, but the documents of changed files are not found
-until it has ended. With the original engine, a search can also fail for a
-moment, with a message about a missing `.inx` file. Try it again then.
+### Searching while `Iindex` works
+
+You can search during `Iindex -update`, and also while `Iindex` makes a whole
+database again. `Iindex` works on a copy, in the folder `WEB.updating` next to
+the database, and searches find the old state until the copy is ready. Then the
+new files take the place of the old ones. That takes a few milliseconds, and
+searches wait for it. `Iutil -c` and `Iutil -optimize` do the same.
+
+- If `Iindex` ends with an error or is killed, the old database is still there.
+  The next run deletes what is left of the copy.
+- During the run, the disk needs space for the old and the new database. If there
+  is not enough for the copy, `-update` says so and changes the database itself.
+  Searches can then fail until it has ended. To do that always, use `-inplace`.
+- `Iindex -a` changes the database itself, because a copy of a large database for
+  one more document would take too long. Use `-update` if people search meanwhile.
+- With the original engine, a search reads the documents themselves. If a program
+  is writing one of them at that moment, the search can miss documents. To avoid
+  that, write the new text to another file and then rename it.
+- A database with [`FGDC` files](#geographic-metadata-of-the-fgdc) that have
+  changed cannot be searched until the run has ended.
+
+The empty file `WEB.use` lets searches and `Iindex` wait for each other. Leave it
+where it is. On Windows there is no copy.
 
 ### Memory and speed
 
@@ -1046,6 +1066,7 @@ The ones used most:
 | `-t TYPE` | document type |
 | `-a` | add to the database |
 | `-update` | index new and changed files, and remove those that are gone |
+| `-inplace` | work [without a copy](#searching-while-iindex-works); searches fail meanwhile |
 | `-r` | go into folders |
 | `-f FILE` | read the file names from FILE, or `-` |
 | `-s TEXT` | separator between documents |
