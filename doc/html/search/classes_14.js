@@ -18,5 +18,6 @@ var searchData=
   ['th_5fparent_15',['TH_PARENT',['../classTH__PARENT.html',1,'']]],
   ['th_5fparent_5flist_16',['TH_PARENT_LIST',['../classTH__PARENT__LIST.html',1,'']]],
   ['thesaurus_17',['THESAURUS',['../classTHESAURUS.html',1,'']]],
-  ['tokengen_18',['TOKENGEN',['../classTOKENGEN.html',1,'']]]
+  ['tokengen_18',['TOKENGEN',['../classTOKENGEN.html',1,'']]],
+  ['tree_19',['TREE',['../classUSPTO_1_1TREE.html',1,'USPTO']]]
 ];

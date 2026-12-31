@@ -2366,8 +2366,11 @@ USPAT::pato_HtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // also without subclasses (FSS): after the last field a crash, and
+	    // otherwise the next class was left out.
+	    Field = Field->Next;
 	  }
-	  Field = Field->Next;
 	}
 	pato_Write(Output,"</TD></TR>\n");
       }
@@ -3455,8 +3458,11 @@ USPAT::pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 	    pato_Write(Output, v);
 	    if ( Field->Next != NULL)
 	      pato_Write(Output,"; ");
+	    // BUGFIX #15 (docs/BUG_CATALOG.md#doctypeuspatcxx): this was done
+	    // also without subclasses (FSS): after the last field a crash, and
+	    // otherwise the next class was left out.
+	    Field = Field->Next;
 	  }
-	  Field = Field->Next;
 	}
 	pato_Write(Output,"<p>\n");
       }

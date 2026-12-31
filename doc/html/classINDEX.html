@@ -162,6 +162,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aa5e296c8d47732a334a0efee7d2471ee" id="r_aa5e296c8d47732a334a0efee7d2471ee"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa5e296c8d47732a334a0efee7d2471ee">SetFolding</a> (const <a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a> Fold)</td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
+<tr class="memitem:abff8b7d6484617e56acc42701e0089a5" id="r_abff8b7d6484617e56acc42701e0089a5"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abff8b7d6484617e56acc42701e0089a5">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
 <tr class="memitem:ad2413cda5395c7c5ec57763de8e9d982" id="r_ad2413cda5395c7c5ec57763de8e9d982"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ad2413cda5395c7c5ec57763de8e9d982">HasWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
 <tr class="memitem:a8684e2ef255263e2af9e52f3e8754ef4" id="r_a8684e2ef255263e2af9e52f3e8754ef4"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8684e2ef255263e2af9e52f3e8754ef4">GetSearchError</a> () const</td></tr>
 <tr class="memitem:af45f130e36a1041d1f0a042eb72b786a" id="r_af45f130e36a1041d1f0a042eb72b786a"><td class="memItemLeft">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af45f130e36a1041d1f0a042eb72b786a">GetRemarks</a> () const</td></tr>
@@ -171,7 +172,6 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
-<tr class="memitem:a5df031a03b513de9aa186c438a91a615" id="r_a5df031a03b513de9aa186c438a91a615"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a5df031a03b513de9aa186c438a91a615">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -393,29 +393,21 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a5df031a03b513de9aa186c438a91a615" name="a5df031a03b513de9aa186c438a91a615"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5df031a03b513de9aa186c438a91a615">&#9670;&#160;</a></span>CountsEveryWord()</h2>
+<a id="abff8b7d6484617e56acc42701e0089a5" name="abff8b7d6484617e56acc42701e0089a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abff8b7d6484617e56acc42701e0089a5">&#9670;&#160;</a></span>CountsEveryWord()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">GDT_BOOLEAN INDEX::CountsEveryWord </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldName</em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
-<p>Whether common words are found in this field. They are in the attributes of XML and SGML, whose fields have a @ in their names, such as <span class="tt">VOLUME@NUMBER</span>: "3" says all there is to say there. </p>
+<p>Whether common words are found in this field. They are in the attributes of XML and SGML, whose fields have a @ in their names, such as <span class="tt">VOLUME@NUMBER</span>: "3" says all there is to say there. So they are in fields of the type <span class="tt">CODE</span>, such as those of <span class="tt"><a class="el" href="classUSPTO.html">USPTO</a></span> for countries, where "US" is one. </p>
 
 </div>
 </div>

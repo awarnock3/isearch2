@@ -237,7 +237,8 @@ Isearch -d MAIL patent tapes:-1
 ### Common words
 
 Very common words, such as "the", "and" and "is", and single letters and
-digits are not indexed, except in the [attributes](#xml) of XML. Searches ignore them: `-and the patent` finds the same
+digits are not indexed, except in the [attributes](#xml) of XML and the codes in
+[patents](#us-patents). Searches ignore them: `-and the patent` finds the same
 as `patent`, and a search for "the" alone finds nothing. In a phrase they
 count, as long as the phrase also has another word: `"the patent office"` finds
 just that. The list is in `src/sw.hxx`. For documents that are not in English,
@@ -277,7 +278,8 @@ line `École = lycée` also helps those who type `ecole`.
 | `-p TITLE` | that field |
 | `-p TITLE,B` | several, separated by commas; a vertical bar is shown between them |
 
-Some document types have more, such as `S` for a summary.
+Some document types have more, such as `S` for a summary. The most are for
+[patents](#us-patents).
 
 For long lists, `-startdoc 11 -enddoc 20` shows only those places in the list.
 `-q` prints the results and stops instead of asking for a number, and
@@ -316,7 +318,8 @@ Without `-t`, each file is one document of plain text, without fields.
 | `SGMLNORM` | SGML and XML-like files; attributes become fields too |
 | `SGMLTAG` | the same, simpler; only tags without attributes become fields |
 | `TAGLIST` | the same, but only `TITLE` and `H1` to `H4` |
-| `USPAT` | US patents in the Green Book format; use it with `-s PATN` |
+| `USPTO` | [US patents](#us-patents) in the weekly files of the patent office; every patent is a document |
+| `USPAT` | US patents until 2001, in the Green Book format, with other fields and pages; use it with `-s PATN` |
 | `BIBTEX` | [bibliographies](#bibliographies-in-bibtex) for BibTeX and biblatex; every entry is a document |
 | `REFERBIB`, `MEDLINE`, `FILMLINE` | other bibliographies |
 | `USMARC`, `MARCDUMP` | library records |
@@ -510,6 +513,79 @@ The files are searched as they are, without a copy. If one of them has changed o
 is gone, every search in the database stops with a message, until the database is
 brought up to date with [`-update`](#keeping-a-database-up-to-date). If a run of
 `Iindex -a` or `-inplace` was interrupted, make the database again.
+
+### US patents
+
+`USPTO` is for the weekly files of the US Patent and Trademark Office, with some
+thousands of patents in each. It reads *Patent Grant Full Text* in all three formats:
+XML since 2005 (`ipg260428.xml`), the older XML of 2002 to 2004 (`pg020101.xml`), and
+the Green Book text until 2001 (`pftaps19990126_wk04.txt`). It also reads *Patent
+Application Full Text* since 2005. Unpack the ZIP files first. All of them can go
+into the same database:
+
+```bash
+Iindex -d PATENTS -engine fts5 -t USPTO pftaps*.txt pg*.xml ipg*.xml
+Isearch -d PATENTS 'TTL/"heat exchanger"'
+Isearch -d PATENTS -infix 'CLMS/battery and CPC/h01m and APD/>=20240101'
+```
+
+Use `-engine fts5` for them. The text has tags and codes in the middle of words, and
+only this engine joins them again: `h2o` finds H<sub>2</sub>O, `co2` finds what was
+written `CO.sub.2`, and `α` what was `.alpha.`. The numbers and classes below are
+also only for it: the original engine finds them as they are in the file, such as
+`PN/059000064`. A week in 2026, with 6,460
+patents in 737 MB, takes about a minute and a half and 170 MB of memory. The index
+has 162 MB. The files are searched where they are, without a copy, so keep them.
+
+The fields have the names that the office used in its own searches:
+
+| Field | What it finds |
+|---|---|
+| `PN`, `KD` | the number of the patent without zeros before it, `PN/7640626` or `PN/D452720`, and its kind, such as `B2` |
+| `ISD`, `APD` | the [dates](#numbers-dates-and-areas) when it was granted and filed: `ISD/2026`, `APD/20190101..20190630` |
+| `APN` | the number of the application |
+| `TTL`, `ABST`, `CLMS`, `SPEC` | the title, the abstract, the claims, the description |
+| `CPC`, `ICL` | the classes: `CPC/c08j`, `CPC/"C08J 7/12"`; `ICL` has the international ones |
+| `CCL`, `LOC` | the US classes until 2015, `CCL/"508/521"`, and those of designs |
+| `IN`, `IC`, `IS`, `ICN` | an inventor and their city, state and country: `IN/"Linden Ada"`, `IC/portland` |
+| `AN`, `AC`, `AS`, `ACN` | the assignee, who owns the patent, and where they are |
+| `AANM`, `AACI`, `AAST`, `AACO` | the applicant, and where they are |
+| `LREP`, `EXP`, `EXA` | the attorney and the examiners |
+| `REF`, `OREF` | the numbers of cited patents, and other cited documents |
+
+The last name is before the first name, but in the files of 2002 to 2004 it is after
+it. Until 2004, inventors in the United States have only a state, not a country. In
+the fields with numbers, classes, states and countries, every word counts, also
+those that searches [ignore](#common-words) elsewhere: `IS/or` finds Oregon and
+`ICN/us` the United States.
+
+`-p` chooses what is shown:
+
+| | |
+|---|---|
+| `-p B` | the number and the title |
+| `-p F` | the patent as a page to read, with its claims, tables and formulas |
+| `-p FRO` | the front page: the title, people, dates, classes and abstract |
+| `-p CLM` | the claims |
+| `-p DES` | the description |
+| `-p CIT` | the cited documents |
+| `-p AB` | the abstract |
+| `-p COMPACT` | the front page without the abstract |
+| `-p S` | the fields with their names |
+| `-p SOURCE` | the text as it is in the file |
+| `-p CLASSIC` | the page of the document type `USPAT`, for patents until 2001; for the others the same as `F` |
+
+With `-f HTML`, the page is a web page. The names of fields work too, such as
+`-p TTL` or `-p PN,AN`, with a bar between them. In the API, `element_set=FRO,CLM`
+shows the front page and then the claims, on one page. The pictures are in other files of the
+office, and only their places are marked.
+
+`USPAT` is the older type, only for the Green Book text. What it can show has the same
+names in `USPTO`, so programs that ask for them go on working.
+
+If there is an error in the XML of a patent, only that patent is not indexed, and
+`Iindex` says where it is. Lists of genes, which are in the same files, are left out.
+If you add the file of a new week, use `Iindex -a`.
 
 ### Tables and JSON
 

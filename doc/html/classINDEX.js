@@ -7,6 +7,7 @@ var classINDEX =
     [ "AndSearch", "classINDEX.html#a465df9b526577c67a191bad63f6f2a6b", null ],
     [ "AreaSearch", "classINDEX.html#a00bc016053523193b18a134ad523f04e", null ],
     [ "BoundingRectangle", "classINDEX.html#a1c557c941e60d225b6e46d37905aedef", null ],
+    [ "CountsEveryWord", "classINDEX.html#abff8b7d6484617e56acc42701e0089a5", null ],
     [ "DiskValidateInField", "classINDEX.html#a75e12b8d43375ebe5b24f381f26b63bc", null ],
     [ "DumpIndex", "classINDEX.html#ad91de6d6e9536e86c7ad548b572d9116", null ],
     [ "GetRemarks", "classINDEX.html#af45f130e36a1041d1f0a042eb72b786a", null ],

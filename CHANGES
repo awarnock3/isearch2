@@ -226,6 +226,14 @@ Version 2.00
 - Isearch says that a field does not exist also if the word is not found.
 - JSON requests can have any letter written as \uXXXX; those outside ISO
   8859-1, such as the French oe, were refused.  JSON output is always UTF-8.
+- New document type USPTO, for the weekly files of the US patent office: XML
+  since 2002, and the Green Book text before.  Every patent is a document, and
+  is shown as a page to read.  RUN ./configure BEFORE make (TUTORIAL.md).
+  One can also choose the front page, the claims, the fields, the text of the
+  file, or the page of the document type USPAT.
+- USPAT: a patent with a field of search without subclasses ended the program.
+- Document types can have fields in which no word is too common to be found,
+  such as the country "US" in patents.
 - No more warnings about "override" when building on a Mac.
 - New MCP server, so that AI agents can search and read databases
   (mcp-search-server/README.md)

@@ -19,9 +19,10 @@ var searchData=
   ['top_16',['Top',['../classGSTACK.html#a4ee1fca0df8c3738dc99dd419469315b',1,'GSTACK']]],
   ['toutf8_17',['ToUtf8',['../classXMLTEXT.html#ab699b5887e81661ff778616c37c45b8c',1,'XMLTEXT::ToUtf8()'],['../common_8cxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx'],['../common_8hxx.html#a975e4624ef3886e674e912bc83fdeaf0',1,'ToUtf8(const std::string &amp;Text):&#160;common.cxx']]],
   ['transcode_18',['transcode',['../string_8cxx.html#a0eb17bde6e417d3a0c9cbecbced24ece',1,'transcode(char *buffer, const char *const *transarray):&#160;string.cxx'],['../string_8hxx.html#a59a33ac83dad7bcf63520252e103e673',1,'transcode(CHR *buffer, const CHR *const *transarray):&#160;string.hxx']]],
-  ['trim_19',['Trim',['../classSTRING.html#a9605163d7a3292bf539e0bd20bb34a71',1,'STRING']]],
-  ['trimleading_20',['TrimLeading',['../classSTRING.html#ac145a2e6be34080c37c4941bd4e32692',1,'STRING']]],
-  ['trimtomonth_21',['TrimToMonth',['../classSRCH__DATE.html#a901471db272a31088a5a8eb996acbfcb',1,'SRCH_DATE']]],
-  ['trimtoyear_22',['TrimToYear',['../classSRCH__DATE.html#ada03aed783cd8cd73bbea11f8bc0da9b',1,'SRCH_DATE']]],
-  ['trimwhitespace_23',['trimWhitespace',['../common_8cxx.html#a59f0ac73984e660b439a7e1d9523e3d6',1,'trimWhitespace(char *s):&#160;common.cxx'],['../common_8hxx.html#a59f0ac73984e660b439a7e1d9523e3d6',1,'trimWhitespace(char *s):&#160;common.cxx']]]
+  ['tree_19',['TREE',['../classUSPTO_1_1TREE.html#a9501addab3b1c889439e407492a0dfbf',1,'USPTO::TREE']]],
+  ['trim_20',['Trim',['../classSTRING.html#a9605163d7a3292bf539e0bd20bb34a71',1,'STRING']]],
+  ['trimleading_21',['TrimLeading',['../classSTRING.html#ac145a2e6be34080c37c4941bd4e32692',1,'STRING']]],
+  ['trimtomonth_22',['TrimToMonth',['../classSRCH__DATE.html#a901471db272a31088a5a8eb996acbfcb',1,'SRCH_DATE']]],
+  ['trimtoyear_23',['TrimToYear',['../classSRCH__DATE.html#ada03aed783cd8cd73bbea11f8bc0da9b',1,'SRCH_DATE']]],
+  ['trimwhitespace_24',['trimWhitespace',['../common_8cxx.html#a59f0ac73984e660b439a7e1d9523e3d6',1,'trimWhitespace(char *s):&#160;common.cxx'],['../common_8hxx.html#a59f0ac73984e660b439a7e1d9523e3d6',1,'trimWhitespace(char *s):&#160;common.cxx']]]
 ];

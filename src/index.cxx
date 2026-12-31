@@ -1613,8 +1613,12 @@ INDEX::BuildGpList(
 
 
 GDT_BOOLEAN
-INDEX::CountsEveryWord(const STRING& FieldName) {
-  return FieldName.Search('@') > 0 ? GDT_TRUE : GDT_FALSE;
+INDEX::CountsEveryWord(const STRING& FieldName) const {
+  if (FieldName.Search('@') > 0) return GDT_TRUE;
+  if (FieldName.GetLength() == 0) return GDT_FALSE;
+  STRING FieldType;
+  Parent->FieldTypes.GetValue(FieldName, &FieldType);
+  return FieldType.CaseEquals("CODE") ? GDT_TRUE : GDT_FALSE;
 }
 
 
@@ -2627,7 +2631,7 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
   Parent->ComposeDbFn(&CheckName, ".num");
   
   Parent->FieldTypes.GetValue(FieldName,&FieldType);
-  if (FieldType.GetLength() == 0)
+  if (FieldType.GetLength() == 0 || FieldType.CaseEquals("CODE"))
     FieldType = "TEXT";
   QueryTerm = Query;
   if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS)

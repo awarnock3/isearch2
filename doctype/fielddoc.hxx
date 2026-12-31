@@ -97,8 +97,9 @@ protected:
   /// What the element set F shows of a record whose text is Text: that text.
   virtual std::string GetFull(const RESULT& ResultRecord,
 			      const std::string& Text) const;
-  /// What a field is searched for: NUM, DATE and so on, or "" for words. Here,
-  /// the options numbers= and dates= say so.
+  /// What a field is searched for: NUM, DATE and so on, "" for words, or CODE
+  /// for words of which none is too common, such as "US". Here, the options
+  /// numbers= and dates= say so.
   virtual std::string GetFieldType(const std::string& Field) const;
   /// Reads a value of such a type out of the text in the file. False if it is
   /// none.

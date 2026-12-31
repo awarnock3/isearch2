@@ -282,8 +282,10 @@ public:
   GDT_BOOLEAN IsTooCommon(const STRING& Term) const;
   /// Whether common words are found in this field. They are in the attributes
   /// of XML and SGML, whose fields have a @ in their names, such as
-  /// `VOLUME@NUMBER`: "3" says all there is to say there.
-  static GDT_BOOLEAN CountsEveryWord(const STRING& FieldName);
+  /// `VOLUME@NUMBER`: "3" says all there is to say there. So they are in fields
+  /// of the type `CODE`, such as those of `USPTO` for countries, where "US" is
+  /// one.
+  GDT_BOOLEAN CountsEveryWord(const STRING& FieldName) const;
   /// Whether a search for Term in this field, or everywhere if FieldName is
   /// empty, looks for words, and not for a number, a date or an area.
   bool   HasWords(const STRING& Term, const STRING& FieldName) const;

@@ -4,7 +4,7 @@ var searchData=
   ['parsedata_1',['ParseData',['../usmarc_8cxx.html#a95db7ccaac51bd91e4fabbfd15174530',1,'usmarc.cxx']]],
   ['parseentries_2',['ParseEntries',['../usmarc_8cxx.html#afeec54d21bc201029e64f16ae2d333b9',1,'usmarc.cxx']]],
   ['patent_3',['Patent',['../classUSPAT.html#a3bfc3bf7fe6c97b8fd9316f606a95bb4',1,'USPAT']]],
-  ['path_4',['Path',['../struct__table.html#a0cc82ffa0e22fc4ec89192e6b313d53e',1,'_table']]],
+  ['path_4',['Path',['../struct__table.html#a0cc82ffa0e22fc4ec89192e6b313d53e',1,'_table::Path'],['../struct_0fstruct_0e_8Places.html#a7201b91a4329de49938f3101a4a24c39',1,'[struct].Places::Path']]],
   ['pato_5fdbname_5',['pato_DBName',['../classUSPAT.html#acd3e637f0a140709532eee6b841b0b16',1,'USPAT']]],
   ['pato_5fhostname_6',['pato_HostName',['../classUSPAT.html#a1086b5d66150b2a15a1407fd46470f4e',1,'USPAT']]],
   ['phrase_7',['Phrase',['../structFTSINDEX_1_1ROW_1_1MATCH.html#a1f82afe8d0a256b55c8408c1e66c0c7c',1,'FTSINDEX::ROW::MATCH']]],

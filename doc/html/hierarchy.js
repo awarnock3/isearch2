@@ -4,6 +4,7 @@ var hierarchy =
     [ "[struct].FoldTable", "struct_0fstruct_0e_8FoldTable.html", null ],
     [ "[struct].FrenchForms", "struct_0fstruct_0e_8FrenchForms.html", null ],
     [ "[struct].LanguageWords", "struct_0fstruct_0e_8LanguageWords.html", null ],
+    [ "[struct].Places", "struct_0fstruct_0e_8Places.html", null ],
     [ "_gcell", "struct__gcell.html", null ],
     [ "_table", "struct__table.html", null ],
     [ "ApiConfig", "structApiConfig.html", null ],
@@ -46,7 +47,8 @@ var hierarchy =
               [ "FGDC", "classFGDC.html", null ],
               [ "ISO19115", "classISO19115.html", null ],
               [ "TAXON", "classTAXON.html", null ]
-            ] ]
+            ] ],
+            [ "USPTO", "classUSPTO.html", null ]
           ] ],
           [ "ZIPDOC", "classZIPDOC.html", [
             [ "DOCX", "classDOCX.html", null ],
@@ -84,6 +86,7 @@ var hierarchy =
       [ "USPAT", "classUSPAT.html", null ]
     ] ],
     [ "DTREG", "classDTREG.html", null ],
+    [ "GREENBOOK::ENTRY", "structGREENBOOK_1_1ENTRY.html", null ],
     [ "EntryType", "structEntryType.html", null ],
     [ "XMLNORM::PARSER::EVENTS", "structXMLNORM_1_1PARSER_1_1EVENTS.html", null ],
     [ "FC", "classFC.html", null ],
@@ -92,6 +95,7 @@ var hierarchy =
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],
     [ "FILETOADD", "structFILETOADD.html", null ],
+    [ "USPTO::READER::FOUND", "structUSPTO_1_1READER_1_1FOUND.html", null ],
     [ "XMLNORM::READER::FOUND", "structXMLNORM_1_1READER_1_1FOUND.html", null ],
     [ "FPREC", "classFPREC.html", null ],
     [ "FPT", "classFPT.html", null ],
@@ -100,6 +104,7 @@ var hierarchy =
       [ "GSTACK", "classGSTACK.html", null ]
     ] ],
     [ "GPREC", "classGPREC.html", null ],
+    [ "GREENBOOK", "classGREENBOOK.html", null ],
     [ "HASH", "classHASH.html", null ],
     [ "HUFFMAN", "classHUFFMAN.html", null ],
     [ "IDBOBJ", "classIDBOBJ.html", [
@@ -137,6 +142,7 @@ var hierarchy =
     [ "MERGE", "classMERGE.html", null ],
     [ "MERGEUNIT", "classMERGEUNIT.html", null ],
     [ "XMLNORM::NAME", "structXMLNORM_1_1NAME.html", null ],
+    [ "USPTO::TREE::NODE", "structUSPTO_1_1TREE_1_1NODE.html", null ],
     [ "NUMERICFLD", "classNUMERICFLD.html", null ],
     [ "OPOBJ", "classOPOBJ.html", [
       [ "OPERAND", "classOPERAND.html", [
@@ -148,14 +154,19 @@ var hierarchy =
       [ "OPERATOR", "classOPERATOR.html", null ]
     ] ],
     [ "OPSTACK", "classOPSTACK.html", null ],
+    [ "USPTO::PAGE", "classUSPTO_1_1PAGE.html", null ],
     [ "PAGEBUTTON", "structPAGEBUTTON.html", null ],
     [ "ParseEntry", "structParseEntry.html", null ],
     [ "XMLNORM::PARSER", "classXMLNORM_1_1PARSER.html", [
       [ "SCHEMADOC::READER", "classSCHEMADOC_1_1READER.html", null ],
+      [ "USPTO::READER", "classUSPTO_1_1READER.html", null ],
+      [ "USPTO::TREE", "classUSPTO_1_1TREE.html", null ],
       [ "XMLNORM::READER", "classXMLNORM_1_1READER.html", null ]
     ] ],
     [ "TEXTDOC::PART", "structTEXTDOC_1_1PART.html", null ],
     [ "XMLNORM::PART", "structXMLNORM_1_1PART.html", null ],
+    [ "PARTY", "structPARTY.html", null ],
+    [ "GREENBOOK::PIECE", "structGREENBOOK_1_1PIECE.html", null ],
     [ "JSONTEXT::PIECE", "structJSONTEXT_1_1PIECE.html", null ],
     [ "RCACHE", "classRCACHE.html", null ],
     [ "RECLIST", "classRECLIST.html", null ],
