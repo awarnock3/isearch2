@@ -791,6 +791,17 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     cout << "\"query_time_seconds\":" << (EndTime - StartTime) << ",";
     cout << "\"start\":" << Start << ",";
     cout << "\"max_hits\":" << MaxHits << ",";
+    // BUGFIX #12 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): a misspelled
+    // field looked the same as a word that is in no document.
+    if (!pdb->GetRemarks().empty()) {
+      const CHR* Between = "\"warnings\":[";
+      for (const std::string& Remark : pdb->GetRemarks()) {
+	cout << Between;
+	PrintJsonEscaped(Remark.c_str());
+	Between = ",";
+      }
+      cout << "],";
+    }
     cout << "\"links\":{";
     cout << "\"next\":";
     if (Start + MaxHits <= HitCount) {
@@ -818,6 +829,8 @@ INT Search(PCHR DBPath, PCHR DBName, STRING& query_str, STRING& ESName,
     cout << "<br>\n";
     cout << "<i>Query Time:</i> " << (EndTime - StartTime);
     cout << " seconds<br>" << endl;
+    for (const std::string& Remark : pdb->GetRemarks())
+      cout << "<i>" << HtmlText(Remark.c_str()) << "</i><br>" << endl;
   }
 
   if (HitCount == 0) {

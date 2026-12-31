@@ -108,6 +108,9 @@ Version 2.00
 - Library records show letters with accents: "Müller" was shown as "Mller".
 - Web forms: queries of more than 255 characters are no longer cut without a
   message.  isrch_html shows at most 1000 documents in one page.
+- Search API and web pages: if a query names a field that does not exist, has no
+  number where one is needed, or has only common words such as "the", they say so.
+  The API has these texts in "warnings".  Isearch now says it for common words.
 - Documents with a zero byte are shown completely.  In a file of mails, the ones
   after it are no longer cut at the wrong place.  INDEX SUCH FILES AGAIN.
 - Long phrases with the original engine: only the first 32 bytes were compared, so

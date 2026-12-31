@@ -164,6 +164,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(search('nothinglikethis')['matching_record_count'], 0)
         self.assertNotIn('note', search('nothinglikethis'))
         self.assertIn('No field author', search('author/whale')['note'])
+        self.assertIn('AUTHOR not present', search('whale author/whale')['note'])
+        self.assertIn('very common words', search('the')['note'])
         # json.dumps() writes these as \u0153 and \u00e9.
         self.assertEqual(search('\u00e9crit')['results'][0]['headline'], 'French')
         self.assertEqual(search('chef-d\u2019\u0153uvre \u00e9crit', match='all')['matching_record_count'], 1)

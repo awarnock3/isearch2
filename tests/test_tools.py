@@ -561,6 +561,66 @@ def several_databases():
           'databases', page)
 
 
+def remarks():
+    """Why a query finds nothing."""
+    write('remarks/a.csv', 'title,price\nthe walnut,5\nbeech,9\n')
+    write('remarks/b.csv', 'title,colour\nwalnut,red\n')
+    folder = path('remarks')
+    write('remarks/BOTH.vdb', 'A\nB\n')
+
+    def form(program, output):
+        body = urllib.parse.urlencode({
+            'DATABASE': 'A', 'SEARCH_TYPE': 'ADVANCED', 'ELEMENT_SET': 'B',
+            'ISEARCH_TERM': 'titel/walnut', 'OUTPUT': output})
+        return run('Isearch-cgi/' + program, folder, text=body.encode(),
+                   REQUEST_METHOD='POST', CONTENT_LENGTH=str(len(body)))[1]
+
+    def api(database, query, **fields):
+        said = run('Isearch-cgi/isrch_api', folder, REQUEST_METHOD='GET',
+                   PATH_INFO='/api/v1/%s/search' % database, ISEARCH_DB_PATH=folder,
+                   QUERY_STRING=urllib.parse.urlencode(dict(fields, q=query)))[1]
+        # The same text also goes to the log of the web server.
+        answer = json.loads(said[said.index('\n{') + 1:].split('\n')[0])
+        return answer['matching_record_count'], ' '.join(answer.get('warnings', []))
+
+    for engine in ENGINES:
+        for name, more in (('A', ('-o', 'numbers=PRICE')), ('B', ())):
+            run('bin/Iindex', '-d', path('remarks', name), '-t', 'CSV', '-engine',
+                engine, *more, path('remarks', name.lower() + '.csv'))
+        for database, query, count, text in (
+                ('A', 'walnut', 1, ''),
+                ('A', 'oak', 0, ''),
+                ('A', 'titel/walnut', 0, 'Field TITEL not present'),
+                ('A', 'titel/walnut titel/beech', 0, 'Field TITEL not present'),
+                ('A', 'beech titel/walnut', 1, 'Field TITEL not present'),
+                ('A', 'price/cheap', 0, 'Field PRICE has numbers, and "cheap" is none'),
+                ('A', 'price/>6', 1, ''),
+                ('A', 'RECT{1 2 3}', 0, 'is no area'),
+                ('A', 'RECT{2 1 3 4}', 0, 'no field with areas'),
+                ('A', 'the', 0, 'only very common words'),
+                ('A', 'the a 5', 0, 'only very common words'),
+                ('A', 'the walnut', 1, ''),
+                ('A', 'the oak', 0, ''),
+                ('BOTH', 'colour/red', 1, ''),
+                ('BOTH', 'titel/walnut', 0, 'Field TITEL not present'),
+                ('BOTH', 'the', 0, 'only very common words')):
+            found, said = api(database, query)
+            check(found == count and (text in said if text else not said) and
+                  said.count('not present') < 2,
+                  'isrch_api: a remark on "%s" in %s (%s)' % (query, database, engine),
+                  (found, said))
+        found, said = api('A', 'the andnot walnut', search_type='boolean')
+        check((found, said) == (0, ''), 'isrch_api: no remark if only one word is '
+              'common (%s)' % engine, (found, said))
+        for program, output, text in (
+                ('isrch_srch', 'HTML', '<i>Field TITEL not present'),
+                ('isrch_srch', 'JSON', '"warnings":["Field TITEL not present'),
+                ('isrch_html', 'HTML', '<i>Field TITEL not present')):
+            page = form(program, output)
+            check(text in page, '%s: a remark in %s (%s)' % (program, output, engine),
+                  page)
+
+
 def missing_files():
     """A search with FTS5 finds a document whose file was deleted."""
     bodies = {'CSV': 'name,colour\nstone %d,red\n', 'JSON': '{"title": "stone %d"}\n',
@@ -638,7 +698,7 @@ WORK = tempfile.mkdtemp()
 try:
     for test in (html_and_xml, mail, lists, one_line, patents, library, indexing,
                  replacing, other_tools, nested_tags, phrases, index_files,
-                 several_databases, missing_files, web_programs):
+                 several_databases, remarks, missing_files, web_programs):
         try:
             test()
         except Exception as problem:		# go on with the other tests
