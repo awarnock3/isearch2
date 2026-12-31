@@ -171,6 +171,32 @@ DBCOPY::Start(const STRING& DbStem, const GDT_BOOLEAN WithFiles) {
 }
 
 
+GDT_BOOLEAN
+DBCOPY::StartFrom(const STRING& DbStem, const STRING& Source) {
+  DBCOPY Other;		// only for its names
+  Other.SetNames(Source);
+  Other.Folder.clear();
+  SetNames(DbStem);
+  try {
+    fs::create_directory(Folder);
+    for (const std::string& File : Other.FilesOfDatabase())
+      CopyFile(Other.Home / File, Folder / (Name + File.substr(Other.Name.size())),
+	       true);
+    const std::string Unpacked = Other.Name + DbExtUnpacked;
+    if (fs::is_directory(Other.Home / Unpacked))
+      CopyFolder(Other.Home / Unpacked, Folder / (Name + DbExtUnpacked));
+    return GDT_TRUE;
+  } catch (const std::exception& Problem) {
+    fflush(stdout);
+    fprintf(stderr, "ERROR: %s.\n", Problem.what());
+  }
+  std::error_code Ignored;
+  fs::remove_all(Folder, Ignored);
+  Folder.clear();
+  return GDT_FALSE;
+}
+
+
 // Moves the files that the list in ReadyFile names. It can be called again if the
 // program was killed half-way.
 GDT_BOOLEAN

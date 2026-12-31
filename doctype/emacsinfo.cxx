@@ -306,10 +306,11 @@ void EMACSINFO::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 STRING myBuff;
 ResultRecord.GetRecordData(&myBuff);
 STRINGINDEX firstNL = myBuff.Search('\n');
+// BUGFIX #5 (docs/BUG_CATALOG.md#doctypeemacsinfocxx): this printed a message
+// (the one of BUGFIX #4) in the middle of the results and showed nothing. See
+// doctype/ftp.cxx.
 if (firstNL == 0) {
-   // BUGFIX #4 (docs/BUG_CATALOG.md#doctypeemacsinfocxx): wrong class
-   // name in this diagnostic (copy-pasted from doctype/ftp.cxx).
-   cout << "EMACSINFO::Present() -- Can't find first Newline in file to present.\n";
+   *StringBufferPtr = myBuff;
    return;
    }
 

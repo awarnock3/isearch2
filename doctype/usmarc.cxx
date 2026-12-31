@@ -791,13 +791,13 @@ USMARC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
       m->SetDisplayFormat(MARC_FORMAT_TITLE);         // = 4
       m->Print(&outputBuff);
       delete m;
-      *StringBufferPtr = HtmlText(outputBuff);
+      *StringBufferPtr = HtmlText(Readable(myBuff, outputBuff).c_str());
 
     } else {
 	m->Print(&outputBuff);
 	delete m;
 	*StringBufferPtr = "<pre>\n";
-	StringBufferPtr->Cat(HtmlText(outputBuff));
+	StringBufferPtr->Cat(HtmlText(Readable(myBuff, outputBuff).c_str()));
 	StringBufferPtr->Cat("</pre>");
     }
 
@@ -808,7 +808,7 @@ USMARC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
     }
     m->Print(&outputBuff);
     delete m;
-    *StringBufferPtr = outputBuff;
+    *StringBufferPtr = Readable(myBuff, outputBuff).c_str();
   }
 
   return;
@@ -858,11 +858,10 @@ MarcLetter(const UCHR c) {
 // not in UTF-8 are in MARC-8, where the accent comes before its letter. These
 // were taken for ISO 8859-1, so neither "bibliotheque" nor the word with its
 // accent found "Biblioth\xE1eque".
-void
-USMARC::FindEscapes(const CHR* Text, const INT Length,
-		    std::vector<TEXTESCAPE>* Escapes) {
-  // An "a" here says that the record is in UTF-8.
-  if (Length < MARC_LEADER_LENGTH || Text[9] == 'a') return;
+/// Finds the letters in a text that is in MARC-8.
+static void
+FindMarcLetters(const CHR* Text, const INT Length,
+		std::vector<TEXTESCAPE>* Escapes) {
   const UCHR* const p = (const UCHR*)Text;
   std::vector<TEXTESCAPE> Found;
   // Some records are in ISO 8859-1 all the same. The bytes for its letters with
@@ -896,4 +895,32 @@ USMARC::FindEscapes(const CHR* Text, const INT Length,
   }
   if (Wrong * 4 <= Right || (Wrong == 0 && !Found.empty()))
     Escapes->insert(Escapes->end(), Found.begin(), Found.end());
+}
+
+
+void
+USMARC::FindEscapes(const CHR* Text, const INT Length,
+		    std::vector<TEXTESCAPE>* Escapes) {
+  // An "a" here says that the record is in UTF-8.
+  if (Length < MARC_LEADER_LENGTH || Text[9] == 'a') return;
+  FindMarcLetters(Text, Length, Escapes);
+}
+
+
+std::string
+USMARC::Readable(const STRING& Record, const STRING& Text) {
+  const std::string Raw((const CHR*)Text, Text.GetLength());
+  std::vector<TEXTESCAPE> Letters;
+  FindEscapes(Record, (INT)Record.GetLength(), &Letters);
+  if (Letters.empty()) return Raw;
+  Letters.clear();
+  FindMarcLetters(Raw.data(), (INT)Raw.length(), &Letters);
+  std::string Result;
+  size_t At = 0;
+  for (const TEXTESCAPE& Letter : Letters) {
+    Result.append(Raw, At, Letter.Start - At);
+    Result += Letter.Text;
+    At = Letter.Start + Letter.Length;
+  }
+  return Result + Raw.substr(At);
 }

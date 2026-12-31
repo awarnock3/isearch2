@@ -1041,6 +1041,17 @@ trimWhitespace(char* s) {
 }
 
 
+// BUGFIX #9 (docs/BUG_CATALOG.md#srccommoncxx): the mail types added strlen(),
+// so that a zero byte moved all documents after it.
+GPTYPE
+AfterLine(FILE* Fp, const CHR* Line, const GPTYPE Position) {
+  const size_t Length = strlen(Line);
+  // Only then can there be a zero byte. Ftell64() is slower.
+  if (Length == 0 || Line[Length-1] != '\n') return (GPTYPE)Ftell64(Fp);
+  return Position + (GPTYPE)Length;
+}
+
+
 DOUBLE
 ParseIsoDate(const STRING DateString) {
   // Now, parse out the ISO-8601 date and convert to fractional day

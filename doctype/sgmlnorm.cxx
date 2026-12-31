@@ -651,13 +651,16 @@ PCHR *SGMLNORM::parse_tags (PCHR b, GPTYPE len) const
 	      if (b[i + 1] == '-' && b[i + 2] == '-')
 		{
 		  // SGML comment <!-- blah blah ... -->
-		  while (i < len)
-		    {
-		      if (b[i++] != '-') continue;
-		      if (b[i++] != '-') continue;
-		      if (b[i++] != '>') continue;
-		      break;	// End of comment found
-		    }		// while
+		  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypesgmlnormcxx): this
+		  // took three bytes at a time, so it missed the end of
+		  // "--->", and of the file only its first fields were found.
+		  // It also skipped the "<" of a tag directly after "-->".
+		  for (i++; i < len; i++)
+		    if (b[i] == '-' && b[i+1] == '-' && b[i+2] == '>')
+		      {
+			i += 2;	// the loop goes on after the '>'
+			break;
+		      }
 		}
 	      else		// Declaration <!XXX [ <...> <...> ]>
 		{
@@ -672,7 +675,7 @@ PCHR *SGMLNORM::parse_tags (PCHR b, GPTYPE len) const
 		{
 		  i++;
 		}
-	      while (isspace (b[i]));
+	      while (isspace ((unsigned char)b[i]));
 	      t[tc] = &b[i];	// Save tag
 #if ACCEPT_EMPTY_TAGS
 	      if (b[i] == '>')

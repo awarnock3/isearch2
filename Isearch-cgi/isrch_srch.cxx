@@ -54,6 +54,7 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <string.h>
+#include <string>
 #ifdef UNIX
 #include <sys/time.h>
 #else
@@ -511,16 +512,12 @@ get_field(const CHR *f, INT n)
 INT
 get_term(INT i, STRING &PrintTerm, STRING &PrintField, STRING &PrintWeight)
 {
-  PCHR buffer;
   PCHR s;
   PCHR argument;
   PCHR field;
   PCHR weight;
-  PCHR entry;
   INT w, terms;
   PCHR phrase_term = nullptr;
-
-  buffer = new CHR[MAXSTR+1];
 
   // See if the form included a button to request phrase searching
   PCHR phrase;
@@ -533,11 +530,9 @@ get_term(INT i, STRING &PrintTerm, STRING &PrintField, STRING &PrintWeight)
     }
   }
 
-  *buffer = '\0';
   terms = 0;
 
   if ((argument = get_field("TERM_%i", i)) == nullptr) {
-    delete [] buffer;
     return (0);
   }
 
@@ -586,44 +581,21 @@ get_term(INT i, STRING &PrintTerm, STRING &PrintField, STRING &PrintWeight)
   while ((s = gettok(argument)) != nullptr) {
     argument = nullptr;
 
-    entry = (PCHR)&buffer[0];
-
-    if (do_phrase) {
-      if ((field != nullptr) && (strlen(field) > 0)) {
-        if (w > 0)
-          snprintf(entry, MAXSTR+1, "%.128s/\"%.256s\":%d", field, s, w);
-        else
-          snprintf(entry, MAXSTR+1, "%.128s/\"%.256s\"", field, s);
-      }
-      else {
-        if (w > 0)
-          snprintf(entry, MAXSTR+1, "\"%.256s\":%d", s, w);
-        else
-          snprintf(entry, MAXSTR+1, "\"%.256s\"", s);
-      }
-
-    } else {
-      if ((field != nullptr) && (strlen(field) > 0)) {
-        if (w > 0)
-          snprintf(entry, MAXSTR+1, "%.128s/%.256s:%d", field, s, w);
-        else
-          snprintf(entry, MAXSTR+1, "%.128s/%.256s", field, s);
-      }
-      else {
-        if (w > 0)
-          snprintf(entry, MAXSTR+1, "%.256s:%d", s, w);
-        else
-          snprintf(entry, MAXSTR+1, "%.256s", s);
-      }
-    }
+    // BUGFIX #11 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): a phrase was cut after
+    // 256 characters.
+    std::string entry;
+    if ((field != nullptr) && (strlen(field) > 0))
+      entry = std::string(field) + "/";
+    entry += do_phrase ? "\"" + std::string(s) + "\"" : std::string(s);
+    if (w > 0)
+      entry += ":" + std::to_string(w);
 
     if (!query.Equals(""))
       query.Cat(" ");
 
-    query.Cat(entry);
+    query.Cat(entry.c_str());
     ++terms;
   }
-  delete [] buffer;
   if (phrase_term != nullptr) {
     delete [] phrase_term;
   }

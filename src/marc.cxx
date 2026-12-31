@@ -445,7 +445,10 @@ format_field(MARC_FIELD *mf, const DISP_FORMAT *format, std::string *buff,
 	(strchr(format->subfields, subf->code))) {	
       Line += format->beginpunct;
       std::vector<char> Part(strcspn(subf->data, Ends) + 1);
-      subfcopy(Part.data(), subf->data, 1);
+      // BUGFIX #5 (docs/BUG_CATALOG.md#srcmarchxx): the last argument was 1, which
+      // leaves out all bytes that are not ASCII: "Muller" for a name with an
+      // umlaut would have been good, but in UTF-8 it became "Mller".
+      subfcopy(Part.data(), subf->data, 0);
       Line += Part.data();
       Line += format->subfsep;
       ok = GDT_TRUE;
@@ -480,118 +483,46 @@ KAG - Hacking this to ignore outfunc b/c I figure out how to get the C++
 compiler to quit complaining about passing the wrong number of args
 to outfunc():-(
 */
+// BUGFIX #6 (docs/BUG_CATALOG.md#srcmarchxx): a line without a blank to break at
+// lost the character at each break.
+/// Breaks a line into parts of at most maxlen characters, between words if there
+/// are any. The parts after the first are indented by indent + 3.
+static std::string
+Wrapped(const CHR *line, INT maxlen, INT indent)
+{
+  const std::string Margin(indent + 3, ' ');
+  std::string Rest = line, Result;
+  size_t Width = maxlen;
+  while (Rest.length() > Width) {
+    // The blank itself is left out.
+    size_t Cut = Rest.rfind(' ', Result.empty() ? Width - 1 : Width);
+    size_t Next = Cut + 1;
+    if (Cut == std::string::npos || Cut == 0) {
+      Cut = Width;
+      // Not inside a letter in UTF-8.
+      for (INT x = 0; x < 3 && ((UCHR)Rest[Cut] & 0xC0) == 0x80; x++) Cut--;
+      Next = Cut;
+    }
+    if (!Result.empty()) Result += Margin;
+    Result += Rest.substr(0, Cut) + "\n";
+    Rest.erase(0, Next);
+    Width = maxlen - Margin.length();
+  }
+  if (!Result.empty()) Result += Margin;
+  return Result + Rest;
+}
+
+
 void 
 outputline(void *(outfunc)(), CHR *line, INT maxlen, INT indent, FILE *fp)
 {
-  INT linelen, i;
-  CHR indentstr[80];
-  CHR *nextpart, *c;
-
-  // if the line will fit output it now
-  if ((linelen = strlen(line)) <= maxlen) {
-    //	(*outfunc)(line);
-    fwrite(line, 1, strlen(line), fp);
-    return;
-  }
-  else { // put out first part, no indentation
-    // BUGFIX #3: this scanned backward for a space with no lower
-    // bound -- a single "word" (e.g. a URL or identifier with no
-    // spaces) at or past maxlen bytes into a real MARC field's data
-    // ran the scan past the start of line, reading (and then writing
-    // '\0' into) memory before the buffer. Confirmed a real stack-
-    // buffer-underflow with a standalone repro under ASan before
-    // fixing (a 299-byte space-less field). Bounded at `line`, falling
-    // back to a hard break at maxlen-1 if no space is found in range,
-    // instead of scanning indefinitely. See
-    // docs/BUG_CATALOG.md#srcmarchxx.
-    for (c = &line[maxlen - 1]; c > line && *c != ' '; c--); // find word break
-    if (c == line && *c != ' ') c = &line[maxlen - 1]; // no space in range; hard break
-    *c = '\0';
-    nextpart = c+1;
-    fwrite(line, 1, strlen(line), fp);
-    //(*outfunc)(line);
-    fprintf(fp, "\n");
-    //(*outfunc)("\n");
-  }
-  // set up indent string - add 3 spaces to regular indent for wrapped lines
-  indent += 3;
-  for (i=0;i<indent; i++) indentstr[i] = ' ';
-  indentstr[i] = '\0';
-
-  // loop to output rest of line
-  while ((linelen = strlen(nextpart)) > (maxlen - indent)) {
-    // BUGFIX #3 (continued, see the first-part word-break scan above):
-    // same unbounded-backward-scan shape, same fix.
-    for (c = &nextpart[maxlen - indent]; c > nextpart && *c != ' '; c--);
-    if (c == nextpart && *c != ' ') c = &nextpart[maxlen - indent]; // hard break
-    // find word break
-    *c = '\0'; 
-    // (*outfunc)(indentstr); 
-    // (*outfunc)(nextpart); 
-    // (*outfunc)("\n");
-    fwrite(indentstr, 1, strlen(indentstr), fp);
-    fwrite(nextpart, 1, strlen(nextpart), fp);
-    fprintf(fp, "\n");
-    nextpart = c+1;  
-  }
-  
-  // (*outfunc)(indentstr); 
-  // (*outfunc)(nextpart);
-  fwrite(indentstr, 1, strlen(indentstr), fp);
-  fwrite(nextpart, 1, strlen(nextpart), fp);
-  return;
+  const std::string Lines = Wrapped(line, maxlen, indent);
+  fwrite(Lines.data(), 1, Lines.length(), fp);
 }
 
 
 void 
 OutputString(CHR *line, INT maxlen, INT indent, STRING* Buffer)
 {
-  INT linelen, i;
-  CHR indentstr[80];
-  CHR *nextpart, *c;
-
-  // if the line will fit output it now 
-  if ((linelen = strlen(line)) <= maxlen) {
-    *Buffer = line;
-    return;
-  } else { 
-    // put out first part, no indentation
-    // BUGFIX #3: this scanned backward for a space with no lower
-    // bound -- a single "word" (e.g. a URL or identifier with no
-    // spaces) at or past maxlen bytes into a real MARC field's data
-    // ran the scan past the start of line, reading (and then writing
-    // '\0' into) memory before the buffer. Confirmed a real stack-
-    // buffer-underflow with a standalone repro under ASan before
-    // fixing (a 299-byte space-less field). Bounded at `line`, falling
-    // back to a hard break at maxlen-1 if no space is found in range,
-    // instead of scanning indefinitely. See
-    // docs/BUG_CATALOG.md#srcmarchxx.
-    for (c = &line[maxlen - 1]; c > line && *c != ' '; c--); // find word break
-    if (c == line && *c != ' ') c = &line[maxlen - 1]; // no space in range; hard break
-    *c = '\0';
-    nextpart = c+1;
-    *Buffer = line;
-    Buffer->Cat("\n");
-  }
-  // set up indent string - add 3 spaces to regular indent for wrapped lines
-  indent += 3;
-  for (i=0;i<indent; i++) indentstr[i] = ' ';
-  indentstr[i] = '\0';
-
-  // loop to output rest of line
-  while ((linelen = strlen(nextpart)) > (maxlen - indent)) {
-    // BUGFIX #3 (continued, see the first-part word-break scan above):
-    // same unbounded-backward-scan shape, same fix.
-    for (c = &nextpart[maxlen - indent]; c > nextpart && *c != ' '; c--);
-    if (c == nextpart && *c != ' ') c = &nextpart[maxlen - indent]; // hard break
-    // find word break
-    *c = '\0'; 
-    Buffer->Cat(indentstr);
-    Buffer->Cat(nextpart);
-    Buffer->Cat("\n");
-    nextpart = c+1;  
-  }
-  Buffer->Cat(indentstr);
-  Buffer->Cat(nextpart);
-  return;
+  *Buffer = Wrapped(line, maxlen, indent).c_str();
 }

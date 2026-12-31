@@ -75,6 +75,8 @@ class CGIAPP {
   INT Method;
   /// Reads the fields of the form from the URL or the standard input.
   void GetInput();
+  /// Splits the text of a form or of a URL into names and values.
+  void AddFields(const std::string& Text, const bool IsQuery);
 
 public:
   /// Reads the request. Ends the program if REQUEST_METHOD is missing or

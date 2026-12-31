@@ -110,37 +110,39 @@ void PARA::ParseRecords(const RECORD& FileRecord) {
 
   RecBuffer[ActualLength]='\0';  // NULL-terminate the buffer for strfns
 
-  // Now we can loop, scan for "\n\n", and use that to mark beginnings and
+  // Now we can loop, scan for blank lines, and use that to mark beginnings and
   // endings.
 
 
-  Start = 0; GPTYPE j=0;
-  for (i=0; i< ActualLength-1; i++) {
-    if ( (RecBuffer[i]=='\n') && (RecBuffer[i+1]=='\n') ) {
-      // We found a para marker, didn't we?
-      // BUGFIX #1 (docs/BUG_CATALOG.md#doctypeparacxx): this used to be
-      // `(i-1) > Start`; i and Start are both GPTYPE (unsigned UINT4,
-      // src/defs.hxx), so whenever a "\n\n" marker was found at the
-      // very start of the file (i == 0, e.g. a file beginning with a
-      // blank line), `i - 1` underflowed to UINT_MAX, which is always
-      // greater than Start -- wrongly satisfying a check whose whole
-      // purpose is to *reject* a degenerate paragraph this close to
-      // Start. This added a bogus, empty "paragraph" record spanning
-      // just the two leading newline characters. Confirmed via a
-      // before/after test-revert. Rewritten as `i > Start + 1`, an
-      // exactly equivalent comparison for every i that doesn't
-      // underflow, since it never subtracts from the unsigned i at all.
-      if ( i > Start + 1) {
-	// Now we need to burn "\n"s until we get to the start of the
-	// new para.
-	for (j=i; (j < ActualLength) && (RecBuffer[j]=='\n'); j++);
-	Record.SetRecordStart(Start);
-	Record.SetRecordEnd(j-1);
-	Db->DocTypeAddRecord(Record);
-	Start = i = j;
-      }
-
+  // BUGFIX #1 (docs/BUG_CATALOG.md#doctypeparacxx): this used to compare
+  // (i-1) with Start, which gave a wrong record for a blank line at the very
+  // start of the file.
+  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypeparacxx): a file with CR LF at the end
+  // of its lines was one document, and so were two paragraphs of which the first
+  // has only one letter.
+  auto LineEnd = [&](const GPTYPE At) -> GPTYPE {
+    if (At < ActualLength && RecBuffer[At] == '\n') return 1;
+    if (At + 1 < ActualLength && RecBuffer[At] == '\r' && RecBuffer[At+1] == '\n')
+      return 2;
+    return 0;
+  };
+  GDT_BOOLEAN HasText = GDT_FALSE;
+  Start = 0;
+  for (i=0; i < ActualLength; i++) {
+    if (RecBuffer[i] != '\n') {
+      if (RecBuffer[i] != '\r') HasText = GDT_TRUE;
+      continue;
     }
+    if (!HasText || LineEnd(i + 1) == 0) continue;
+    // The blank lines belong to the paragraph before them.
+    GPTYPE Next = i + 1;
+    while (const GPTYPE Bytes = LineEnd(Next)) Next += Bytes;
+    Record.SetRecordStart(Start);
+    Record.SetRecordEnd(Next - 1);
+    Db->DocTypeAddRecord(Record);
+    Start = Next;
+    i = Next - 1;
+    HasText = GDT_FALSE;
   }
 
   // Add the last record entry now

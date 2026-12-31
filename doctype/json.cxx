@@ -21,8 +21,8 @@ static inline bool IsPlain(const INT c) {
 }
 
 
-// Reads the text of a record from left to right, piece by piece. Any depth is
-// possible: the open brackets are in a string, not on the stack.
+// Reads the text of a record from left to right, piece by piece. The open
+// brackets are in a string, not on the stack.
 class JSONTEXT {
 public:
   enum KIND { NAME, TEXT, PLAIN, OPEN, CLOSE, DONE, WRONG };
@@ -38,6 +38,7 @@ public:
 
 private:
   enum WANTS { VALUE, NAMEOREND, COLON, COMMAOREND };
+  static const size_t MaxDepth = 1000;
 
   const CHR*  Text;
   size_t      Length, At;
@@ -93,6 +94,9 @@ JSONTEXT::Next() {
     }
     if (Wants == NAMEOREND) return Piece;
     if (c == '{' || c == '[') {
+      // BUGFIX #1 (docs/BUG_CATALOG.md#doctypejsoncxx): each group has the text
+      // of all those in it, so a file of 100 KB could need 1 GB.
+      if (Open.size() == MaxDepth) return Piece;
       Piece.Kind = OPEN;
       Piece.Length = 1;
       At++;
