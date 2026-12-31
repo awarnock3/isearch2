@@ -1055,6 +1055,8 @@ tells how to set that up.
 - Did the shell change the query? Put single quotes around anything with
   `*`, `"`, `(` or `&`.
 - Has the document changed or moved since it was indexed?
+- "The query has only very common words": they are not in the index. Add a word
+  that says more.
 - "Field X not present in this index": see the names with `Iutil -vf`, and
   check that you indexed with the right `-t`.
 - "Database X does not exist": `-d` needs the same path as when you indexed,

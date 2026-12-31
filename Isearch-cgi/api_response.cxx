@@ -90,6 +90,14 @@ void BeginSearchResponse(const ApiSearchMeta& meta)
   cout << ",\"query_time_seconds\":" << meta.query_time_seconds;
   cout << ",\"start\":" << meta.start;
   cout << ",\"max_hits\":" << meta.max_hits;
+  if (!meta.warnings.empty()) {
+    cout << ",\"warnings\":[";
+    for (size_t i = 0; i < meta.warnings.size(); i++) {
+      if (i > 0) cout << ",";
+      WriteJsonEscaped(meta.warnings[i].c_str());
+    }
+    cout << "]";
+  }
   cout << ",\"results\":[";
 }
 

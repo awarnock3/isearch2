@@ -4,6 +4,9 @@
 #ifndef API_RESPONSE_HXX
 #define API_RESPONSE_HXX
 
+#include <string>
+#include <vector>
+
 #include "gdt.h"
 #include "string.hxx"
 
@@ -18,6 +21,7 @@ struct ApiSearchMeta {
   DOUBLE query_time_seconds;
   INT start;
   INT max_hits;
+  std::vector<std::string> warnings;	// about the query, for the user
 
   /// No results yet.
   ApiSearchMeta();
