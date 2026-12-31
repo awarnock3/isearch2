@@ -1275,7 +1275,7 @@ main(int argc, char** argv) {
 	  THESAURUS NewSynonyms(SynonymFileName, DBPathName, DBFileName);
 	}
 	if (!Copy.Finish()) RETURN_ERROR;
-	RETURN_ERROR;
+	RETURN_ZERO;
       }
     }
     FILE *fc;
@@ -1449,5 +1449,5 @@ main(int argc, char** argv) {
   if (!Copy.Finish()) RETURN_ERROR;
   printf("Database files saved to disk.\n");
   
-  RETURN_ERROR;
+  RETURN_ZERO;
 }
