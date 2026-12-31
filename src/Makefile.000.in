@@ -15,7 +15,7 @@ CC=g++
 # Uncomment the appropriate entry
 #
 #CFLAGS=-O2 -std=c++17 -DUNIX -Wall
-CFLAGS=-g -std=c++17 -DUNIX -Wall -Wno-unused
+CFLAGS=-g -std=c++17 -DUNIX -Wall -Wno-unused -Wno-inconsistent-missing-override
 
 #
 # Install Directory

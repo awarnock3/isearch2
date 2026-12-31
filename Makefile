@@ -45,7 +45,7 @@ DTCC=c++
 #
 # for Linux
 #
-CFLAGS=-O2 -std=c++17 -DUNIX
+CFLAGS=-O2 -std=c++17 -DUNIX -Wno-inconsistent-missing-override
 #CFLAGS=-g -fwritable-strings -Wall -Wno-unused -DUNIX # -DVERBOSE -DDEBUG
 
 #

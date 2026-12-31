@@ -14,7 +14,7 @@ CC=c++
 # Nothing fancy
 #
 #CFLAGS=-g -std=c++17 -Wall
-CFLAGS=-O2 -std=c++17 -W -DUNIX -DVERS=\\\"$(VER)\\\"
+CFLAGS=-O2 -std=c++17 -W -Wno-inconsistent-missing-override -DUNIX -DVERS=\\\"$(VER)\\\"
 
 # Isearch Source
 # Where is your CNIDR Isearch code?
