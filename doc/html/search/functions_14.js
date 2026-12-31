@@ -2,7 +2,7 @@ var searchData=
 [
   ['tagcmp_0',['tagcmp',['../marclib_8cxx.html#afb365a9dcf4ff028077f76e7d895188e',1,'tagcmp(const char *pattag, const char *comptag):&#160;marclib.cxx'],['../marclib_8hxx.html#afb365a9dcf4ff028077f76e7d895188e',1,'tagcmp(const char *pattag, const char *comptag):&#160;marclib.cxx']]],
   ['taglist_1',['TAGLIST',['../classTAGLIST.html#ab9c69e2e3f085df6cbfc76e8d7ee2464',1,'TAGLIST']]],
-  ['take_2',['Take',['../classDBLOCK.html#adff019ce646d67da4a778d76d7b53d80',1,'DBLOCK']]],
+  ['take_2',['Take',['../classDBLOCK.html#adff019ce646d67da4a778d76d7b53d80',1,'DBLOCK::Take()'],['../classDBREADER.html#a39d34e389a76a5054a8dcace0a9d4ce8',1,'DBREADER::Take()'],['../classDBEXCHANGE.html#abc8abf654ecb7a55699709d748071812',1,'DBEXCHANGE::Take()']]],
   ['takeorsay_3',['TakeOrSay',['../classDBLOCK.html#a7307e683d2361903ff48aaf138200b37',1,'DBLOCK']]],
   ['taxon_4',['TAXON',['../classTAXON.html#a5fb60bb4d69e0832fff9fe8ac3727e36',1,'TAXON']]],
   ['termobj_5',['TERMOBJ',['../classTERMOBJ.html#a57b90bc0c713fe6f63f10f58459f9a56',1,'TERMOBJ']]],

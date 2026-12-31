@@ -121,7 +121,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a73defa85e08e9c3d6aa187bd743ed62c" id="r_a73defa85e08e9c3d6aa187bd743ed62c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a73defa85e08e9c3d6aa187bd743ed62c">IDB</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
 <tr class="memdesc:a73defa85e08e9c3d6aa187bd743ed62c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with options for the document types, as after -o.  <br /></td></tr>
 <tr class="memitem:a2dc847bc55c7bfc522c08258e0fa36c0" id="r_a2dc847bc55c7bfc522c08258e0fa36c0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2dc847bc55c7bfc522c08258e0fa36c0">SetMergeStatus</a> (GDT_BOOLEAN x)</td></tr>
-<tr class="memdesc:a2dc847bc55c7bfc522c08258e0fa36c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> merges the parts of the index at the end.  <br /></td></tr>
+<tr class="memdesc:a2dc847bc55c7bfc522c08258e0fa36c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> merges the parts of the index at the end.  <br /></td></tr>
 <tr class="memitem:a0daeb669a5d4fe2c37ae50417302c3a7" id="r_a0daeb669a5d4fe2c37ae50417302c3a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0daeb669a5d4fe2c37ae50417302c3a7">MergeIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a8fcdf890bd35aac0f8bdb7875aa9936a" id="r_a8fcdf890bd35aac0f8bdb7875aa9936a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fcdf890bd35aac0f8bdb7875aa9936a">CollapseIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a07d332abec1afdf46da10804515524c7" id="r_a07d332abec1afdf46da10804515524c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a07d332abec1afdf46da10804515524c7">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
@@ -201,7 +201,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5d776a770c72054cf7acb2ddbd50a906" id="r_a5d776a770c72054cf7acb2ddbd50a906"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d776a770c72054cf7acb2ddbd50a906">SetDbState</a> (const INT4 DbState)</td></tr>
 <tr class="memitem:a87f5e252636fc573cf2e353455fd069c" id="r_a87f5e252636fc573cf2e353455fd069c"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a87f5e252636fc573cf2e353455fd069c">GetDbState</a> ()</td></tr>
 <tr class="memdesc:a87f5e252636fc573cf2e353455fd069c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the database. If the file is not there, it is ready.  <br /></td></tr>
-<tr class="memitem:a6df3a0db6391283247516969cad303d7" id="r_a6df3a0db6391283247516969cad303d7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6df3a0db6391283247516969cad303d7">Index</a> ()</td></tr>
+<tr class="memitem:ada8a2c6c83ecc9fa65eeb32b89c35c3c" id="r_ada8a2c6c83ecc9fa65eeb32b89c35c3c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index</a> ()</td></tr>
+<tr class="memitem:a5aeab0ed356db3183191cc0826f475f4" id="r_a5aeab0ed356db3183191cc0826f475f4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5aeab0ed356db3183191cc0826f475f4">AllowExchange</a> ()</td></tr>
 <tr class="memitem:a2e52c0e6a757a7a46c9259d9dc870524" id="r_a2e52c0e6a757a7a46c9259d9dc870524"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2e52c0e6a757a7a46c9259d9dc870524">ReplaceWithSpace</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record, PCHR data, INT length)</td></tr>
 <tr class="memitem:a0e1043daae5d9af89ddc37995ca15856" id="r_a0e1043daae5d9af89ddc37995ca15856"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e1043daae5d9af89ddc37995ca15856">FindEscapes</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
 <tr class="memitem:a12628a0e614bb724e20b71335946c651" id="r_a12628a0e614bb724e20b71335946c651"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12628a0e614bb724e20b71335946c651">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record)</td></tr>
@@ -355,7 +356,33 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Puts a file, or a part of one, on the list of what <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> is to index. The list is a file. </p>
+<p>Puts a file, or a part of one, on the list of what <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> is to index. The list is a file. </p>
+
+</div>
+</div>
+<a id="a5aeab0ed356db3183191cc0826f475f4" name="a5aeab0ed356db3183191cc0826f475f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5aeab0ed356db3183191cc0826f475f4">&#9670;&#160;</a></span>AllowExchange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::AllowExchange </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Lets other programs exchange the files of the database from now on, see <a class="el" href="classDBCOPY.html">DBCOPY</a>. For a program that waits for its user. </p>
 
 </div>
 </div>
@@ -1671,21 +1698,21 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a6df3a0db6391283247516969cad303d7" name="a6df3a0db6391283247516969cad303d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6df3a0db6391283247516969cad303d7">&#9670;&#160;</a></span>Index()</h2>
+<a id="ada8a2c6c83ecc9fa65eeb32b89c35c3c" name="ada8a2c6c83ecc9fa65eeb32b89c35c3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">&#9670;&#160;</a></span>Index()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void IDB::Index </td>
+          <td class="memname">GDT_BOOLEAN IDB::Index </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Indexes what <a class="el" href="#a20caff17dad9c5501125a2a0f0774882">AddRecord()</a> has put on the list: it finds the documents, then their fields and words. </p>
+<p>Indexes what <a class="el" href="#a20caff17dad9c5501125a2a0f0774882">AddRecord()</a> has put on the list: it finds the documents, then their fields and words. False if there is nothing to index in any of the files, with a message. </p>
 
 </div>
 </div>
@@ -2136,7 +2163,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Looks at the size and the time of a file that is about to be indexed. <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> keeps them for <a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles()</a>. </p>
+<p>Looks at the size and the time of a file that is about to be indexed. <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> keeps them for <a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles()</a>. </p>
 
 </div>
 </div>
@@ -2405,7 +2432,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Whether <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> merges the parts of the index at the end. </p>
+<p>Whether <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> merges the parts of the index at the end. </p>
 
 </div>
 </div>

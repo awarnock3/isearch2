@@ -31,6 +31,8 @@ var defs_8hxx =
     [ "DbExtSparse", "defs_8hxx.html#ac738e5175b29eec1e5036d5d0ad90b98", null ],
     [ "DbExtTemp", "defs_8hxx.html#a52850f636a90847cf8c442bafa057b07", null ],
     [ "DbExtUnpacked", "defs_8hxx.html#acd012cb640fb07ef729cd9e89908442e", null ],
+    [ "DbExtUpdating", "defs_8hxx.html#a82f9f19ae762c21ab9184de5fd79b4db", null ],
+    [ "DbExtUse", "defs_8hxx.html#a13e8a726b769090c82a95c8f402040dd", null ],
     [ "DocFileNameSize", "defs_8hxx.html#ad26a458ea34e8ceed46949bfd8191988", null ],
     [ "DocPathNameSize", "defs_8hxx.html#ac264e30f9b24b41bb34eaa45bbb8f15c", null ],
     [ "DocumentKeySize", "defs_8hxx.html#a5f4eb0732ba34af3d0ca75dfaefc3007", null ],

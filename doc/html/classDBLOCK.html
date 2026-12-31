@@ -127,7 +127,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a70266cf2d8f058a77eba3988627735d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gives the lock back and deletes the file.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Only one program at a time can have the lock of a database. It is a file next to the database, &lt;name&gt;.lck, which is there only while the lock is held. If the program ends in any way, also when it is killed, the system gives the lock back; a file that stays behind does no harm. Programs that only search do not need the lock. On Windows it does nothing. </p>
+<div class="textblock"><p>Only one program at a time can have the lock of a database. It is a file next to the database, NAME.lck, which is there only while the lock is held. If the program ends in any way, also when it is killed, the system gives the lock back; a file that stays behind does no harm. Programs that only search do not need the lock. On Windows it does nothing. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a57423acbc09a0f6e37fa7f3ff30ef028" name="a57423acbc09a0f6e37fa7f3ff30ef028"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a57423acbc09a0f6e37fa7f3ff30ef028">&#9670;&#160;</a></span>DBLOCK()</h2>
