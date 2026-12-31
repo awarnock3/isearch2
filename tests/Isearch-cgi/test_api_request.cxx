@@ -256,13 +256,13 @@ TEST_CASE("ParseRequest collects doc_type_option_N and OPTION_N from a GET reque
 }
 
 TEST_CASE("ParseRequest parses a valid rect of four comma-separated numbers on a GET request", "[api_request]") {
-	CGIAPP cgi = MakeGetCgi("database=mydb&term=whale&rect=1.5,2.5,3.5,4.5");
+	CGIAPP cgi = MakeGetCgi("database=mydb&term=whale&rect=2.5,1.5,3.5,4.5");
 	ApiRequest req;
 	STRING error_detail;
 	REQUIRE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
 	REQUIRE(req.has_rect);
-	REQUIRE(req.rect_north == Catch::Approx(1.5));
-	REQUIRE(req.rect_south == Catch::Approx(2.5));
+	REQUIRE(req.rect_north == Catch::Approx(2.5));
+	REQUIRE(req.rect_south == Catch::Approx(1.5));
 	REQUIRE(req.rect_west == Catch::Approx(3.5));
 	REQUIRE(req.rect_east == Catch::Approx(4.5));
 }
@@ -288,6 +288,25 @@ TEST_CASE("ParseRequest falls back to a PATH_INFO-derived database when DATABASE
 	STRING error_detail;
 	REQUIRE(ParseRequest(&cgi, nullptr, nullptr, req, error_detail));
 	REQUIRE(req.database == "mydb");
+	unsetenv("PATH_INFO");
+}
+
+TEST_CASE("ParseRequest refuses two different databases", "[api_request]") {
+	// BUGFIX #8: the one in the path was ignored.
+	setenv("PATH_INFO", "/api/v1/mydb/search", 1);
+	ApiRequest req;
+	STRING error_detail;
+	CGIAPP other = MakeGetCgi("database=other&term=whale");
+	REQUIRE_FALSE(ParseRequest(&other, nullptr, nullptr, req, error_detail));
+	REQUIRE(error_detail.Search("differ") > 0);
+	CGIAPP same = MakeGetCgi("database=mydb&term=whale");
+	REQUIRE(ParseRequest(&same, nullptr, nullptr, req, error_detail));
+	setenv("CONTENT_TYPE", "application/json", 1);
+	REQUIRE_FALSE(ParseRequest(nullptr, "POST", "{\"database\":\"other\",\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(ParseRequest(nullptr, "POST", "{\"database\":\"mydb\",\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(ParseRequest(nullptr, "POST", "{\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(req.database == "mydb");
+	unsetenv("CONTENT_TYPE");
 	unsetenv("PATH_INFO");
 }
 

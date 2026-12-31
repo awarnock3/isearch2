@@ -44,6 +44,11 @@ public:
 	INT GetChanged() const override;
 	void FlipIndexBytes() override;
 	void FlushMDTIndexes() override;
+	GDT_BOOLEAN GetFiles(INDEXEDFILES* Files) override;
+	void GetFilesOfType(const STRING& DocType,
+			    std::set<std::string>* Names) override;
+	void SetFiles(const INDEXEDFILES& Files) override;
+	void ForgetFiles(const std::set<std::string>& Names) override;
 	/// Saves what has changed and closes the file. A file made here in
 	/// which there is nothing is removed again.
 	~MdtSqlite() override;
@@ -57,6 +62,13 @@ private:
 	/// Opens the file for reading and writing, and makes its tables if
 	/// necessary. Ends the program if it cannot.
 	void OpenWrite();
+	/// Whether the file has a table with this name.
+	bool HaveTable(const char* Name);
+	/// Calls Action(Stmt, Name) for each row of a query. Its first columns
+	/// are the number of a path, the path and a file name. Name is that
+	/// of the original file, with its path.
+	template <class ACTION>
+	void ForEachFile(const char* Sql, ACTION Action);
 	/// Closes the file and frees what PrepareAll() has made.
 	void Close();
 	/// Prepares all SQL that is used again and again.

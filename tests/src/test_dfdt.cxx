@@ -2,6 +2,7 @@
 // Definitions Table). Linked against the real implementation via
 // TEST_ENGINE_OBJS in the top-level Makefile, not reimplemented here.
 
+#include <string>
 #include "catch_amalgamated.hpp"
 
 #include "dfdt.hxx"
@@ -175,7 +176,7 @@ TEST_CASE("DFDT LoadTable tolerates a file truncated right after the entry count
 	fclose(fp);
 
 	DFDT dt;
-	dt.LoadTable(STRING(tmpl));
+	REQUIRE_FALSE(dt.LoadTable(STRING(tmpl)));
 	REQUIRE(dt.GetTotalEntries() == 0);  // truncated before any complete entry
 
 	remove(tmpl);
@@ -195,8 +196,12 @@ TEST_CASE("DFDT LoadTable keeps complete entries and discards a truncated traili
 	fclose(fp);
 
 	DFDT dt;
-	dt.LoadTable(STRING(tmpl));
+	REQUIRE_FALSE(dt.LoadTable(STRING(tmpl)));
 	REQUIRE(dt.GetTotalEntries() == 1);  // entry 0 kept; entry 1 discarded
+
+	dt.SaveTable(STRING(tmpl));
+	REQUIRE(dt.LoadTable(STRING(tmpl)));
+	REQUIRE(dt.GetTotalEntries() == 1);
 
 	remove(tmpl);
 }
@@ -220,4 +225,18 @@ TEST_CASE("DFDT AddEntry replaces changed attributes and keeps the file number",
 	REQUIRE(Type == "NUM");
 	dt.GetDfdRecord(STRING("AUTHOR"), &out);
 	REQUIRE(out.GetFileNumber() == 1);
+}
+
+TEST_CASE("DFDT AddEntry stops at the last file number", "[dfdt]") {
+	// BUGFIX #5 (docs/BUG_CATALOG.md#srcdfdthxx): all further fields got the
+	// number 0, so they shared one file.
+	DFDT dt;
+	DFD a, out;
+	for (int x = 1; x <= DFDT::MaxFields + 5; x++) {
+		a.SetFieldName(STRING(("F" + std::to_string(x)).c_str()));
+		dt.AddEntry(a);
+	}
+	REQUIRE(dt.GetTotalEntries() == DFDT::MaxFields);
+	dt.GetEntry(DFDT::MaxFields, &out);
+	REQUIRE(out.GetFileNumber() == DFDT::MaxFields);
 }

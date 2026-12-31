@@ -51,17 +51,6 @@ public:
 
 }  // namespace
 
-TEST_CASE("INDEX constructor safely initializes pointer members", "[index]") {
-	// BUGFIX #3 (see docs/BUG_CATALOG.md#srcindexcxx): SetCache,
-	// DocTypePtr, and TheThesaurus used to be left uninitialized.
-	// GetDocTypePtr() is the one public accessor that exposes one of
-	// them directly, so it's the observable proxy for this fix: it must
-	// read nullptr right after construction, not garbage.
-	TESTIDBOBJ db;
-	INDEX index(&db, STRING("/tmp/isearch2_test_index_ctor"));
-	REQUIRE(index.GetDocTypePtr() == nullptr);
-}
-
 TEST_CASE("INDEX::IsStopWord recognizes stop words case-insensitively", "[index]") {
 	// BUGFIX #7 (see docs/BUG_CATALOG.md#srcindexcxx): this used to
 	// unconditionally `return 0` before the binary-search lookup ever

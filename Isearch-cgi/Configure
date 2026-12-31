@@ -36,11 +36,11 @@ echo "#!/bin/sh" > ifetch
 echo " " >> ifetch
 echo "# From this script, run the isrch_fetch utility and pass 4 arguments:" >> ifetch
 echo "#" >> ifetch
-echo '# isrch_fetch <databases_path> $1 $2 $3' >> ifetch
+echo '# isrch_fetch <databases_path> "$1" "$2" "$3"' >> ifetch
 echo "#" >> ifetch
 echo "# /path/to/Isearch-cgi/isrch_fetch /path/to/my/databases" >> ifetch
 echo " " >> ifetch
-echo exec `pwd`/isrch_fetch $1 '$1' '$2' '$3' >> ifetch
+echo exec `pwd`/isrch_fetch $1 '"$1" "$2" "$3"' >> ifetch
 echo " " >> ifetch
 chmod 755 ifetch
 

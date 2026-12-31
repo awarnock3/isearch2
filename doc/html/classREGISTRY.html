@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -130,10 +130,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a415e54ecfe6b8d2adbca3c967af27594" id="r_a415e54ecfe6b8d2adbca3c967af27594"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a415e54ecfe6b8d2adbca3c967af27594">AddData</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Value)</td></tr>
 <tr class="memdesc:a415e54ecfe6b8d2adbca3c967af27594"><td class="mdescLeft">&#160;</td><td class="mdescRight">Appends Value's entries as additional children of Position.  <br /></td></tr>
 <tr class="memitem:ad01074af349aa1cb6cf51c72a54aa51b" id="r_ad01074af349aa1cb6cf51c72a54aa51b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad01074af349aa1cb6cf51c72a54aa51b">GetData</a> (const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position, <a class="el" href="classSTRLIST.html">STRLIST</a> *StrlistBuffer)</td></tr>
-<tr class="memitem:a7b27dda5279f5bc9ed85307039190bb2" id="r_a7b27dda5279f5bc9ed85307039190bb2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
+<tr class="memitem:af31f5bd14a938c8fb4f1df53765234cf" id="r_af31f5bd14a938c8fb4f1df53765234cf"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af31f5bd14a938c8fb4f1df53765234cf">SaveToFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a934fc54a3c00a45d7566ba393b68b27e" id="r_a934fc54a3c00a45d7566ba393b68b27e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a934fc54a3c00a45d7566ba393b68b27e">LoadFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
 <tr class="memitem:a5d395e1833e0f448b550e37931bb10a0" id="r_a5d395e1833e0f448b550e37931bb10a0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d395e1833e0f448b550e37931bb10a0">AddFromFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;Position)</td></tr>
-<tr class="memdesc:a5d395e1833e0f448b550e37931bb10a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a> below Position.  <br /></td></tr>
+<tr class="memdesc:a5d395e1833e0f448b550e37931bb10a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds what is in a file from <a class="el" href="#af31f5bd14a938c8fb4f1df53765234cf">SaveToFile()</a> below Position.  <br /></td></tr>
 <tr class="memitem:afad55f14bf2c72e4cfc5157d45143e64" id="r_afad55f14bf2c72e4cfc5157d45143e64"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Section, const <a class="el" href="classSTRING.html">STRING</a> &amp;Entry, const <a class="el" href="classSTRING.html">STRING</a> &amp;Default, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer)</td></tr>
 <tr class="memitem:aa4872fe70c1db976d64d3b845d3cf30b" id="r_aa4872fe70c1db976d64d3b845d3cf30b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4872fe70c1db976d64d3b845d3cf30b">ProfileWriteString</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Section, const <a class="el" href="classSTRING.html">STRING</a> &amp;Entry, const <a class="el" href="classSTRING.html">STRING</a> &amp;StringData)</td></tr>
 <tr class="memdesc:aa4872fe70c1db976d64d3b845d3cf30b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the value of Entry in Section. See <a class="el" href="#afad55f14bf2c72e4cfc5157d45143e64">ProfileGetString()</a> for commas.  <br /></td></tr>
@@ -245,7 +245,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Adds what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a> below Position. </p>
+<p>Adds what is in a file from <a class="el" href="#af31f5bd14a938c8fb4f1df53765234cf">SaveToFile()</a> below Position. </p>
 
 </div>
 </div>
@@ -308,7 +308,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Replaces everything below Position by what is in a file from <a class="el" href="#a7b27dda5279f5bc9ed85307039190bb2">SaveToFile()</a>. A file that is not there leaves nothing. </p>
+<p>Replaces everything below Position by what is in a file from <a class="el" href="#af31f5bd14a938c8fb4f1df53765234cf">SaveToFile()</a>. A file that is not there leaves nothing. </p>
 
 </div>
 </div>
@@ -485,14 +485,14 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a7b27dda5279f5bc9ed85307039190bb2" name="a7b27dda5279f5bc9ed85307039190bb2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b27dda5279f5bc9ed85307039190bb2">&#9670;&#160;</a></span>SaveToFile()</h2>
+<a id="af31f5bd14a938c8fb4f1df53765234cf" name="af31f5bd14a938c8fb4f1df53765234cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af31f5bd14a938c8fb4f1df53765234cf">&#9670;&#160;</a></span>SaveToFile()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void REGISTRY::SaveToFile </td>
+          <td class="memname">GDT_BOOLEAN REGISTRY::SaveToFile </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>, </td>
         </tr>
@@ -503,7 +503,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Writes everything from Position down to a file. If it cannot be written, nothing is said. </p>
+<p>Writes everything from Position down to a file. False if it cannot be written. </p>
 
 </div>
 </div>

@@ -42,7 +42,8 @@ http://localhost/api/v1/health
 
 `/v1/api` works as well as `/api/v1`. For a search, the database can also be
 in the path: `/api/v1/XMLtest/search?q=dust` is the same as
-`/api/v1/search?database=XMLtest&q=dust`.
+`/api/v1/search?database=XMLtest&q=dust`. If a request names the database in both
+places, the names have to be the same; otherwise the answer is `400`.
 
 **Media types**
 
@@ -214,6 +215,7 @@ curl -s http://localhost/api/v1/databases
       "doctype": "SGMLNORM",
       "total_records": 5,
       "fields": ["HTML", "HEAD", "TITLE", "BODY", "H1", "A@HREF"],
+      "field_types": {"HTML": "TEXT", "HEAD": "TEXT", "TITLE": "TEXT", "BODY": "TEXT", "H1": "TEXT", "A@HREF": "TEXT"},
       "operators": ["or", "and", "andnot"],
       "stemming": false
     }
@@ -227,10 +229,17 @@ curl -s http://localhost/api/v1/databases
 | `databases[].doctype`       | string           | The database's global document type; left out if it has none      |
 | `databases[].total_records` | integer          | Number of records                                                 |
 | `databases[].fields`        | array of strings | Names of the fields that can be searched; empty if there are none |
+| `databases[].field_types`   | object           | Field names mapped to indexed types, such as `TEXT`, `NUM`, `DATE`, `DATE-RANGE`, and `GPOLY`. An unspecified type is reported as `TEXT`. |
 | `databases[].operators`     | array of strings | The operators it has: `near` only if it was made with `Iindex -engine fts5` |
 | `databases[].stemming`      | boolean          | `true` if a word also finds its other forms ("act" and "acts"), unless it is in quotes. The database was made with `Iindex -stem` |
 
 A database that is empty or cannot be opened has only a `name`.
+
+A virtual database is a `.vdb` file with the names of several databases. It is in
+the list too, or only its `name` if one of its constituents is missing. Its
+`fields` and `field_types` have the fields of all its constituents, each name
+once. If a field has different types in them, the type is that of the first
+constituent that has the field.
 
 If the server sets `ISEARCH_API_ALLOWLIST`, only the databases on that list
 are returned, and only those can be searched or fetched from.
@@ -504,7 +513,7 @@ In a GET request, supply each as a repeated parameter; in a POST body, use the
 | `start`              | integer | `1`     | `1` | —              | First result to return (1-based). Used for pagination.                                                                                   |
 | `max_hits`           | integer | `50`    | `1` | server ceiling | Maximum number of results to return. The server-enforced ceiling is reported by `GET /api/v1/capabilities` as `limits.max_hits_ceiling`. |
 | `element_set`        | string  | `B`     | —   | —              | Record presentation element set code. Available values listed in capabilities.                                                           |
-| `record_syntax`      | enum    | `HTML`  | —   | —              | Format of `headline`. The API also accepts `TEXT`, `USMARC`, `SGML`, `XML` and `GRS-1`, as far as the document type has them.            |
+| `record_syntax`      | enum    | `HTML`  | —   | —              | Format of `headline`. With `HTML`, characters such as `<` in plain text are codes (`&lt;`), and it can go into a web page; ask for `TEXT` to get them as they are. The API also accepts `TEXT`, `USMARC`, `SGML`, `XML` and `GRS-1`, as far as the document type has them.            |
 | `include_url`        | boolean | `true`  | —   | —              | Fill in `url` in each result hit.                                                                                                        |
 | `include_headline`   | boolean | `true`  | —   | —              | Fill in `headline` in each result hit.                                                                                                   |
 | `include_record_key` | boolean | `true`  | —   | —              | Fill in `record_key` in each result hit.                                                                                                 |
@@ -521,8 +530,33 @@ In a GET request, supply each as a repeated parameter; in a POST body, use the
 | `byte_range`            | boolean | Add `record_start` and `record_end`, the place of the record in its file, to each hit.               |
 | `start_doc`, `end_doc`  | integer | First and last result to return. Used instead of `start`; both `links` are then `null`.              |
 | `doc_type_option`       | string  | Option for the document type; can be repeated. In a POST body, an array `doc_type_options`.          |
+| `rect`                  | four numbers | Geographic overlap filter, ANDed with the query. GET: `rect=north,south,west,east`; POST: `"rect":[north,south,west,east]`. |
 
 Only one of `infix`, `rpn` and `and_mode` can be true.
+
+`rect` uses degrees: latitudes must be between -90 and 90, longitudes between
+-180 and 180, and north must be at least south. West greater than east denotes
+an area crossing the antimeridian. Invalid rectangles return `400`; a query
+(`q` or `terms`) is still required. `rect` searches all area fields and returns
+records whose area overlaps it. Before this change, `rect` was accepted but
+ignored.
+
+Use `/databases` to discover field types before constructing typed queries.
+Examples of `q` values include FGDC `westbc/<-75`, ISO19115 `dateStamp/2020`,
+and `bounding/RECT{50 40 -80 -70}` for an FGDC area. `NUM` fields accept
+comparisons and ranges such as `>=7.5` and `7..10`; `DATE` and `DATE-RANGE`
+fields accept dates and ranges such as `2020-05` and `1985..1990`. `GPOLY`
+fields accept `RECT{north south west east}`. URL-encode these expressions in
+GET requests. See [Numbers, dates and areas](TUTORIAL.md#numbers-dates-and-areas)
+for the complete syntax.
+
+```bash
+curl -G 'http://localhost/api/v1/MAPS/search' \
+  --data-urlencode 'q=westbc/<-75' --data-urlencode 'rect=50,40,-80,-70'
+curl -X POST 'http://localhost/api/v1/GEO/search' \
+  -H 'Content-Type: application/json' \
+  -d '{"q":"dateStamp/2020","rect":[50,40,-80,-70]}'
+```
 
 ### Optional correlation
 
@@ -598,7 +632,7 @@ A successful `200 OK` search response has the following structure:
 | `score`        | integer      | Relevance score, scaled to `score_scale`.                                                      |
 | `filename`     | string       | Source file name for this record.                                                              |
 | `headline`     | string       | The brief record: the title, or else the file name. Empty if `include_headline=false`.         |
-| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. Empty if `include_record_key=false`. |
+| `record_key`   | string       | Key of the record, for `fetch`. It can change when the database is indexed again. In a virtual database, a number and a colon can be in front, as in `1:249`: send all of it to `fetch`. Empty if `include_record_key=false`. |
 | `url`          | string (URI) | Path of the document on this web server, or `null` if it is not below the document root or `include_url=false`. |
 | `warning`      | string       | Only there if the text is outdated, as for [fetch](#7-endpoint-fetch-record). |
 
@@ -642,11 +676,12 @@ NEXT=$(curl -s "http://localhost/api/v1/search?database=XMLtest&q=dust&start=1&m
 | Status                       | Meaning                | Likely cause                                                                               |
 | ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
 | `200 OK`                     | Success                | Request was valid and search completed.                                                    |
-| `400 Bad Request`            | Invalid parameters     | Missing `database`; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
-| `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; or an unrecognized endpoint path. |
+| `400 Bad Request`            | Invalid parameters     | Missing `database`, or two different ones; parameter value out of range; or an **unknown parameter name** (e.g. `max_hist` instead of `max_hits`). |
+| `404 Not Found`              | Unknown resource       | The `database` name does not exist or is not accessible; an unrecognized endpoint path; or, for `fetch`, a record that is not there or whose file was deleted. |
 | `406 Not Acceptable`         | Accept header mismatch | Your `Accept` header asks for `application/problem+json` and not for `application/json`.   |
+| `413 Content Too Large`      | Request too large      | The body of the POST request has more than 1 MB, or than the limit that the server sets.   |
 | `415 Unsupported Media Type` | Wrong content type     | POST body sent without `Content-Type: application/json`.                                   |
 | `422 Unprocessable Entity`   | Query parse failure    | The query could not be read, or uses `near` and the database does not have it.             |
-| `500 Internal Server Error`  | Engine failure         | An unexpected error occurred inside the search engine.                                     |
+| `500 Internal Server Error`  | Engine failure         | A file of the database is missing or damaged (`detail` says so), or another error inside the search engine. |
 
 All error responses include a `Problem` document (see [Error Responses](#3-error-responses)).

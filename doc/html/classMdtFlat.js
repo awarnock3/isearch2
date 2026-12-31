@@ -8,6 +8,7 @@ var classMdtFlat =
     [ "GetChanged", "classMdtFlat.html#a8e819e3671c1630db1569d2240ba9284", null ],
     [ "GetEntry", "classMdtFlat.html#a805063129a72b042beb8c94fe3b00844", null ],
     [ "GetTotalEntries", "classMdtFlat.html#a2d1d368f88aa9902dfb969c7c673beaf", null ],
+    [ "HasKey", "classMdtFlat.html#aaa2f88318828168e035f7762f92d1772", null ],
     [ "IndexSortByIndex", "classMdtFlat.html#aa4f6d49a9da043d3c707f447fb48f6dc", null ],
     [ "LookupByGp", "classMdtFlat.html#a0df2a65570880ff77da15d56f1fd7749", null ],
     [ "LookupByKey", "classMdtFlat.html#a6dcfdba5dce8168044bcaeadb39b2955", null ],

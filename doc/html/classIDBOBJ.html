@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -139,6 +139,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a4feed4a16a320c254cc5e0b8bf0df5b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for a numeric field.  <br /></td></tr>
 <tr class="memitem:a8fa16248adc5e903d6d8504ac7575e3b" id="r_a8fa16248adc5e903d6d8504ac7575e3b"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a8fa16248adc5e903d6d8504ac7575e3b">GetDocTypeOptions</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
 <tr class="memdesc:a8fa16248adc5e903d6d8504ac7575e3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The options for document types, given with Iindex -o.  <br /></td></tr>
+<tr class="memitem:ad3027ca4006e79c118830ad8857d535e" id="r_ad3027ca4006e79c118830ad8857d535e"><td class="memItemLeft">virtual class <a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ad3027ca4006e79c118830ad8857d535e">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
+<tr class="memdesc:ad3027ca4006e79c118830ad8857d535e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. Null here.  <br /></td></tr>
 <tr class="memitem:a9904ab458f9be27afbce5748e10b6ac6" id="r_a9904ab458f9be27afbce5748e10b6ac6"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a9904ab458f9be27afbce5748e10b6ac6">ComposeDbFn</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer, const CHR *Suffix) const</td></tr>
 <tr class="memitem:af3ea32b3b2ee0929118df92a529b0bf0" id="r_af3ea32b3b2ee0929118df92a529b0bf0"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#af3ea32b3b2ee0929118df92a529b0bf0">DocTypeAddRecord</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;NewRecord)</td></tr>
 <tr class="memitem:ab51ea16cb119b2e17a416dc835b87dd5" id="r_ab51ea16cb119b2e17a416dc835b87dd5"><td class="memItemLeft">virtual FILE *&#160;</td><td class="memItemRight"><a class="el" href="#ab51ea16cb119b2e17a416dc835b87dd5">ffopen</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const CHR *Type)</td></tr>
@@ -521,6 +523,35 @@ Friends</h2></td></tr>
 <p>The options for document types, given with Iindex -o. </p>
 
 <p>Reimplemented in <a class="el" href="classIDB.html#a97ce09a24603e73f226501502ed2dc82">IDB</a>.</p>
+
+</div>
+</div>
+<a id="ad3027ca4006e79c118830ad8857d535e" name="ad3027ca4006e79c118830ad8857d535e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3027ca4006e79c118830ad8857d535e">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual class <a class="el" href="classDOCTYPE.html">DOCTYPE</a> * IDBOBJ::GetDocTypePtr </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DocType</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The document type of this name. Null here. </p>
+
+<p>Reimplemented in <a class="el" href="classIDB.html#a8bc5e1ffd2901e87765d240748b736f4">IDB</a>.</p>
 
 </div>
 </div>

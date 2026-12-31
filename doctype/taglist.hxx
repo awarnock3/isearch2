@@ -74,6 +74,8 @@ public:
     /// A document type for SGML files that only makes fields of the tags in
     /// a list.
     TAGLIST(PIDBOBJ DbParent);
+    /// The text of the documents is HTML or SGML.
+    GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
     /// Frees the places of the fields.
     ~TAGLIST();
 //	bool IsValidTag(char *tag);

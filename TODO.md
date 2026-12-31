@@ -1,18 +1,15 @@
 # TODO
 
-Current tracker status: **9 done / 3 pending**.
+Current tracker status: **10 done / 2 pending**.
 
 Latest project update: **`iso` branch has been merged into `main`**.
 
 ## Next ready item
 
-- [ ] Design collection monitoring for auto-indexing (`collection-monitoring-design`)
-  - Hybrid filesystem events plus periodic reconciliation polling.
-  - Detect new/updated documents and trigger safe incremental indexing.
+- [ ] Design indexing API with authentication (`index-api-auth-design`)
 
 ## Pending
 
-- [ ] Design collection monitoring for auto-indexing (`collection-monitoring-design`)
 - [ ] Design indexing API with authentication (`index-api-auth-design`)
 - [ ] Harden integration and rollout (`integration-rollout-hardening`)
 
@@ -27,3 +24,4 @@ Latest project update: **`iso` branch has been merged into `main`**.
 - [x] Regenerate and expand README (`readme-regeneration`)
 - [x] Design JSON search result contract (`json-results-design`)
 - [x] Design Search API (`search-api-design`); it is built, see `API-User-Guide.md`
+- [x] Design collection monitoring for auto-indexing (`collection-monitoring-design`): `Iindex -update`, run by cron, see `TUTORIAL.md`

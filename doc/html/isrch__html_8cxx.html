@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -117,6 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('isrch__html_8c
 <code>#include &lt;sys/types.h&gt;</code><br />
 <code>#include &lt;sys/stat.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;time.h&gt;</code><br />
 <code>#include &lt;locale.h&gt;</code><br />
 <code>#include &quot;gdt.h&quot;</code><br />
@@ -129,7 +130,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('isrch__html_8c
 <code>#include &quot;<a class="el" href="fprec_8hxx_source.html">fprec.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="fpt_8hxx_source.html">fpt.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="registry_8hxx_source.html">registry.hxx</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="idb_8hxx_source.html">idb.hxx</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="vidb_8hxx_source.html">vidb.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="tokengen_8hxx_source.html">tokengen.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8hxx_source.html">config.hxx</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="cgi-util_8hxx_source.html">cgi-util.hxx</a>&quot;</code><br />
@@ -146,6 +147,7 @@ Macros</h2></td></tr>
 <tr class="memitem:a84c20d2efbc352490c302e2f4ac9bc90" id="r_a84c20d2efbc352490c302e2f4ac9bc90"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a84c20d2efbc352490c302e2f4ac9bc90">BOOLEAN_AND</a>&#160;&#160;&#160;0x01</td></tr>
 <tr class="memitem:a53a135d152196f1a8397d5e12441a7c5" id="r_a53a135d152196f1a8397d5e12441a7c5"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a53a135d152196f1a8397d5e12441a7c5">MAXHIT_DEFAULT</a>&#160;&#160;&#160;50</td></tr>
 <tr class="memitem:a5189100144828825ca4369c28c1261d1" id="r_a5189100144828825ca4369c28c1261d1"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a5189100144828825ca4369c28c1261d1">MAXSTR</a>&#160;&#160;&#160;1024</td></tr>
+<tr class="memitem:a01fea9aeb34e033214a435c3fd4a9ea9" id="r_a01fea9aeb34e033214a435c3fd4a9ea9"><td class="memItemLeft">#define&#160;</td><td class="memItemRight"><a class="el" href="#a01fea9aeb34e033214a435c3fd4a9ea9">MAXNUMBER</a>&#160;&#160;&#160;1000000000</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -228,6 +230,20 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a01fea9aeb34e033214a435c3fd4a9ea9" name="a01fea9aeb34e033214a435c3fd4a9ea9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01fea9aeb34e033214a435c3fd4a9ea9">&#9670;&#160;</a></span>MAXNUMBER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MAXNUMBER&#160;&#160;&#160;1000000000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a5189100144828825ca4369c28c1261d1" name="a5189100144828825ca4369c28c1261d1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5189100144828825ca4369c28c1261d1">&#9670;&#160;</a></span>MAXSTR</h2>
 
@@ -257,7 +273,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">((n) &amp; <a class="code hl_define" href="#a75b3c69217bc4b219c8996457424eb5a">SEARCH_CLASS_MASK</a>)</div>
-<div class="ttc" id="aisrch__html_8cxx_html_a75b3c69217bc4b219c8996457424eb5a"><div class="ttname"><a href="#a75b3c69217bc4b219c8996457424eb5a">SEARCH_CLASS_MASK</a></div><div class="ttdeci">#define SEARCH_CLASS_MASK</div><div class="ttdef"><b>Definition</b> isrch_html.cxx:90</div></div>
+<div class="ttc" id="aisrch__html_8cxx_html_a75b3c69217bc4b219c8996457424eb5a"><div class="ttname"><a href="#a75b3c69217bc4b219c8996457424eb5a">SEARCH_CLASS_MASK</a></div><div class="ttdeci">#define SEARCH_CLASS_MASK</div><div class="ttdef"><b>Definition</b> isrch_html.cxx:91</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -290,7 +306,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">((n) &amp; <a class="code hl_define" href="#a86344dc76cf1c98381c9d548ba225804">SEARCH_TYPE_MASK</a>)</div>
-<div class="ttc" id="aisrch__html_8cxx_html_a86344dc76cf1c98381c9d548ba225804"><div class="ttname"><a href="#a86344dc76cf1c98381c9d548ba225804">SEARCH_TYPE_MASK</a></div><div class="ttdeci">#define SEARCH_TYPE_MASK</div><div class="ttdef"><b>Definition</b> isrch_html.cxx:89</div></div>
+<div class="ttc" id="aisrch__html_8cxx_html_a86344dc76cf1c98381c9d548ba225804"><div class="ttname"><a href="#a86344dc76cf1c98381c9d548ba225804">SEARCH_TYPE_MASK</a></div><div class="ttdeci">#define SEARCH_TYPE_MASK</div><div class="ttdef"><b>Definition</b> isrch_html.cxx:90</div></div>
 </div><!-- fragment -->
 </div>
 </div>

@@ -10,9 +10,10 @@ var searchData=
   ['uppercase_7',['UpperCase',['../classSTRING.html#a8a87fbb82f4bcfe237a0f3f7a8bafa6e',1,'STRING']]],
   ['urlencode_8',['UrlEncode',['../cgi-util_8cxx.html#a4545c8446e7433a492cbf8b45d22c669',1,'UrlEncode(const STRING &amp;Text):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a4545c8446e7433a492cbf8b45d22c669',1,'UrlEncode(const STRING &amp;Text):&#160;cgi-util.cxx']]],
   ['urloffile_9',['UrlOfFile',['../cgi-util_8cxx.html#aefb6178f2f0e9a0b4a45b1ad2c44ac88',1,'UrlOfFile(const CHR *file):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#aefb6178f2f0e9a0b4a45b1ad2c44ac88',1,'UrlOfFile(const CHR *file):&#160;cgi-util.cxx']]],
-  ['usefulmarcdumpfield_10',['usefulMarcDumpField',['../marcdump_8cxx.html#aa2c23f313bb15058db3c5fe2653d8a5f',1,'marcdump.cxx']]],
-  ['usefulsearchfield_11',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2',1,'TAGLIST::UsefulSearchField()']]],
-  ['usmarc_12',['USMARC',['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC']]],
-  ['uspat_13',['USPAT',['../classUSPAT.html#adb74ca265f608b61bee0c2ff2a71663d',1,'USPAT']]],
-  ['utf8length_14',['Utf8Length',['../common_8cxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx'],['../common_8hxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx']]]
+  ['urlpath_10',['UrlPath',['../cgi-util_8cxx.html#a886a77d0a4370bec9f4ac427efd44c4b',1,'UrlPath(const STRING &amp;Text):&#160;cgi-util.cxx'],['../cgi-util_8hxx.html#a886a77d0a4370bec9f4ac427efd44c4b',1,'UrlPath(const STRING &amp;Text):&#160;cgi-util.cxx']]],
+  ['usefulmarcdumpfield_11',['usefulMarcDumpField',['../marcdump_8cxx.html#aa2c23f313bb15058db3c5fe2653d8a5f',1,'marcdump.cxx']]],
+  ['usefulsearchfield_12',['UsefulSearchField',['../classDOCTYPE.html#a9fd69a6632cdce9ed80cc175e5d3b238',1,'DOCTYPE::UsefulSearchField()'],['../classTAGLIST.html#ab46f72afd5c049dc68d324bd26cf09a2',1,'TAGLIST::UsefulSearchField()']]],
+  ['usmarc_13',['USMARC',['../classUSMARC.html#a83499224c4b12077dc76ab8de3c5c581',1,'USMARC']]],
+  ['uspat_14',['USPAT',['../classUSPAT.html#adb74ca265f608b61bee0c2ff2a71663d',1,'USPAT']]],
+  ['utf8length_15',['Utf8Length',['../common_8cxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx'],['../common_8hxx.html#ae88841add360d2188fc6a4021ca2f8be',1,'Utf8Length(const CHR *Text, const size_t Length):&#160;common.cxx']]]
 ];

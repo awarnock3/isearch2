@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <cmath>
 #include <time.h>
 
 #include <string>
@@ -333,6 +334,16 @@ static bool ValidateRequest(const ApiRequest& req, STRING& error_detail)
   }
   if (req.q.GetLength() == 0 && req.terms.empty()) {
     SetError(error_detail, "Either q or at least one term is required.");
+    return false;
+  }
+  if (req.has_rect &&
+      (!std::isfinite(req.rect_north) || !std::isfinite(req.rect_south) ||
+       !std::isfinite(req.rect_west) || !std::isfinite(req.rect_east) ||
+       req.rect_north > 90 || req.rect_south < -90 ||
+       req.rect_north < req.rect_south ||
+       req.rect_west < -180 || req.rect_west > 180 ||
+       req.rect_east < -180 || req.rect_east > 180)) {
+    SetError(error_detail, "rect must contain valid north, south, west and east coordinates.");
     return false;
   }
   if (req.start < 1) {
@@ -771,6 +782,24 @@ static bool PathProvidesDatabase(STRING *database_out)
   return true;
 }
 
+// BUGFIX #8 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
+// with two different names, a search took the one in the request, and the log of
+// the web server had the other one.
+bool ChooseDatabase(const STRING& path_database, STRING* database,
+                    STRING& error_detail)
+{
+  if (path_database.GetLength() == 0) {
+    return true;
+  }
+  if (database->GetLength() > 0 && !(*database == path_database)) {
+    SetError(error_detail,
+             "The database in the path and the one in the request differ.");
+    return false;
+  }
+  *database = path_database;
+  return true;
+}
+
 /// Reads a request from the parameters of the URL. One that it does not
 /// know is an error.
 static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
@@ -822,7 +851,14 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
   for (INT4 i = 0; ; i++) {
     const CHR *name = cgi->GetName(i);
     if (name == nullptr) break;
-    if (name[0] == '\0') continue;
+    if (name[0] == '\0') {
+      const CHR *value = cgi->GetValue(i);
+      if (value != nullptr && strcmp(value, "rect") == 0) {
+        SetError(error_detail, "rect must contain four numeric values.");
+        return false;
+      }
+      continue;
+    }
 
     // Skip indexed term/field/weight/phrase (term_0, field_1, …) and
     // doc_type_option/OPTION (doc_type_option_1, OPTION_2, …).
@@ -965,33 +1001,25 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
     out.has_end_doc = true;
   }
   value = cgi->GetValueByName("rect");
-  if (value != nullptr && value[0] != '\0') {
-    CHR *buf = strdup(value);
-    if (buf == nullptr) {
-      SetError(error_detail, "Failed to parse rect.");
-      return false;
-    }
-    CHR *save = nullptr;
-    CHR *tok = strtok_r(buf, ",", &save);
+  if (value != nullptr) {
+    std::string rect(value);
     DOUBLE vals[4];
-    INT idx = 0;
-    while (tok != nullptr && idx < 4) {
-      STRING t = tok;
+    size_t start = 0;
+    for (INT idx = 0; idx < 4; idx++) {
+      size_t end = rect.find(',', start);
+      if ((idx < 3 && end == std::string::npos) ||
+          (idx == 3 && end != std::string::npos)) {
+        SetError(error_detail, "rect must contain exactly four values.");
+        return false;
+      }
+      STRING t = rect.substr(start, end - start).c_str();
       t.Trim();
       if (!ParseDouble(t, &vals[idx])) {
-        free(buf);
         SetError(error_detail, "rect must contain four numeric values.");
         return false;
       }
-      idx++;
-      tok = strtok_r(nullptr, ",", &save);
+      start = end == std::string::npos ? rect.size() : end + 1;
     }
-    if (idx != 4 || tok != nullptr) {
-      free(buf);
-      SetError(error_detail, "rect must contain exactly four values.");
-      return false;
-    }
-    free(buf);
     out.has_rect = true;
     out.rect_north = vals[0];
     out.rect_south = vals[1];
@@ -1034,15 +1062,16 @@ static bool ParseGetRequest(CGIAPP *cgi, ApiRequest& out, STRING& error_detail)
   value = cgi->GetValueByName("request_id");
   if (value != nullptr && value[0] != '\0') out.request_id = value;
 
-  if (out.database.GetLength() == 0) {
-    PathProvidesDatabase(&out.database);
+  STRING path_database;
+  PathProvidesDatabase(&path_database);
+  if (!ChooseDatabase(path_database, &out.database, error_detail)) {
+    return false;
   }
 
   return ValidateRequest(out, error_detail);
 }
 
-/// Reads a request from a JSON body, which it takes from the standard input
-/// if body is null.
+/// Reads a request from a JSON body.
 static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_detail)
 {
   const CHR *content_type = getenv("CONTENT_TYPE");
@@ -1054,15 +1083,6 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
     return false;
   }
 
-  std::string stdin_body;
-  if (body == nullptr) {
-    // BUGFIX #4 (docs/BUG_CATALOG.md#isearch-cgiapi_requesthxx-isearch-cgiapi_requestcxx):
-    // this used to read until end of file. A web server need not close stdin
-    // after the body (RFC 3875 section 4.2), and then the request never ended.
-    stdin_body = ReadRequestBody();
-    body = stdin_body.c_str();
-  }
-
   if (body == nullptr || body[0] == '\0') {
     SetError(error_detail, "POST body is required.");
     return false;
@@ -1072,8 +1092,10 @@ static bool ParsePostRequest(const CHR *body, ApiRequest& out, STRING& error_det
     return false;
   }
 
-  if (out.database.GetLength() == 0) {
-    PathProvidesDatabase(&out.database);
+  STRING path_database;
+  PathProvidesDatabase(&path_database);
+  if (!ChooseDatabase(path_database, &out.database, error_detail)) {
+    return false;
   }
 
   return ValidateRequest(out, error_detail);

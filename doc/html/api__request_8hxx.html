@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -138,6 +138,7 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a868b789056531cd2c6d4c44078048824" id="r_a868b789056531cd2c6d4c44078048824"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a868b789056531cd2c6d4c44078048824">ChooseDatabase</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;path_database, <a class="el" href="classSTRING.html">STRING</a> *database, <a class="el" href="classSTRING.html">STRING</a> &amp;error_detail)</td></tr>
 <tr class="memitem:ae13e88cf1ef7699417c26a10e416c0f7" id="r_ae13e88cf1ef7699417c26a10e416c0f7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae13e88cf1ef7699417c26a10e416c0f7">ParseRequest</a> (<a class="el" href="classCGIAPP.html">CGIAPP</a> *cgi, const CHR *method, const CHR *body, <a class="el" href="structApiRequest.html">ApiRequest</a> &amp;out, <a class="el" href="classSTRING.html">STRING</a> &amp;error_detail)</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
@@ -181,6 +182,33 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a868b789056531cd2c6d4c44078048824" name="a868b789056531cd2c6d4c44078048824"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a868b789056531cd2c6d4c44078048824">&#9670;&#160;</a></span>ChooseDatabase()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ChooseDatabase </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>path_database</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>database</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>error_detail</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Makes the database in the path of the URL that of the request. False if the request names another one. </p>
+
+</div>
+</div>
 <a id="ae13e88cf1ef7699417c26a10e416c0f7" name="ae13e88cf1ef7699417c26a10e416c0f7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae13e88cf1ef7699417c26a10e416c0f7">&#9670;&#160;</a></span>ParseRequest()</h2>
 

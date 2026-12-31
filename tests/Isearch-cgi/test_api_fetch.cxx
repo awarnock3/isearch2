@@ -84,17 +84,20 @@ TEST_CASE("ParseFetchRequest accepts an explicit record_syntax on a GET request"
 	REQUIRE(req.element_set == "B");
 }
 
-TEST_CASE("ParseFetchRequest prefers ISEARCH_API_DB_FROM_PATH over an explicit database param", "[api_fetch]") {
-	// isrch_api.cxx sets this env var when the database came from
-	// PATH_INFO-based routing (/v1/api/{database}/fetch); it takes
-	// priority over an explicit ?database= query param, matching the
-	// same precedence already established for isrch_srch.cxx.
+TEST_CASE("ParseFetchRequest takes the database from the path", "[api_fetch]") {
+	// isrch_api.cxx sets this variable from /v1/api/{database}/fetch.
 	setenv("ISEARCH_API_DB_FROM_PATH", "pathdb", 1);
-	CGIAPP cgi = MakeGetCgi("database=querydb&record_key=42");
 	ApiFetchRequest req;
 	STRING error_detail;
-	REQUIRE(ParseFetchRequest(&cgi, "GET", nullptr, req, error_detail));
-	REQUIRE(req.database == "pathdb");
+	for (const char* query : { "record_key=42", "database=pathdb&record_key=42" }) {
+		CGIAPP cgi = MakeGetCgi(query);
+		REQUIRE(ParseFetchRequest(&cgi, "GET", nullptr, req, error_detail));
+		REQUIRE(req.database == "pathdb");
+	}
+	// BUGFIX #6: this was ignored.
+	CGIAPP cgi = MakeGetCgi("database=querydb&record_key=42");
+	REQUIRE_FALSE(ParseFetchRequest(&cgi, "GET", nullptr, req, error_detail));
+	REQUIRE(error_detail.Search("differ") > 0);
 	unsetenv("ISEARCH_API_DB_FROM_PATH");
 }
 
@@ -196,10 +199,11 @@ TEST_CASE("ParseFetchRequest takes the database from the path for POST too", "[a
 	REQUIRE(req.database == "pathdb");
 	REQUIRE(req.record_key == "10");
 
-	// A database in the body is used if there is one, as in /search.
-	REQUIRE(ParseFetchRequest(nullptr, "POST", "{\"database\":\"bodydb\",\"record_key\":\"10\"}",
+	// BUGFIX #6: this read a record of bodydb.
+	REQUIRE_FALSE(ParseFetchRequest(nullptr, "POST", "{\"database\":\"bodydb\",\"record_key\":\"10\"}",
+	                                req, error_detail));
+	REQUIRE(ParseFetchRequest(nullptr, "POST", "{\"database\":\"pathdb\",\"record_key\":\"10\"}",
 	                          req, error_detail));
-	REQUIRE(req.database == "bodydb");
 	unsetenv("ISEARCH_API_DB_FROM_PATH");
 }
 

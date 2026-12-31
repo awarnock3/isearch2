@@ -82,9 +82,9 @@ public:
   /// Fills *StrlistBuffer with Position's direct children's data, or
   /// clears it if Position doesn't exist.
   void GetData(const STRLIST& Position, STRLIST *StrlistBuffer);
-  /// Writes everything from Position down to a file. If it cannot be
-  /// written, nothing is said.
-  void SaveToFile(const STRING& FileName, const STRLIST& Position);
+  /// Writes everything from Position down to a file. False if it cannot be
+  /// written.
+  GDT_BOOLEAN SaveToFile(const STRING& FileName, const STRLIST& Position);
   /// Replaces everything below Position by what is in a file from
   /// SaveToFile(). A file that is not there leaves nothing.
   void LoadFromFile(const STRING& FileName, const STRLIST& Position);

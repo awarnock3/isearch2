@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -140,6 +140,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a73536e55e2963c73c441f068ad3d7b44" id="r_a73536e55e2963c73c441f068ad3d7b44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a73536e55e2963c73c441f068ad3d7b44">FlipIndexBytes</a> () override</td></tr>
 <tr class="memitem:a8cfc06ca6c6abad550d5092d14477362" id="r_a8cfc06ca6c6abad550d5092d14477362"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8cfc06ca6c6abad550d5092d14477362">FlushMDTIndexes</a> () override</td></tr>
 <tr class="memdesc:a8cfc06ca6c6abad550d5092d14477362"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves the table if it has changed.  <br /></td></tr>
+<tr class="memitem:a9627f196c3f3a03a7a5c687723c490d6" id="r_a9627f196c3f3a03a7a5c687723c490d6"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9627f196c3f3a03a7a5c687723c490d6">GetFiles</a> (<a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Files) override</td></tr>
+<tr class="memitem:ae384662993af251a7243535c0976e003" id="r_ae384662993af251a7243535c0976e003"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae384662993af251a7243535c0976e003">GetFilesOfType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType, std::set&lt; std::string &gt; *Names) override</td></tr>
+<tr class="memitem:a3c06fd81d66c7427621730845d8eb8cf" id="r_a3c06fd81d66c7427621730845d8eb8cf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3c06fd81d66c7427621730845d8eb8cf">SetFiles</a> (const <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> &amp;Files) override</td></tr>
+<tr class="memitem:a1feb2f1c9517fc32626a4c7488f2e2a8" id="r_a1feb2f1c9517fc32626a4c7488f2e2a8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1feb2f1c9517fc32626a4c7488f2e2a8">ForgetFiles</a> (const std::set&lt; std::string &gt; &amp;Names) override</td></tr>
 <tr class="memitem:aa9d5e9defc9ed8f7b9bfc1768722c613" id="r_aa9d5e9defc9ed8f7b9bfc1768722c613"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa9d5e9defc9ed8f7b9bfc1768722c613">~MdtSqlite</a> () override</td></tr>
 <tr class="inherit_header pub_methods_classMDT"><td colspan="2">Public Member Functions inherited from <a class="el" href="classMDT.html">MDT</a></td></tr>
 <tr class="memitem:af17936212ba33e4d517e41dc7c1e7cd6 pub_methods_classMDT" id="r_af17936212ba33e4d517e41dc7c1e7cd6"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classMDT.html#af17936212ba33e4d517e41dc7c1e7cd6">~MDT</a> ()</td></tr>
@@ -149,6 +153,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aebfd25f25902757679be097ea68fac67 pub_methods_classMDT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible: two objects cannot share the table's files.  <br /></td></tr>
 <tr class="memitem:a228049732604eb33cc2abb7bfffa647e pub_methods_classMDT" id="r_a228049732604eb33cc2abb7bfffa647e"><td class="memItemLeft"><a class="el" href="classMDT.html">MDT</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="classMDT.html#a228049732604eb33cc2abb7bfffa647e">operator=</a> (const <a class="el" href="classMDT.html">MDT</a> &amp;)=delete</td></tr>
 <tr class="memdesc:a228049732604eb33cc2abb7bfffa647e pub_methods_classMDT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not possible, for the same reason.  <br /></td></tr>
+<tr class="memitem:ac5e8434a0a5581f099ce722da2aad260 pub_methods_classMDT" id="r_ac5e8434a0a5581f099ce722da2aad260"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="classMDT.html#ac5e8434a0a5581f099ce722da2aad260">HasKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key)</td></tr>
+<tr class="memdesc:ac5e8434a0a5581f099ce722da2aad260 pub_methods_classMDT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a document has this key. <a class="el" href="classMDT.html#afcfd572c386904dc3a755a87b5536340" title="Adds a document.">AddEntry()</a> can come in between.  <br /></td></tr>
 <tr class="memitem:aab3d5b422630ce0faaa8d4c42f8f08e5 pub_methods_classMDT" id="r_aab3d5b422630ce0faaa8d4c42f8f08e5"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="classMDT.html#aab3d5b422630ce0faaa8d4c42f8f08e5">GetMdtRecord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key, <a class="el" href="classMDTREC.html">MDTREC</a> *MdtrecPtr)</td></tr>
 <tr class="memitem:a64957a195e48d5ac40ec1585076473c9 pub_methods_classMDT" id="r_a64957a195e48d5ac40ec1585076473c9"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="classMDT.html#a64957a195e48d5ac40ec1585076473c9">GetMdtRecord</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> gp, <a class="el" href="classMDTREC.html">MDTREC</a> *MdtrecPtr)</td></tr>
 <tr class="memdesc:a64957a195e48d5ac40ec1585076473c9 pub_methods_classMDT"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same for the document that global position gp is in.  <br /></td></tr>
@@ -333,6 +339,34 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a1feb2f1c9517fc32626a4c7488f2e2a8" name="a1feb2f1c9517fc32626a4c7488f2e2a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1feb2f1c9517fc32626a4c7488f2e2a8">&#9670;&#160;</a></span>ForgetFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MdtSqlite::ForgetFiles </td>
+          <td>(</td>
+          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Names</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Marks all documents of these files as deleted, and forgets their sizes and times. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#a3568b63509331ae6c58705b2e8450483">MDT</a>.</p>
+
+</div>
+</div>
 <a id="ad2b946b1619d5220fd01cb78d2ef2aec" name="ad2b946b1619d5220fd01cb78d2ef2aec"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad2b946b1619d5220fd01cb78d2ef2aec">&#9670;&#160;</a></span>GetChanged()</h2>
 
@@ -391,6 +425,66 @@ Additional Inherited Members</h2></td></tr>
 <p>Copies document number Index, from 1. If there is none, nothing is copied. </p>
 
 <p>Implements <a class="el" href="classMDT.html#af724a7ed4920beddf5f0f47c522a3fee">MDT</a>.</p>
+
+</div>
+</div>
+<a id="a9627f196c3f3a03a7a5c687723c490d6" name="a9627f196c3f3a03a7a5c687723c490d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9627f196c3f3a03a7a5c687723c490d6">&#9670;&#160;</a></span>GetFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN MdtSqlite::GetFiles </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *</td>          <td class="paramname"><span class="paramname"><em>Files</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Gives all files that have documents here, or that <a class="el" href="#a3c06fd81d66c7427621730845d8eb8cf">SetFiles()</a> was told of. False if this kind of table does not keep them. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#a3010eb66f7435565c068637b56f3cc48">MDT</a>.</p>
+
+</div>
+</div>
+<a id="ae384662993af251a7243535c0976e003" name="ae384662993af251a7243535c0976e003"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae384662993af251a7243535c0976e003">&#9670;&#160;</a></span>GetFilesOfType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MdtSqlite::GetFilesOfType </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>DocType</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::set&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>Names</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Gives the files that have documents of this type, which are not marked as deleted. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#aefb55a187cbfb06e50954b70f79daf16">MDT</a>.</p>
 
 </div>
 </div>
@@ -628,6 +722,34 @@ Additional Inherited Members</h2></td></tr>
 <p>Replaces document number Index, from 1. </p>
 
 <p>Implements <a class="el" href="classMDT.html#ac01a98cd35f9e10aa63e688332f518e1">MDT</a>.</p>
+
+</div>
+</div>
+<a id="a3c06fd81d66c7427621730845d8eb8cf" name="a3c06fd81d66c7427621730845d8eb8cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c06fd81d66c7427621730845d8eb8cf">&#9670;&#160;</a></span>SetFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MdtSqlite::SetFiles </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Files</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Keeps the size and the time of files that are being indexed. The rest of an <a class="el" href="structINDEXEDFILE.html">INDEXEDFILE</a> is ignored. </p>
+
+<p>Reimplemented from <a class="el" href="classMDT.html#a4e15b704b2fe8f80bd11f82695dbac48">MDT</a>.</p>
 
 </div>
 </div>

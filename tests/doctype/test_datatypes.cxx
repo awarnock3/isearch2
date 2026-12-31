@@ -259,6 +259,21 @@ TEST_CASE("JSON keeps what it can of a damaged file", "[json]") {
 	REQUIRE(Deeper.Fields(0) == "A=1;");
 }
 
+TEST_CASE("JSON reads 1000 groups inside one another", "[json]") {
+	// BUGFIX #1 (docs/BUG_CATALOG.md#doctypejsoncxx): 16000 needed 1 GB.
+	const auto Groups = [](const int Depth) {
+		std::string Text = "{\"n\":7";
+		for (int x = 1; x < Depth; x++) Text += ",\"a\":{\"b\":1";
+		return Text + std::string(Depth, '}');
+	};
+	SAMPLE<JSON> Good(Groups(1000));
+	REQUIRE(Good.Fields(0).substr(0, 6) == "N=7;A=");
+	REQUIRE(Good.Fields(0).size() < 10000000);
+	SAMPLE<JSON> Bad(Groups(1001));
+	REQUIRE(Bad.Count() == 1);
+	REQUIRE(Bad.Fields(0).substr(0, 4) == "N=7;");
+}
+
 TEST_CASE("JSONL makes a record of each line, whatever is on the others", "[jsonl]") {
 	SAMPLE<JSONL> s("\xEF\xBB\xBF{\"a\":\"one\"}\r\n\n  {\"a\":\"two\"\n{\"a\":\"three\"}  \n\t\n{\"a\":4}");
 	REQUIRE(s.Count() == 4);

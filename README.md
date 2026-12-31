@@ -8,6 +8,8 @@ Isearch2 is a C++ search/indexing engine and toolset for local document collecti
 - Includes a built-in **Markdown doctype** (`doctype/markdown.cxx`), enabled in `doctype/dtconf.inf`.
 - Reads tables and data too: the doctypes `CSV`, `JSON` and `JSONL`. Fields can be searched for numbers and dates.
 - Reads books in EPUB, Word documents, and those of LibreOffice: the doctypes `EPUB`, `DOCX` and `ODT`.
+- Reads metadata records in ISO 19115 and FGDC XML, and taxonomic treatments: the doctypes `ISO19115`, `FGDC` and `TAXON`.
+- `Iindex -update` keeps a database in step with [its files](TUTORIAL.md#keeping-a-database-up-to-date).
 
 ## Repository layout
 
@@ -175,8 +177,11 @@ Commands use a database root via `-d` (path + stem), and Isearch manages related
 | `.fts` | the index of words in SQLite FTS5, in place of `.inx` and only with `Iindex -engine fts5` |
 | `.dfd`, `.001`, `.002`, ... | the names of the fields, and where each field is |
 | `.sta` | whether the database is ready or busy |
+| `.lck` | nothing; it is there while a program changes the database |
+| `.use` | nothing; searches and `Iindex` use it to wait for each other |
+| `.updating` | a folder with the new files, while `Iindex` works; see [the guide](TUTORIAL.md#searching-while-iindex-works) |
 | `.syn`, `.spx`, `.scx` | synonyms, if any |
-| `.unpacked` | a folder with the text of EPUB, Word and `TAXON` files, if there is any |
+| `.unpacked` | a folder with the text of EPUB, Word, LibreOffice and `TAXON` files, if there is any |
 
 The text of all other documents stays in the original files, also that of
 [XML](TUTORIAL.md#xml).

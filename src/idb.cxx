@@ -49,14 +49,124 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include <stdlib.h>
 #endif
 
+#include <cerrno>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <map>
 #include <set>
 #include <string>
+#include <system_error>
+#include <vector>
+
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "ftsindex.hxx"
 #include "idb.hxx"
+#include "thesaurus.hxx"
 
 static FILE* GlobalFcFp;
 static GDT_BOOLEAN GlobalWrongEndian;
+
+namespace {
+struct FGDC_SNAPSHOT {
+  int64_t Size, Seconds, Nanoseconds;
+};
+using FGDC_SNAPSHOTS = std::map<std::string, FGDC_SNAPSHOT>;
+
+bool Snapshot(const std::string& Name, FGDC_SNAPSHOT* Result) {
+  struct stat Info;
+  if (stat(Name.c_str(), &Info) != 0 || !S_ISREG(Info.st_mode)) return false;
+  const int Fd = open(Name.c_str(), O_RDONLY);
+  if (Fd < 0) return false;
+  close(Fd);
+  Result->Size = Info.st_size;
+#ifdef __APPLE__
+  Result->Seconds = Info.st_mtimespec.tv_sec;
+  Result->Nanoseconds = Info.st_mtimespec.tv_nsec;
+#else
+  Result->Seconds = Info.st_mtim.tv_sec;
+  Result->Nanoseconds = Info.st_mtim.tv_nsec;
+#endif
+  return true;
+}
+
+bool SameSnapshot(const FGDC_SNAPSHOT& A, const FGDC_SNAPSHOT& B) {
+  return A.Size == B.Size && A.Seconds == B.Seconds &&
+    A.Nanoseconds == B.Nanoseconds;
+}
+
+bool ReadSnapshots(const STRING& FileName, FGDC_SNAPSHOTS* Values) {
+  std::ifstream In((const CHR*)FileName, std::ios::binary);
+  char Magic[8];
+  uint64_t Count;
+  if (!In.read(Magic, sizeof(Magic)) || memcmp(Magic, "FGDCSRC2", 8) ||
+      !In.read((char*)&Count, sizeof(Count)) || Count > 10000000) return false;
+  for (uint64_t i = 0; i < Count; ++i) {
+    uint64_t Length;
+    FGDC_SNAPSHOT Value;
+    if (!In.read((char*)&Length, sizeof(Length)) || Length == 0 ||
+        Length > 1048576) return false;
+    std::string Name((size_t)Length, '\0');
+    if (!In.read(&Name[0], Length) ||
+        !In.read((char*)&Value.Size, sizeof(Value.Size)) ||
+        !In.read((char*)&Value.Seconds, sizeof(Value.Seconds)) ||
+        !In.read((char*)&Value.Nanoseconds, sizeof(Value.Nanoseconds)) ||
+        !Values->emplace(Name, Value).second) return false;
+  }
+  return In.peek() == std::char_traits<char>::eof() && !In.bad();
+}
+
+bool WriteSnapshots(const STRING& FileName, const FGDC_SNAPSHOTS& Values) {
+  std::string Pattern = std::string((const CHR*)FileName) + ".tmp.XXXXXX";
+  std::vector<char> Temp(Pattern.begin(), Pattern.end());
+  Temp.push_back('\0');
+  int Fd = mkstemp(Temp.data());
+  if (Fd < 0) return false;
+  FILE* Out = fdopen(Fd, "wb");
+  if (!Out) { close(Fd); unlink(Temp.data()); return false; }
+  const uint64_t Count = Values.size();
+  bool Good = fwrite("FGDCSRC2", 1, 8, Out) == 8 &&
+    fwrite(&Count, sizeof(Count), 1, Out) == 1;
+  for (const auto& Entry : Values) {
+    const uint64_t Length = Entry.first.size();
+    Good = Good && fwrite(&Length, sizeof(Length), 1, Out) == 1 &&
+      fwrite(Entry.first.data(), 1, Length, Out) == Length &&
+      fwrite(&Entry.second.Size, sizeof(Entry.second.Size), 1, Out) == 1 &&
+      fwrite(&Entry.second.Seconds, sizeof(Entry.second.Seconds), 1, Out) == 1 &&
+      fwrite(&Entry.second.Nanoseconds, sizeof(Entry.second.Nanoseconds), 1, Out) == 1;
+  }
+  Good = fflush(Out) == 0 && Good;
+  Good = fsync(Fd) == 0 && Good;
+  Good = fclose(Out) == 0 && Good;
+  if (Good) Good = rename(Temp.data(), (const CHR*)FileName) == 0;
+  if (!Good) unlink(Temp.data());
+  return Good;
+}
+
+bool CheckSnapshots(const std::set<std::string>& Files, const STRING& Manifest,
+                    std::string* Problem) {
+  if (Files.empty()) return true;
+  FGDC_SNAPSHOTS Stored;
+  if (!ReadSnapshots(Manifest, &Stored)) {
+    *Problem = "FGDC source metadata is missing or unreadable";
+    return false;
+  }
+  for (const std::string& Name : Files) {
+    const auto Found = Stored.find(Name);
+    FGDC_SNAPSHOT Current;
+    if (Found == Stored.end() || !Snapshot(Name, &Current) ||
+        !SameSnapshot(Found->second, Current)) {
+      *Problem = "FGDC source has changed or is unreadable: " + Name;
+      return false;
+    }
+  }
+  return true;
+}
+} // namespace
 
 
 IDB::IDB(const STRING& NewPathName, const STRING& NewFileName) 
@@ -92,6 +202,10 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   DbFileName = NewFileName;
   RemovePath(&DbFileName);
 
+  STRING ReaderStem;
+  GetDbFileStem(&ReaderStem);
+  Reader.Take(ReaderStem);
+
   // Load DbInfo file
   STRING DbInfoFn;
   ComposeDbFn(&DbInfoFn, DbExtDbInfo);
@@ -101,6 +215,16 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   STRLIST Position;
   MainRegistry->LoadFromFile(DbInfoFn, Position);
   SetWrongEndian();
+
+  // Only a damaged database has words and no documents. Opening the list of
+  // documents makes a new one.
+  STRING PartsFn, FtsFn;
+  ComposeDbFn(&PartsFn, ".num");
+  ComposeDbFn(&FtsFn, DbExtFts);
+  OpenError = "";
+  if (!MDT::Exists(ReaderStem) && (IsFile(PartsFn) || IsFile(FtsFn)))
+    OpenError = "The database is damaged: the list of documents is missing. "
+      "Index the documents again.";
 
   // Create INDEX
   OpenIndex();
@@ -119,7 +243,12 @@ IDB::Initialize(const STRING& NewPathName, const STRING& NewFileName,
   STRING DFDTFN;
   ComposeDbFn(&DFDTFN, DbExtDfd);
   MainDfdt = new DFDT();
-  MainDfdt->LoadTable(DFDTFN);
+  // Without any fields there is no such file.
+  STRING FirstFieldFn;
+  ComposeDbFn(&FirstFieldFn, ".001");
+  if (!MainDfdt->LoadTable(DFDTFN) && (IsFile(DFDTFN) || IsFile(FirstFieldFn)))
+    OpenError = "The database is damaged: the list of fields cannot be read. "
+      "Index the documents again.";
 
   // Now, load up the field type STRLIST
   INT j, i, n;
@@ -437,6 +566,52 @@ IDB::IsDbCompatible() const {
   return (S.GetInt() == IsearchMagicNumber) ? GDT_TRUE : GDT_FALSE;
 }
 
+// BUGFIX #12 (docs/BUG_CATALOG.md#srcidbhxx): this read every document of the
+// database, before and after each search, also where there is no FGDC at all.
+std::set<std::string>
+IDB::FgdcFiles() const {
+  std::set<std::string> Files;
+  STRLIST Position, Value;
+  STRING Entry;
+  Position.AddEntry("DbInfo");
+  Position.AddEntry("Fgdc");
+  MainRegistry->GetData(Position, &Value);
+  Value.GetEntry(1, &Entry);
+  if (!(Entry == "1")) {
+    // The first databases with FGDC do not have this entry.
+    GetGlobalDocType(&Entry);
+    STRING Manifest, Marker;
+    ComposeDbFn(&Manifest, ".fgdc-sources");
+    ComposeDbFn(&Marker, ".fgdc-pending");
+    if (!Entry.CaseEquals("FGDC") && access(Manifest, F_OK) != 0 &&
+        access(Marker, F_OK) != 0)
+      return Files;
+  }
+  MainMdt->GetFilesOfType("FGDC", &Files);
+  return Files;
+}
+
+GDT_BOOLEAN
+IDB::ValidateFgdcSources(STRING* Error) const {
+  const std::set<std::string> Files = FgdcFiles();
+  if (Files.empty()) return GDT_TRUE;
+  STRING Marker, Manifest;
+  ComposeDbFn(&Marker, ".fgdc-pending");
+  struct stat MarkerInfo;
+  if (lstat(Marker, &MarkerInfo) == 0 || errno != ENOENT) {
+    *Error = "FGDC indexing was interrupted; rebuild the index";
+    return GDT_FALSE;
+  }
+  ComposeDbFn(&Manifest, ".fgdc-sources");
+  std::string Problem;
+  if (!CheckSnapshots(Files, Manifest, &Problem)) {
+    *Error = (Problem + "; bring the database up to date "
+              "with Iindex -update, or rebuild it").c_str();
+    return GDT_FALSE;
+  }
+  return GDT_TRUE;
+}
+
 
 void 
 IDB::KeyLookup(const STRING& Key, RESULT *ResultBuffer) const {
@@ -476,7 +651,9 @@ IDB::GetRecordDfdt(const STRING& Key, DFDT *DfdtBuffer) const {
     DfdtGetFileName(FieldName, &Fn);
     FieldTypes.GetValue(FieldName, &FieldType);
     if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
-      if (!FIELDVALUE::ReadAll(Fn, FieldType, MdtS, MdtE).empty())
+      std::vector<FIELDVALUE> Values;
+      FIELDVALUE::ReadAll(Fn, FieldType, &Values, MdtS, MdtE);
+      if (!Values.empty())
 	DfdtBuffer->AddEntry(dfd);
       continue;
     }
@@ -601,46 +778,64 @@ IDB::SetIndexingMemory(const UINT4 MemorySize) {
 }
 
 
+static const CHR* const FgdcError =
+  "FGDC sources changed or are unavailable; rebuild the index.";
+
+// BUGFIX #14 (docs/BUG_CATALOG.md#srcidbhxx): a search in a database with a
+// missing or damaged file gave no results, or not all, and no error.
 IRSET*
-IDB::AndSearch(const SQUERY& SearchQuery) {
+IDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
+  LastSearchError = "";
+  STRING SourceError;
+  if (!ValidateFgdcSources(&SourceError)) {
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
+    LastSearchError = FgdcError;
+    return nullptr;
+  }
   if (!IsDbCompatible()) {
     return (new IRSET(this));
   }
+  if (OpenError.GetLength() > 0) {
+    LastSearchError = OpenError;
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)LastSearchError);
+    return nullptr;
+  }
+
   STRING GlobalDoctype;
   GetGlobalDocType(&GlobalDoctype);
-  DOCTYPE *DoctypePtr;
-  DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
+  DOCTYPE *DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
   SQUERY Query;
   Query = SearchQuery;
   DoctypePtr->BeforeSearching(&Query);
-  IRSET *RsetPtr;
-  RsetPtr = MainIndex->AndSearch(Query);
+  IRSET *RsetPtr = And ? MainIndex->AndSearch(Query) :
+    MainIndex->Search(Query);
+  const std::string& Damage = MainIndex->GetSearchError();
+  if (!Damage.empty()) {
+    LastSearchError = Damage.c_str();
+    fprintf(stderr, "ERROR: %s\n", Damage.c_str());
+    delete RsetPtr;
+    return nullptr;
+  }
   RsetPtr = DoctypePtr->AfterSearching(RsetPtr);
+  if (!ValidateFgdcSources(&SourceError)) {
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
+    LastSearchError = FgdcError;
+    delete RsetPtr;
+    return nullptr;
+  }
   return RsetPtr;
-  //  return MainIndex->AndSearch(SearchQuery);
+}
+
+
+IRSET*
+IDB::AndSearch(const SQUERY& SearchQuery) {
+  return RunSearch(SearchQuery, GDT_TRUE);
 }
 
 
 IRSET*
 IDB::Search(const SQUERY& SearchQuery) {
-  if (!IsDbCompatible()) {
-    return (new IRSET(this));
-  }
-
-  STRING GlobalDoctype;
-  DOCTYPE *DoctypePtr;
-  SQUERY Query;
-  IRSET *RsetPtr;
-
-  GetGlobalDocType(&GlobalDoctype);
-  DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
-  Query = SearchQuery;
-
-  DoctypePtr->BeforeSearching(&Query);
-  RsetPtr = MainIndex->Search(Query);
-  RsetPtr = DoctypePtr->AfterSearching(RsetPtr);
-
-  return RsetPtr;
+  return RunSearch(SearchQuery, GDT_FALSE);
 }
 
 
@@ -661,6 +856,24 @@ IDB::EndRsetPresent(const STRING& RecordSyntax) {
   PDOCTYPE DoctypePtr;
   DoctypePtr = DocTypeReg->GetDocTypePtr(GlobalDoctype);
   DoctypePtr->AfterRset(RecordSyntax);
+}
+
+
+void
+IDB::DfdtAddEntry(const DFD& NewDfd) {
+  const INT Before = MainDfdt->GetTotalEntries();
+  MainDfdt->AddEntry(NewDfd);
+  if (MainDfdt->GetTotalEntries() == Before) return;
+  // BUGFIX #18 (docs/BUG_CATALOG.md#srcidbhxx): the file of a field was made
+  // with its first text. If it never had any, the database seemed damaged.
+  STRING Name, Fn;
+  NewDfd.GetFieldName(&Name);
+  DfdtGetFileName(Name, &Fn);
+  PFILE Fp = fopen(Fn, "ab");
+  if (!Fp || fclose(Fp) != 0) {
+    perror(Fn);
+    EXIT_ERROR;
+  }
 }
 
 
@@ -744,11 +957,12 @@ IDB::GetValues(const RESULT& ResultRecord, const STRING& FieldName,
   MDTREC Record;
   ResultRecord.GetKey(&Key);
   if (!MainMdt->GetMdtRecord(Key, &Record)) return {};
-  return FIELDVALUE::ReadAll(FileName, *FieldType,
-			     Record.GetGlobalFileStart() +
-			     Record.GetLocalRecordStart(),
-			     Record.GetGlobalFileStart() +
-			     Record.GetLocalRecordEnd());
+  std::vector<FIELDVALUE> Values;
+  FIELDVALUE::ReadAll(FileName, *FieldType, &Values,
+		      Record.GetGlobalFileStart() +
+		      Record.GetLocalRecordStart(),
+		      Record.GetGlobalFileStart() + Record.GetLocalRecordEnd());
+  return Values;
 }
 
 
@@ -957,7 +1171,12 @@ IDB::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 	PDOCTYPE DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
 	DocTypePtr->Present(ResultRecord, ESet, RecordSyntax,
 			    HighlightTerms, StringBuffer);
-	DocTypePtr->FillMissingElement(ResultRecord, ESet, StringBuffer);
+	if (StringBuffer->GetLength() == 0) {
+		DocTypePtr->FillMissingElement(ResultRecord, ESet, StringBuffer);
+		if (RecordSyntax.Equals(HtmlRecordSyntax) &&
+		    !DocTypePtr->HasMarkup())
+			*StringBuffer = HtmlText(*StringBuffer);
+	}
 }
 
 
@@ -989,12 +1208,96 @@ IDB::GetDbVersionNumber(STRING *StringBuffer) const {
 }
 
 
+/// Puts the size and the time of a file in File. False if it is not there.
+/// If there is no way to tell, it stays as it is, and the result is true.
+static GDT_BOOLEAN
+LookAtFile(const std::string& Name, INDEXEDFILE* File) {
+  std::error_code Problem;
+  const std::filesystem::file_status Status = std::filesystem::status(Name, Problem);
+  if (Status.type() == std::filesystem::file_type::not_found) return GDT_FALSE;
+  const auto Size = std::filesystem::file_size(Name, Problem);
+  if (Problem) return GDT_TRUE;
+  const auto Time = std::filesystem::last_write_time(Name, Problem);
+  if (Problem) return GDT_TRUE;
+  File->Size = (long long)Size;
+  File->Time = std::chrono::duration_cast<std::chrono::nanoseconds>
+    (Time.time_since_epoch()).count();
+  return GDT_TRUE;
+}
+
+
+void
+IDB::RememberFile(const STRING& FullName) {
+  // One that cannot be read now may be readable the next time, without a change.
+  FILE* const Fp = fopen(FullName, "rb");
+  if (!Fp) return;
+  fclose(Fp);
+  INDEXEDFILE File;
+  const std::string Name((const CHR*)FullName, FullName.GetLength());
+  if (LookAtFile(Name, &File) && File.Time != -1) FilesQueued[Name] = File;
+}
+
+
+GDT_BOOLEAN
+IDB::CompareFiles(const std::vector<std::string>& Names,
+		  std::vector<std::string>* New, INDEXEDFILES* Changed,
+		  INDEXEDFILES* Gone, SIZE_T* Kept) {
+  INDEXEDFILES Known;
+  *Kept = 0;
+  if (!MainMdt->GetFiles(&Known)) return GDT_FALSE;
+  std::set<std::string> Seen;
+  for (const std::string& Name : Names) {
+    if (!Seen.insert(Name).second) continue;	// it is there twice
+    INDEXEDFILE Now;
+    if (!LookAtFile(Name, &Now)) continue;
+    const auto Old = Known.find(Name);
+    if (Old == Known.end())
+      New->push_back(Name);
+    else if (Old->second.Size != Now.Size || Old->second.Time != Now.Time)
+      (*Changed)[Name] = Old->second;
+  }
+  for (const auto& Entry : Known) {
+    INDEXEDFILE Now;
+    if (!LookAtFile(Entry.first, &Now)) Gone->insert(Entry);
+    else if (Entry.second.Documents > 0) (*Kept)++;
+  }
+  return GDT_TRUE;
+}
+
+
+SIZE_T
+IDB::RemoveFiles(const std::set<std::string>& Names) {
+  MainMdt->ForgetFiles(Names);
+  return CleanupDb();
+}
+
+
 void 
 IDB::AddRecord(const RECORD& NewRecord) {
+  // BUGFIX #17 (docs/BUG_CATALOG.md#srcidbhxx): the list has a line for each
+  // name. A line break in one, or a very long one, ended the list there, and
+  // the files after it were left out without a word.
+  STRING PathName, FileName;
+  NewRecord.GetPathName(&PathName);
+  NewRecord.GetFileName(&FileName);
+  if (strpbrk(PathName, "\r\n") || strpbrk(FileName, "\r\n") ||
+      PathName.GetLength() >= (STRINGINDEX)DocPathNameSize ||
+      FileName.GetLength() >= (STRINGINDEX)DocFileNameSize) {
+    fprintf(stderr, "Not indexed: the name of this file %s:\n   ",
+	    strpbrk(PathName, "\r\n") || strpbrk(FileName, "\r\n")
+	    ? "has a line break in it" : "is too long");
+    PathName.Print(stderr);
+    FileName.Print(stderr);
+    fprintf(stderr, "\n");
+    return;
+  }
   STRING IndexingQueueFn;
   ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue1);
   PFILE fp;
-  fp = IDB::ffopen(IndexingQueueFn, "a");
+  // BUGFIX #11 (docs/BUG_CATALOG.md#srcidbhxx): the list of a run that was
+  // interrupted was still there, and its files were indexed as well.
+  fp = IDB::ffopen(IndexingQueueFn, QueueStarted ? "a" : "w");
+  QueueStarted = GDT_TRUE;
   if (!fp) {
     perror(IndexingQueueFn);
     //    EXIT_ERROR;
@@ -1002,7 +1305,11 @@ IDB::AddRecord(const RECORD& NewRecord) {
   }
   fprintf(fp, "#\n");
   NewRecord.Write(fp);
-  IDB::ffclose(fp);
+  const bool Failed = ferror(fp) != 0;
+  if (IDB::ffclose(fp) != 0 || Failed) {	// see BUGFIX #16
+    perror(IndexingQueueFn);
+    exit(1);
+  }
 }
 
 
@@ -1013,7 +1320,7 @@ IDB::DocTypeAddRecord(const RECORD& NewRecord) {
   if (!QueueFp) {
     STRING IndexingQueueFn;
     ComposeDbFn(&IndexingQueueFn, DbExtIndexQueue2);
-    QueueFp = fopen(IndexingQueueFn, "a");
+    QueueFp = fopen(IndexingQueueFn, "w");	// see BUGFIX #11
     if (!QueueFp) {
       perror(IndexingQueueFn);
       //    EXIT_ERROR;
@@ -1064,11 +1371,25 @@ IDB::GetDbState() {
 // GP stream that MainIndex::AddRecordList() tokenizes into the actual
 // inverted index. Establishes the database's GlobalDocType from the
 // first queued record if one hasn't been set yet.
-void
+GDT_BOOLEAN
 IDB::Index() {
   if (!IsDbCompatible()) {
-    return;
+    return GDT_FALSE;
   }
+  STRING SourceError, Manifest, Marker;
+  if (!ValidateFgdcSources(&SourceError)) {
+    fprintf(stderr, "ERROR: %s\n", (const CHR*)SourceError);
+    exit(1);
+  }
+  ComposeDbFn(&Manifest, ".fgdc-sources");
+  ComposeDbFn(&Marker, ".fgdc-pending");
+  const std::set<std::string> ExistingSources = FgdcFiles();
+  FGDC_SNAPSHOTS Sources;
+  if (!ExistingSources.empty() && !ReadSnapshots(Manifest, &Sources)) {
+    fprintf(stderr, "ERROR: Cannot read FGDC source metadata; rebuild the index.\n");
+    exit(1);
+  }
+  std::set<std::string> QueuedSources;
   STRING Engine;
   GetEngine(&Engine);
   if (MainMdt->GetTotalEntries() == 0 && Engine == EngineIsearch) {
@@ -1110,7 +1431,7 @@ IDB::Index() {
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateInvalid);
-    return;
+    return GDT_FALSE;
   }
   STRING s;
   RECORD Record;
@@ -1143,20 +1464,46 @@ IDB::Index() {
       DocTypePtr = DocTypeReg->GetDocTypePtr(DocType);
       Used.insert(DocTypePtr);
       DocTypePtr->AddFieldDefs();
+      std::string Source;
+      FGDC_SNAPSHOT Before;
+      if (DocType.CaseEquals("FGDC")) {
+        STRING FullName;
+        Record.GetFullFileName(&FullName);
+        Source = (const CHR*)FullName;
+        if (ExistingSources.count(Source) || !QueuedSources.insert(Source).second) {
+          fprintf(stderr, "Not indexed: '%s' is already indexed; use -update if it has changed.\n",
+                  Source.c_str());
+          continue;
+        }
+        if (!Snapshot(Source, &Before)) {
+          fprintf(stderr, "Not indexed: cannot read '%s'.\n", Source.c_str());
+          continue;
+        }
+      }
       if (Record.GetRecordEnd() == 0) {
 	DocTypePtr->ParseRecords(Record);
       } else {
 	DocTypeAddRecord(Record);
       }
-      MainIndex->SetDocTypePtr(DocTypePtr); // added by aw3
+      if (!Source.empty()) {
+        FGDC_SNAPSHOT After;
+        if (!Snapshot(Source, &After) || !SameSnapshot(Before, After)) {
+          fprintf(stderr, "ERROR: FGDC source changed while indexing: %s; rebuild the index.\n",
+                  Source.c_str());
+          exit(1);
+        }
+        Sources[Source] = Before;
+      }
     }
   } while (s == "#");
   IDB::ffclose(fp);
   StrUnlink(IqFn);
+  QueueStarted = GDT_FALSE;
   MainMdt->Resize(MainMdt->GetTotalEntries() + TotalRecordsQueued);
   ComposeDbFn(&IqFn, DbExtIndexQueue2);
   if (QueueFp) {
-    if (fclose(QueueFp) != 0) {
+    const bool Failed = ferror(QueueFp) != 0;
+    if (fclose(QueueFp) != 0 || Failed) {
       perror(IqFn);
       exit(1);
     }
@@ -1165,19 +1512,56 @@ IDB::Index() {
   fp = IDB::ffopen(IqFn, "r");
   if (!fp) {
     SetDbState(IsearchDbStateReady);
+    // "Iindex -update" tries them again when they have changed.
+    MainMdt->SetFiles(FilesQueued);
+    MainMdt->FlushMDTIndexes();
     fprintf(stderr,"No valid files found for indexing...\n");
-    //    EXIT_ERROR;
-    exit(1);
+    return GDT_FALSE;
   }
+  if (!Sources.empty()) {
+    STRLIST Position, Value;
+    Position.AddEntry("DbInfo");
+    Position.AddEntry("Fgdc");
+    Value.AddEntry("1");
+    MainRegistry->SetData(Position, Value);
+    DbInfoChanged = GDT_TRUE;
+    FILE* Pending = fopen(Marker, "wb");
+    if (!Pending || fclose(Pending) != 0) {
+      fprintf(stderr, "ERROR: Cannot mark FGDC index as in progress.\n");
+      exit(1);
+    }
+  }
+  // Before the documents: if the run stops half-way, neither is kept.
+  MainMdt->SetFiles(FilesQueued);
+  FilesQueued.clear();
   MainIndex->AddRecordList(fp);
   IDB::ffclose(fp);
   StrUnlink(IqFn);
   TotalRecordsQueued = 0;
   MainFpt.CloseAll();
-  // BUGFIX #10 (docs/BUG_CATALOG.md#srcidbhxx): this was done only for the type
-  // of the whole database, which can be another one than those of these files.
+  // Each doctype used during indexing needs to finish its own work.
   for (const PDOCTYPE Type : Used) Type->AfterIndexing();
+  if (!Sources.empty()) {
+    FGDC_SNAPSHOTS Indexed;
+    for (const std::string& Name : FgdcFiles()) {
+      const auto Found = Sources.find(Name);
+      FGDC_SNAPSHOT Current;
+      if (Found == Sources.end() || !Snapshot(Name, &Current) ||
+          !SameSnapshot(Found->second, Current)) {
+        fprintf(stderr, "ERROR: FGDC source changed while indexing: %s; rebuild the index.\n",
+                Name.c_str());
+        exit(1);
+      }
+      Indexed.emplace(Name, Current);
+    }
+    if (!WriteSnapshots(Manifest, Indexed)) {
+      fprintf(stderr, "ERROR: Cannot save FGDC source metadata; rebuild the index.\n");
+      exit(1);
+    }
+    FgdcSnapshotPending = true;
+  }
   SetDbState(IsearchDbStateReady);
+  return GDT_TRUE;
 }
 
 
@@ -1298,11 +1682,11 @@ IDB::IsSystemFile(const STRING& FileName) {
 }
 */
 
-int 
-IDB::IsSystemFile(const STRING& FileName) {
+GDT_BOOLEAN
+IsDatabaseFile(const STRING& DbFileName, const STRING& FileName) {
   STRINGINDEX i = FileName.SearchReverse('.');
   if (!i)
-    return 0;
+    return GDT_FALSE;
 
   STRING ext = FileName;
   STRING base = FileName;
@@ -1316,12 +1700,12 @@ IDB::IsSystemFile(const STRING& FileName) {
   if (base == part && ext.GetLength() > 1) {
     for (STRINGINDEX j = 2; j <= ext.GetLength(); j++)
       if (!isdigit((unsigned char)ext.GetChr(j)))
-	return 0;
-    return 1;
+	return GDT_FALSE;
+    return GDT_TRUE;
   }
 
   if (base != DbFileName)
-    return 0;
+    return GDT_FALSE;
 
   // BUGFIX #3 (docs/BUG_CATALOG.md#srcidbhxx): the SQLite document table,
   // .num and the numbered index parts (above) were missing, so "Iindex *"
@@ -1331,12 +1715,12 @@ IDB::IsSystemFile(const STRING& FileName) {
   STRING fts = DbExtFts;
   fts.Cat("-");
   if (ext == DbExtFts || ext.Search(fts) == 1)
-    return 1;
+    return GDT_TRUE;
 
   if (ext == DbExtMdtSqlite
       || ext.Search(sqlite) == 1	// .mdb-wal, .mdb-shm, .mdb-journal
       || ext == ".num")
-    return 1;
+    return GDT_TRUE;
 
   // If so, does it have one of the database file extensions?
   if (ext == DbExtIndex
@@ -1345,6 +1729,13 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtMdtGpIndex
       || ext == DbExtDfd
       || ext == DbExtTemp
+      || ext == DbExtLock
+      || ext == DbExtUse
+      || ext == DbExtDbSynonyms
+      || ext == DbExtDbSynParents
+      || ext == DbExtDbSynChildren
+      || ext == ".fgdc-sources"
+      || ext == ".fgdc-pending"
       || ext == DbExtIndexQueue1
       || ext == DbExtIndexQueue2
       || ext == DbExtDbInfo
@@ -1352,18 +1743,24 @@ IDB::IsSystemFile(const STRING& FileName) {
       || ext == DbExtCentroid
       || ext == DbExtDict
       || ext == DbExtSparse)
-    return 1;
+    return GDT_TRUE;
 
   // Finally, is it one of the data field tables (i.e. has a 3-digit
   // numerical extension)
   if (ext.GetLength() == 4) {
     for (int i = 2; i <= 4; i++)
       if (!isdigit(ext.GetChr(i)))
-	return 0;
-    return 1;
+	return GDT_FALSE;
+    return GDT_TRUE;
   }
       
-  return 0;
+  return GDT_FALSE;
+}
+
+
+int
+IDB::IsSystemFile(const STRING& FileName) {
+  return IsDatabaseFile(DbFileName, FileName);
 }
 
 // Unlinks every on-disk file belonging to this database (index, MDT,
@@ -1410,6 +1807,11 @@ IDB::KillAll() {
   StrUnlink(s);
   ComposeDbFn(&s, DbExtDbInfo);
   StrUnlink(s);
+  ComposeDbFn(&s, ".fgdc-sources");
+  StrUnlink(s);
+  ComposeDbFn(&s, ".fgdc-pending");
+  StrUnlink(s);
+  FgdcSnapshotPending = false;
   RemoveUnpacked(FileStem);
   ComposeDbFn(&s, ".mno"); // temporary
   StrUnlink(s);
@@ -1641,6 +2043,20 @@ IDB::CleanupDb() {
       //      EXIT_ERROR;
       exit(1);
     }
+    // BUGFIX #13 (docs/BUG_CATALOG.md#srcidbhxx): a damaged file was made an
+    // empty one, and nobody was told that all values in it were lost.
+    const GDT_BOOLEAN HasValues =
+      FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS;
+    std::vector<FIELDVALUE> Values;
+    Fseek64(Fpo, 0, SEEK_END);
+    const FOFF Entry = (FOFF)(sizeof(GPTYPE) * (FileNum > 0 ? 2 : 1));
+    if (HasValues ? !FIELDVALUE::ReadAll(Fn, FieldType, &Values) :
+	Ftell64(Fpo) % Entry != 0) {
+      fprintf(stderr, "ERROR: %s is damaged. Index the documents again.\n",
+	      (const CHR*)Fn);
+      exit(1);
+    }
+    Fseek64(Fpo, 0, SEEK_SET);
     if ( (Fpn = fopen(TempFn, "wb")) == nullptr) {
       perror(TempFn);
       //      EXIT_ERROR;
@@ -1648,8 +2064,8 @@ IDB::CleanupDb() {
     }
     // BUGFIX #8 (docs/BUG_CATALOG.md#srcidbhxx): the numbers in the file of a
     // field were also taken for positions, and most of them were left out.
-    if (FIELDVALUE::GetKind(FieldType) != FIELDVALUE::WORDS) {
-      for (FIELDVALUE& Value : FIELDVALUE::ReadAll(Fn, FieldType)) {
+    if (HasValues) {
+      for (FIELDVALUE& Value : Values) {
 	MDTSPAN Span;
 	if (MainMdt->GetSpan(Value.Gp, &Span) == 0 || Span.Deleted) continue;
 	Value.Gp -= GpList[Span.Index-1];
@@ -1657,16 +2073,27 @@ IDB::CleanupDb() {
       }
       Fseek64(Fpo, 0, SEEK_END);
     }
-    //should I bail if this doesnt work? -jem.
-    GPTYPE Gp;
-    while (GpFread(&Gp, 1, sizeof(GPTYPE), Fpo)) {
+    // BUGFIX #15 (docs/BUG_CATALOG.md#srcidbhxx): the first and the last
+    // position of a place in a field were looked up each for itself. The last one
+    // of an empty place is before the first, and can be in another document. If
+    // only one of the two was deleted, all places after it were unreadable.
+    bool Written = true;
+    GPTYPE Gp[2];
+    while (GpFread(Gp, 1, (SIZE_T)Entry, Fpo) == (SIZE_T)Entry) {
       MDTSPAN Span;
-      if (MainMdt->GetSpan(Gp, &Span) != 0 && Span.Deleted == GDT_FALSE) {
-	Gp -= GpList[Span.Index-1];
-	GpFwrite(&Gp, 1, sizeof(GPTYPE), Fpn);
+      if (MainMdt->GetSpan(Gp[0], &Span) != 0 && Span.Deleted == GDT_FALSE) {
+	Gp[0] -= GpList[Span.Index-1];
+	if (FileNum > 0) Gp[1] -= GpList[Span.Index-1];
+	Written = GpFwrite(Gp, 1, (SIZE_T)Entry, Fpn) == (SIZE_T)Entry && Written;
       }
     }
-    fclose(Fpn);
+    // BUGFIX #16 (docs/BUG_CATALOG.md#srcidbhxx): on a full disk, a file that was
+    // cut off took the place of a good one.
+    Written = !ferror(Fpn) && Written;
+    if (fclose(Fpn) != 0 || !Written) {
+      perror(TempFn);
+      exit(1);
+    }
     fclose(Fpo);
     CHR *Temp1, *Temp2;
     Temp1 = Fn.NewCString();
@@ -1682,7 +2109,10 @@ IDB::CleanupDb() {
     remove(Temp1);
 #endif
  
-    rename(Temp2, Temp1);
+    if (rename(Temp2, Temp1) != 0) {
+      perror(Temp1);
+      exit(1);
+    }
     delete [] Temp1;
     delete [] Temp2;
     
@@ -1824,13 +2254,31 @@ IDB::FlushFiles() {
       Position.AddEntry("DbInfo");
       STRING DbInfoFn;
       ComposeDbFn(&DbInfoFn, DbExtDbInfo);
-      MainRegistry->SaveToFile(DbInfoFn, Position);
+      if (!MainRegistry->SaveToFile(DbInfoFn, Position)) {	// see BUGFIX #16
+	perror(DbInfoFn);
+	exit(1);
+      }
     }
 
     STRING DFDTFN;
     ComposeDbFn(&DFDTFN, DbExtDfd);
     if (MainDfdt->GetChanged()) {
       MainDfdt->SaveTable(DFDTFN);
+    }
+    if (FgdcSnapshotPending) {
+      STRING Manifest, Marker;
+      ComposeDbFn(&Manifest, ".fgdc-sources");
+      std::string Problem;
+      if (!CheckSnapshots(FgdcFiles(), Manifest, &Problem)) {
+        fprintf(stderr, "ERROR: %s; rebuild the index.\n", Problem.c_str());
+        exit(1);
+      }
+      ComposeDbFn(&Marker, ".fgdc-pending");
+      if (unlink(Marker) != 0) {
+        fprintf(stderr, "ERROR: Cannot finish FGDC index metadata.\n");
+        exit(1);
+      }
+      FgdcSnapshotPending = false;
     }
   }
 }

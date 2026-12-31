@@ -13,5 +13,6 @@ var api__request_8hxx =
       [ "SEARCH_ADVANCED", "api__request_8hxx.html#a15cc00b2ac3048d3b89959ced9ba0520ad3fe4f60fce9ab119e3d0495a42a5944", null ],
       [ "SEARCH_BOOLEAN", "api__request_8hxx.html#a15cc00b2ac3048d3b89959ced9ba0520ad34139ab9f324923013ebcefe93a7b6c", null ]
     ] ],
+    [ "ChooseDatabase", "api__request_8hxx.html#a868b789056531cd2c6d4c44078048824", null ],
     [ "ParseRequest", "api__request_8hxx.html#ae13e88cf1ef7699417c26a10e416c0f7", null ]
 ];

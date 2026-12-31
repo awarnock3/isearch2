@@ -188,7 +188,10 @@ void MEDLINE::ParseRecords (const RECORD& FileRecord)
 
   // Search for Medline Seperator
   enum { LOOK, HUNT, FOUND, START } State = HUNT;
-  CHR Ch;
+  // BUGFIX #1 (docs/BUG_CATALOG.md#doctypemedlinecxx): this was a CHR, for
+  // which the byte 0xFF is the same as EOF. The rest of the file was not
+  // indexed. Where CHR has no sign (Linux on ARM), the loop never ended.
+  int Ch;
   CHR buf[7];
   int pos = 0;
 
@@ -222,7 +225,7 @@ void MEDLINE::ParseRecords (const RECORD& FileRecord)
 	  // A token
 	  if (pos < 6)
 	    {
-	      buf[pos] = Ch;
+	      buf[pos] = (CHR)Ch;
 	      // Do we have the start of a record with a new field?
 	      if (State == FOUND
 		  && pos > 4 

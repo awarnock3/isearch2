@@ -8,12 +8,13 @@ Description:	Class HTMLTAG - HTML documents, <HEAD> only
 Author:         Nassib Nassar <nassar@etymon.com>
 @@@*/
 
-#define HTMLTAG_MAX_TOKEN_LENGTH 4096
+#define HTMLTAG_MAX_TOKEN_LENGTH 65536
 
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
 #include <iostream>
+#include <vector>
 #include "isearch.hxx"
 #include "common.hxx"
 #include "htmltag.hxx"
@@ -33,6 +34,49 @@ void
 HTMLTAG::FindEscapes(const CHR* Text, const INT Length,
 		      std::vector<TEXTESCAPE>* Escapes) {
   FindHtmlCodes(Text, (size_t)Length, Escapes);
+}
+
+
+// BUGFIX #5 (docs/BUG_CATALOG.md#doctypehtmltagcxx): only NAME=" and CONTENT="
+// in capital letters were found, so most pages had no fields from <meta>.
+/// Finds an attribute of a tag, in small or capital letters, and with or without
+/// quotes. Start and Length are those of its value.
+static bool
+FindAttribute(const char* tag, const char* name, size_t* Start, size_t* Length) {
+  const size_t NameLength = strlen(name);
+  const char* p = tag + strcspn(tag, " \t\r\n>");
+  for (;;) {
+    p += strspn(p, " \t\r\n/");
+    if (*p == '\0' || *p == '>') return false;
+    const char* const Attribute = p;
+    p += strcspn(p, " \t\r\n=>");
+    const size_t Found = p - Attribute;
+    p += strspn(p, " \t\r\n");
+    if (*p != '=') {
+      if (Found == 0) p++;
+      continue;			// it has no value
+    }
+    p++;
+    p += strspn(p, " \t\r\n");
+    const char Quote = (*p == '"' || *p == '\'') ? *p : '\0';
+    if (Quote) p++;
+    const char* const Value = p;
+    if (Quote) {
+      p = strchr(p, Quote);
+      if (!p) return false;
+    } else {
+      p += strcspn(p, " \t\r\n>");
+    }
+    bool Same = Found == NameLength;
+    for (size_t x = 0; Same && x < Found; x++)
+      Same = toupper((unsigned char)Attribute[x]) == name[x];
+    if (Same) {
+      *Start = Value - tag;
+      *Length = p - Value;
+      return true;
+    }
+    if (Quote) p++;
+  }
 }
 
 
@@ -57,7 +101,8 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
   int inHead = 0;  // 1 if we are in the <HEAD> ... </HEAD> section
   //  int done = 0;  // 1 if it is time to stop parsing
   GDT_BOOLEAN done = GDT_FALSE;  // 1 if it is time to stop parsing
-  char token[HTMLTAG_MAX_TOKEN_LENGTH + 1];
+  std::vector<char> tokenBuffer(HTMLTAG_MAX_TOKEN_LENGTH + 1);
+  char* const token = tokenBuffer.data();
   int tokenLength;  // maintained while still building the string
   // BUGFIX #1 (docs/BUG_CATALOG.md#doctypehtmltagcxx): ch must stay an
   // int. fgetc() returns either a real byte value (0-255) or the
@@ -117,6 +162,7 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
 	position++;
       }
     } while ( ( ! tokenReady ) && ( ch != EOF ) && (tokenLength < HTMLTAG_MAX_TOKEN_LENGTH) );
+    token[tokenLength] = '\0';	// one that is too long had no end
 
     if (ch == EOF) {
       done = GDT_TRUE;
@@ -132,7 +178,10 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
 	break;
       }
       if (TagMatch(token, "TITLE")) {
-	titlePosition = tokenPosition + 7;
+	// BUGFIX #4 (docs/BUG_CATALOG.md#doctypehtmltagcxx): this added 7, the
+	// length of "<TITLE>", so the attributes of <title lang="fr"> were a
+	// part of the title.
+	titlePosition = tokenPosition + tokenLength;
 	sawTitleOpen = 1;
       }
       // BUGFIX #3 (docs/BUG_CATALOG.md#doctypehtmltagcxx): titlePosition
@@ -142,7 +191,7 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
       // instead of trusting whatever garbage happened to be on the
       // stack.
       if (sawTitleOpen && TagMatch(token, "/TITLE")) {
-	if ( (tokenPosition - 1 - titlePosition) > 0 ) {
+	if (tokenPosition > titlePosition) {
 	  STRING fieldName;
 	  fieldName = "TITLE";
 	  dfd.SetFieldName(fieldName);
@@ -157,12 +206,11 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
 	}
       }
       if (TagMatch(token, "META")) {
-	char* name = strstr(token + 6, "NAME=\"");
-	char* content = strstr(token + 6, "CONTENT=\"");
-	if (name && content) {
-	  char* contentEndQuote = strchr(content + 9, '\"');
-	  name = name + 6;
-	  if (contentEndQuote) {
+	size_t nameStart, nameLength, contentOffset, contentLength;
+	if (FindAttribute(token, "NAME", &nameStart, &nameLength) &&
+	    FindAttribute(token, "CONTENT", &contentOffset, &contentLength)) {
+	  const char* const name = token + nameStart;
+	  if (contentLength > 0) {
 	    // extract NAME value
 	    int x = 0;
 	    /* while ( (name[x] != '\"') && (name[x] != '\0') ) { */
@@ -173,7 +221,7 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
 	    // (e.g. Latin-1/UTF-8 in a META NAME value) would pass a
 	    // negative value. Same UB class as src/nlatlon.cxx's earlier
 	    // fix; cast explicitly.
-	    while ( isalnum((unsigned char)name[x]) && (name[x] != '\0') ) {
+	    while ( x < (int)nameLength && isalnum((unsigned char)name[x]) ) {
 	      x++;
 	    }
 	    if (x>0) {
@@ -184,8 +232,8 @@ HTMLTAG::ParseFields(PRECORD NewRecord) {
 	      STRING fieldName;
 	      fieldName = nameText;
 	      // now build the position data
-	      long contentStart = tokenPosition + (content - token) + 9;
-	      long contentEnd = tokenPosition + (contentEndQuote - token) - 1;
+	      long contentStart = tokenPosition + (long)contentOffset;
+	      long contentEnd = contentStart + (long)contentLength - 1;
 	      dfd.SetFieldName(fieldName);
 	      Db->DfdtAddEntry(dfd);
 	      fc.SetFieldStart(contentStart);

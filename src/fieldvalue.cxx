@@ -301,14 +301,15 @@ FIELDVALUE::Write(FILE* Fp, const STRING& FieldType) const {
 }
 
 
-std::vector<FIELDVALUE>
+bool
 FIELDVALUE::ReadAll(const STRING& FileName, const STRING& FieldType,
-		    const GPTYPE First, const GPTYPE Last) {
-  std::vector<FIELDVALUE> Values;
+		    std::vector<FIELDVALUE>* Values, const GPTYPE First,
+		    const GPTYPE Last) {
+  Values->clear();
   PFILE Fp = fopen(FileName, "rb");
   if (!Fp) {
     perror(FileName);
-    return Values;
+    return false;
   }
   const size_t Size = (size_t)GetSize(FieldType);
   const FOFF Bytes = (FOFF)(sizeof(GPTYPE) + Size * sizeof(DOUBLE));
@@ -334,17 +335,17 @@ FIELDVALUE::ReadAll(const STRING& FileName, const STRING& FieldType,
   }
   if (Good) {
     Fseek64(Fp, Low * Bytes, SEEK_SET);
-    if (First == 0) Values.reserve((size_t)(Total / Bytes));
-    while (Read() && Value.Gp <= Last) Values.push_back(Value);
+    if (First == 0) Values->reserve((size_t)(Total / Bytes));
+    while (Read() && Value.Gp <= Last) Values->push_back(Value);
     Good = !ferror(Fp);
   }
   fclose(Fp);
   if (!Good) {
     fprintf(stderr, "Cannot read the values in %s. "
 	    "Index the documents again.\n", (const char*)FileName);
-    Values.clear();
+    Values->clear();
   }
-  return Values;
+  return Good;
 }
 
 

@@ -58,6 +58,12 @@ cd "$CGI_DIR"
 [ -x "$API_BINARY" ] || make isrch_api
 "$ROOT_DIR/bin/Iindex" -d "$DB_PATH/XMLtest" -t SGMLNORM "$ROOT_DIR"/data/HTML/*.html >/dev/null
 "$ROOT_DIR/bin/Iindex" -d "$DB_PATH/MDtest" -t MARKDOWN "$ROOT_DIR"/testdocs/Markdown/*.md >/dev/null
+printf '%s\n' '<metadata><idinfo><citation><citeinfo><title>ocean pacific</title></citeinfo></citation><spdom><bounding><westbc>170</westbc><eastbc>-170</eastbc><northbc>20</northbc><southbc>-20</southbc></bounding></spdom></idinfo></metadata>' > "$DB_PATH/east.xml"
+printf '%s\n' '<metadata><idinfo><citation><citeinfo><title>ocean atlantic</title></citeinfo></citation><spdom><bounding><westbc>-80</westbc><eastbc>-70</eastbc><northbc>50</northbc><southbc>40</southbc></bounding></spdom></idinfo></metadata>' > "$DB_PATH/west.xml"
+"$ROOT_DIR/bin/Iindex" -d "$DB_PATH/GEOtest" -t FGDC "$DB_PATH/east.xml" "$DB_PATH/west.xml" >/dev/null
+printf '%s\n' '<g:MD_Metadata xmlns:g="http://www.isotc211.org/2005/gmd" xmlns:c="http://www.isotc211.org/2005/gco"><g:dateStamp><c:Date>2020-05-01</c:Date></g:dateStamp><g:identificationInfo><g:MD_DataIdentification><g:citation><g:CI_Citation><g:title><c:CharacterString>ocean arctic</c:CharacterString></g:title></g:CI_Citation></g:citation><g:extent><g:EX_Extent><g:geographicElement><g:EX_GeographicBoundingBox><g:westBoundLongitude><c:Decimal>-80</c:Decimal></g:westBoundLongitude><g:eastBoundLongitude><c:Decimal>-70</c:Decimal></g:eastBoundLongitude><g:southBoundLatitude><c:Decimal>40</c:Decimal></g:southBoundLatitude><g:northBoundLatitude><c:Decimal>50</c:Decimal></g:northBoundLatitude></g:EX_GeographicBoundingBox></g:geographicElement></g:EX_Extent></g:extent></g:MD_DataIdentification></g:identificationInfo></g:MD_Metadata>' > "$DB_PATH/iso.xml"
+"$ROOT_DIR/bin/Iindex" -d "$DB_PATH/ISOtest" -engine fts5 -t ISO19115 "$DB_PATH/iso.xml" >/dev/null
+printf '%s\n' GEOtest ISOtest > "$DB_PATH/VIRTUAL.vdb"
 
 # 1) GET /v1/api/health -> status == "ok"
 run_get "/v1/api/health" ""
@@ -97,6 +103,173 @@ for entry in dbs:
             assert entry["stemming"] is False, entry
 assert "XMLtest" in names, names
 '
+
+# Field types reflect the indexed definitions, including ordinary text.
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+db = next(db for db in json.load(sys.stdin)["databases"] if db["name"] == "GEOtest")
+assert db["field_types"]["WESTBC"] == "NUM", db
+assert db["field_types"]["BOUNDING"] == "GPOLY", db
+assert db["field_types"]["TITLE"] == "TEXT", db
+assert set(db["fields"]) == set(db["field_types"]), db
+'
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+dbs = {db["name"]: db for db in json.load(sys.stdin)["databases"]}
+iso = dbs["ISOtest"]["field_types"]
+assert iso["DATESTAMP"] == "DATE", iso
+assert iso["EX_GEOGRAPHICBOUNDINGBOX"] == "GPOLY", iso
+# A virtual database has the fields of all its databases. The first one that has a
+# field decides its type.
+both = dbs["VIRTUAL"]
+assert both["field_types"] == {**iso, **dbs["GEOtest"]["field_types"]}, both
+assert len(both["fields"]) == len(set(both["fields"])), both
+assert set(both["fields"]) == set(both["field_types"]), both
+'
+
+# A rectangle filters the query, rather than being silently ignored.
+run_get "/v1/api/GEOtest/search" "q=ocean&rect=10,-10,175,179"
+assert_status "200" "$RESPONSE_STATUS" "GET rectangle filter"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 1, d
+assert d["results"][0]["filename"] == "east.xml", d
+'
+run_post "/v1/api/GEOtest/search" '{"q":"ocean","rect":[10,-10,175,179]}'
+assert_status "200" "$RESPONSE_STATUS" "POST rectangle filter"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 1 and d["results"][0]["filename"] == "east.xml", d
+'
+run_get "/v1/api/ISOtest/search" "q=ocean&rect=50,40,-80,-70"
+assert_status "200" "$RESPONSE_STATUS" "ISO rectangle filter"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 1
+'
+run_get "/v1/api/ISOtest/search" "q=dateStamp%2F2020"
+assert_status "200" "$RESPONSE_STATUS" "ISO date field"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 1
+'
+run_post "/v1/api/ISOtest/search" '{"q":"dateStamp/2020","rect":[50,40,-80,-70]}'
+assert_status "200" "$RESPONSE_STATUS" "ISO date and rectangle"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 1
+'
+run_get "/v1/api/GEOtest/search" "q=westbc%2F%3C-75"
+assert_status "200" "$RESPONSE_STATUS" "FGDC numeric field"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 1
+'
+run_get "/v1/api/GEOtest/search" "q=bounding%2FRECT%7B50%2040%20-80%20-70%7D"
+assert_status "200" "$RESPONSE_STATUS" "FGDC area field"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 1
+'
+run_get "/v1/api/VIRTUAL/search" "q=ocean&rect=50,40,-80,-70"
+assert_status "200" "$RESPONSE_STATUS" "virtual rectangle filter"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 2
+'
+run_get "/v1/api/GEOtest/search" "q=ocean&rect=10,-10,-179,-175"
+assert_status "200" "$RESPONSE_STATUS" "rectangle across date line"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 1 and d["results"][0]["filename"] == "east.xml", d
+'
+run_get "/v1/api/GEOtest/search" "q=pacific%20or%20atlantic&infix=true&rect=10,-10,175,-175"
+assert_status "200" "$RESPONSE_STATUS" "rectangle preserves boolean grouping"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 1 and d["results"][0]["filename"] == "east.xml", d
+assert d["interpreted_query"].startswith("(pacific or atlantic) AND RECT{"), d
+'
+run_post "/v1/api/GEOtest/search" '{"q":"pacific atlantic OR","rpn":true,"rect":[10,-10,175,-175]}'
+assert_status "200" "$RESPONSE_STATUS" "rectangle preserves RPN"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 1 and d["results"][0]["filename"] == "east.xml", d
+'
+run_get "/v1/api/GEOtest/search" "q=ocean%20atlantic&and_mode=true&rect=10,-10,175,-175"
+assert_status "200" "$RESPONSE_STATUS" "rectangle preserves AND mode"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 0
+'
+run_get "/v1/api/GEOtest/search" "q=ocean"
+assert_status "200" "$RESPONSE_STATUS" "unfiltered query"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["matching_record_count"] == 2
+'
+for rect in "" "nan,0,0,1" "91,0,0,1" "0,-91,0,1" "0,1,0,1" "1,0,-181,1" "1,0,0,181" "1,,0,1" "1,,0,0,1"; do
+  run_get "/v1/api/GEOtest/search" "q=ocean&rect=$rect"
+  assert_status "400" "$RESPONSE_STATUS" "invalid rectangle $rect"
+done
+run_post "/v1/api/GEOtest/search" '{"q":"ocean","rect":[91,0,0,1]}'
+assert_status "400" "$RESPONSE_STATUS" "POST invalid rectangle"
+
+run_get "/v1/api/GEOtest/search" "q=ocean&rect=80,-80,-179.123456789,179.987654321&max_hits=1"
+assert_status "200" "$RESPONSE_STATUS" "rectangle pagination"
+printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+from urllib.parse import parse_qs, urlsplit
+d = json.load(sys.stdin)
+assert d["matching_record_count"] == 2, d
+params = parse_qs(urlsplit(d["links"]["next"]).query)
+assert [float(v) for v in params["rect"][0].split(",")] == [80, -80, -179.123456789, 179.987654321], params
+'
+
+# A damaged index is an error, and not an empty list.
+for file in "$DB_PATH"/GEOtest.*; do cp "$file" "$DB_PATH/BADtest.${file##*.}"; done
+rm "$DB_PATH"/BADtest.0*
+printf '%s\n' GEOtest BADtest > "$DB_PATH/HALF.vdb"
+for database in BADtest HALF; do
+  run_get "/v1/api/$database/search" "q=ocean&rect=10,-10,175,179"
+  assert_status "500" "$RESPONSE_STATUS" "damaged index $database"
+  printf '%s' "$RESPONSE_BODY" | grep -q "The database is damaged" || fail "damaged index $database: $RESPONSE_BODY"
+done
+
+# The database in the path and the one in the request.
+for endpoint in search fetch; do
+  run_get "/v1/api/none/$endpoint" "database=GEOtest&q=ocean"
+  [ $endpoint = search ] || run_get "/v1/api/none/$endpoint" "database=GEOtest&record_key=0"
+  assert_status "400" "$RESPONSE_STATUS" "GET $endpoint with two databases"
+  body='{"database":"GEOtest","q":"ocean"}'
+  [ $endpoint = search ] || body='{"database":"GEOtest","record_key":"0"}'
+  run_post "/v1/api/none/$endpoint" "$body"
+  assert_status "400" "$RESPONSE_STATUS" "POST $endpoint with two databases"
+done
+run_post "/v1/api/GEOtest/search" '{"database":"GEOtest","q":"ocean"}'
+assert_status "200" "$RESPONSE_STATUS" "POST search with the same database twice"
+
+# The largest start
+for start in 2147483647 2147483600; do
+  run_get "/v1/api/GEOtest/search" "q=ocean&start=$start"
+  assert_status "200" "$RESPONSE_STATUS" "GET /search start=$start"
+  printf '%s' "$RESPONSE_BODY" | python3 -c '
+import json, sys
+assert json.load(sys.stdin)["links"]["next"] is None
+'
+done
+
+# Bodies that are too large
+big=$(python3 -c 'print("{\"q\":\"" + "a" * 2000000 + "\"}")')
+for endpoint in search fetch; do
+  run_post "/v1/api/GEOtest/$endpoint" "$big"
+  assert_status "413" "$RESPONSE_STATUS" "POST $endpoint, 2 MB"
+done
 
 # 3) GET /v1/api/XMLtest/search?q=dust -> matching_record_count > 0
 run_get "/v1/api/XMLtest/search" "q=dust"

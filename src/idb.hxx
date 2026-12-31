@@ -60,6 +60,7 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "dtreg.hxx"
 #include "index.hxx"
 #include "date.hxx"
+#include "dblock.hxx"
 
 #ifdef DICTIONARY
 #include "dictionary.hxx"
@@ -114,6 +115,10 @@ public:
     /// Whether the database was made by a version of Isearch whose files
     /// this one can read.
     GDT_BOOLEAN IsDbCompatible() const;
+    /// Checks that the files of all FGDC documents are still as they were
+    /// when they were indexed. If not, it returns false, and Error says what
+    /// is wrong. Databases without FGDC documents always pass, at no cost.
+    GDT_BOOLEAN ValidateFgdcSources(STRING* Error) const;
     /// Always false: a virtual database is a VIDB.
     GDT_BOOLEAN IsDbVirtual() { return GDT_FALSE;}
     /// The names of all document types.
@@ -139,7 +144,7 @@ public:
     //	void GetComments(PSTRING StringBuffer);
     /// Adds a field to the database. If it has one of that name, only the
     /// attributes change.
-    void        DfdtAddEntry(const DFD& NewDfd) { MainDfdt->AddEntry(NewDfd); }
+    void        DfdtAddEntry(const DFD& NewDfd);
     /// Copies field number Index, from 1.
     void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const { 
                     MainDfdt->GetEntry(Index, DfdRecord); }
@@ -154,7 +159,7 @@ public:
     INT         DfdtGetTotalEntries() const { 
                     return MainDfdt->GetTotalEntries(); };
     /// The document type of this name. If there is none, the default one.
-    DOCTYPE    *GetDocTypePtr(const STRING& DocType) const;
+    DOCTYPE    *GetDocTypePtr(const STRING& DocType) const override;
     /// Whether there is a document type of this name. An empty name is
     /// right too: it means the default one.
     GDT_BOOLEAN ValidateDocType(const STRING& DocType) const;
@@ -172,7 +177,10 @@ public:
     /// Searches the database. The document type of the database may change
     /// the query before and the result after. The caller deletes the
     /// result.
+    /// Null if that fails, or if there are no words in the query.
     IRSET      *Search(const SQUERY& SearchQuery);
+    /// Why the last search failed, for the user, or an empty string.
+    void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
     /// FALSE, with a message for the user, if this database cannot do the
     /// query, such as one with NEAR.
     GDT_BOOLEAN CheckQuery(const SQUERY& Query, STRING *Error) const;
@@ -196,6 +204,23 @@ public:
     /// the rules of the database's languages. Only EngineFts5 can. The
     /// languages must be set before.
     GDT_BOOLEAN GetStemming() const;
+    /// Compares files with those in the database. Names has files with their
+    /// paths. New gets those that are not in the database; Changed those that are
+    /// not as they were when they were indexed, with what the database knows of
+    /// them; and Gone the files of the database that are not on the disk any
+    /// more. Files of the database that are not in Names, but on the disk, are
+    /// in none of them. Kept is the number of files with documents that are on
+    /// the disk. False if the database cannot do this.
+    GDT_BOOLEAN CompareFiles(const std::vector<std::string>& Names,
+			     std::vector<std::string>* New,
+			     INDEXEDFILES* Changed,
+			     INDEXEDFILES* Gone, SIZE_T* Kept);
+    /// Removes all documents of these files from the database. Returns how many
+    /// there were.
+    SIZE_T      RemoveFiles(const std::set<std::string>& Names);
+    /// Looks at the size and the time of a file that is about to be indexed.
+    /// Index() keeps them for CompareFiles().
+    void        RememberFile(const STRING& FullName);
     /// The languages whose common words are ignored, such as "en" (the default)
     /// or "de,fr". They can only be set while the database is empty.
     void        GetLanguage(STRING *StringBuffer) const;
@@ -286,8 +311,12 @@ public:
     /// The state of the database. If the file is not there, it is ready.
     INT4        GetDbState();
     /// Indexes what AddRecord() has put on the list: it finds the
-    /// documents, then their fields and words.
-    void        Index();
+    /// documents, then their fields and words. False if there is nothing to
+    /// index in any of the files, with a message.
+    GDT_BOOLEAN Index();
+    /// Lets other programs exchange the files of the database from now on, see
+    /// DBCOPY. For a program that waits for its user.
+    void        AllowExchange() { Reader.Release(); }
   /// Lets the document type put spaces in place of what is not to be
   /// indexed.
   void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length);
@@ -384,6 +413,7 @@ private:
     //    MDT*        GetMainMdt() { return MainMdt; }
     //    DFDT*       GetMainDfdt() { return MainDfdt; }
 
+    DBREADER    Reader;
     STRING      DbPathName, DbFileName;
     STRING      Title, Comments;
     DFDT       *MainDfdt;
@@ -391,14 +421,29 @@ private:
     INT         DebugMode, DebugSkip;
     FPT         MainFpt;
     INT         TotalRecordsQueued;
+    GDT_BOOLEAN QueueStarted = GDT_FALSE;	// whether AddRecord() has begun a list
+    INDEXEDFILES FilesQueued;		// see RememberFile()
     PFILE       QueueFp;	// second indexing queue, while it is written
     REGISTRY   *MainRegistry;
     GDT_BOOLEAN DbInfoChanged;
     GDT_BOOLEAN WrongEndian;
+    bool FgdcSnapshotPending = false;
+    /// What was wrong with the database when it was opened, or an empty string.
+    STRING OpenError;
+    STRING LastSearchError;
+    /// Search() and AndSearch().
+    IRSET *RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And);
+    /// The files of all FGDC documents. Fast if there are none.
+    std::set<std::string> FgdcFiles() const;
     //	STRLIST FieldTypes;
 };
 
 typedef IDB* PIDB;
+
+/// Whether FileName, without a folder, is a file of the database DbFileName.
+/// Not for the folder with unpacked text, and not for the .gils file.
+GDT_BOOLEAN
+IsDatabaseFile(const STRING& DbFileName, const STRING& FileName);
 
 /// Writes the start of a GILS record about the database, in XML. The caller
 /// has to add `</Locator>`. PathName and FileName are not used.

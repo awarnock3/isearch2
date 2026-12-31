@@ -168,6 +168,7 @@ Copyright:	BSn/CNIDR
 //#include "common.hxx"
 //#include "doctype.hxx"
 #include "sgmlnorm.hxx"
+#include "nestedtags.hxx"
 
 #define ACCEPT_EMPTY_TAGS	0	/* 1 ==> Accept Empty tags per Annex C.1.1.1 SGML Handbook */
 
@@ -204,29 +205,6 @@ void SGMLNORM::ParseRecords (const RECORD& FileRecord)
 const CHR *SGMLNORM::UnifiedName (const CHR *tag) const
 {
   return tag;
-}
-
-
-/// The name in a tag, without its attributes, in small letters.
-static std::string tag_name (const char *tag)
-{
-  std::string Name;
-  for (; *tag && !isspace ((UCHR)*tag); tag++)
-    Name += (char)tolower ((UCHR)*tag);
-  return Name;
-}
-
-
-/// Whether a tag is an element without content, as <br/> is in XML. The slash
-/// in <a href=http://example.org/> belongs to the address.
-static bool is_empty_element (const char *tag)
-{
-  const size_t Length = strlen (tag);
-  if (Length < 2 || tag[Length - 1] != '/')
-    return false;
-  const char Before = tag[Length - 2];
-  return strchr (tag, '=') == nullptr || isspace ((UCHR)Before) ||
-    Before == '"' || Before == '\'';
 }
 
 
@@ -284,6 +262,9 @@ void SGMLNORM::ParseFields (PRECORD NewRecord)
     }
 
 
+  // BUGFIX #4 (docs/BUG_CATALOG.md#doctypesgmlnormcxx): an element ended at
+  // the first end tag of its name, also if that belonged to one inside it.
+  const std::vector<CHR*> Ends = NestedEnds (tags, NameWithEnd);
   std::set<std::string> NoEnd;
   size_t Unclosed = 0;
   GPTYPE FirstPlace = 0;
@@ -296,10 +277,11 @@ void SGMLNORM::ParseFields (PRECORD NewRecord)
 	continue;
 
       // If there was no end for the first one, there is none for the others.
-      const std::string Name = tag_name (*tags_ptr);
-      const CHR *p = NoEnd.count (Name) ? nullptr
-	: find_end_tag (tags_ptr, *tags_ptr);
-      const bool Missing = (p == nullptr) && !is_empty_element (*tags_ptr);
+      const std::string Name = TagName (*tags_ptr);
+      const CHR *p = Ends[tags_ptr - tags];
+      if (p == nullptr && !NoEnd.count (Name))
+	p = find_end_tag (tags_ptr, *tags_ptr);
+      const bool Missing = (p == nullptr) && !IsEmptyElement (*tags_ptr);
       if (Missing)
 	NoEnd.insert (Name);
       size_t tag_len = strlen (*tags_ptr);
@@ -651,13 +633,16 @@ PCHR *SGMLNORM::parse_tags (PCHR b, GPTYPE len) const
 	      if (b[i + 1] == '-' && b[i + 2] == '-')
 		{
 		  // SGML comment <!-- blah blah ... -->
-		  while (i < len)
-		    {
-		      if (b[i++] != '-') continue;
-		      if (b[i++] != '-') continue;
-		      if (b[i++] != '>') continue;
-		      break;	// End of comment found
-		    }		// while
+		  // BUGFIX #3 (docs/BUG_CATALOG.md#doctypesgmlnormcxx): this
+		  // took three bytes at a time, so it missed the end of
+		  // "--->", and of the file only its first fields were found.
+		  // It also skipped the "<" of a tag directly after "-->".
+		  for (i++; i < len; i++)
+		    if (b[i] == '-' && b[i+1] == '-' && b[i+2] == '>')
+		      {
+			i += 2;	// the loop goes on after the '>'
+			break;
+		      }
 		}
 	      else		// Declaration <!XXX [ <...> <...> ]>
 		{
@@ -672,7 +657,7 @@ PCHR *SGMLNORM::parse_tags (PCHR b, GPTYPE len) const
 		{
 		  i++;
 		}
-	      while (isspace (b[i]));
+	      while (isspace ((unsigned char)b[i]));
 	      t[tc] = &b[i];	// Save tag
 #if ACCEPT_EMPTY_TAGS
 	      if (b[i] == '>')
@@ -718,7 +703,7 @@ const CHR* SGMLNORM::find_end_tag (char *const *t, const char *tag) const
   if (*t[0] == '/')
     return nullptr;		// I'am confused!
 
-  if (is_empty_element (tag))
+  if (IsEmptyElement (tag))
     return nullptr;
 
   // Look for "real" tag name

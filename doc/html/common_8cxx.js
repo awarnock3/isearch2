@@ -2,6 +2,7 @@ var common_8cxx =
 [
     [ "AccentedLetter", "common_8cxx.html#a001c8d263942865fb5adc7be184a0b69", null ],
     [ "AddTrailingSlash", "common_8cxx.html#ac2fa370e560d21ad0412f59f240976a5", null ],
+    [ "AfterLine", "common_8cxx.html#a2dcb2065e59d855505a96bf5f7af42f4", null ],
     [ "AppendUtf8", "common_8cxx.html#a180523593fb3688756d36ede6f35b080", null ],
     [ "BlankHtmlCodes", "common_8cxx.html#aa6c5a227741b3c8b7b2e3e19569e9ebe", null ],
     [ "BlankMarks", "common_8cxx.html#a138316e0793571f49da8c8c05a9f99a4", null ],
@@ -14,6 +15,7 @@ var common_8cxx =
     [ "GetFileSize", "common_8cxx.html#aa180ee080b4c0977aa811600df4628a8", null ],
     [ "GetFileSize", "common_8cxx.html#acc921809da76b0da7dea2c5a0ed48b02", null ],
     [ "GpSwab", "common_8cxx.html#a045cbc8d4cc5aeb8787ee3c9b3cc0faf", null ],
+    [ "HtmlText", "common_8cxx.html#a489f233677c4cfad3ace17e7f8e00510", null ],
     [ "IsAscii", "common_8cxx.html#a15dca664d241c2079f53f549d45d2c63", null ],
     [ "IsBigEndian", "common_8cxx.html#a4ebff5d24f4f0e026e137dce74d7f7d4", null ],
     [ "IsFile", "common_8cxx.html#a08539cbeee2d5e254c9c915fed3922b9", null ],

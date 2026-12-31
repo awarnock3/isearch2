@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -121,11 +121,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a73defa85e08e9c3d6aa187bd743ed62c" id="r_a73defa85e08e9c3d6aa187bd743ed62c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a73defa85e08e9c3d6aa187bd743ed62c">IDB</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
 <tr class="memdesc:a73defa85e08e9c3d6aa187bd743ed62c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same, with options for the document types, as after -o.  <br /></td></tr>
 <tr class="memitem:a2dc847bc55c7bfc522c08258e0fa36c0" id="r_a2dc847bc55c7bfc522c08258e0fa36c0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2dc847bc55c7bfc522c08258e0fa36c0">SetMergeStatus</a> (GDT_BOOLEAN x)</td></tr>
-<tr class="memdesc:a2dc847bc55c7bfc522c08258e0fa36c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> merges the parts of the index at the end.  <br /></td></tr>
+<tr class="memdesc:a2dc847bc55c7bfc522c08258e0fa36c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> merges the parts of the index at the end.  <br /></td></tr>
 <tr class="memitem:a0daeb669a5d4fe2c37ae50417302c3a7" id="r_a0daeb669a5d4fe2c37ae50417302c3a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0daeb669a5d4fe2c37ae50417302c3a7">MergeIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a8fcdf890bd35aac0f8bdb7875aa9936a" id="r_a8fcdf890bd35aac0f8bdb7875aa9936a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fcdf890bd35aac0f8bdb7875aa9936a">CollapseIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a07d332abec1afdf46da10804515524c7" id="r_a07d332abec1afdf46da10804515524c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a07d332abec1afdf46da10804515524c7">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
 <tr class="memitem:afb3075a9d3bcc6874d0da4c9d6b401a7" id="r_afb3075a9d3bcc6874d0da4c9d6b401a7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afb3075a9d3bcc6874d0da4c9d6b401a7">IsDbCompatible</a> () const</td></tr>
+<tr class="memitem:a038b3c02db4787dd2bbcf478549d2093" id="r_a038b3c02db4787dd2bbcf478549d2093"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a038b3c02db4787dd2bbcf478549d2093">ValidateFgdcSources</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:af784c5486494ca18cd9292af07a8e566" id="r_af784c5486494ca18cd9292af07a8e566"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af784c5486494ca18cd9292af07a8e566">IsDbVirtual</a> ()</td></tr>
 <tr class="memdesc:af784c5486494ca18cd9292af07a8e566"><td class="mdescLeft">&#160;</td><td class="mdescRight">Always false: a virtual database is a <a class="el" href="classVIDB.html">VIDB</a>.  <br /></td></tr>
 <tr class="memitem:aba5484463519a2329ff1d2c4c3ad664b" id="r_aba5484463519a2329ff1d2c4c3ad664b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aba5484463519a2329ff1d2c4c3ad664b">GetAllDocTypes</a> (<a class="el" href="classSTRLIST.html">STRLIST</a> *StringListBuffer) const</td></tr>
@@ -143,8 +144,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aff3fe6ddded968dd2eadc1c7cdd8a2b9" id="r_aff3fe6ddded968dd2eadc1c7cdd8a2b9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aff3fe6ddded968dd2eadc1c7cdd8a2b9">FlushFiles</a> ()</td></tr>
 <tr class="memitem:a0181ad80e6206efb3446e8ccf55c0a3d" id="r_a0181ad80e6206efb3446e8ccf55c0a3d"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#a0181ad80e6206efb3446e8ccf55c0a3d">DfdtGetTotalEntries</a> () const</td></tr>
 <tr class="memdesc:a0181ad80e6206efb3446e8ccf55c0a3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of fields.  <br /></td></tr>
-<tr class="memitem:a4a2caca3ccae831f3a9030a507f2f8e8" id="r_a4a2caca3ccae831f3a9030a507f2f8e8"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a4a2caca3ccae831f3a9030a507f2f8e8">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
-<tr class="memdesc:a4a2caca3ccae831f3a9030a507f2f8e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. If there is none, the default one.  <br /></td></tr>
+<tr class="memitem:a8bc5e1ffd2901e87765d240748b736f4" id="r_a8bc5e1ffd2901e87765d240748b736f4"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a8bc5e1ffd2901e87765d240748b736f4">GetDocTypePtr</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const override</td></tr>
+<tr class="memdesc:a8bc5e1ffd2901e87765d240748b736f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type of this name. If there is none, the default one.  <br /></td></tr>
 <tr class="memitem:aa20f82314fb0536ec3e1cb04cdd145fb" id="r_aa20f82314fb0536ec3e1cb04cdd145fb"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aa20f82314fb0536ec3e1cb04cdd145fb">ValidateDocType</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;DocType) const</td></tr>
 <tr class="memitem:acbdde3e9ea0c69328dd86c9577411db2" id="r_acbdde3e9ea0c69328dd86c9577411db2"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="#acbdde3e9ea0c69328dd86c9577411db2">GetTotalRecords</a> () const</td></tr>
 <tr class="memdesc:acbdde3e9ea0c69328dd86c9577411db2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of documents, with those marked as deleted.  <br /></td></tr>
@@ -153,12 +154,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a35d4fcb66d8470c86ca474833c427aa5"><td class="mdescLeft">&#160;</td><td class="mdescRight">How much memory indexing may use, in bytes.  <br /></td></tr>
 <tr class="memitem:a7e4e0fd54c113b95f83bf02af3542794" id="r_a7e4e0fd54c113b95f83bf02af3542794"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4e0fd54c113b95f83bf02af3542794">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
+<tr class="memitem:a2b870a36a48d777f80882edc0071170b" id="r_a2b870a36a48d777f80882edc0071170b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b870a36a48d777f80882edc0071170b">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
+<tr class="memdesc:a2b870a36a48d777f80882edc0071170b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why the last search failed, for the user, or an empty string.  <br /></td></tr>
 <tr class="memitem:af79018e2d5e90faf9380f03df8d5e688" id="r_af79018e2d5e90faf9380f03df8d5e688"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#af79018e2d5e90faf9380f03df8d5e688">CheckQuery</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;Query, <a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memitem:a33a5cd9afe94e914082f34214f22fac0" id="r_a33a5cd9afe94e914082f34214f22fac0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33a5cd9afe94e914082f34214f22fac0">GetEngine</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a86ccc36be2e897b899a3712715a4ff39" id="r_a86ccc36be2e897b899a3712715a4ff39"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a86ccc36be2e897b899a3712715a4ff39">SetEngine</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Name, const GDT_BOOLEAN Diacritics=GDT_FALSE, const GDT_BOOLEAN Stemming=GDT_FALSE)</td></tr>
 <tr class="memitem:a9c351091eb7d2431d89b0cb37c50474f" id="r_a9c351091eb7d2431d89b0cb37c50474f"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a9c351091eb7d2431d89b0cb37c50474f">GetDiacritics</a> () const</td></tr>
 <tr class="memitem:af2ce75c1bc9154aa88aba3a5ba8d5e92" id="r_af2ce75c1bc9154aa88aba3a5ba8d5e92"><td class="memItemLeft"><a class="el" href="common_8hxx.html#aad1a10d17bb4a1a7bc25b12cef938900">LETTERFOLD</a>&#160;</td><td class="memItemRight"><a class="el" href="#af2ce75c1bc9154aa88aba3a5ba8d5e92">GetFolding</a> () const</td></tr>
 <tr class="memitem:aee674bf01c2430e60df58c581115bc32" id="r_aee674bf01c2430e60df58c581115bc32"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#aee674bf01c2430e60df58c581115bc32">GetStemming</a> () const</td></tr>
+<tr class="memitem:a956415cd46b124242369605d326807d6" id="r_a956415cd46b124242369605d326807d6"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles</a> (const std::vector&lt; std::string &gt; &amp;Names, std::vector&lt; std::string &gt; *New, <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Changed, <a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *Gone, SIZE_T *Kept)</td></tr>
+<tr class="memitem:a7e59c506266ede4aa3afa7736718dc30" id="r_a7e59c506266ede4aa3afa7736718dc30"><td class="memItemLeft">SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a7e59c506266ede4aa3afa7736718dc30">RemoveFiles</a> (const std::set&lt; std::string &gt; &amp;Names)</td></tr>
+<tr class="memitem:a3f767bcbc83b1e01ba34d82a69e58469" id="r_a3f767bcbc83b1e01ba34d82a69e58469"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3f767bcbc83b1e01ba34d82a69e58469">RememberFile</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FullName)</td></tr>
 <tr class="memitem:adbeed664bf4c8d3452d92501a441ff9c" id="r_adbeed664bf4c8d3452d92501a441ff9c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#adbeed664bf4c8d3452d92501a441ff9c">GetLanguage</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:ae40a60e80879941b1e2a44fce81b7e62" id="r_ae40a60e80879941b1e2a44fce81b7e62"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ae40a60e80879941b1e2a44fce81b7e62">SetLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a14de534bb02fb6b119ef6f0f68dfef5f" id="r_a14de534bb02fb6b119ef6f0f68dfef5f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a14de534bb02fb6b119ef6f0f68dfef5f">DfdtGetFileName</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName, <a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
@@ -197,7 +203,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5d776a770c72054cf7acb2ddbd50a906" id="r_a5d776a770c72054cf7acb2ddbd50a906"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d776a770c72054cf7acb2ddbd50a906">SetDbState</a> (const INT4 DbState)</td></tr>
 <tr class="memitem:a87f5e252636fc573cf2e353455fd069c" id="r_a87f5e252636fc573cf2e353455fd069c"><td class="memItemLeft">INT4&#160;</td><td class="memItemRight"><a class="el" href="#a87f5e252636fc573cf2e353455fd069c">GetDbState</a> ()</td></tr>
 <tr class="memdesc:a87f5e252636fc573cf2e353455fd069c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The state of the database. If the file is not there, it is ready.  <br /></td></tr>
-<tr class="memitem:a6df3a0db6391283247516969cad303d7" id="r_a6df3a0db6391283247516969cad303d7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6df3a0db6391283247516969cad303d7">Index</a> ()</td></tr>
+<tr class="memitem:ada8a2c6c83ecc9fa65eeb32b89c35c3c" id="r_ada8a2c6c83ecc9fa65eeb32b89c35c3c"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index</a> ()</td></tr>
+<tr class="memitem:a5aeab0ed356db3183191cc0826f475f4" id="r_a5aeab0ed356db3183191cc0826f475f4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5aeab0ed356db3183191cc0826f475f4">AllowExchange</a> ()</td></tr>
 <tr class="memitem:a2e52c0e6a757a7a46c9259d9dc870524" id="r_a2e52c0e6a757a7a46c9259d9dc870524"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2e52c0e6a757a7a46c9259d9dc870524">ReplaceWithSpace</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record, PCHR data, INT length)</td></tr>
 <tr class="memitem:a0e1043daae5d9af89ddc37995ca15856" id="r_a0e1043daae5d9af89ddc37995ca15856"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0e1043daae5d9af89ddc37995ca15856">FindEscapes</a> (const <a class="el" href="classRECORD.html">RECORD</a> &amp;Record, const CHR *Text, const INT Length, std::vector&lt; <a class="el" href="structTEXTESCAPE.html">TEXTESCAPE</a> &gt; *Escapes)</td></tr>
 <tr class="memitem:a12628a0e614bb724e20b71335946c651" id="r_a12628a0e614bb724e20b71335946c651"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a12628a0e614bb724e20b71335946c651">ParseFields</a> (<a class="el" href="classRECORD.html">RECORD</a> *Record)</td></tr>
@@ -351,7 +358,33 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Puts a file, or a part of one, on the list of what <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> is to index. The list is a file. </p>
+<p>Puts a file, or a part of one, on the list of what <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> is to index. The list is a file. </p>
+
+</div>
+</div>
+<a id="a5aeab0ed356db3183191cc0826f475f4" name="a5aeab0ed356db3183191cc0826f475f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5aeab0ed356db3183191cc0826f475f4">&#9670;&#160;</a></span>AllowExchange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::AllowExchange </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Lets other programs exchange the files of the database from now on, see <a class="el" href="classDBCOPY.html">DBCOPY</a>. For a program that waits for its user. </p>
 
 </div>
 </div>
@@ -455,6 +488,43 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Merges the last two parts of the index, as Iindex -collapse does. m is the memory to use, in bytes. </p>
+
+</div>
+</div>
+<a id="a956415cd46b124242369605d326807d6" name="a956415cd46b124242369605d326807d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a956415cd46b124242369605d326807d6">&#9670;&#160;</a></span>CompareFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::CompareFiles </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Names</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>New</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *</td>          <td class="paramname"><span class="paramname"><em>Changed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="mdt_8hxx.html#a4b8a06d40678d3290bfc6362e4cf6fa8">INDEXEDFILES</a> *</td>          <td class="paramname"><span class="paramname"><em>Gone</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SIZE_T *</td>          <td class="paramname"><span class="paramname"><em>Kept</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Compares files with those in the database. Names has files with their paths. New gets those that are not in the database; Changed those that are not as they were when they were indexed, with what the database knows of them; and Gone the files of the database that are not on the disk any more. Files of the database that are not in Names, but on the disk, are in none of them. Kept is the number of files with documents that are on the disk. False if the database cannot do this. </p>
 
 </div>
 </div>
@@ -580,7 +650,7 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+<span class="mlabels"><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -1021,11 +1091,14 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a4a2caca3ccae831f3a9030a507f2f8e8" name="a4a2caca3ccae831f3a9030a507f2f8e8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a2caca3ccae831f3a9030a507f2f8e8">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
+<a id="a8bc5e1ffd2901e87765d240748b736f4" name="a8bc5e1ffd2901e87765d240748b736f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8bc5e1ffd2901e87765d240748b736f4">&#9670;&#160;</a></span>GetDocTypePtr()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> * IDB::GetDocTypePtr </td>
@@ -1034,9 +1107,16 @@ Friends</h2></td></tr>
           <td> const</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 <p>The document type of this name. If there is none, the default one. </p>
+
+<p>Reimplemented from <a class="el" href="classIDBOBJ.html#ad3027ca4006e79c118830ad8857d535e">IDBOBJ</a>.</p>
 
 </div>
 </div>
@@ -1501,6 +1581,33 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a2b870a36a48d777f80882edc0071170b" name="a2b870a36a48d777f80882edc0071170b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b870a36a48d777f80882edc0071170b">&#9670;&#160;</a></span>GetSearchError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::GetSearchError </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Why the last search failed, for the user, or an empty string. </p>
+
+</div>
+</div>
 <a id="aee674bf01c2430e60df58c581115bc32" name="aee674bf01c2430e60df58c581115bc32"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aee674bf01c2430e60df58c581115bc32">&#9670;&#160;</a></span>GetStemming()</h2>
 
@@ -1630,21 +1737,21 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a6df3a0db6391283247516969cad303d7" name="a6df3a0db6391283247516969cad303d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6df3a0db6391283247516969cad303d7">&#9670;&#160;</a></span>Index()</h2>
+<a id="ada8a2c6c83ecc9fa65eeb32b89c35c3c" name="ada8a2c6c83ecc9fa65eeb32b89c35c3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">&#9670;&#160;</a></span>Index()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void IDB::Index </td>
+          <td class="memname">GDT_BOOLEAN IDB::Index </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Indexes what <a class="el" href="#a20caff17dad9c5501125a2a0f0774882">AddRecord()</a> has put on the list: it finds the documents, then their fields and words. </p>
+<p>Indexes what <a class="el" href="#a20caff17dad9c5501125a2a0f0774882">AddRecord()</a> has put on the list: it finds the documents, then their fields and words. False if there is nothing to index in any of the files, with a message. </p>
 
 </div>
 </div>
@@ -2081,6 +2188,42 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="a3f767bcbc83b1e01ba34d82a69e58469" name="a3f767bcbc83b1e01ba34d82a69e58469"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f767bcbc83b1e01ba34d82a69e58469">&#9670;&#160;</a></span>RememberFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::RememberFile </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FullName</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Looks at the size and the time of a file that is about to be indexed. <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> keeps them for <a class="el" href="#a956415cd46b124242369605d326807d6">CompareFiles()</a>. </p>
+
+</div>
+</div>
+<a id="a7e59c506266ede4aa3afa7736718dc30" name="a7e59c506266ede4aa3afa7736718dc30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e59c506266ede4aa3afa7736718dc30">&#9670;&#160;</a></span>RemoveFiles()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">SIZE_T IDB::RemoveFiles </td>
+          <td>(</td>
+          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>Names</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Removes all documents of these files from the database. Returns how many there were. </p>
+
+</div>
+</div>
 <a id="a2e52c0e6a757a7a46c9259d9dc870524" name="a2e52c0e6a757a7a46c9259d9dc870524"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2e52c0e6a757a7a46c9259d9dc870524">&#9670;&#160;</a></span>ReplaceWithSpace()</h2>
 
@@ -2132,7 +2275,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Searches the database. The document type of the database may change the query before and the result after. The caller deletes the result. </p>
+<p>Searches the database. The document type of the database may change the query before and the result after. The caller deletes the result. Null if that fails, or if there are no words in the query. </p>
 
 </div>
 </div>
@@ -2328,7 +2471,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Whether <a class="el" href="#a6df3a0db6391283247516969cad303d7">Index()</a> merges the parts of the index at the end. </p>
+<p>Whether <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> merges the parts of the index at the end. </p>
 
 </div>
 </div>
@@ -2383,6 +2526,24 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Whether there is a document type of this name. An empty name is right too: it means the default one. </p>
+
+</div>
+</div>
+<a id="a038b3c02db4787dd2bbcf478549d2093" name="a038b3c02db4787dd2bbcf478549d2093"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a038b3c02db4787dd2bbcf478549d2093">&#9670;&#160;</a></span>ValidateFgdcSources()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN IDB::ValidateFgdcSources </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classSTRING.html">STRING</a> *</td>          <td class="paramname"><span class="paramname"><em>Error</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Checks that the files of all <a class="el" href="classFGDC.html">FGDC</a> documents are still as they were when they were indexed. If not, it returns false, and Error says what is wrong. Databases without <a class="el" href="classFGDC.html">FGDC</a> documents always pass, at no cost. </p>
 
 </div>
 </div>

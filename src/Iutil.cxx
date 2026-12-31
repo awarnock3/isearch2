@@ -77,6 +77,13 @@ Author:		Nassib Nassar, nrn@cnidr.org
 #include "registry.hxx"
 #include "idb.hxx"
 #include "mdtconvert.hxx"
+#include "dbcopy.hxx"
+#include "dblock.hxx"
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
 
 /// IDB with a silent IndexingStatus() override; Iutil doesn't index, so it has no progress to report.
 class IDBC : public IDB {
@@ -102,7 +109,7 @@ void
 cleanupAfterKillAll(const STRING& db) {
   // BUGFIX #5 (docs/BUG_CATALOG.md#srciutilcxx): the synonym files stayed
   // behind after -erase, and -replace put them next to the new database.
-  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx"};
+  const CHR* SynonymFiles[] = {".syn", ".spx", ".scx", DbExtUse};
   for (const CHR* Extension : SynonymFiles) {
     STRING Fn = db;
     Fn.Cat(Extension);
@@ -117,6 +124,21 @@ cleanupAfterKillAll(const STRING& db) {
   temp.Cat(".num");
   StrUnlink(temp);
 #endif
+}
+
+
+/// Whether this program has such an option.
+static bool
+IsKnownFlag(const STRING& Flag) {
+  static const char* const Known[] = {
+    "-o", "-optimize", "-collapse", "-d", "-meta", "-replace", "-convert-mdt",
+    "-gt", "-gt0", "-m", "-debug", "-dict", "-centroid", "-erase", "-newpaths",
+    "-v", "-vf", "-vi", "-del", "-undel", "-V", "-c", "-inplace", "-gilsdocs",
+    "-gilsindex", "-state", "-urn"
+  };
+  for (const char* Name : Known)
+    if (Flag.Equals(Name)) return true;
+  return false;
 }
 
 
@@ -157,6 +179,8 @@ main(int argc, char** argv) {
     fprintf(stderr,"-gt (X)      # Set (X) as the global document type for the database.\n");
     fprintf(stderr,"-gt0         # Clear the global document type for the database.\n");
     fprintf(stderr,"-optimize    # Optimize database indexes.\n");
+    fprintf(stderr,"-inplace     # With -c or -optimize: change the files of the database directly,\n");
+    fprintf(stderr,"             # not a copy of them. Searches fail meanwhile.\n");
     fprintf(stderr,"-m (X)       # Load (X) megabytes of data at a time for optimizing\n");
     fprintf(stderr,"             # (default=32).\n");
     fprintf(stderr,"-gilsdocs    # Generate GILS metadata records in XML format for each document\n");
@@ -215,6 +239,7 @@ main(int argc, char** argv) {
   INT DeleteByKey = 0;
   INT UndeleteByKey = 0;
   INT Cleanup = 0;
+  GDT_BOOLEAN InPlace = GDT_FALSE;
   INT Gils = 0;
   INT GilsIndex = 0;
   INT DbState = 0;
@@ -233,10 +258,17 @@ main(int argc, char** argv) {
   while (x < argc) {
     if (argv[x][0] == '-') {
       Flag = argv[x];
+      // BUGFIX #6 (docs/BUG_CATALOG.md#srciutilcxx): an option with a typing
+      // error was ignored without a message.
+      if (!IsKnownFlag(Flag) && !DeleteByKey && !UndeleteByKey) {
+	fprintf(stderr,"ERROR: Unknown option %s. Iutil without options shows them all.\n",
+		argv[x]);
+	RETURN_ERROR;
+      }
       if (Flag.Equals("-o")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No option specified after -o.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	STRING S;
 	S = argv[x];
@@ -254,7 +286,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-d")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No database name specified after -d.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	DBName = argv[x];
 	LastUsed = x;
@@ -262,7 +294,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-meta")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -meta.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	MetaFn = argv[x];
 	LastUsed = x;
@@ -270,7 +302,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-replace")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No file name specified after -replace.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	Replace = argv[x];
 	LastUsed = x;
@@ -278,7 +310,7 @@ main(int argc, char** argv) {
       if (Flag.Equals("-convert-mdt")) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: -convert-mdt needs flat or sqlite.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	ConvertMdtTo = argv[x];
 	LastUsed = x;
@@ -287,7 +319,7 @@ main(int argc, char** argv) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No document type specified after -gt.\n");
 	  fprintf(stderr,"       Use -gt0 if you want no document type.\n");
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
 	GlobalDoctype = argv[x];
 	SetGlobalDoctype = 1;
@@ -297,9 +329,11 @@ main(int argc, char** argv) {
 	if (++x >= argc) {
 	  fprintf(stderr,"ERROR: No memory size specified after -m.\n");
 					
-	  RETURN_ZERO;
+	  RETURN_ERROR;
 	}
-	OptimizerMemory = atoi(argv[x]);
+	// More than this would overflow the size in bytes.
+	OptimizerMemory = (INT)std::min(std::max(strtol(argv[x], nullptr, 10), 1L),
+					MAXINDEXMEMORY / (1024*1024) + 0L);
 	printf("%i MB Memory Selected\n", OptimizerMemory);
 	//	OptimizerMemory=OptimizerMemory*1024*1024;
 	LastUsed = x;
@@ -366,6 +400,10 @@ main(int argc, char** argv) {
 	Cleanup = 1;
 	LastUsed = x;
       }
+      if (Flag.Equals("-inplace")) {
+	InPlace = GDT_TRUE;
+	LastUsed = x;
+      }
       if (Flag.Equals("-gilsdocs")) {
 	Gils = 1;
 	LastUsed = x;
@@ -401,8 +439,18 @@ main(int argc, char** argv) {
     fprintf(stderr,"Database ");
     DBName.Print(stderr);
     fprintf(stderr," does not exist.\n");
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
+
+  // BUGFIX #7 (docs/BUG_CATALOG.md#srciindexcxx): only one program at a time
+  // may change a database.
+  static DBLOCK Lock, ReplaceLock;
+  const GDT_BOOLEAN Changes = Optimize || Collapse || SetGlobalDoctype ||
+    EraseAll || PathChange || DeleteByKey || UndeleteByKey || Cleanup ||
+    !ConvertMdtTo.Equals("") || !Replace.Equals("");
+  if (Changes && !Lock.TakeOrSay(DBName)) RETURN_ERROR;
+  static DBCOPY Copy;
+  if (Changes && !DBCOPY::Recover(DBName)) RETURN_ERROR;
 	
   if (!ConvertMdtTo.Equals("")) {
     // Done before the database is opened: it swaps the table's files.
@@ -411,7 +459,7 @@ main(int argc, char** argv) {
     if (ConvertMdtTo.Equals("sqlite")) Target = MdtKindSqlite;
     if (Target == MdtKindNone) {
       fprintf(stderr,"ERROR: -convert-mdt needs flat or sqlite.\n");
-      RETURN_ZERO;
+      RETURN_ERROR;
     }
     STRING Msg;
     const bool Ok = MdtConvert(DBName, Target, &Msg);
@@ -427,7 +475,20 @@ main(int argc, char** argv) {
   DBFileName = DBName;
   RemovePath(&DBFileName);
   RemoveFileName(&DBPathName);
-  pdb = new IDBC(DBPathName, DBFileName, DocTypeOptions);
+  STRING WorkPathName = DBPathName;
+  STRING Parts = DBName, Fts = DBName;
+  Parts.Cat(".inx.1");
+  Fts.Cat(DbExtFts);
+  // These rewrite most of the database, so searches go on in the old files
+  // meanwhile. The other options take a moment, or write the name of the database.
+  if ((Cleanup || ((Optimize || Collapse) &&
+		   (stat(Parts, &info) == 0 || stat(Fts, &info) == 0))) &&
+      !InPlace && !EraseAll && !PathChange && !GilsIndex && !ViewInfo &&
+      Copy.Start(DBName, GDT_TRUE)) {
+    WorkPathName = Copy.GetStem();
+    RemoveFileName(&WorkPathName);
+  }
+  pdb = new IDBC(WorkPathName, DBFileName, DocTypeOptions);
   OptimizerMemory=OptimizerMemory*1024*1024; // in bytes
 	
   if (DebugFlag) {
@@ -537,10 +598,15 @@ main(int argc, char** argv) {
     fprintf(stderr,"A database built with 32-bit offsets (index format 7) cannot be read by a 64-bit build: reindex it.\n");
     fprintf(stderr,"Please use matching versions of Iindex, Isearch, and Iutil.\n");
     delete pdb;
-    RETURN_ZERO;
+    RETURN_ERROR;
   }
   
   if (SetGlobalDoctype) {
+    if (!pdb->ValidateDocType(GlobalDoctype)) {
+      fprintf(stderr,"ERROR: Unknown document type specified.\n");
+      delete pdb;
+      RETURN_ERROR;
+    }
     pdb->SetGlobalDocType(GlobalDoctype);
     if (GlobalDoctype == "") {
       printf("Global document type cleared.\n");
@@ -568,45 +634,31 @@ main(int argc, char** argv) {
     printf("Enter new path or <Return> to leave unchanged:\n");
     INT x, y;
     RECORD Record;
-    PCHR p;
     STRING OldPath, NewPath;
-    STRLIST PathList;
-    CHR s[512];
+    // BUGFIX #7 (docs/BUG_CATALOG.md#srciutilcxx): this was a list of texts such
+    // as "old=new", in which capital letters made no difference. A folder with
+    // "=" in its name was not found, and Data got the new path of data.
+    std::map<std::string, std::string> Paths;
     y = pdb->GetTotalRecords();
     for (x=1; x<=y; x++) {
       pdb->GetDocumentInfo(x, &Record);
       Record.GetPathName(&OldPath);
       // The place of unpacked text depends on that of the database.
       if (StoredPath(DBName, OldPath) != OldPath) continue;
-      p = OldPath.NewCString();
-      PathList.GetValue(p, &NewPath);
-      delete [] p;
-      if (NewPath == "") {
+      const std::string Old = (const CHR*)OldPath;
+      if (Paths.count(Old) == 0) {
 	printf("Path=[");
 	OldPath.Print();
 	printf("]\n");
 	printf("    > ");
 				//gets(s);
-	if (!fgets(s,511,stdin)) {
-	  s[0] = '\0';
-	}
-	INT slen;
-	slen = strlen(s);
-	if ((slen > 0) && (s[slen-1] == '\n')) {
-	  s[slen-1] = '\0';  //GCMD  chop off '\n' from the end. 
-        }
-	if (s[0] == '\0') {
-	  NewPath = OldPath;
-	} else {
-	  NewPath = s;
-	}
-	Record.SetPathName(NewPath);
-	OldPath += "=";
-	OldPath += NewPath;
-	PathList.AddEntry(OldPath);
-      } else {
-	Record.SetPathName(NewPath);
+	std::string Line;
+	std::getline(std::cin, Line);
+	if (!Line.empty() && Line.back() == '\r') Line.pop_back();
+	Paths[Old] = Line.empty() ? Old : Line;
       }
+      NewPath = Paths[Old].c_str();
+      Record.SetPathName(NewPath);
       pdb->SetDocumentInfo(x, Record);
     }
     printf("Done.\n");
@@ -770,6 +822,7 @@ main(int argc, char** argv) {
 #else
     mkdir(GILS_DIRNAME);
 #endif
+    std::set<std::string> Used;
     INT t = pdb->GetTotalRecords();
     INT x;
     RECORD record;
@@ -790,6 +843,14 @@ main(int argc, char** argv) {
       fn += "/";
       record.GetFileName(&recfn);
       fn += recfn;
+      // BUGFIX #8 (docs/BUG_CATALOG.md#srciutilcxx): of several documents in one
+      // file, only the last one was left.
+      if (!Used.insert((const CHR*)recfn).second) {
+	STRING Key;
+	record.GetKey(&Key);
+	fn += ".";
+	fn += Key;
+      }
       fn += ".xml";
       p = fn.NewCString();
       fp = fopen(p, "w");
@@ -828,6 +889,7 @@ main(int argc, char** argv) {
   }
 
   delete pdb;
+  if (!Copy.Finish()) RETURN_ERROR;
   if ( ! Replace.Equals("") ) {
     STRING source, dest;
     source = DBName;
@@ -838,57 +900,34 @@ main(int argc, char** argv) {
       printf("Both databases are the same; replace aborted.\n");
       return 1;
     }
+    if (!ReplaceLock.TakeOrSay(dest)) RETURN_ERROR;
+    if (!DBCOPY::Recover(dest)) RETURN_ERROR;
+
     printf("Replacing ");
     dest.Print();
     printf(" with ");
     source.Print();
     printf(" ...\n");
-    // do the replacement
-    // remove the database to be replaced
-    STRING path, file;
-    path = dest;
-    file = dest;
+
+    // BUGFIX #9 (docs/BUG_CATALOG.md#srciutilcxx): this deleted the old database
+    // first. Then it moved the files of the other one into that folder under
+    // their own names, so the database was gone if the two names were not the
+    // same, and also if the folders were on different disks. It took databases
+    // such as "news.old" along with "news".
+    DBCOPY New;
+    if (!New.StartFrom(dest, source) || !New.Finish()) {
+      fprintf(stderr,"ERROR: ");
+      dest.Print(stderr);
+      fprintf(stderr," was not replaced.\n");
+      RETURN_ERROR;
+    }
+    STRING path = source, file = source;
     RemoveFileName(&path);
     RemovePath(&file);
     IDB* idb = new IDB(path, file);
     idb->KillAll();
     delete idb;
-    cleanupAfterKillAll(dest);
-    // move the new database
-    // for now we move DB.* since there is no good way to
-    // get a list of files from IDB.
-    RemoveFileName(&dest);
-#if !defined(_MSDOS) && !defined (WIN32)
-    STRING sourcePattern = source;
-    sourcePattern.Cat(".*");
-    CHR *pattern = sourcePattern.NewCString();
-    glob_t matches;
-    memset(&matches, 0, sizeof(matches));
-    const int status = glob(pattern, 0, nullptr, &matches);
-    if (status == 0) {
-      AddTrailingSlash(&dest);
-      for (size_t i = 0; i < matches.gl_pathc; ++i) {
-        STRING from = matches.gl_pathv[i];
-        STRING base = from;
-        RemovePath(&base);
-        STRING to = dest;
-        to.Cat(base);
-        CHR *fromPath = from.NewCString();
-        CHR *toPath = to.NewCString();
-        if (rename(fromPath, toPath) != 0) {
-          perror(fromPath);
-        }
-        delete [] fromPath;
-        delete [] toPath;
-      }
-    } else if (status != GLOB_NOMATCH) {
-      perror("glob");
-    }
-    globfree(&matches);
-    delete [] pattern;
-#endif
+    cleanupAfterKillAll(source);
   }
-	
-
   RETURN_ZERO;
 }

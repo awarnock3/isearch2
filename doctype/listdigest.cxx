@@ -177,7 +177,8 @@ void LISTDIGEST::ParseRecords (const RECORD& FileRecord)
     {
       // Search for "magic" line type
       size_t line_len = strlen(buf);
-      Position += line_len;
+      // BUGFIX #3 (docs/BUG_CATALOG.md#doctypelistdigestcxx)
+      Position = AfterLine(Fp, buf, Position);
       if (line_len > magic_len && strncmp(buf, magic, magic_len) == 0 )
 	{
 	  SavePosition = Position;
