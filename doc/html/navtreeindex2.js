@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classGB.html#a4c50de120c1e8e67d687aefc9d7abb86":[1,0,54,2],
 "classGB.html#ab18a88aebc9f4e5e0ada957f276bfcbf":[1,0,54,0],
 "classGLIST.html":[1,0,55],
 "classGLIST.html#a2ec1e25a37696fc399210ae09775fcee":[1,0,55,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "classIRESULT.html#a3727d47769d6266ad5e6ee3b54aa4888":[1,0,69,12],
 "classIRESULT.html#a48b096090812ce97ddaed2d8d2a27fb5":[1,0,69,6],
 "classIRESULT.html#a4d6899c1a578a07055975ce929202058":[1,0,69,14],
-"classIRESULT.html#a4ff5fa91c6e28268d0847d0d36c10255":[1,0,69,7],
-"classIRESULT.html#a5d71c6fc90bf4090ccfd42cedd3984e5":[1,0,69,5]
+"classIRESULT.html#a4ff5fa91c6e28268d0847d0d36c10255":[1,0,69,7]
 };

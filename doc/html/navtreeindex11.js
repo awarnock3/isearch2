@@ -1,5 +1,11 @@
 var NAVTREEINDEX11 =
 {
+"soundex_8hxx.html":[2,0,2,116],
+"soundex_8hxx.html#a1a8df1945557709e3c23054e27284747":[2,0,2,116,0],
+"soundex_8hxx_source.html":[2,0,2,116],
+"squery_8cxx.html":[2,0,2,117],
+"squery_8hxx.html":[2,0,2,118],
+"squery_8hxx.html#afab4897ce544a17e68137f6e71edd6e0":[2,0,2,118,1],
 "squery_8hxx_source.html":[2,0,2,118],
 "stem_8cxx.html":[2,0,2,119],
 "stem_8cxx.html#a0f1f6a213d89c3709ff4afc4ed72fc58":[2,0,2,119,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX11 =
 "structTEXTBREAK.html":[1,0,142],
 "structTEXTBREAK.html#a067f13efbb4c06c1269f009a4ab41555":[1,0,142,1],
 "structTEXTBREAK.html#a850aebf494f33b724277688b93bf913e":[1,0,142,2],
-"structTEXTBREAK.html#afb8e196594af99922946b0f842d209ab":[1,0,142,0],
-"structTEXTDOC_1_1PART.html":[1,0,143,0],
-"structTEXTDOC_1_1PART.html#a3571f1adcbf5b1762bd4abb7c40b6125":[1,0,143,0,1],
-"structTEXTDOC_1_1PART.html#a97e6ce7fd14920d3e7e0a440b9cd86b0":[1,0,143,0,0],
-"structTEXTESCAPE.html":[1,0,144],
-"structTEXTESCAPE.html#a1d8b82ea7a17022b8dce7ed7ba69a672":[1,0,144,0],
-"structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808":[1,0,144,2]
+"structTEXTBREAK.html#afb8e196594af99922946b0f842d209ab":[1,0,142,0]
 };

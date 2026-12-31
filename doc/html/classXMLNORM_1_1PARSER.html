@@ -129,7 +129,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2acaa30e05867def83c624fe2000a8af" id="r_a2acaa30e05867def83c624fe2000a8af"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="#a2acaa30e05867def83c624fe2000a8af">~PARSER</a> ()</td></tr>
 <tr class="memdesc:a2acaa30e05867def83c624fe2000a8af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the XML parser.  <br /></td></tr>
 <tr class="memitem:a8a4f8b3510afcd9ad315f49cab6577ee" id="r_a8a4f8b3510afcd9ad315f49cab6577ee"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8a4f8b3510afcd9ad315f49cab6577ee">Read</a> (const std::string &amp;Xml, std::string *Error)</td></tr>
-<tr class="memdesc:a8a4f8b3510afcd9ad315f49cab6577ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads all of a file. If that is not possible, Error says why.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a014e8719d44811df2fdea7872913b7d3" id="r_a014e8719d44811df2fdea7872913b7d3"><td class="memItemLeft">static const size_t&#160;</td><td class="memItemRight"><a class="el" href="#a014e8719d44811df2fdea7872913b7d3">MaxDepth</a> = 1000</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-types" class="groupheader"><a id="pro-types" name="pro-types"></a>
 Protected Types</h2></td></tr>
@@ -354,8 +357,7 @@ Protected Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Reads all of a file. If that is not possible, Error says why. </p>
+<p>Reads all of a file. If that is not possible, Error says why. It is not if more than MaxDepth elements are inside one another. </p>
 
 </div>
 </div>
@@ -387,6 +389,29 @@ Protected Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>A start tag. </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a014e8719d44811df2fdea7872913b7d3" name="a014e8719d44811df2fdea7872913b7d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a014e8719d44811df2fdea7872913b7d3">&#9670;&#160;</a></span>MaxDepth</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const size_t XMLNORM::PARSER::MaxDepth = 1000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

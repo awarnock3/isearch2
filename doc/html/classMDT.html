@@ -135,6 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8406b40c7b39661d728dcf9a7d0b72df" id="r_a8406b40c7b39661d728dcf9a7d0b72df"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a8406b40c7b39661d728dcf9a7d0b72df">SortKeyIndex</a> ()=0</td></tr>
 <tr class="memitem:a7093e59c6f4ee1f087f15a22b8f19f86" id="r_a7093e59c6f4ee1f087f15a22b8f19f86"><td class="memItemLeft">virtual SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a7093e59c6f4ee1f087f15a22b8f19f86">LookupByKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key)=0</td></tr>
 <tr class="memdesc:a7093e59c6f4ee1f087f15a22b8f19f86"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of the document with this key, or 0.  <br /></td></tr>
+<tr class="memitem:ac5e8434a0a5581f099ce722da2aad260" id="r_ac5e8434a0a5581f099ce722da2aad260"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#ac5e8434a0a5581f099ce722da2aad260">HasKey</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Key)</td></tr>
+<tr class="memdesc:ac5e8434a0a5581f099ce722da2aad260"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a document has this key. <a class="el" href="#afcfd572c386904dc3a755a87b5536340" title="Adds a document.">AddEntry()</a> can come in between.  <br /></td></tr>
 <tr class="memitem:a6765cb91c55d4a71712b17774e25d6cc" id="r_a6765cb91c55d4a71712b17774e25d6cc"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a6765cb91c55d4a71712b17774e25d6cc">SortGpIndex</a> ()=0</td></tr>
 <tr class="memitem:a2c591b9173a310d9639f9fd55af2500b" id="r_a2c591b9173a310d9639f9fd55af2500b"><td class="memItemLeft">virtual SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a2c591b9173a310d9639f9fd55af2500b">LookupByGp</a> (const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Gp)=0</td></tr>
 <tr class="memitem:a98d72f2390cdfe06304a4768e34d8b10" id="r_a98d72f2390cdfe06304a4768e34d8b10"><td class="memItemLeft">virtual SIZE_T&#160;</td><td class="memItemRight"><a class="el" href="#a98d72f2390cdfe06304a4768e34d8b10">GetTotalEntries</a> () const =0</td></tr>
@@ -721,6 +723,35 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Makes a new key for a document, from a counter and the number of this process. A number in StringPtr is used in place of the latter. </p>
+
+</div>
+</div>
+<a id="ac5e8434a0a5581f099ce722da2aad260" name="ac5e8434a0a5581f099ce722da2aad260"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5e8434a0a5581f099ce722da2aad260">&#9670;&#160;</a></span>HasKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool MDT::HasKey </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>Key</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether a document has this key. <a class="el" href="#afcfd572c386904dc3a755a87b5536340" title="Adds a document.">AddEntry()</a> can come in between. </p>
+
+<p>Reimplemented in <a class="el" href="classMdtFlat.html#aaa2f88318828168e035f7762f92d1772">MdtFlat</a>.</p>
 
 </div>
 </div>

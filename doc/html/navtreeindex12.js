@@ -1,5 +1,11 @@
 var NAVTREEINDEX12 =
 {
+"structTEXTDOC_1_1PART.html":[1,0,143,0],
+"structTEXTDOC_1_1PART.html#a3571f1adcbf5b1762bd4abb7c40b6125":[1,0,143,0,1],
+"structTEXTDOC_1_1PART.html#a97e6ce7fd14920d3e7e0a440b9cd86b0":[1,0,143,0,0],
+"structTEXTESCAPE.html":[1,0,144],
+"structTEXTESCAPE.html#a1d8b82ea7a17022b8dce7ed7ba69a672":[1,0,144,0],
+"structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808":[1,0,144,2],
 "structTEXTESCAPE.html#ac757cc141beb7f1866e5f8cf4c5ea293":[1,0,144,1],
 "structTEXTPLACE.html":[1,0,145],
 "structTEXTPLACE.html#a5a8323cd59d35da1d3eff17ac05506d6":[1,0,145,1],

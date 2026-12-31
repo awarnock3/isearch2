@@ -178,6 +178,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa6c5a227741b3c8b7b2e3e19569e9ebe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Puts blanks in the place of these codes, so that their names are no words.  <br /></td></tr>
 <tr class="memitem:a59f0ac73984e660b439a7e1d9523e3d6" id="r_a59f0ac73984e660b439a7e1d9523e3d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a59f0ac73984e660b439a7e1d9523e3d6">trimWhitespace</a> (char *s)</td></tr>
 <tr class="memdesc:a59f0ac73984e660b439a7e1d9523e3d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trims leading and trailing whitespace from s in place.  <br /></td></tr>
+<tr class="memitem:a2dcb2065e59d855505a96bf5f7af42f4" id="r_a2dcb2065e59d855505a96bf5f7af42f4"><td class="memItemLeft"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2dcb2065e59d855505a96bf5f7af42f4">AfterLine</a> (FILE *Fp, const CHR *Line, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Position)</td></tr>
 <tr class="memitem:a83033d69dac96d5d4e368ff7ccf025d4" id="r_a83033d69dac96d5d4e368ff7ccf025d4"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#a83033d69dac96d5d4e368ff7ccf025d4">ParseIsoDate</a> (const <a class="el" href="classSTRING.html">STRING</a> DateString)</td></tr>
 <tr class="memitem:a489f233677c4cfad3ace17e7f8e00510" id="r_a489f233677c4cfad3ace17e7f8e00510"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="#a489f233677c4cfad3ace17e7f8e00510">HtmlText</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Text)</td></tr>
 </table>
@@ -219,6 +220,33 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Appends DIR_SLASH ('/' on UNIX) unless PathName is empty or already ends in one. </p>
+
+</div>
+</div>
+<a id="a2dcb2065e59d855505a96bf5f7af42f4" name="a2dcb2065e59d855505a96bf5f7af42f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2dcb2065e59d855505a96bf5f7af42f4">&#9670;&#160;</a></span>AfterLine()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> AfterLine </td>
+          <td>(</td>
+          <td class="paramtype">FILE *</td>          <td class="paramname"><span class="paramname"><em>Fp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const CHR *</td>          <td class="paramname"><span class="paramname"><em>Line</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a></td>          <td class="paramname"><span class="paramname"><em>Position</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Where the next line of a file begins, after fgets() has read Line at Position. Line can have zero bytes in it, which strlen() stops at. </p>
 
 </div>
 </div>
