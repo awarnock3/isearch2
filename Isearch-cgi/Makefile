@@ -3,7 +3,7 @@
 #
 # Answer a couple of questions and type 'make'
 #
-VER=2.00
+VER=2.01.00
 
 # Compiler  
 # Must be an ANSI c++ compiler

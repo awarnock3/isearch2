@@ -132,7 +132,7 @@ HAVE_TUI=$(wildcard $(TUI_DIR)/Makefile)
 
 RM = rm -f
 LDFLAGS=$(CONF_LDFLAGS)
-VER=2.00
+VER=2.01.00
 #DIST=Isearch-$(VER)
 DIST=Isearch
 BINDIST=$(DIST)-bin

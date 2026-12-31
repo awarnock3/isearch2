@@ -439,7 +439,7 @@ assert_contains "$(found fruit) $(echo "$out" | grep -c Skipping)." "4 0." "Iind
 out=$("$ISEARCH" -d "$HTML_DB" -V 2>&1)
 status=$?
 assert_exit_zero "$status" "Isearch -V (prints version banner and exits 0)"
-assert_contains "$out" "Isearch v2.00" "Isearch -V output includes the version banner"
+assert_contains "$out" "Isearch v2.01.00" "Isearch -V output includes the version banner"
 
 section "Isearch: querying the Markdown and SGML indexes"
 
@@ -508,7 +508,7 @@ out=$("$IUTIL" -d "$HTML_DB" -optimize 2>&1)
 assert_exit_zero "$?" "Iutil -optimize (optimize indexes)"
 
 out=$("$IUTIL" -d "$HTML_DB" -V 2>&1)
-assert_contains "$out" "Iutil v2.00" "Iutil -V (version string)"
+assert_contains "$out" "Iutil v2.01.00" "Iutil -V (version string)"
 
 # Non-destructive -gt / -gt0 round trip against a disposable copy of the DB,
 # so we don't perturb the doctype used by the rest of the suite.
