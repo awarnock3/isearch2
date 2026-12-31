@@ -175,7 +175,7 @@ Line numbers are those of `210ded6`. The recommendation is what was done. The te
 ## E. Testing Assessment
 
 `tests/test_tools.py` has 67 new tests, 124 in all. With the programs from before, 34 of
-them fail; now none does. There are 959 unit tests and 738 integration tests, and all
+them fail; now none does. There are 959 unit tests and 741 integration tests, and all
 pass. The integration tests also run without an error in a build with AddressSanitizer
 and UndefinedBehaviorSanitizer, and in one with `-funsigned-char`.
 
