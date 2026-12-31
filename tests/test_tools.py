@@ -385,6 +385,16 @@ def phrases():
         seen = hits(db, '"%snothere"' % start)
         check(seen == 0, '%s: only the end of a long phrase is different' % engine,
               seen)
+        # The index is sorted by 32 bytes.
+        db = index('SIMPLE', write('size1', 'x' * 32), write('size2', 'x' * 40),
+                   write('size3', start[:28] + 'word'),
+                   write('size4', start[:28] + 'wordy'), engine=engine)
+        for query, right in (('x' * 31, 0), ('x' * 32, 1), ('x' * 33, 0),
+                             ('x' * 40, 1), ('x' * 32 + '*', 2), ('x' * 31 + '*', 2),
+                             ('"%sword"' % start[:28], 1),
+                             ('"%sword*"' % start[:28], 2)):
+            seen = hits(db, query)
+            check(seen == right, '%s: about 32 bytes: %s' % (engine, query), seen)
         db = index('CSV', write('field.csv', 'name,text\nriver,bank of the sea\n'
                                 'river bank,none\n'), engine=engine)
         seen = hits(db, 'name/"river bank"')

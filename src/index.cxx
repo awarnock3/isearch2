@@ -2533,8 +2533,9 @@ INDEX::PrepareTerm(const STRING& Query, const GDT_BOOLEAN EveryWord) const {
   Term.IsPhrase = Term.Text.find(' ', Term.Begin) != std::string::npos ||
     Term.Begin > 0;
   // BUGFIX #21 (docs/BUG_CATALOG.md#srcindexcxx): the rest of a longer phrase
-  // was written behind the end of the buffer. HasTerm() compares it.
-  if (Term.Text.size() > (size_t)StringCompLength) {
+  // was written behind the end of the buffer. HasTerm() compares it, and looks
+  // whether the last word ends there if the buffer is just full.
+  if (Term.Text.size() >= (size_t)StringCompLength) {
     Term.Whole = Cleaned(Term.Text.substr(0, Term.FullLength));
     Term.AnyEnd = Star;
   }

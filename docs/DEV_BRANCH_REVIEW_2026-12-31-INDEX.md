@@ -173,10 +173,16 @@ Line numbers are those of `210ded6`. The recommendation is what was done. The te
 
 ## E. Testing Assessment
 
-`tests/test_tools.py` has 48 new tests, 105 in all. With the programs from before, 29 of
-them fail; now none does. There are 959 unit tests and 722 integration tests, and all
+`tests/test_tools.py` has 64 new tests, 121 in all. With the programs from before, 32 of
+them fail; now none does. There are 959 unit tests and 738 integration tests, and all
 pass. The integration tests also run without an error in a build with AddressSanitizer
 and UndefinedBehaviorSanitizer, and in one with `-funsigned-char`.
+
+Both engines were also asked 5,110 random phrases of up to 14 words, in documents and in
+fields, with accents, line breaks, common words and `*`. Their answers are the same, apart
+from three differences that `TUTORIAL.md` describes: the number of spaces, `the*`, and
+capital letters with an accent after `-diacritics`. With the programs from before, 228 of
+the first 873 were different.
 
 Two things made the difference in this review: the same query for both engines, and a
 check of every position in the files of the fields before and after half of the documents
