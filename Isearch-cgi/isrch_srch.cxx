@@ -282,11 +282,12 @@ INT main(int argc, char **argv)
 
   // assume simple search type until told otherwise
   type = SIMPLE;
-  if ((p = cgidata->GetValueByName("SEARCH_TYPE")))
+  if ((p = cgidata->GetValueByName("SEARCH_TYPE"))) {
     if (StrCaseCmp(p, "ADVANCED") == 0)
       type = ADVANCED;
     else if (StrCaseCmp(p, "BOOLEAN") == 0)
       type = BOOLEAN;
+  }
 
   if (SEARCH_TYPE(type) == ADVANCED) {
     // BUGFIX #1 (docs/BUG_CATALOG.md#isearch-cgiisrch_srchcxx): same
