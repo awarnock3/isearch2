@@ -152,6 +152,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac8d9ef5b9b29bd697f4f906a0066894c" id="r_ac8d9ef5b9b29bd697f4f906a0066894c"><td class="memItemLeft">DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#ac8d9ef5b9b29bd697f4f906a0066894c">GetScore</a> () const</td></tr>
 <tr class="memitem:a5ea81b5ca09b80d4a2efd4edbeb3c113" id="r_a5ea81b5ca09b80d4a2efd4edbeb3c113"><td class="memItemLeft">LONG&#160;</td><td class="memItemRight"><a class="el" href="#a5ea81b5ca09b80d4a2efd4edbeb3c113">GetRecordSize</a> () const</td></tr>
 <tr class="memdesc:a5ea81b5ca09b80d4a2efd4edbeb3c113"><td class="mdescLeft">&#160;</td><td class="mdescRight">The length of the document in bytes.  <br /></td></tr>
+<tr class="memitem:a7f364582b1783a0f882507ddd84839bf" id="r_a7f364582b1783a0f882507ddd84839bf"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a7f364582b1783a0f882507ddd84839bf">HasFile</a> () const</td></tr>
+<tr class="memdesc:a7f364582b1783a0f882507ddd84839bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the file of the document can be read. It can have been deleted.  <br /></td></tr>
 <tr class="memitem:a565bb7ceda97ac442493b07c3e48363f" id="r_a565bb7ceda97ac442493b07c3e48363f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a565bb7ceda97ac442493b07c3e48363f">GetRecordData</a> (<a class="el" href="classSTRING.html">STRING</a> *StringBuffer) const</td></tr>
 <tr class="memitem:a7d51ee41eb5d2f261291d73857691760" id="r_a7d51ee41eb5d2f261291d73857691760"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7d51ee41eb5d2f261291d73857691760">GetHighlightedRecord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;BeforeTerm, const <a class="el" href="classSTRING.html">STRING</a> &amp;AfterTerm, <a class="el" href="classSTRING.html">STRING</a> *Buffer) const</td></tr>
 <tr class="memitem:a16e75b7b44867fb0ce0a96c260bff618" id="r_a16e75b7b44867fb0ce0a96c260bff618"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a16e75b7b44867fb0ce0a96c260bff618">SetDbNum</a> (const INT NewDbNum)</td></tr>
@@ -379,7 +381,7 @@ Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>The text of the document, read from its file. Ends the program if the file cannot be opened. </p>
+<p>The text of the document, read from its file. Empty, with a message, if the file cannot be opened. </p>
 
 </div>
 </div>
@@ -473,6 +475,25 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Key prefixed with "DbNum:" when DbNum &gt; 0 (virtual-database results), or just Key otherwise. </p>
+
+</div>
+</div>
+<a id="a7f364582b1783a0f882507ddd84839bf" name="a7f364582b1783a0f882507ddd84839bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f364582b1783a0f882507ddd84839bf">&#9670;&#160;</a></span>HasFile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">GDT_BOOLEAN RESULT::HasFile </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the file of the document can be read. It can have been deleted. </p>
 
 </div>
 </div>

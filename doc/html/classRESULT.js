@@ -16,6 +16,7 @@ var classRESULT =
     [ "GetRecordStart", "classRESULT.html#a4ca34110e4822dfb80c2e57c1550dc8d", null ],
     [ "GetScore", "classRESULT.html#ac8d9ef5b9b29bd697f4f906a0066894c", null ],
     [ "GetVKey", "classRESULT.html#a15091d8cd8a40b01f1ec2a94ad02a5db", null ],
+    [ "HasFile", "classRESULT.html#a7f364582b1783a0f882507ddd84839bf", null ],
     [ "operator=", "classRESULT.html#aae4748c5fea206da9dfff7f1d136fdec", null ],
     [ "SetDbNum", "classRESULT.html#a16e75b7b44867fb0ce0a96c260bff618", null ],
     [ "SetDocumentType", "classRESULT.html#a6d1b8bea199c494d31b21c6152d5a591", null ],
