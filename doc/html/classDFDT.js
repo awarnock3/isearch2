@@ -13,7 +13,7 @@ var classDFDT =
     [ "GetNewFileNumber", "classDFDT.html#a4d5418e9733f085bf1fb7b47b6ad8aae", null ],
     [ "GetTotalEntries", "classDFDT.html#a32f22c762d07d2862b0251e56eef857c", null ],
     [ "Initialize", "classDFDT.html#a02eda6b869e196d046eecc40d261d285", null ],
-    [ "LoadTable", "classDFDT.html#a9a1773478bd0cd2487cdf2720a8eafba", null ],
+    [ "LoadTable", "classDFDT.html#ac4886e9cb5fbef80b3bdca0c253d6044", null ],
     [ "operator=", "classDFDT.html#a0fd36a05bde345a9e59aa1849a9eb5dc", null ],
     [ "Resize", "classDFDT.html#a8263b2d88c19dd40c5e4e4defec45d08", null ],
     [ "SaveTable", "classDFDT.html#a09ae7ae14b9fa5be068a6ea165796cba", null ]

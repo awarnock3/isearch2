@@ -280,19 +280,27 @@ public:
   /// Whether a search for Term in this field, or everywhere if FieldName is
   /// empty, looks for words, and not for a number, a date or an area.
   bool   HasWords(const STRING& Term, const STRING& FieldName) const;
-  /// The document type that is asked how to read numbers and dates.
-  void   SetDocTypePtr(DOCTYPE* NewDocTypePtr) { 
-                          DocTypePtr = NewDocTypePtr; }
-  /// The document type that is asked how to read numbers and dates.
-  DOCTYPE *GetDocTypePtr() { return DocTypePtr; }
+  /// What was wrong with the files of the database in the last search, or an
+  /// empty string. If there is something, the results are not complete.
+  const std::string& GetSearchError() const { return SearchError; }
   /// Closes the last file that was read.
   virtual ~INDEX();
 
 protected:
   STRING  IndexFileName;
   PIDBOBJ Parent;
+  /// Says that What, such as "the list of words", is missing or damaged. The
+  /// search then fails.
+  void SetDamaged(const std::string& What) const;
 
 private:
+  mutable std::string SearchError;
+  /// Whether a search in the text of this field is possible: the field exists,
+  /// and its file is whole.
+  bool HasPlaces(const STRING& FieldName) const;
+  /// Opens a file with a part of the index, to search in it. Null if it is
+  /// missing or damaged.
+  PFILE OpenWords(const STRING& FileName) const;
   std::shared_ptr<const struct STOPHASH> StopWords;	// none: English
   /// Writes each word and how often it occurs, for WriteCentroid().
   virtual void WriteWords(FILE* fp);
@@ -395,7 +403,6 @@ private:
 #endif
   RCACHE     *SetCache;
   INT         Accesses, InCache, OutCache;
-  DOCTYPE    *DocTypePtr;
   THESAURUS  *TheThesaurus;
   // GetIndirectBuffer() keeps the last source file open: a search reads
   // 32 bytes from it at every step of its binary search.

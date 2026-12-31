@@ -41,6 +41,7 @@ var annotated_dup =
     [ "FC", "classFC.html", "classFC" ],
     [ "FCT", "classFCT.html", "classFCT" ],
     [ "FGDC", "classFGDC.html", "classFGDC" ],
+    [ "FGDC_FILE", "structFGDC__FILE.html", "structFGDC__FILE" ],
     [ "FIELDDOC", "classFIELDDOC.html", "classFIELDDOC" ],
     [ "FIELDVALUE", "classFIELDVALUE.html", "classFIELDVALUE" ],
     [ "FILEMAP", "classFILEMAP.html", "classFILEMAP" ],

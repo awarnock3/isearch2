@@ -140,6 +140,16 @@ struct FGDC_ENTRY {
   std::vector<FGDC_FIELD> Fields;
 };
 
+} // namespace
+
+struct FGDC_FILE {
+  std::string Name;
+  std::string Xml;
+  std::vector<FGDC_ENTRY> Entries;	// in their order in the file
+};
+
+namespace {
+
 struct READER {
   XML_Parser Parser;
   std::vector<XMLNORM::NAME> Path;
@@ -254,18 +264,29 @@ FGDC::AddFieldDefs() {
   NumericTypesReady = true;
 }
 
+const FGDC_FILE*
+FGDC::ReadFile(const std::string& Name, std::string* Error) {
+  Last.reset();
+  const std::shared_ptr<FGDC_FILE> File = std::make_shared<FGDC_FILE>();
+  File->Name = Name;
+  if (!ReadFgdcXml(Name.c_str(), &File->Xml, &File->Entries, Error))
+    return nullptr;
+  Last = File;
+  return Last.get();
+}
+
 void
 FGDC::ParseRecords(const RECORD& FileRecord) {
   STRING Name;
   FileRecord.GetFullFileName(&Name);
-  std::string Xml, Error;
-  std::vector<FGDC_ENTRY> Entries;
-  if (!ReadFgdcXml(Name, &Xml, &Entries, &Error) || Entries.empty()) {
+  std::string Error;
+  const FGDC_FILE* File = ReadFile((const CHR*)Name, &Error);
+  if (!File || File->Entries.empty()) {
     if (Error.empty()) Error = "there is no <metadata> in it";
     std::cerr << "Not indexed: '" << Name << "': " << Error << ".\n";
     return;
   }
-  for (const FGDC_ENTRY& Entry : Entries) {
+  for (const FGDC_ENTRY& Entry : File->Entries) {
     RECORD Record = FileRecord;
     Record.SetRecordStart((GPTYPE)Entry.Start);
     Record.SetRecordEnd((GPTYPE)(Entry.End - 1));
@@ -277,17 +298,25 @@ void
 FGDC::ParseFields(PRECORD NewRecord) {
   STRING Name;
   NewRecord->GetFullFileName(&Name);
-  std::string Xml, Error;
-  std::vector<FGDC_ENTRY> Entries;
-  if (!ReadFgdcXml(Name, &Xml, &Entries, &Error)) {
+  std::string Error;
+  // BUGFIX #7 (docs/BUG_CATALOG.md#doctypefgdccxx): the whole file was read again
+  // for each record in it. IDB::Index() checks that it has not changed.
+  const FGDC_FILE* File = Last.get();
+  if (!File || File->Name != (const CHR*)Name)
+    File = ReadFile((const CHR*)Name, &Error);
+  if (!File) {
     std::cerr << "Cannot parse XML fields for '" << Name << "': " << Error << ".\n";
     return;
   }
-  const auto Found = std::find_if(Entries.begin(), Entries.end(), [&](const FGDC_ENTRY& Entry) {
-    return Entry.Start == NewRecord->GetRecordStart() &&
-      Entry.End == NewRecord->GetRecordEnd() + 1;
-  });
-  if (Found == Entries.end()) {
+  const std::string& Xml = File->Xml;
+  const auto Found = std::lower_bound(
+    File->Entries.begin(), File->Entries.end(), NewRecord->GetRecordStart(),
+    [](const FGDC_ENTRY& Entry, const GPTYPE Start) {
+      return Entry.Start < Start;
+    });
+  if (Found == File->Entries.end() ||
+      Found->Start != NewRecord->GetRecordStart() ||
+      Found->End != NewRecord->GetRecordEnd() + 1) {
     std::cerr << "Cannot find XML record in '" << Name << "'.\n";
     return;
   }

@@ -87,6 +87,7 @@ var hierarchy =
     [ "EntryType", "structEntryType.html", null ],
     [ "XMLNORM::PARSER::EVENTS", "structXMLNORM_1_1PARSER_1_1EVENTS.html", null ],
     [ "FC", "classFC.html", null ],
+    [ "FGDC_FILE", "structFGDC__FILE.html", null ],
     [ "FIELDVALUE", "classFIELDVALUE.html", null ],
     [ "FILEMAP", "classFILEMAP.html", null ],
     [ "FILEREADER", "classFILEREADER.html", null ],

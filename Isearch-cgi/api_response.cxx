@@ -30,6 +30,7 @@ static const CHR *HttpStatusText(const INT status)
     case 400: return "Bad Request";
     case 404: return "Not Found";
     case 406: return "Not Acceptable";
+    case 413: return "Content Too Large";
     case 415: return "Unsupported Media Type";
     case 422: return "Unprocessable Entity";
     case 429: return "Too Many Requests";

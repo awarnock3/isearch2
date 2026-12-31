@@ -1,5 +1,9 @@
 var NAVTREEINDEX8 =
 {
+"dtconf_8cxx.html#aa0dab551e8a22c300e01d75ab56995b3":[2,0,0,11,3],
+"dtconf_8cxx.html#ae66f6b31b5ad750f1fe042a706a4e3d4":[2,0,0,11,4],
+"dtreg_8cxx.html":[2,0,2,23],
+"dtreg_8hxx.html":[2,0,2,24],
 "dtreg_8hxx.html#a42395a310bcfa03bc54f8e5cc49c6b0c":[2,0,2,24,1],
 "dtreg_8hxx_source.html":[2,0,2,24],
 "emacsinfo_8cxx.html":[2,0,0,12],
@@ -145,6 +149,7 @@ var NAVTREEINDEX8 =
 "functions_vars_u.html":[1,3,2,19],
 "functions_vars_v.html":[1,3,2,20],
 "functions_vars_w.html":[1,3,2,21],
+"functions_vars_x.html":[1,3,2,22],
 "functions_w.html":[1,3,0,22],
 "functions_x.html":[1,3,0,23],
 "functions_z.html":[1,3,0,24],
@@ -244,10 +249,5 @@ var NAVTREEINDEX8 =
 "globals_vars_x.html":[2,1,2,18],
 "globals_vars_y.html":[2,1,2,19],
 "globals_vars_z.html":[2,1,2,20],
-"globals_w.html":[2,1,0,23],
-"globals_x.html":[2,1,0,24],
-"globals_y.html":[2,1,0,25],
-"globals_z.html":[2,1,0,26],
-"gstack_8cxx.html":[2,0,2,43],
-"gstack_8hxx.html":[2,0,2,44]
+"globals_w.html":[2,1,0,23]
 };

@@ -1054,6 +1054,11 @@ tells how to set that up.
   check that you indexed with the right `-t`.
 - "Database X does not exist": `-d` needs the same path as when you indexed,
   without `.dbi` or another ending.
+- "The database is damaged": one of its files is missing or not whole. Index the
+  documents again.
+
+After an error, the exit status of `Isearch` is 1. If only no document matches, it
+is 0.
 
 ## Options
 

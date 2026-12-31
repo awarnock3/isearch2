@@ -3725,6 +3725,29 @@ expected number of documents, with two differences that stay:
     once for each part. Fixed by writing it again with `GetKey()`, which the
     searches use. See `BUGFIX #26` in source; test in `integration_tests.sh`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+27. **A damaged index was the same as a word that is in no document** -- without
+    the file with the places of a field, a search in that field said that the
+    field does not exist, and found nothing. With an index that was not whole, it
+    found some of the documents, and without one it ended the program, so that the
+    search API gave no answer. Confirmed by removing each file of a database, and
+    by cutting off its end: of 72 databases damaged like that, 19 gave at least
+    one wrong answer without an error, and now none does. Fixed: `HasPlaces()` and
+    `OpenWords()` check the files, and the search fails. A file that lost exactly a
+    number of whole entries is not noticed. See `BUGFIX #27` in source; test in
+    `integration_tests.sh`.
+
+28. **Numbers, dates and areas read by the wrong document type** -- the type of the
+    last file in a run of `Iindex` read the values of all files. A run had only one
+    type until `Iindex -update` (30 December 2026), where changed files keep the
+    type that they had. If the files of `FGDC` and `SIMPLE` had both changed, and
+    the last one was of type `SIMPLE`, the areas of the `FGDC` documents were lost
+    without a message. Finding 1 of the review. Confirmed with both engines. Fixed:
+    `WriteFieldData()` asks the type of the record. If you have used `-update` with
+    several document types, index the documents again. See `BUGFIX #28` in source;
+    test in `integration_tests.sh`.
+
 ## doctype/sgmlnorm.cxx
 
 `class SGMLNORM` (base for the tag-parsing `DOCTYPE`s, e.g. `SGMLTAG`/
@@ -4464,6 +4487,23 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
    20,000 `FGDC` files 0.25 seconds instead of 0.6. What is checked is the same.
    See `BUGFIX #12` in source; test in `tests/src/test_mdt_backends.cxx`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+13. **`Iutil -c` made an empty file of a damaged one** -- if the values of a field
+    could not be read, it went on with none, wrote an empty file in place of the old
+    one, and ended with status 0. All numbers, dates or areas of the field were
+    gone, and a search no longer had a reason to complain. Confirmed by cutting five
+    bytes off such a file. Fixed: it stops with an error, and as it works on a copy,
+    the database stays as it is. The same for the places of words. See `BUGFIX #13`
+    in source; test in `integration_tests.sh`.
+
+14. **A database without its list of documents or fields had no results** -- with
+    status 0. Fixed: `IDB::Initialize()` checks both, and a search fails. A database
+    without fields never had a list of them, so that one is not an error. `IDB` and
+    `VIDB` now search with the same code, in place of four copies of it. See
+    `BUGFIX #14` in source; tests in `integration_tests.sh` and
+    `tests/src/test_dfdt.cxx`.
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`
@@ -4756,6 +4796,17 @@ tests).
    `integration_tests.sh` runs, tests this and the bugs of the four programs
    below; with the programs from before, 32 of its tests fail. The JSON of the
    API was not affected.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+9. **No limit for the size of a request** -- the whole body of a POST request was
+   read into memory, one byte after the other. Finding 6 of the review. Confirmed
+   with 200 MB: 7 seconds and 250 MB of memory. A body that ended before its
+   `Content-Length`, or a `Content-Length` that is no number, was not an error.
+   Fixed: more than 1 MB gets status 413 without being read, and
+   `ISEARCH_MAX_BODY` sets another limit; the other two get 400. The same for the
+   forms of the web pages. `BUGFIX #9` in source; tests in
+   `tests/Isearch-cgi/test_cgi-util.cxx` and `Isearch-cgi/test_api.sh`.
 
 ## src/marc.hxx
 
@@ -6063,6 +6114,15 @@ The next one is about the new one of 30 December 2026, a `SCHEMADOC`:
    values came three or four times. Fixed by leaving it to `SCHEMADOC::Present()`:
    each value once, with its name, as readable text. `F` is still the XML as it is
    in the file. Test in `tests/doctype/test_xmlnorm.cxx`.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+7. **A file with many records took very long** -- it was read and parsed again for
+   each record in it. Finding 7 of the review. Confirmed with files of 500, 1,000
+   and 2,000 records: 3.8, 15.7 and 61.2 seconds. Fixed by keeping the last file, as
+   `SCHEMADOC` does: 0.2, 0.4 and 0.5 seconds, with the same index. That the file is
+   unchanged is checked as before. `BUGFIX #7` in source; test in
+   `integration_tests.sh`.
 
 ## doctype/fgdcsite.cxx
 
@@ -8755,6 +8815,13 @@ above).
    all along; now it is there without them too. `BUGFIX #5` in source; test in
    `integration_tests.sh`.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+6. **No such database, but status 0** -- `Isearch -d` with a name that does not
+   exist printed "does not exist" and ended as if all were well, and so did
+   `Iutil`. Now the status is 1. `BUGFIX #6` in source; test in
+   `integration_tests.sh`.
+
 ## src/nlist.hxx
 
 > Removed on 2026-12-30: [src/valsearch.cxx](#srcvalsearchcxx) and `src/fieldvalue.cxx`
@@ -10047,6 +10114,15 @@ assertions).
    200 files of ISO 19115. Fixed: `PrepareQuery()` refuses such a query, with
    "NEAR is for words, not for numbers, dates and areas."
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+2. **A missing or damaged file** -- without its `.fts` file a search said "0
+   document(s)", and a damaged one could end the program, so that the search API
+   gave no answer. SQLite reads a page that was cut off as if the rest of it were
+   zeros. Fixed: the search fails with a message, and the size of the file has to
+   be a number of whole pages. Confirmed with 300 files damaged at random: none
+   gave a wrong answer. `BUGFIX #2` in source; test in `integration_tests.sh`.
+
 ## src/valsearch.cxx
 
 All searches for numbers, dates and areas, in place of `numsearch.cxx`,
@@ -10096,6 +10172,25 @@ reads the XML itself.
    `Iutil -c`. The search for words leaves them out. Confirmed with 67 of 200
    documents deleted: 229 of 300 searches gave a wrong result. Fixed in
    `RecordsAt()`.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+4. **A damaged file was the same as no results** -- if the file with the numbers,
+   dates or areas of a field was missing, or not whole, a search for them said "0
+   document(s)", with exit status 0, and the search API answered 200 with an empty
+   list. There was only a message on stderr. Finding 2 of the review. The same was
+   true for words, see `#27` of [`src/index.cxx`](#srcindexcxx). Fixed:
+   `FIELDVALUE::ReadAll()` returns whether it could read the file, and the search
+   fails, with status 1 or 500 and "The database is damaged: the values of WESTBC
+   cannot be read. Index the documents again." If one database of several is
+   damaged, there are no results at all, as they would look complete. `BUGFIX #4`
+   in source; tests in `integration_tests.sh` and `Isearch-cgi/test_api.sh`.
+
+5. **An area with fewer than four numbers was read before it was checked** --
+   `AreaSearch()` exchanged the second and third number even if there was only
+   one. Finding 3 of the review, found by reading. The result was right all the
+   same, as the numbers were not used after that. Fixed by beginning with zeros.
+   `BUGFIX #5` in source.
 
 Tests: `tests/src/test_fieldvalue.cxx`, `tests/src/test_valsearch.cxx`, and "Numbers,
 dates and areas" in `integration_tests.sh`.
@@ -10282,6 +10377,12 @@ tests-asan` (unaffected by this file, which isn't part of
 3. **`NEAR` returned an empty list** -- the same as `BUGFIX #3` in
    [`src/Isearch.cxx`](#srcisearchcxx). Now an `isearch:error_text`.
    `BUGFIX #3` in source. `-RECT` is gone from the usage text here too.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+4. **A search that failed gave XML that is not well-formed** -- `</isearch:search>`
+   without its begin, and no word about the reason. Fixed: `<isearch:search
+   status="ERROR">` with the message. `BUGFIX #4` in source.
 
 ## doctype/Unified/gen_unified.c
 
@@ -11283,6 +11384,13 @@ clean.
    with accents in an ISO 8859-1 document has to be sent as ISO 8859-1 in a GET
    request; the FTS5 engine finds it either way. `BUGFIX #7` in source.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+8. **Two databases in one request** -- `/search` took the one in the request, and
+   not the one in the path. See `#6` of
+   [`api_fetch.cxx`](#isearch-cgiapi_fetchhxx-isearch-cgiapi_fetchcxx). `BUGFIX #8` in
+   source; test in `tests/Isearch-cgi/test_api_request.cxx`.
+
 ## Isearch-cgi/api_endpoints.hxx, Isearch-cgi/api_endpoints.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -11696,6 +11804,13 @@ isearch-cgi`/`make smoke-test` all pass clean.
    sent, and terms are numbered (`TERM_1`, `FIELD_1`). `BUGFIX #3` in source;
    `integration_tests.sh` follows a `next` link.
 
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+4. **A next page with a negative number** -- `start=2147483647` is allowed, and the
+   first document of the next page was too large for an `INT`: `links.next` had
+   `start=-2147483599`. Finding 5 of the review. Fixed by comparing without the sum.
+   `BUGFIX #4` in source; test in `Isearch-cgi/test_api.sh`.
+
 ## Isearch-cgi/api_fetch.hxx, Isearch-cgi/api_fetch.cxx
 
 **Processed together**, same pairing convention as the other JSON-API
@@ -11850,6 +11965,17 @@ asks for objects (`{"term":"tutorial"}`). The hang had hidden that too.
    reader of `/search`, which is now in `Isearch-cgi/api_json.hxx`.
    `#1` and `#4` are now the business of that reader. `BUGFIX #5` in source;
    test in `tests/Isearch-cgi/test_api_fetch.cxx`.
+
+**Added 2026-12-31, after the review in `docs/DEV_BRANCH_REVIEW_2026-12-30.md`:**
+
+6. **Two databases in one request** -- a POST to `/api/v1/none/fetch` with
+   `"database":"maps"` gave a record of `maps`, while GET used the one in the path.
+   A web server that allows or logs requests by their path then has the wrong one.
+   The list of allowed databases (`ISEARCH_API_ALLOWLIST`) was checked for the one
+   that was used, so it could not be avoided like that. Finding 4 of the review.
+   Fixed: if both are there and differ, the answer is 400, for `/search` and
+   `/fetch`, GET and POST. `BUGFIX #6` in source; tests in
+   `tests/Isearch-cgi/test_api_fetch.cxx` and `Isearch-cgi/test_api.sh`.
 
 ## Makefile, src/Makefile.000.in, doctype/Makefile, Isearch-cgi/Makefile
 

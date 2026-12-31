@@ -129,7 +129,7 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
 {
   STRING CheckName;
   CHR Tmp[256];
-  // BUGFIX #3: SetCache/DocTypePtr/TheThesaurus (raw pointers) and
+  // BUGFIX #3: SetCache/TheThesaurus (raw pointers) and
   // MergeStatus/Accesses/InCache/OutCache (counters) were left
   // uninitialized here, so any code path reading them before an
   // explicit assignment (e.g. the destructor's commented-out
@@ -139,7 +139,6 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
   SourceFp = nullptr;
   SourceFile = 0;
   SourceStart = SourceLow = SourceHigh = 0;
-  DocTypePtr = nullptr;
   TheThesaurus = nullptr;
   MergeStatus = GDT_FALSE;
   Accesses = InCache = OutCache = 0;
@@ -164,18 +163,54 @@ INDEX::INDEX(const PIDBOBJ DbParent, const STRING& NewFileName)
 #endif
 }
 
-/* Inlined
-  void 
-  INDEX::SetDocTypePtr(const PDOCTYPE NewDocTypePtr) {
-  DocTypePtr = NewDocTypePtr;
-  }
+void
+INDEX::SetDamaged(const std::string& What) const {
+  if (!SearchError.empty()) return;
+  SearchError = "The database is damaged: " + What +
+    " cannot be read. Index the documents again.";
+}
 
 
-  PDOCTYPE 
-  INDEX::GetDocTypePtr() {
-  return DocTypePtr;
+// BUGFIX #27 (docs/BUG_CATALOG.md#srcindexcxx): a missing or damaged file was
+// the same as a word that is in no document, or ended the program.
+bool
+INDEX::HasPlaces(const STRING& FieldName) const {
+  DFDT* Fields = Parent->GetMainDfdt();
+  DFD Field;
+  if (Fields) Fields->GetDfdRecord(FieldName, &Field);
+  if (Field.GetFileNumber() == 0) {
+    fprintf(stderr, "Field ");
+    FieldName.Print(stderr);
+    fprintf(stderr, " not present in this index.\n");
+    return false;
   }
-*/
+  STRING FileName;
+  Parent->DfdtGetFileName(FieldName, &FileName);
+  PFILE Fp = fopen(FileName, "rb");
+  bool Good = false;
+  if (Fp) {
+    Fseek64(Fp, 0, SEEK_END);
+    Good = Ftell64(Fp) % (FOFF)(2 * sizeof(GPTYPE)) == 0;
+    fclose(Fp);
+  }
+  if (!Good) SetDamaged("the places of " + std::string((const char*)FieldName));
+  return Good;
+}
+
+
+PFILE
+INDEX::OpenWords(const STRING& FileName) const {
+  PFILE Fp = Parent->ffopen(FileName, "rb");
+  if (Fp) {
+    Fseek64(Fp, 0, SEEK_END);
+    if (Ftell64(Fp) % (FOFF)sizeof(GPTYPE) == 0) return Fp;
+    Parent->ffclose(Fp);
+  } else {
+    perror(FileName);
+  }
+  SetDamaged("the list of words");
+  return nullptr;
+}
 
 // A word position with the next characters of its text as one number.
 struct SORTWORD {
@@ -408,6 +443,11 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
   // with a binary search, so they have to be in order. The document type can
   // find them in another one, such as subfield i before a in a MARC title, and
   // can make an entry of each.
+  // BUGFIX #28 (docs/BUG_CATALOG.md#srcindexcxx): the type of the last file in
+  // the run read the numbers, dates and areas of all of them.
+  STRING DocType;
+  Record.GetDocumentType(&DocType);
+  const PDOCTYPE Type = Parent->GetDocTypePtr(DocType);
   std::map<std::string, std::vector<FC>> Fields;
   for (x=1; x<=total; x++) {
     dft.EntryRef(x).FctRef().GetAll(&Fcs);
@@ -436,7 +476,7 @@ INDEX::WriteFieldData(const RECORD& Record, const GPTYPE GpOffset)
       GetIndirectBuffer(gp, &Text[0], 0, (INT)Text.size() - 1);
       FIELDVALUE Value = FIELDVALUE();
       Value.Gp = gp;
-      if (ParseValue(DocTypePtr, FieldName, FieldType, Text.c_str(),
+      if (ParseValue(Type, FieldName, FieldType, Text.c_str(),
 		     Value.Numbers))
 	Value.Write(fp, FieldType);
     }
@@ -1702,6 +1742,7 @@ INDEX::PrepareQuery(OPSTACK* Stack, STRING* Error) const {
 PIRSET
 INDEX::Search(const SQUERY& SearchQuery)
 {
+  SearchError.clear();
   // Flip OPSTACK upside-down to convert so we can
   // pop from it in RPN order.
   OPSTACK Stack;
@@ -2405,18 +2446,8 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
     }
     TrimPunctuation(&QueryTerm);
     // Say so also if the word is in no document.
-    if (FieldName.GetLength() > 0) {
-      STRING FieldFn;
-      Parent->DfdtGetFileName(FieldName, &FieldFn);
-      fx = Parent->ffopen(FieldFn, "rb");
-      if (!fx) {
-	fprintf(stderr,"Field ");
-	FieldName.Print(stderr);
-	fprintf(stderr," not present in this index.\n");
-	return new IRSET(Parent);
-      }
-      Parent->ffclose(fx);
-    }
+    if (FieldName.GetLength() > 0 && !HasPlaces(FieldName))
+      return new IRSET(Parent);
   }
 
   fx=Parent->ffopen(CheckName,"r");
@@ -2425,11 +2456,8 @@ INDEX::TermSearch(const STRING& Query, const STRING& FieldName,
     return(MultiTermSearch(QueryTerm, FieldName, Relation));
   }
   
-  PFILE fpi = Parent->ffopen(IndexFileName, "rb");
-  if (!fpi) {
-    perror(IndexFileName);
-    EXIT_ERROR;
-  }
+  PFILE fpi = OpenWords(IndexFileName);
+  if (!fpi) return new IRSET(Parent);
   GPTYPE gp;
   GPSIGNED ip, oip, maxip, low, high;
   INT x, z, TermLength, OrigTermLength;

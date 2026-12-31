@@ -291,6 +291,25 @@ TEST_CASE("ParseRequest falls back to a PATH_INFO-derived database when DATABASE
 	unsetenv("PATH_INFO");
 }
 
+TEST_CASE("ParseRequest refuses two different databases", "[api_request]") {
+	// BUGFIX #8: the one in the path was ignored.
+	setenv("PATH_INFO", "/api/v1/mydb/search", 1);
+	ApiRequest req;
+	STRING error_detail;
+	CGIAPP other = MakeGetCgi("database=other&term=whale");
+	REQUIRE_FALSE(ParseRequest(&other, nullptr, nullptr, req, error_detail));
+	REQUIRE(error_detail.Search("differ") > 0);
+	CGIAPP same = MakeGetCgi("database=mydb&term=whale");
+	REQUIRE(ParseRequest(&same, nullptr, nullptr, req, error_detail));
+	setenv("CONTENT_TYPE", "application/json", 1);
+	REQUIRE_FALSE(ParseRequest(nullptr, "POST", "{\"database\":\"other\",\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(ParseRequest(nullptr, "POST", "{\"database\":\"mydb\",\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(ParseRequest(nullptr, "POST", "{\"q\":\"whale\"}", req, error_detail));
+	REQUIRE(req.database == "mydb");
+	unsetenv("CONTENT_TYPE");
+	unsetenv("PATH_INFO");
+}
+
 TEST_CASE("ParseRequest parses byte_range/doc_type_options/rpn from a JSON POST body", "[api_request]") {
 	setenv("REQUEST_METHOD", "POST", 1);
 	CGIAPP cgi;

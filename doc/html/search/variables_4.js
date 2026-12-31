@@ -7,5 +7,6 @@ var searchData=
   ['end_4',['End',['../structTEXTBREAK.html#a850aebf494f33b724277688b93bf913e',1,'TEXTBREAK']]],
   ['end_5fdoc_5',['end_doc',['../structApiRequest.html#a2e4057ef52832d8a4702d932f2b53bf0',1,'ApiRequest']]],
   ['endpunct_6',['endpunct',['../structDISP__FORMAT.html#a40e7e24faf208f26560ba418174fdff2',1,'DISP_FORMAT']]],
-  ['evaluationformat_7',['evaluationformat',['../marc_8cxx.html#aa944b8914e35305151b93e854bd6c4c9',1,'marc.cxx']]]
+  ['entries_7',['Entries',['../structFGDC__FILE.html#a0d512dcc3cb060a4007c03ba9823d402',1,'FGDC_FILE']]],
+  ['evaluationformat_8',['evaluationformat',['../marc_8cxx.html#aa944b8914e35305151b93e854bd6c4c9',1,'marc.cxx']]]
 ];

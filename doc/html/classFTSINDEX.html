@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -166,10 +166,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af3734fbc9e383747e224dc97eb23b8b1 pub_methods_classINDEX" id="r_af3734fbc9e383747e224dc97eb23b8b1"><td class="memItemLeft">INT&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#af3734fbc9e383747e224dc97eb23b8b1">IsStopWord</a> (CHR *WordStart, INT WordMaximum) const</td></tr>
 <tr class="memitem:a928ea99429aa165608811bc831d9af04 pub_methods_classINDEX" id="r_a928ea99429aa165608811bc831d9af04"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a928ea99429aa165608811bc831d9af04">IsTooCommon</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term) const</td></tr>
 <tr class="memitem:ad2413cda5395c7c5ec57763de8e9d982 pub_methods_classINDEX" id="r_ad2413cda5395c7c5ec57763de8e9d982"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ad2413cda5395c7c5ec57763de8e9d982">HasWords</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Term, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName) const</td></tr>
-<tr class="memitem:a3e735b0c6281c31926131feda7543b16 pub_methods_classINDEX" id="r_a3e735b0c6281c31926131feda7543b16"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a3e735b0c6281c31926131feda7543b16">SetDocTypePtr</a> (<a class="el" href="classDOCTYPE.html">DOCTYPE</a> *NewDocTypePtr)</td></tr>
-<tr class="memdesc:a3e735b0c6281c31926131feda7543b16 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
-<tr class="memitem:a1f7d89c5fc9b3ef6ceb3065465106049 pub_methods_classINDEX" id="r_a1f7d89c5fc9b3ef6ceb3065465106049"><td class="memItemLeft"><a class="el" href="classDOCTYPE.html">DOCTYPE</a> *&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a1f7d89c5fc9b3ef6ceb3065465106049">GetDocTypePtr</a> ()</td></tr>
-<tr class="memdesc:a1f7d89c5fc9b3ef6ceb3065465106049 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">The document type that is asked how to read numbers and dates.  <br /></td></tr>
+<tr class="memitem:a8684e2ef255263e2af9e52f3e8754ef4 pub_methods_classINDEX" id="r_a8684e2ef255263e2af9e52f3e8754ef4"><td class="memItemLeft">const std::string &amp;&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a8684e2ef255263e2af9e52f3e8754ef4">GetSearchError</a> () const</td></tr>
 <tr class="memitem:aced6fafa8d8ef9ecbe520a2dce101dc4 pub_methods_classINDEX" id="r_aced6fafa8d8ef9ecbe520a2dce101dc4"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#aced6fafa8d8ef9ecbe520a2dce101dc4">~INDEX</a> ()</td></tr>
 <tr class="memdesc:aced6fafa8d8ef9ecbe520a2dce101dc4 pub_methods_classINDEX"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closes the last file that was read.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -178,6 +175,8 @@ Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pub_static_methods_classINDEX"><td colspan="2">Static Public Member Functions inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
 <tr class="memitem:abc55b6f317d1fb7259a4d1f8c2e3e34d pub_static_methods_classINDEX" id="r_abc55b6f317d1fb7259a4d1f8c2e3e34d"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#abc55b6f317d1fb7259a4d1f8c2e3e34d">IsLanguage</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;Languages)</td></tr>
 <tr class="memitem:a5df031a03b513de9aa186c438a91a615 pub_static_methods_classINDEX" id="r_a5df031a03b513de9aa186c438a91a615"><td class="memItemLeft">static GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a5df031a03b513de9aa186c438a91a615">CountsEveryWord</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldName)</td></tr>
+<tr class="inherit_header pro_methods_classINDEX"><td colspan="2">Protected Member Functions inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
+<tr class="memitem:a34f7eabbf197d58e6a23b2ed08a9497e pro_methods_classINDEX" id="r_a34f7eabbf197d58e6a23b2ed08a9497e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a34f7eabbf197d58e6a23b2ed08a9497e">SetDamaged</a> (const std::string &amp;What) const</td></tr>
 <tr class="inherit_header pro_attribs_classINDEX"><td colspan="2">Protected Attributes inherited from <a class="el" href="classINDEX.html">INDEX</a></td></tr>
 <tr class="memitem:ab73e4548a9fc77dcb49660f682b0f69d pro_attribs_classINDEX" id="r_ab73e4548a9fc77dcb49660f682b0f69d"><td class="memItemLeft"><a class="el" href="classSTRING.html">STRING</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#ab73e4548a9fc77dcb49660f682b0f69d">IndexFileName</a></td></tr>
 <tr class="memitem:a17f90c8d6ab1a4efee1df04266ba9093 pro_attribs_classINDEX" id="r_a17f90c8d6ab1a4efee1df04266ba9093"><td class="memItemLeft"><a class="el" href="idbobj_8hxx.html#aec3adcc5aee6cef3dcfee75e5e8f136b">PIDBOBJ</a>&#160;</td><td class="memItemRight"><a class="el" href="classINDEX.html#a17f90c8d6ab1a4efee1df04266ba9093">Parent</a></td></tr>

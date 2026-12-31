@@ -56,18 +56,55 @@ Authors:        Kevin Gamiel, kgamiel@cnidr.org
 
 using namespace std;
 
-std::string ReadRequestBody()
+/// Reads a number of bytes from the environment. False if there is no such
+/// variable, or if it is no number. One that is too long becomes the largest.
+static bool ReadByteCount(const CHR* name, unsigned long long* count)
 {
-  std::string body;
-  const CHR *length = getenv("CONTENT_LENGTH");
-  const bool limited = (length != nullptr && length[0] != '\0');
-  // strtoll() gives 0 for text that is not a number: no body is read.
-  long long left = limited ? strtoll(length, nullptr, 10) : 0;
-  CHR c;
-  while ((!limited || left-- > 0) && cin.get(c)) {
-    body.push_back(c);
+  const CHR *text = getenv(name);
+  if (text == nullptr || text[0] == '\0' ||
+      text[strspn(text, "0123456789")] != '\0') {
+    return false;
   }
-  return body;
+  *count = strtoull(text, nullptr, 10);
+  return true;
+}
+
+// BUGFIX #9 (docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx): this read any number
+// of bytes into memory, and a body that ended too early was used as it was.
+INT ReadRequestBody(std::string* Body, STRING* Error)
+{
+  Body->clear();
+  unsigned long long limit = 0, length = 0;
+  if (!ReadByteCount("ISEARCH_MAX_BODY", &limit) || limit == 0) {
+    limit = 1048576;
+  }
+  const CHR *length_text = getenv("CONTENT_LENGTH");
+  const bool has_length = (length_text != nullptr && length_text[0] != '\0');
+  if (has_length && !ReadByteCount("CONTENT_LENGTH", &length)) {
+    *Error = "Content-Length must be a number.";
+    return 400;
+  }
+  // One byte more than allowed shows that there are too many.
+  const unsigned long long wanted = has_length ? length : limit + 1;
+  if (wanted <= limit || !has_length) {
+    CHR buffer[16384];
+    while (Body->size() < wanted) {
+      const unsigned long long left = wanted - Body->size();
+      cin.read(buffer, left < sizeof(buffer) ? left : sizeof(buffer));
+      if (cin.gcount() <= 0) break;
+      Body->append(buffer, (size_t)cin.gcount());
+    }
+  }
+  if (wanted > limit && (has_length || Body->size() > limit)) {
+    Body->clear();
+    *Error = "The request is too large.";
+    return 413;
+  }
+  if (has_length && Body->size() < length) {
+    *Error = "The request is shorter than its Content-Length.";
+    return 400;
+  }
+  return 0;
 }
 
 /*
@@ -124,8 +161,16 @@ void CGIAPP::GetInput() {
     // waited for each other. Read exactly the body first, then split it.
     // See docs/BUG_CATALOG.md#isearch-cgicgi-utilhxx.
     const CHR *length = getenv("CONTENT_LENGTH");
-    std::istringstream body(length != nullptr && length[0] != '\0'
-                            ? ReadRequestBody() : std::string());
+    std::string text;
+    STRING error;
+    const INT status = (length != nullptr && length[0] != '\0')
+      ? ReadRequestBody(&text, &error) : 0;
+    if (status != 0) {
+      cout << "Status: " << status << "\nContent-Type: text/plain\n\n"
+           << error << endl;
+      exit(0);
+    }
+    std::istringstream body(text);
     for (x = 0; body.peek() != EOF; x++) {
       if (x >= CGI_MAXENTRIES) {
         break;

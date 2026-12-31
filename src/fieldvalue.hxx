@@ -39,11 +39,11 @@ public:
   /// Adds this value to a file. False if that is not possible.
   bool        Write(FILE* Fp, const STRING& FieldType) const;
   /// Reads the values in a file, or only those of the documents from First to
-  /// Last. If that is not possible, it says why, and returns none.
-  static std::vector<FIELDVALUE> ReadAll(const STRING& FileName,
-					 const STRING& FieldType,
-					 const GPTYPE First = 0,
-					 const GPTYPE Last = ~(GPTYPE)0);
+  /// Last. False if the file is missing or damaged, with a message; there are
+  /// no Values then.
+  static bool ReadAll(const STRING& FileName, const STRING& FieldType,
+		      std::vector<FIELDVALUE>* Values, const GPTYPE First = 0,
+		      const GPTYPE Last = ~(GPTYPE)0);
 
   /// Reads what is searched for in a field of numbers or dates: a value; one
   /// after "<", "<=", ">", ">=" or "="; or two with ".." between them, of which

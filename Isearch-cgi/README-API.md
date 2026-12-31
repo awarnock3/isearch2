@@ -45,7 +45,8 @@ database routing and request fields aligned with `Isearch` options.
 
 Core fields:
 
-- `database` (required when not supplied by path)
+- `database` (required when not supplied by path; if it is in both, they have to
+  be the same, otherwise the answer is status 400)
 - `q` or `terms[]`
 - `search_type` (`simple|advanced|boolean`)
 - `operator` (`and|or|andnot|near`; `near` only with databases made with
@@ -64,8 +65,10 @@ Additional option fields:
 - `byte_range` (include structured byte offsets in response hits)
 - `start_doc`, `end_doc`
 
-Accepted, but without effect in this version: `highlight_prefix`,
-`highlight_suffix` and `rect` (north,south,west,east).
+- `rect` (north,south,west,east): only documents whose area overlaps this one
+
+Accepted, but without effect in this version: `highlight_prefix` and
+`highlight_suffix`.
 
 Byte range response fields:
 
@@ -102,6 +105,9 @@ path argument.
 
 - `ISEARCH_DB_PATH` (recommended): base directory for database roots
 - `ISEARCH_API_MAX_HITS`: ceiling for `max_hits`
+- `ISEARCH_MAX_BODY`: how many bytes the body of a POST request may have; more
+  get status 413. The default is 1048576 (1 MB). The web pages (`isrch_srch` and
+  the others) use it too.
 - `ISEARCH_API_ALLOWLIST`: comma-separated allowed database names. It applies
   to `/databases`, `/search` and `/fetch`. Without it, any database under
   `ISEARCH_DB_PATH` can be used. A name containing `..` is always refused.
@@ -238,6 +244,9 @@ curl -sS 'http://127.0.0.1/api/v1/search?database=XMLtest&q=dust'
   Check `AcceptPathInfo` (Apache) or `fastcgi_param PATH_INFO` (Nginx).
 - **`404 Database does not exist or is corrupted`**: wrong database root/name.
   Verify `ISEARCH_DB_PATH` and query `database=` value.
+- **`413 Content too large`**: the body has more bytes than `ISEARCH_MAX_BODY`.
+- **`500` with "The database is damaged"**: a file of the database is missing or
+  not whole. Index the documents again.
 - **`415 Unsupported media type`**: POST must send
   `Content-Type: application/json`.
 - **`406 Not acceptable`**: client `Accept` header excludes `application/json`.

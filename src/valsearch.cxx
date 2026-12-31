@@ -56,7 +56,12 @@ INDEX::FieldValues(const STRING& FieldName) const {
   Parent->FieldTypes.GetValue(FieldName, &FieldType);
   if (FIELDVALUE::GetKind(FieldType) == FIELDVALUE::WORDS) return {};
   Parent->DfdtGetFileName(FieldName, &FileName);
-  return FIELDVALUE::ReadAll(FileName, FieldType);
+  std::vector<FIELDVALUE> Values;
+  // BUGFIX #4 (docs/BUG_CATALOG.md#srcvalsearchcxx): if the file was missing or
+  // damaged, the search found nothing, as if there were no such values.
+  if (!FIELDVALUE::ReadAll(FileName, FieldType, &Values))
+    SetDamaged("the values of " + std::string((const char*)FieldName));
+  return Values;
 }
 
 
@@ -103,7 +108,9 @@ INDEX::AreaSearch(const STRING& QueryTerm, const STRING& FieldName) {
   if (Rect > 0) Text.erase(0, Rect + 4);
   Text = Text.substr(0, Text.find('}'));
   std::replace(Text.begin(), Text.end(), ',', ' ');
-  DOUBLE Edge[4];
+  // BUGFIX #5 (docs/BUG_CATALOG.md#srcvalsearchcxx): two of them are exchanged
+  // below before it is known that there are four.
+  DOUBLE Edge[4] = {};
   const char* At = Text.c_str();
   INT Count = 0;
   for (char* End; Count < 4; Count++, At = End) {

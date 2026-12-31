@@ -25,7 +25,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.00</span>
+   <div id="projectname">Isearch2<span id="projectnumber">&#160;v2.01.00</span>
    </div>
    <div id="projectbrief">Isearch2 Search Engine</div>
   </td>
@@ -144,7 +144,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:aac034de81e7d3469dc6403c3af41f8be" id="r_aac034de81e7d3469dc6403c3af41f8be"><td class="memItemLeft">static INT&#160;</td><td class="memItemRight"><a class="el" href="#aac034de81e7d3469dc6403c3af41f8be">GetSize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType)</td></tr>
 <tr class="memdesc:aac034de81e7d3469dc6403c3af41f8be"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many of Numbers there are for such a type.  <br /></td></tr>
 <tr class="memitem:ad1d4534c3dbc827b9da8dd1a83e2475b" id="r_ad1d4534c3dbc827b9da8dd1a83e2475b"><td class="memItemLeft">static DOUBLE&#160;</td><td class="memItemRight"><a class="el" href="#ad1d4534c3dbc827b9da8dd1a83e2475b">Day</a> (const DOUBLE Date, const bool Last)</td></tr>
-<tr class="memitem:a91c073f850edea35e4491032ee635200" id="r_a91c073f850edea35e4491032ee635200"><td class="memItemLeft">static std::vector&lt; <a class="el" href="classFIELDVALUE.html">FIELDVALUE</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a91c073f850edea35e4491032ee635200">ReadAll</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> First=0, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Last=~(<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) 0)</td></tr>
+<tr class="memitem:a474c499f952965df771f51eaccd0cd1c" id="r_a474c499f952965df771f51eaccd0cd1c"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a474c499f952965df771f51eaccd0cd1c">ReadAll</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;FileName, const <a class="el" href="classSTRING.html">STRING</a> &amp;FieldType, std::vector&lt; <a class="el" href="classFIELDVALUE.html">FIELDVALUE</a> &gt; *Values, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> First=0, const <a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Last=~(<a class="el" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a>) 0)</td></tr>
 <tr class="memitem:a74d0ce7c633a20a0e1bee5ac25ddac1d" id="r_a74d0ce7c633a20a0e1bee5ac25ddac1d"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a74d0ce7c633a20a0e1bee5ac25ddac1d">ReadQuery</a> (const std::string &amp;Text, const <a class="el" href="#a2ac61239ea3b169bc683c1b5d2f1b49a">KIND</a> Kind, INT *Relation, DOUBLE *From, DOUBLE *To)</td></tr>
 <tr class="memitem:adeac5366625c3fed7604dfb217070be1" id="r_adeac5366625c3fed7604dfb217070be1"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#adeac5366625c3fed7604dfb217070be1">ReadNumber</a> (const std::string &amp;Text, const char Decimal, DOUBLE *Number)</td></tr>
 <tr class="memitem:ae517f2572f7c262d651ca4e7ba375f34" id="r_ae517f2572f7c262d651ca4e7ba375f34"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#ae517f2572f7c262d651ca4e7ba375f34">ReadDate</a> (const std::string &amp;Text, const <a class="el" href="#a127f9568bcc7ba3447211e8471b26a6d">DATEORDER</a> Order, DOUBLE *Date)</td></tr>
@@ -367,8 +367,8 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a91c073f850edea35e4491032ee635200" name="a91c073f850edea35e4491032ee635200"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a91c073f850edea35e4491032ee635200">&#9670;&#160;</a></span>ReadAll()</h2>
+<a id="a474c499f952965df771f51eaccd0cd1c" name="a474c499f952965df771f51eaccd0cd1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a474c499f952965df771f51eaccd0cd1c">&#9670;&#160;</a></span>ReadAll()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -377,7 +377,7 @@ Public Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="classFIELDVALUE.html">FIELDVALUE</a> &gt; FIELDVALUE::ReadAll </td>
+          <td class="memname">bool FIELDVALUE::ReadAll </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FileName</em></span>, </td>
         </tr>
@@ -385,6 +385,11 @@ Public Attributes</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const <a class="el" href="classSTRING.html">STRING</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>FieldType</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="classFIELDVALUE.html">FIELDVALUE</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>Values</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -403,7 +408,7 @@ Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Reads the values in a file, or only those of the documents from First to Last. If that is not possible, it says why, and returns none. </p>
+<p>Reads the values in a file, or only those of the documents from First to Last. False if the file is missing or damaged, with a message; there are no Values then. </p>
 
 </div>
 </div>

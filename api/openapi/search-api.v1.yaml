@@ -123,6 +123,8 @@ paths:
           $ref: '#/components/responses/NotFoundProblem'
         '406':
           $ref: '#/components/responses/NotAcceptableProblem'
+        '413':
+          $ref: '#/components/responses/ContentTooLargeProblem'
         '415':
           $ref: '#/components/responses/UnsupportedMediaTypeProblem'
         '422':
@@ -283,6 +285,8 @@ paths:
           $ref: '#/components/responses/NotFoundProblem'
         '406':
           $ref: '#/components/responses/NotAcceptableProblem'
+        '413':
+          $ref: '#/components/responses/ContentTooLargeProblem'
         '415':
           $ref: '#/components/responses/UnsupportedMediaTypeProblem'
         '500':
@@ -617,6 +621,17 @@ components:
             $ref: '#/components/schemas/Problem'
     NotAcceptableProblem:
       description: Accept header cannot be satisfied
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ContentTooLargeProblem:
+      description: The body of the request is too large
       headers:
         X-Request-Id:
           $ref: '#/components/headers/XRequestId'
