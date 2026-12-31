@@ -1,6 +1,5 @@
 var NAVTREEINDEX11 =
 {
-"simple_8hxx.html#a099bc467135dd69f8d5b216ec991a3ea":[2,0,0,70,1],
 "simple_8hxx_source.html":[2,0,0,70],
 "soif_8cxx.html":[2,0,0,71],
 "soif_8cxx.html#a581639d54ead80f5fafeb77f6bb384e4":[2,0,0,71,0],
@@ -249,5 +248,6 @@ var NAVTREEINDEX11 =
 "structSTEMTOKENIZER.html#a6285b778c6f68c5bb08360da1b92f994":[1,0,127,0],
 "structSTEMTOKENIZER.html#a7ee5b728767722c981344808fa662231":[1,0,127,2],
 "structSTEMTOKENIZER.html#af7a3e3c5fa93db67f96fd95838d38257":[1,0,127,3],
-"structSTOPHASH.html":[1,0,129]
+"structSTOPHASH.html":[1,0,129],
+"structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce":[1,0,129,1]
 };

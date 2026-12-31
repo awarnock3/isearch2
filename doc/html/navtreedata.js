@@ -70,12 +70,12 @@ var NAVTREEINDEX =
 "classMdtSqlite.html#a8cfc06ca6c6abad550d5092d14477362",
 "classSIMPLE.html#a3232f749eeb7cfc3ca782e8946a26855",
 "classTOKENGEN.html",
-"date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6ad103d50c67a1bdca463d08107e0d7bf8",
-"doctype_8hxx_source.html",
-"globals_vars_r.html",
-"marclib_8cxx.html#afb365a9dcf4ff028077f76e7d895188e",
-"simple_8hxx.html#a099bc467135dd69f8d5b216ec991a3ea",
-"structSTOPHASH.html#a94f3f9c5f50a6dd88e90f90742ec93ce"
+"date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6ae6b900100d080b3b2a415a74287ac51d",
+"docx_8cxx.html",
+"globals_vars_s.html",
+"marclib_8hxx.html",
+"simple_8hxx_source.html",
+"structSTOPHASH.html#aa4620d79c9e1040ade5237c70980a1e2"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

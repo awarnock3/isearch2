@@ -9,7 +9,6 @@ var classVIDB =
     [ "CheckQuery", "classVIDB.html#a4470ebb3474eebf7dd58fdcb9d0cb642", null ],
     [ "DebugModeOn", "classVIDB.html#af8dd0f5077b88c4b546ad7d446fa02b4", null ],
     [ "EndRsetPresent", "classVIDB.html#a26e00e0fcadba00b86f29013dd78bbbf", null ],
-    [ "GetAllFields", "classVIDB.html#a2f5a368a563d844ba1c963ac8ae87b7f", null ],
     [ "GetDbNameByNumber", "classVIDB.html#a16d10e8ff79c8d100828361f8964d332", null ],
     [ "GetDfdt", "classVIDB.html#ab1136c43b740b85347f3495809bbdd23", null ],
     [ "GetFolding", "classVIDB.html#ac5a68b9a96a7713db42c291f69ab3fc7", null ],
