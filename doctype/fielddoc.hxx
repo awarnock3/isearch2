@@ -57,7 +57,7 @@ public:
   /// A document type for the database DbParent.
   FIELDDOC(PIDBOBJ DbParent);
   /// Makes a field of each value of the record.
-  void ParseFields(PRECORD NewRecord);
+  void ParseFields(PRECORD NewRecord) override;
   /// Reads a number in a field of numbers.
   DOUBLE ParseNumeric(const CHR* Buffer) override;
   /// Reads a date in a field of dates.
@@ -68,11 +68,11 @@ public:
   /// F is the record as it is in the file, B its title, S its values with
   /// their names, and any other element set the values with that name.
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-	       PSTRING StringBuffer);
+	       PSTRING StringBuffer) override;
   /// The same, with "<", ">" and "&" written as HTML wants them if
   /// RecordSyntax is HTML.
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-	       const STRING& RecordSyntax, PSTRING StringBuffer);
+	       const STRING& RecordSyntax, PSTRING StringBuffer) override;
 
 protected:
   /// A value of a record.

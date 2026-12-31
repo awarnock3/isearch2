@@ -71,12 +71,12 @@ public:
   /// Nothing to free.
   ~SGMLTAG();
   /// Makes a field of each pair of tags.
-  void ParseFields(PRECORD NewRecord);
+  void ParseFields(PRECORD NewRecord) override;
   /// Also takes out codes such as "&eacute;", as their names are no words.
-  void ReplaceWithSpace(PCHR data, INT length);
+  void ReplaceWithSpace(PCHR data, INT length) override;
   /// Finds the letters that are written as codes, such as "&eacute;".
   void FindEscapes(const CHR* Text, const INT Length,
-		   std::vector<TEXTESCAPE>* Escapes);
+		   std::vector<TEXTESCAPE>* Escapes) override;
   /// Scans t (nullptr-terminated) starting at *t for a "/"+tag closing
   /// tag matching tag's full text, case-insensitively. Returns a
   /// pointer to the matching entry, or nullptr if none/t is empty.

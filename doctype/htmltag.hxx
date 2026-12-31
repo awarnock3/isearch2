@@ -29,14 +29,14 @@ public:
   GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
   /// Makes a field of the title, and of each META tag with a name and a
   /// content.
-  void ParseFields(PRECORD NewRecord);
+  void ParseFields(PRECORD NewRecord) override;
   /// Also takes out codes such as "&eacute;", as their names are no words.
-  void ReplaceWithSpace(PCHR data, INT length);
+  void ReplaceWithSpace(PCHR data, INT length) override;
   /// Finds the letters that are written as codes, such as "&eacute;".
   void FindEscapes(const CHR* Text, const INT Length,
-		   std::vector<TEXTESCAPE>* Escapes);
+		   std::vector<TEXTESCAPE>* Escapes) override;
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-	       STRING* StringBufferPtr);
+	       STRING* StringBufferPtr) override;
   /// Nothing to free.
   ~HTMLTAG();
 
