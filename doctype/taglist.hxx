@@ -80,17 +80,17 @@ public:
     ~TAGLIST();
 //	bool IsValidTag(char *tag);
 	/// Makes the fields of the tags that UsefulSearchField() accepts.
-	void ParseFields(PRECORD NewRecord);
+	void ParseFields(PRECORD NewRecord) override;
 	GPTYPE ParseWords(CHR* DataBuffer, INT DataLength, 
 			    INT DataOffset, GPTYPE* GpBuffer, 
-			    INT GpLength);
-	void	 ReplaceWithSpace(PCHR data, INT length);
+			    INT GpLength) override;
+	void	 ReplaceWithSpace(PCHR data, INT length) override;
 	/// Finds the letters that are written as codes in these tags, and the
 	/// text outside of them, as nothing there is indexed.
 	void	 FindEscapes(const CHR* Text, const INT Length,
-			     std::vector<TEXTESCAPE>* Escapes);
+			     std::vector<TEXTESCAPE>* Escapes) override;
 public:
-	GDT_BOOLEAN UsefulSearchField(const STRING& Field);
+	GDT_BOOLEAN UsefulSearchField(const STRING& Field) override;
 
 private:
 	std::vector<std::pair<INT, INT> > FindPlaces(const CHR* Text,

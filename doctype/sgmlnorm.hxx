@@ -29,18 +29,18 @@ public:
   SGMLNORM (PIDBOBJ DbParent);
   /// The text of the documents is HTML or SGML.
   GDT_BOOLEAN HasMarkup() const override { return GDT_TRUE; }
-  void LoadFieldTable() { return; };
+  void LoadFieldTable() override { return; };
   //  void AddFieldDefs ();
-  void ParseRecords (const RECORD & FileRecord);
+  void ParseRecords (const RECORD & FileRecord) override;
   /// Makes a field of each pair of tags, and one of each attribute.
-  void ParseFields (PRECORD NewRecord);
+  void ParseFields (PRECORD NewRecord) override;
   /// Also takes out codes such as "&eacute;", as their names are no words.
-  void ReplaceWithSpace(PCHR data, INT length);
+  void ReplaceWithSpace(PCHR data, INT length) override;
   /// Finds the letters that are written as codes, such as "&eacute;".
   void FindEscapes(const CHR* Text, const INT Length,
-		   std::vector<TEXTESCAPE>* Escapes);
+		   std::vector<TEXTESCAPE>* Escapes) override;
   void Present (const RESULT & ResultRecord, const STRING & ElementSet,
-		STRING *StringBuffer);
+		STRING *StringBuffer) override;
 
   /// Nothing to free.
   ~SGMLNORM ();

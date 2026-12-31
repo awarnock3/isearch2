@@ -172,7 +172,7 @@ XMLTEXT::Decoded(const std::string& Text) {
       const auto Last = Entities + sizeof(Entities) / sizeof(Entities[0]);
       const auto Entity =
 	std::lower_bound(Entities, Last, Found.c_str(),
-			 [](const decltype(Entities[0])& a, const char* b) {
+			 [](decltype(Entities[0]) a, const char* b) {
 			   return strcmp(a.Name, b) < 0; });
       if (Entity != Last && Found == Entity->Name) Character = Entity->Character;
     }

@@ -126,7 +126,7 @@ public:
                     DocTypeReg->GetDocTypeList(StringListBuffer); }
     /// The options for the document types, from the database and from the
     /// command line.
-    void        GetDocTypeOptions(STRLIST *StringListBuffer) const {
+    void        GetDocTypeOptions(STRLIST *StringListBuffer) const override {
                    *StringListBuffer = DocTypeOptions; }
     /// Keeps the options for the document types in the settings of the
     /// database.
@@ -144,9 +144,9 @@ public:
     //	void GetComments(PSTRING StringBuffer);
     /// Adds a field to the database. If it has one of that name, only the
     /// attributes change.
-    void        DfdtAddEntry(const DFD& NewDfd);
+    void        DfdtAddEntry(const DFD& NewDfd) override;
     /// Copies field number Index, from 1.
-    void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const { 
+    void        DfdtGetEntry(const INT Index, DFD *DfdRecord) const override { 
                     MainDfdt->GetEntry(Index, DfdRecord); }
     /// Writes the settings and the table of fields, if they have changed.
     /// The table of documents saves itself.
@@ -156,7 +156,7 @@ public:
     void        CreateCentroid(void);
 #endif
     /// The number of fields.
-    INT         DfdtGetTotalEntries() const { 
+    INT         DfdtGetTotalEntries() const override { 
                     return MainDfdt->GetTotalEntries(); };
     /// The document type of this name. If there is none, the default one.
     DOCTYPE    *GetDocTypePtr(const STRING& DocType) const override;
@@ -170,7 +170,7 @@ public:
     /// used.
     void        SetIndexingMemory(const UINT4 MemorySize);
     /// How much memory indexing may use, in bytes.
-    UINT4       GetIndexingMemory() const { return IndexingMemory; }
+    UINT4       GetIndexingMemory() const override { return IndexingMemory; }
     /// Searches like Search(), but with "and" in place of every operator
     /// except for near.
     IRSET      *AndSearch(const SQUERY& SearchQuery); // temporary!
@@ -232,28 +232,28 @@ public:
     GDT_BOOLEAN SetLanguage(const STRING& Languages);
     /// The name of the file with the places of a field, such as db.003.
     void        DfdtGetFileName(const STRING& FieldName, 
-				STRING *StringBuffer) const;
+				STRING *StringBuffer) const override;
     //	void GetRecordData(const RESULT& ResultRecord, PSTRING StringBuffer) const;
     /// The content of a field in a document, as text. False if the document
     /// does not have the field. The type is not used.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
 			     const STRING& FieldType,
-			     STRING* StringBuffer) const;
+			     STRING* StringBuffer) const override;
     /// The same, with an entry for each time that it occurs. Numbers, dates and
     /// areas are as in FIELDVALUE::GetText().
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
-			     STRLIST* StrlistBuffer) const;
+			     STRLIST* StrlistBuffer) const override;
     /// The content of a text field in a document. If it occurs more than
     /// once, there is a vertical bar between.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
-			     STRING* StringBuffer) const;
+			     STRING* StringBuffer) const override;
     /// The value of a number field in a document.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
-			     DOUBLE* Buffer) const;
+			     DOUBLE* Buffer) const override;
     /// The value of a date-range field in a document.
     GDT_BOOLEAN GetFieldData(const RESULT& ResultRecord, 
 			     const STRING& FieldName,
@@ -294,9 +294,9 @@ public:
     void        KillAll();
     /// The name of one of the files of the database: its path and name, and
     /// Suffix.
-    void        ComposeDbFn(STRING *StringBuffer, const CHR *Suffix) const;
+    void        ComposeDbFn(STRING *StringBuffer, const CHR *Suffix) const override;
     /// The path and name of the database, without a suffix.
-    void        GetDbFileStem(STRING *StringBuffer) const;
+    void        GetDbFileStem(STRING *StringBuffer) const override;
     /// The version of Isearch that wrote the database last.
     void        GetDbVersionNumber(STRING *StringBuffer) const;
     /// The version of this Isearch.
@@ -307,7 +307,7 @@ public:
     void        AddRecord(const RECORD& NewRecord);
     /// The same for one document. Document types call it from
     /// ParseRecords() for each document that they find.
-    void        DocTypeAddRecord(const RECORD& NewRecord);
+    void        DocTypeAddRecord(const RECORD& NewRecord) override;
     /// Writes the state of the database, such as IsearchDbStateBusy, into
     /// its .sta file.
     void        SetDbState(const INT4 DbState);
@@ -322,25 +322,25 @@ public:
     void        AllowExchange() { Reader.Release(); }
   /// Lets the document type put spaces in place of what is not to be
   /// indexed.
-  void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length);
+  void          ReplaceWithSpace(RECORD *Record, PCHR data, INT length) override;
   void          FindEscapes(const RECORD& Record, const CHR* Text,
 			    const INT Length,
-			    std::vector<TEXTESCAPE>* Escapes);
+			    std::vector<TEXTESCAPE>* Escapes) override;
     /// Lets the document type find the fields of the document.
-    void        ParseFields(RECORD *Record);
+    void        ParseFields(RECORD *Record) override;
     /// This method called during indexing to build GP list for document.
     GPTYPE      ParseWords(const STRING& Doctype, CHR* DataBuffer, 
 			   INT DataLength, INT DataOffset,
-			   GPTYPE* GpBuffer, INT GpLength);
+			   GPTYPE* GpBuffer, INT GpLength) override;
     /// Whether a word that begins here is one of the common words that are
     /// ignored. If so, the length of the word, and otherwise 0.
-    INT         IsStopWord(CHR* WordStart, INT WordMaximum) const;
+    INT         IsStopWord(CHR* WordStart, INT WordMaximum) const override;
     //      void SelectRegions(const RECORD& Record, FCT* RegionsPtr) const;
     /// Opens a file. The same as fopen().
-    FILE       *ffopen(const STRING& FileName, const CHR *Type) {
+    FILE       *ffopen(const STRING& FileName, const CHR *Type) override {
                      return fopen(FileName, Type); }
     /// Closes a file. The same as fclose().
-    INT         ffclose(FILE *FilePointer) { return fclose(FilePointer); }
+    INT         ffclose(FILE *FilePointer) override { return fclose(FilePointer); }
     /// Whether the database was made on a machine that has the bytes of a
     /// number in the other order.
     GDT_BOOLEAN IsWrongEndian() const { return WrongEndian; }
@@ -355,11 +355,11 @@ public:
     /// Writes positions to a file, in the byte order of the database. It
     /// turns the bytes around in Ptr itself, and does not turn them back.
     SIZE_T      GpFwrite(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements, 
-			 FILE* Stream) const;
+			 FILE* Stream) const override;
     /// Reads positions from a file, and turns their bytes around if
     /// necessary.
     SIZE_T      GpFread(GPTYPE* Ptr, SIZE_T Size, SIZE_T NumElements, 
-			FILE* Stream) const;
+			FILE* Stream) const override;
     /// Whether document number Index, from 1, is marked as deleted.
     GDT_BOOLEAN GetDocumentDeleted(const INT Index) const;
     /// Marks the document with this key as deleted. CleanupDb() removes it.
@@ -384,9 +384,9 @@ public:
     void        WriteCentroid(FILE* fp);
 
     /// The table of documents. It belongs to this object.
-    MDT*        GetMainMdt() { return MainMdt; }
+    MDT*        GetMainMdt() override { return MainMdt; }
     /// The table of fields. It belongs to this object.
-    DFDT*       GetMainDfdt() { return MainDfdt; }
+    DFDT*       GetMainDfdt() override { return MainDfdt; }
 
     INDEX      *MainIndex;
     DTREG      *DocTypeReg;
@@ -398,7 +398,7 @@ protected:
     /// Does nothing. A class derived from this one can show the progress of
     /// indexing here.
     void IndexingStatus(const INT StatusMessage, const STRING *FileName,
-			const INT Count) const {};
+			const INT Count) const override {};
     //    INDEX      *MainIndex;
     //    DTREG      *DocTypeReg;
     STRLIST     DocTypeOptions;
