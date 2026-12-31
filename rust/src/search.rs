@@ -56,6 +56,47 @@ fn trim_punctuation(term: &[u8]) -> &[u8] {
     &term[first..=last]
 }
 
+/// INDEX::SEARCHTERM: a word or phrase as term_search looks for it.
+struct SearchTerm {
+    /// At most 32 bytes after `begin`.
+    text: Vec<u8>,
+    /// Where its first indexed word is.
+    begin: usize,
+    /// Its length before it was cut, without `*`.
+    full: usize,
+    /// More than one word.
+    is_phrase: bool,
+    /// All of it, cleaned, if `text` may not be enough to compare.
+    whole: Option<Vec<u8>>,
+    /// There was a `*` at the end.
+    star: bool,
+}
+
+/// Small letters, and a space for what is not a letter or a digit.
+fn cleaned(text: &[u8]) -> Vec<u8> {
+    text.iter().map(|&c| if is_alnum(c) { c.to_ascii_lowercase() } else { b' ' }).collect()
+}
+
+/// BeginsWith in src/index.cxx: whether `text` begins with the words of `term`;
+/// both are cleaned. There can be more than one space between two words. With
+/// `whole_word`, no letter or digit may follow.
+fn begins_with(text: &[u8], term: &[u8], whole_word: bool) -> bool {
+    let (mut x, mut n) = (0, 0);
+    while n < term.len() {
+        if text.get(x) != Some(&term[n]) {
+            return false;
+        }
+        if term[n] != b' ' {
+            n += 1;
+            x += 1;
+            continue;
+        }
+        n += term[n..].iter().take_while(|&&c| c == b' ').count();
+        x += text[x..].iter().take_while(|&&c| c == b' ').count();
+    }
+    !whole_word || text.get(x).is_none_or(|&c| c == b' ')
+}
+
 pub struct Searcher<'a> {
     pub db: &'a Database,
     /// Number of reads of source text (one per comparison), for stats.
@@ -213,7 +254,9 @@ impl<'a> Searcher<'a> {
         let Some((buf, place, mut in_word)) = found else { return (-1, place) };
         let len = term.len();
         let mut z;
-        if len > 0 && term[len - 1] == b'*' {
+        if len > STRING_COMP_LENGTH {
+            z = strncasecmp(term, &buf, STRING_COMP_LENGTH); // then see has_term()
+        } else if len > 0 && term[len - 1] == b'*' {
             z = strncasecmp(term, &buf, len - 1);
         } else {
             z = strncasecmp(term, &buf, len);
@@ -238,10 +281,41 @@ impl<'a> Searcher<'a> {
         self.compare_at(term, gp, 0).0
     }
 
-    /// INDEX::PrepareTerm: the term as it is compared, at most 32 bytes; where
-    /// its first indexed word is; and its length before it was cut, without `*`.
-    /// With `every_word`, a term of common words only is looked for as well.
-    fn prepare_term(&self, query: &[u8], every_word: bool) -> (Vec<u8>, usize, usize) {
+    /// INDEX::HasTerm: whether all of a term that was found at `gp` by its first
+    /// bytes is there, and ends at `end` or before.
+    fn has_term(&self, term: &SearchTerm, gp: u64, end: u64) -> bool {
+        let Some(whole) = &term.whole else { return self.ends_before(gp, end, term.full) };
+        if end < gp {
+            return false;
+        }
+        let compared = |raw: &[u8]| {
+            cleaned(&if self.db.fold_accents { comparable(raw, self.db.strokes) } else { raw.to_vec() })
+        };
+        let mut bytes = 2 * whole.len() + 64;
+        loop {
+            let Some(raw) = self.bytes(gp, 0, bytes as i64) else { return false };
+            // What is cut off at the end may be the rest of a letter.
+            let mut marked = raw.clone();
+            if self.db.blank_marks {
+                blank_marks(&mut marked, false);
+            }
+            let text = compared(&marked);
+            let spaces = text.windows(2).filter(|w| w == b"  ").count();
+            if text.len() < spaces + whole.len() + 8 && raw.len() == bytes && bytes < 1_000_000 {
+                bytes *= 2;
+                continue;
+            }
+            if !begins_with(&text, whole, !term.star) {
+                return false;
+            }
+            let there = (end - gp + 1) as usize;
+            return there >= raw.len() || begins_with(&compared(&marked[..there]), whole, false);
+        }
+    }
+
+    /// INDEX::PrepareTerm. With `every_word`, a term of common words only is
+    /// looked for as well.
+    fn prepare_term(&self, query: &[u8], every_word: bool) -> SearchTerm {
         let db = self.db;
         let compared = |text: &[u8]| if db.fold_accents { comparable(text, db.strokes) } else { text.to_vec() };
         let common = |word: &[u8]| word.is_empty() || db.stop_words.contains(word, word.len());
@@ -276,8 +350,10 @@ impl<'a> Searcher<'a> {
         let begin_in_text = text.len();
         text.extend(compared(&raw[begin..]));
         let full = text.len() - star as usize;
-        text.truncate(STRING_COMP_LENGTH);
-        (text, begin_in_text, full)
+        let is_phrase = begin_in_text > 0 || text.contains(&b' ');
+        let whole = (text.len() >= STRING_COMP_LENGTH).then(|| cleaned(&text[..full]));
+        text.truncate(begin_in_text + STRING_COMP_LENGTH);
+        SearchTerm { text, begin: begin_in_text, full, is_phrase, whole, star }
     }
 
     /// INDEX::MarkBefore: whether a dash, a curly quote or another such mark
@@ -309,10 +385,9 @@ impl<'a> Searcher<'a> {
                 }
             },
         };
-        let (orig, phrase_beg, full_len) =
-            self.prepare_term(query_term, counts_every_word(field));
-        let orig_len = orig.len();
-        if phrase_beg >= orig_len {
+        let prepared = self.prepare_term(query_term, counts_every_word(field));
+        let (orig, phrase_beg) = (&prepared.text, prepared.begin);
+        if phrase_beg >= orig.len() {
             return pirset; // only common words
         }
         let term = &orig[phrase_beg..];
@@ -454,23 +529,26 @@ impl<'a> Searcher<'a> {
             db.expect_lookups(gplist.len());
             for mut gp in gplist {
                 if phrase_beg > 0 {
-                    let (z, place) = self.compare_at(&orig, gp, -(phrase_beg as i64));
+                    let (z, place) = self.compare_at(orig, gp, -(phrase_beg as i64));
                     if z != 0 {
                         continue;
                     }
                     gp = place;
                 }
+                let mut field_end = u64::MAX;
                 if let Some(m) = &field_data {
-                    if !self.in_field(gp, m) {
-                        continue;
+                    match self.in_field(gp, m) {
+                        Some(end) if prepared.is_phrase => field_end = end,
+                        Some(_) => {}
+                        None => continue,
                     }
                 }
                 let (w, global_rec_end, deleted) = match db.lookup_gp(gp) {
                     Some(d) => (d.id, d.gfs + d.lre, d.deleted),
                     None => (0, 0, false),
                 };
-                // Phrases must not run past the end of the record.
-                if !self.ends_before(gp, global_rec_end, full_len) {
+                // Phrases must not run past the end of the record or the field.
+                if !self.has_term(&prepared, gp, global_rec_end.min(field_end)) {
                     continue;
                 }
                 if deleted {
@@ -484,13 +562,13 @@ impl<'a> Searcher<'a> {
         pirset
     }
 
-    /// INDEX::DiskValidateInField: is `gp` inside one of the field's
-    /// (start, end) pairs? The C++ reads the first 50,000 pairs into a
+    /// INDEX::DiskValidateInField: the end of the one of the field's
+    /// (start, end) pairs that `gp` is in. The C++ reads the first 50,000 pairs into a
     /// cache (ValidateInField); this reads them all from the map.
-    fn in_field(&self, gp: u64, m: &[u8]) -> bool {
+    fn in_field(&self, gp: u64, m: &[u8]) -> Option<u64> {
         let total = (m.len() / 16) as i64;
         if total == 0 {
-            return false;
+            return None;
         }
         let pair = |x: i64| (self.db.read_gp(m, 2 * x as usize), self.db.read_gp(m, 2 * x as usize + 1));
         let (mut low, mut high) = (0i64, total - 1);
@@ -499,7 +577,7 @@ impl<'a> Searcher<'a> {
             let ox = x;
             let (s, e) = pair(x);
             if gp >= s && gp <= e {
-                return true;
+                return Some(e);
             }
             if gp < s {
                 high = x;
@@ -508,7 +586,7 @@ impl<'a> Searcher<'a> {
             }
             x = ((low + high) / 2).clamp(0, total - 1);
             if x == ox {
-                return false;
+                return None;
             }
         }
     }
@@ -662,6 +740,14 @@ mod tests {
         {
             assert_eq!(trim_punctuation(term.as_bytes()), trimmed.as_bytes(), "{term}");
         }
+    }
+
+    #[test]
+    fn long_terms() {
+        let is = |text: &str, term: &str, whole| begins_with(&cleaned(text.as_bytes()), &cleaned(term.as_bytes()), whole);
+        assert!(is("To be,  or\nnot", "to be or not", true));
+        assert!(!is("to be or nothing", "to be or not", true) && is("to be or nothing", "to be or not", false));
+        assert!(!is("to be or", "to be or not", false) && !is("tobe or not", "to be or not", true));
     }
 
     #[test]

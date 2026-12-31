@@ -57,8 +57,8 @@ means the same thing to both programs:
   version in `vendor/sqlite`, now 3.55.0 in both: 3.46.0 counted too few words
   in some searches with `near`, which changed the order of the results.
 
-It matches the C++ of 30 December 2026, with letters that have a stroke and
-synonyms with accents. An older `Isearch`
+It matches the C++ of 31 December 2026, which compares long phrases to their end
+and keeps phrases inside their field. An older `Isearch`
 gives other results for some queries; `CHANGES` and `docs/BUG_CATALOG.md` say
 which.
 
