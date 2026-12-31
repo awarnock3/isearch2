@@ -1,8 +1,10 @@
 var searchData=
 [
-  ['op_5fand_0',['OP_AND',['../api__request_8hxx.html#ae2ba19c7aa6203d7a036ef2f2bbc5e04ae2310d00f26e94b32317ecd168fb7e18',1,'api_request.hxx']]],
-  ['op_5fandnot_1',['OP_ANDNOT',['../api__request_8hxx.html#ae2ba19c7aa6203d7a036ef2f2bbc5e04ab9076e7c827c863a45f126ea9a9ca494',1,'api_request.hxx']]],
-  ['op_5fnear_2',['OP_NEAR',['../api__request_8hxx.html#ae2ba19c7aa6203d7a036ef2f2bbc5e04ad961f155c65b2ee4bf70d41ddc58b464',1,'api_request.hxx']]],
-  ['op_5for_3',['OP_OR',['../api__request_8hxx.html#ae2ba19c7aa6203d7a036ef2f2bbc5e04af317be3def89f5f66558bbc402291176',1,'api_request.hxx']]],
-  ['open_4',['OPEN',['../classJSONTEXT.html#ab55c5553795c2df6e1d3c9979b8f4ac4ab44dde8326bdf46b7828cecbc2131a25',1,'JSONTEXT::OPEN'],['../classXMLTEXT.html#a0c5a819e30b81eb4ee239b5aea5127f1a439cb3b562e3ee03fa8748e9facab762',1,'XMLTEXT::OPEN']]]
+  ['markup_0',['MARKUP',['../structXMLNORM_1_1PART.html#a0632cf3d5c00b89bd7ab1e8802813bafa0855d29156c37df2da84dff1c7ec4e9f',1,'XMLNORM::PART']]],
+  ['match_5ferror_1',['MATCH_ERROR',['../date_8hxx.html#aae240356426a2d9e605eb94db7e8cec6ad103d50c67a1bdca463d08107e0d7bf8',1,'date.hxx']]],
+  ['mdtkindflat_2',['MdtKindFlat',['../mdtconvert_8hxx.html#aa9f62b964f587ce08524f7394111c7ecabd384c465d77b73f42487fa4cdc10604',1,'mdtconvert.hxx']]],
+  ['mdtkindnone_3',['MdtKindNone',['../mdtconvert_8hxx.html#aa9f62b964f587ce08524f7394111c7eca0a2e8489d826ddea3e321e5ae5118e05',1,'mdtconvert.hxx']]],
+  ['mdtkindsqlite_4',['MdtKindSqlite',['../mdtconvert_8hxx.html#aa9f62b964f587ce08524f7394111c7ecad8f5b301f08bb6bf31083e03bf363ca9',1,'mdtconvert.hxx']]],
+  ['month_5ffirst_5',['MONTH_FIRST',['../classFIELDVALUE.html#a127f9568bcc7ba3447211e8471b26a6da813147e75fffae429258203e2f6e63f2',1,'FIELDVALUE']]],
+  ['month_5fprec_6',['MONTH_PREC',['../date_8hxx.html#aa533d2a694931e8528e52f8777513ef7a101a04ddf145e01ab478b5bf25bfb5fa',1,'date.hxx']]]
 ];

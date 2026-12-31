@@ -1,7 +1,7 @@
 var searchData=
 [
   ['last_0',['Last',['../classGLIST.html#a5108170cd87ce89de55feb5a3668b957',1,'GLIST']]],
-  ['leavesout_1',['LeavesOut',['../classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a',1,'ISO19115::LeavesOut()'],['../classSCHEMADOC.html#a95fbe478588bccd5c6db58081fcf8cb3',1,'SCHEMADOC::LeavesOut()'],['../classXMLNORM.html#a584d523adeb043cc5f534ecb41207574',1,'XMLNORM::LeavesOut()']]],
+  ['leavesout_1',['LeavesOut',['../classISO19115.html#af6e4d753e783ce40b387fcdb25d3dc3a',1,'ISO19115::LeavesOut()'],['../classSCHEMADOC.html#a95fbe478588bccd5c6db58081fcf8cb3',1,'SCHEMADOC::LeavesOut()'],['../classUSPTO.html#abf99c8bcd01e5d98f91e5c1771c3261e',1,'USPTO::LeavesOut()'],['../classXMLNORM.html#a584d523adeb043cc5f534ecb41207574',1,'XMLNORM::LeavesOut()']]],
   ['listdigest_2',['LISTDIGEST',['../classLISTDIGEST.html#a42ed824aa8a086c9fd2fa95a97664b85',1,'LISTDIGEST']]],
   ['loadapiconfig_3',['LoadApiConfig',['../api__config_8cxx.html#a85f16cb240d61463d7c349938b22e2ca',1,'LoadApiConfig():&#160;api_config.cxx'],['../api__config_8hxx.html#a85f16cb240d61463d7c349938b22e2ca',1,'LoadApiConfig():&#160;api_config.cxx']]],
   ['loadfieldtable_4',['LoadFieldTable',['../classDOCTYPE.html#a1cbf68656f50826d57ecc56def5d508c',1,'DOCTYPE::LoadFieldTable()'],['../classSGMLNORM.html#a93330344b390036959870d1777d8e0a9',1,'SGMLNORM::LoadFieldTable()']]],
