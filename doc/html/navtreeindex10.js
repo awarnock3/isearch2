@@ -1,6 +1,5 @@
 var NAVTREEINDEX10 =
 {
-"marcdefs_8hxx_source.html":[2,0,2,70],
 "marcdump_8cxx.html":[2,0,0,48],
 "marcdump_8cxx.html#a175a75c1314f7a91ac2ad3940c843793":[2,0,0,48,1],
 "marcdump_8cxx.html#a421d21ba1775c4a06a3fe787e5de3f3e":[2,0,0,48,5],
@@ -249,5 +248,6 @@ var NAVTREEINDEX10 =
 "registry_8hxx.html":[2,0,2,110],
 "registry_8hxx.html#a7b9a933ddf3939bdee5a1148c87e14ad":[2,0,2,110,2],
 "registry_8hxx.html#aaba9e164dc7eb86c4cc968af5e4de557":[2,0,2,110,1],
-"registry_8hxx_source.html":[2,0,2,110]
+"registry_8hxx_source.html":[2,0,2,110],
+"result_8cxx.html":[2,0,2,111]
 };

@@ -1,6 +1,5 @@
 var NAVTREEINDEX12 =
 {
-"structMDTSPAN.html#a8ff989c866389113ea0d7ae1a026570b":[1,0,96,2],
 "structMDTSPAN.html#af7aca04608a08da862f93d38b6bfec70":[1,0,96,4],
 "structMemBlock.html":[1,0,99],
 "structMemBlock.html#a37dd91e20f5e9be1d6b9a9ece4fcab41":[1,0,99,0],
@@ -249,5 +248,6 @@ var NAVTREEINDEX12 =
 "usmarc_8cxx.html#afeec54d21bc201029e64f16ae2d333b9":[2,0,0,80,11],
 "usmarc_8hxx.html":[2,0,0,81],
 "usmarc_8hxx.html#a2cbc2cf8abb1cf853ad2e07279d49a03":[2,0,0,81,6],
-"usmarc_8hxx.html#a4d30b6cf0d56569eefd836bded400c60":[2,0,0,81,5]
+"usmarc_8hxx.html#a4d30b6cf0d56569eefd836bded400c60":[2,0,0,81,5],
+"usmarc_8hxx.html#a5bb5092e4f76c17592262b6f26fe4d4d":[2,0,0,81,3]
 };
