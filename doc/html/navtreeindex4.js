@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"classMdtSqlite.html#a11c47762ee72024532b14bd16d9de6e6":[1,0,97,8],
+"classMdtSqlite.html#a1feb2f1c9517fc32626a4c7488f2e2a8":[1,0,97,6],
 "classMdtSqlite.html#a3c06fd81d66c7427621730845d8eb8cf":[1,0,97,19],
 "classMdtSqlite.html#a54e7b9fa23bea9ce0b5b763cfa2de759":[1,0,97,3],
 "classMdtSqlite.html#a5f56591cdbcbe2b8894d74d447c279bf":[1,0,97,11],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "classSGMLNORM.html#ad5fe646fdf06be2a8560c6bbe5b1be27":[1,0,122,8],
 "classSGMLNORM.html#af5c646e79c506dc35a4052df25d0719a":[1,0,122,12],
 "classSGMLTAG.html":[1,0,123],
-"classSGMLTAG.html#a1836058e57679ee820b9d2f41198f8b9":[1,0,123,4],
-"classSGMLTAG.html#a21628b7a99be46dababd7ac375a7f749":[1,0,123,3],
-"classSGMLTAG.html#a2710d2a9c51769ccea3bfa0203a6c924":[1,0,123,5]
+"classSGMLTAG.html#a1836058e57679ee820b9d2f41198f8b9":[1,0,123,4]
 };

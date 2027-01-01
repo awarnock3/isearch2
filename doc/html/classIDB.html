@@ -124,6 +124,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2dc847bc55c7bfc522c08258e0fa36c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <a class="el" href="#ada8a2c6c83ecc9fa65eeb32b89c35c3c">Index()</a> merges the parts of the index at the end.  <br /></td></tr>
 <tr class="memitem:a0daeb669a5d4fe2c37ae50417302c3a7" id="r_a0daeb669a5d4fe2c37ae50417302c3a7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0daeb669a5d4fe2c37ae50417302c3a7">MergeIndexFiles</a> (INT m)</td></tr>
 <tr class="memitem:a8fcdf890bd35aac0f8bdb7875aa9936a" id="r_a8fcdf890bd35aac0f8bdb7875aa9936a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a8fcdf890bd35aac0f8bdb7875aa9936a">CollapseIndexFiles</a> (INT m)</td></tr>
+<tr class="memitem:aebce12d73d484b569a666dc547956e14" id="r_aebce12d73d484b569a666dc547956e14"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aebce12d73d484b569a666dc547956e14">StartChange</a> ()</td></tr>
 <tr class="memitem:a07d332abec1afdf46da10804515524c7" id="r_a07d332abec1afdf46da10804515524c7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a07d332abec1afdf46da10804515524c7">Initialize</a> (const <a class="el" href="classSTRING.html">STRING</a> &amp;NewPathName, const <a class="el" href="classSTRING.html">STRING</a> &amp;NewFileName, const <a class="el" href="classSTRLIST.html">STRLIST</a> &amp;NewDocTypeOptions)</td></tr>
 <tr class="memitem:afb3075a9d3bcc6874d0da4c9d6b401a7" id="r_afb3075a9d3bcc6874d0da4c9d6b401a7"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#afb3075a9d3bcc6874d0da4c9d6b401a7">IsDbCompatible</a> () const</td></tr>
 <tr class="memitem:a038b3c02db4787dd2bbcf478549d2093" id="r_a038b3c02db4787dd2bbcf478549d2093"><td class="memItemLeft">GDT_BOOLEAN&#160;</td><td class="memItemRight"><a class="el" href="#a038b3c02db4787dd2bbcf478549d2093">ValidateFgdcSources</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
@@ -154,6 +155,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a81f220ff5c7b21fb36923106c5859762"><td class="mdescLeft">&#160;</td><td class="mdescRight">How much memory indexing may use, in bytes.  <br /></td></tr>
 <tr class="memitem:a7e4e0fd54c113b95f83bf02af3542794" id="r_a7e4e0fd54c113b95f83bf02af3542794"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4e0fd54c113b95f83bf02af3542794">AndSearch</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
 <tr class="memitem:a3102a6d2d4eeb8f33c1b006556f0055f" id="r_a3102a6d2d4eeb8f33c1b006556f0055f"><td class="memItemLeft"><a class="el" href="classIRSET.html">IRSET</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3102a6d2d4eeb8f33c1b006556f0055f">Search</a> (const <a class="el" href="classSQUERY.html">SQUERY</a> &amp;SearchQuery)</td></tr>
+<tr class="memitem:ab9f5e0fc2994c01aa97196cf1f87fb9e" id="r_ab9f5e0fc2994c01aa97196cf1f87fb9e"><td class="memItemLeft">const <a class="el" href="classSTRING.html">STRING</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab9f5e0fc2994c01aa97196cf1f87fb9e">GetOpenError</a> () const</td></tr>
 <tr class="memitem:a2b870a36a48d777f80882edc0071170b" id="r_a2b870a36a48d777f80882edc0071170b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a2b870a36a48d777f80882edc0071170b">GetSearchError</a> (<a class="el" href="classSTRING.html">STRING</a> *Error) const</td></tr>
 <tr class="memdesc:a2b870a36a48d777f80882edc0071170b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Why the last search failed, for the user, or an empty string.  <br /></td></tr>
 <tr class="memitem:ab21850c86e13a8d009373aa46e9b9e4e" id="r_ab21850c86e13a8d009373aa46e9b9e4e"><td class="memItemLeft">const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab21850c86e13a8d009373aa46e9b9e4e">GetRemarks</a> () const</td></tr>
@@ -1559,6 +1561,32 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="ab9f5e0fc2994c01aa97196cf1f87fb9e" name="ab9f5e0fc2994c01aa97196cf1f87fb9e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9f5e0fc2994c01aa97196cf1f87fb9e">&#9670;&#160;</a></span>GetOpenError()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classSTRING.html">STRING</a> &amp; IDB::GetOpenError </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>What was wrong with the database when it was opened, for the user, or an empty string. </p>
+
+</div>
+</div>
 <a id="a02f9ed0718ed75fbf953892081a0ba6c" name="a02f9ed0718ed75fbf953892081a0ba6c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a02f9ed0718ed75fbf953892081a0ba6c">&#9670;&#160;</a></span>GetRecordDfdt()</h2>
 
@@ -2312,7 +2340,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Writes the state of the database, such as IsearchDbStateBusy, into its .sta file. </p>
+<p>Writes the state of the database, such as IsearchDbStateBusy, into its .sta file. The sizes of the files, which can be there too, are lost. </p>
 
 </div>
 </div>
@@ -2509,6 +2537,24 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Finds out the byte order from the settings, for <a class="el" href="#a8189918d925a701ec63131ea0a10cb38">IsWrongEndian()</a>. It changes nothing in the database. </p>
+
+</div>
+</div>
+<a id="aebce12d73d484b569a666dc547956e14" name="aebce12d73d484b569a666dc547956e14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebce12d73d484b569a666dc547956e14">&#9670;&#160;</a></span>StartChange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IDB::StartChange </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Has to be called before the files of the index are changed. All functions here that change them do it. It ends the program if the database is damaged, because nobody could see that any more afterwards. </p>
 
 </div>
 </div>

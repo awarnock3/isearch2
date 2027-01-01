@@ -102,11 +102,15 @@ public:
 
     /// Merges all parts of the index into one file. m is the memory to use,
     /// in bytes.
-    void        MergeIndexFiles(INT m) { MainIndex->MergeIndexFiles(m); }
+    void        MergeIndexFiles(INT m) { StartChange(); MainIndex->MergeIndexFiles(m); }
     /// Merges the last two parts of the index, as Iindex -collapse does. m
     /// is the memory to use, in bytes.
     void        CollapseIndexFiles(INT m) { 
-                    MainIndex->CollapseIndexFiles( m); }
+                    StartChange(); MainIndex->CollapseIndexFiles( m); }
+    /// Has to be called before the files of the index are changed. All functions
+    /// here that change them do it. It ends the program if the database is
+    /// damaged, because nobody could see that any more afterwards.
+    void        StartChange();
     /// What both constructors do: reads the settings, opens the index and
     /// the tables of documents and fields, and loads the document types.
     void        Initialize(const STRING& NewPathName, 
@@ -179,6 +183,9 @@ public:
     /// result.
     /// Null if that fails, or if there are no words in the query.
     IRSET      *Search(const SQUERY& SearchQuery);
+    /// What was wrong with the database when it was opened, for the user, or an
+    /// empty string.
+    const STRING& GetOpenError() const { return OpenError; }
     /// Why the last search failed, for the user, or an empty string.
     void        GetSearchError(STRING* Error) const { *Error = LastSearchError; }
     /// What a user should know about the last search, such as that there is
@@ -309,7 +316,7 @@ public:
     /// ParseRecords() for each document that they find.
     void        DocTypeAddRecord(const RECORD& NewRecord) override;
     /// Writes the state of the database, such as IsearchDbStateBusy, into
-    /// its .sta file.
+    /// its .sta file. The sizes of the files, which can be there too, are lost.
     void        SetDbState(const INT4 DbState);
     /// The state of the database. If the file is not there, it is ready.
     INT4        GetDbState();
@@ -434,6 +441,18 @@ private:
     /// What was wrong with the database when it was opened, or an empty string.
     STRING OpenError;
     STRING LastSearchError;
+    /// Whether StartChange() was called. The destructor then keeps the new sizes
+    /// of the files.
+    bool FilesChanged = false;
+    /// The files with the words and with the places of the fields, without the
+    /// name of the database: .inx, or .inx.1 and so on, .num, .001 and so on.
+    std::vector<std::string> IndexFiles() const;
+    /// Compares the files with the sizes that SaveFileSizes() has kept. If one
+    /// is different or missing, it returns a message. Otherwise, or if no sizes
+    /// are there, the message is empty.
+    std::string CheckFileSizes() const;
+    /// Keeps the sizes of the files, after the state in the .sta file.
+    void SaveFileSizes() const;
     /// Search() and AndSearch().
     IRSET *RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And);
     /// The files of all FGDC documents. Fast if there are none.

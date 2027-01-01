@@ -1242,6 +1242,12 @@ main(int argc, char** argv) {
       delete pdb;
       RETURN_ERROR;
     }
+    // Also if no document has changed: "up to date" would be wrong.
+    if (pdb->GetOpenError().GetLength() > 0) {
+      fprintf(stderr, "ERROR: %s\n", (const CHR*)pdb->GetOpenError());
+      delete pdb;
+      RETURN_ERROR;
+    }
     if (Update) {
       GDT_BOOLEAN Removed;
       // Only if there is something to do, because a copy takes time.
@@ -1280,6 +1286,7 @@ main(int argc, char** argv) {
     }
     FILE *fc;
     STRING CheckFile;
+    pdb->StartChange();
     CheckFile = Target;
     CheckFile.Cat(".num");
     fc=pdb->ffopen(CheckFile,"r");

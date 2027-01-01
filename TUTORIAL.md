@@ -1137,8 +1137,8 @@ tells how to set that up.
   check that you indexed with the right `-t`.
 - "Database X does not exist": `-d` needs the same path as when you indexed,
   without `.dbi` or another ending.
-- "The database is damaged": one of its files is missing or not whole. Index the
-  documents again.
+- "The database is damaged": one of its files is missing or not whole. If the
+  database is a copy, copy all its files again. Otherwise index the documents again.
 
 After an error, the exit status of `Isearch`, `Iindex` and `Iutil` is 1. If only no
 document matches, that of `Isearch` is 0. `Iindex` names files that do not exist and

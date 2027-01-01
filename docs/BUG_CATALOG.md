@@ -4714,6 +4714,23 @@ only looked at the exit status. It now looks at the result. See also entry 3 und
     is an index of words beside a file that is shorter than the header of SQLite, the
     database is damaged. `BUGFIX #20` in source; test in `tests/test_tools.py`.
 
+**Added 2026-12-31, found with a new test for the Rust port:**
+
+21. **A file that was cut off between two entries looked whole** -- the programs only
+    saw that a file was damaged if its size was no multiple of 8 or 16 bytes. A copy
+    that was interrupted mostly ends after a full block, and that is one. In a
+    database of 1,012 patents, only the first 8 of 11.6 MB of `.inx` were left:
+    "water" was in 112 documents before and in none now, "method" still in 192, with no
+    message and exit code 0. The places of a field in `.001` and so on had the same
+    problem, and an empty `.inx` was like one for documents without words. After
+    `Iutil -c`, or `Iindex -a`, nobody could have seen it any more. Fixed: `Iindex` and
+    `Iutil` write the sizes of these files into the `.sta` file when they are done, and
+    everything that opens the database compares them. If one is different, searches,
+    `Iindex -a`, `Iindex -update`, `Iutil -c` and `Iutil -replace` end with an error that
+    names the file.
+    A database without sizes works as before. SQLite does the same for `.mdb` and
+    `.fts`. `BUGFIX #21` in source; tests in `tests/test_tools.py`.
+
 ## src/vidb.hxx
 
 `class VIDB` is a "virtual database": a view over a list of real `IDB`

@@ -134,6 +134,10 @@ Version 2.00
   .vdb files too, with the fields of all their databases.
 - A list of documents (.mdb) whose end is missing, or that is empty, is an error now.
   Searches left out some documents, or all, without a message.
+- The same is true for the index of words (.inx) and the files of the fields (.001
+  and so on), for databases that are made or changed from now on: their sizes are in
+  the .sta file.  After a copy that was cut off, searches missed words without a
+  message.  Always copy all files of a database.
 - One file that was deleted after it was indexed no longer cuts off the results of
   a search, in Isearch -json and in the search API.  Iget goes on with the other
   documents, and fetch in the API answers with status 404.  The brief record is the
