@@ -325,7 +325,7 @@ Without `-t`, each file is one document of plain text, without fields.
 | `USMARC`, `MARCDUMP` | library records |
 | `MAILFOLDER`, `MAILDIGEST`, `LISTDIGEST` | mail |
 | `COLONDOC`, `IAFADOC`, `MEMODOC` | lines like `Subject: text` |
-| `SOIF`, `EMACSINFO` | Harvest records, GNU Info files |
+| `SOIF`, `EMACSINFO` | Harvest records (each one is a document), GNU Info files |
 | `SIMPLE` | plain text; `-o lines=3` makes the brief record three lines |
 | `FIRSTLINE` | plain text whose first line is a headline |
 | `ONELINE` | every line is a document, as in a phone list |

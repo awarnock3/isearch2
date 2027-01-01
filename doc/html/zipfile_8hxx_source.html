@@ -138,29 +138,30 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('zipfile_8hxx_s
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>  <a class="code hl_function" href="classZIPFILE.html#a52274d3ed4fdb7e03d2b80779a433380">~ZIPFILE</a>();</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classZIPFILE.html#a4853772311d77241f57a16ebbc52715c">   28</a></span>  <span class="keyword">const</span> std::string&amp; <a class="code hl_function" href="classZIPFILE.html#a4853772311d77241f57a16ebbc52715c">GetError</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> Error; }</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classZIPFILE.html#aa36beff5a4230b1038e72609c2c20664">Has</a>(<span class="keyword">const</span> std::string&amp; Name) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classZIPFILE.html#ae9e550390433c9b9c0577232791b8b76">Read</a>(<span class="keyword">const</span> std::string&amp; Name, std::string* Data);</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="keyword">static</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="classZIPFILE.html#a6cc97e202169d19da86c29328105787a">Inflate</a>(<span class="keyword">const</span> std::string&amp; Packed, <span class="keyword">const</span> <span class="keywordtype">size_t</span> Limit,</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>              std::string* Data);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  <a class="code hl_function" href="classZIPFILE.html#a52274d3ed4fdb7e03d2b80779a433380">ZIPFILE</a>(<span class="keyword">const</span> <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp;);</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp; operator=(<span class="keyword">const</span> <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp;);</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <span class="keyword">struct </span>MEMBER {</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    UINT4 Method, Flags, Crc, Packed, Size, Offset;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  };</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <span class="keywordtype">bool</span> ReadAt(<span class="keyword">const</span> <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset, <span class="keyword">const</span> <span class="keywordtype">size_t</span> Length, std::string* Data);</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>  <span class="keywordtype">void</span> ReadContents();</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  <span class="keyword">const</span> MEMBER* Find(<span class="keyword">const</span> std::string&amp; Name) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  PFILE  Fp;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> FileSize;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  std::map&lt;std::string, MEMBER&gt; Members;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  std::string Error;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>};</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classZIPFILE.html#ae9e550390433c9b9c0577232791b8b76">Read</a>(<span class="keyword">const</span> std::string&amp; Name, std::string* Data);</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  <span class="keyword">static</span> <span class="keywordtype">bool</span> <a class="code hl_function" href="classZIPFILE.html#a6cc97e202169d19da86c29328105787a">Inflate</a>(<span class="keyword">const</span> std::string&amp; Packed, <span class="keyword">const</span> <span class="keywordtype">size_t</span> Limit,</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>              std::string* Data);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <a class="code hl_function" href="classZIPFILE.html#a52274d3ed4fdb7e03d2b80779a433380">ZIPFILE</a>(<span class="keyword">const</span> <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp;);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp; operator=(<span class="keyword">const</span> <a class="code hl_class" href="classZIPFILE.html">ZIPFILE</a>&amp;);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="keyword">struct </span>MEMBER {</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    UINT4 Method, Flags, Crc, Packed, Size, Offset;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  };</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  <span class="keywordtype">bool</span> ReadAt(<span class="keyword">const</span> <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> Offset, <span class="keyword">const</span> <span class="keywordtype">size_t</span> Length, std::string* Data);</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  <span class="keywordtype">void</span> ReadContents();</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="keyword">const</span> MEMBER* Find(<span class="keyword">const</span> std::string&amp; Name) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  PFILE  Fp;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <a class="code hl_typedef" href="defs_8hxx.html#ac96edbd64695a9b333589fa3a33c1ecf">GPTYPE</a> FileSize;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  std::map&lt;std::string, MEMBER&gt; Members;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  <span class="keywordtype">size_t</span> Unpacked = 0;      <span class="comment">// the size of all that Read() has unpacked</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  std::string Error;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>};</div>
 </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassSTRING_html"><div class="ttname"><a href="classSTRING.html">STRING</a></div><div class="ttdef"><b>Definition</b> string.hxx:72</div></div>
 <div class="ttc" id="aclassZIPFILE_html"><div class="ttname"><a href="classZIPFILE.html">ZIPFILE</a></div><div class="ttdef"><b>Definition</b> zipfile.hxx:20</div></div>
 <div class="ttc" id="aclassZIPFILE_html_a4853772311d77241f57a16ebbc52715c"><div class="ttname"><a href="classZIPFILE.html#a4853772311d77241f57a16ebbc52715c">ZIPFILE::GetError</a></div><div class="ttdeci">const std::string &amp; GetError() const</div><div class="ttdoc">What went wrong last, or an empty string.</div><div class="ttdef"><b>Definition</b> zipfile.hxx:28</div></div>

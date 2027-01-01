@@ -8175,6 +8175,19 @@ a file that can't be opened (`BUGFIX #3`); and `Present()`'s `"F"`
    `ParseFields()`. Fixed by refusing such a length. `BUGFIX #4` in source;
    test in `tests/doctype/test_soif.cxx`.
 
+**Added 2026-12-31, from the suspicions in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+5. **A file with several objects lost all its fields** -- Harvest writes many
+   objects into one file. The whole file was one document, and because the
+   second object is not what the program expected after the first, none of the
+   fields was kept, not even those of the first. "title/birch" found nothing in
+   a file with two objects. An empty line at the end of a file with one object
+   had the same effect. Fixed: each object is a document with its own fields. If
+   an object is damaged, its fields before the damage are kept, and the next
+   object is read. `ParseRecords()` and `ParseFields()` are new; they read into a
+   `std::string`, so the three leaks above cannot come back. `BUGFIX #5` in
+   source; tests in `tests/test_tools.py`.
+
 ## doctype/taglist.cxx
 
 `TAGLIST : public SGMLTAG` indexes only tag pairs whose name matches a
@@ -8700,6 +8713,19 @@ of groups and fields are `const`, and `COUT` is no longer defined twice.
     of its group, that was a null pointer; when another class followed, that
     class was not shown. Found with patents damaged on purpose. Fixed.
     `BUGFIX #15` in source; test in `tests/doctype/test_uspat.cxx`.
+
+## doctype/zipfile.cxx
+
+`ZIPFILE` unpacks the files in a ZIP file, for `DOCX`, `EPUB` and `ODT`.
+
+**Added 2026-12-31, from the suspicions in `docs/DEV_BRANCH_REVIEW_2026-12-31.md`:**
+
+1. **A small book could fill the memory and the disk** -- there was a limit of 256 MB
+   for each file in a ZIP file, but none for all of them. An EPUB of 3 MB with 60 long
+   chapters took 2.4 GB of memory, 1.2 GB on the disk and two minutes. Somebody can
+   make such a file on purpose. Fixed: 256 MB is the limit for all of them together.
+   What fits is indexed, with a warning. `BUGFIX #1` in source; test in
+   `tests/test_tools.py`.
 
 ## doctype/medline.cxx
 

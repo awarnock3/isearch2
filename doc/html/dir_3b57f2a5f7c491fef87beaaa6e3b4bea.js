@@ -73,7 +73,7 @@ var dir_3b57f2a5f7c491fef87beaaa6e3b4bea =
     [ "sgmltag.hxx", "sgmltag_8hxx.html", "sgmltag_8hxx" ],
     [ "simple.cxx", "simple_8cxx.html", null ],
     [ "simple.hxx", "simple_8hxx.html", "simple_8hxx" ],
-    [ "soif.cxx", "soif_8cxx.html", "soif_8cxx" ],
+    [ "soif.cxx", "soif_8cxx.html", null ],
     [ "soif.hxx", "soif_8hxx.html", "soif_8hxx" ],
     [ "taglist.cxx", "taglist_8cxx.html", "taglist_8cxx" ],
     [ "taglist.hxx", "taglist_8hxx.html", "taglist_8hxx" ],

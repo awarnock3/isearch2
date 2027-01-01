@@ -147,6 +147,10 @@ Version 2.00
 - HTML and SGMLNORM: a comment that ends with ---> no longer hides the fields after
   it.  HTMLTAG finds <meta> in small letters.  INDEX SUCH FILES AGAIN.
 - PARA and REFERBIB read files with the line ends of Windows.  INDEX THEM AGAIN.
+- SOIF: each object of a file is a document.  A file with several objects was one
+  document without any fields.  INDEX SUCH FILES AGAIN.
+- EPUB, DOCX and ODT: no more than 256 MB of text are unpacked from one file.  There
+  was no limit for all parts together, so a file of 3 MB could take 2.4 GB of memory.
 - USPAT: the words of the last field are found by its name (INDEX AGAIN).  Some
   patents could not be shown: the program never ended, or wrote past a buffer.
 - XML files with more than 1000 elements inside one another are skipped, with a

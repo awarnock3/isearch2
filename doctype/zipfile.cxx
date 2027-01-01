@@ -370,12 +370,17 @@ ZIPFILE::Read(const std::string& Name, std::string* Data) {
     Error = "'" + Name + "' in it is packed in a way that is not supported";
   } else if (Member->Size > MaxUnpacked) {
     Error = "'" + Name + "' in it is larger than 256 MB";
+  } else if (Member->Size > MaxUnpacked - Unpacked) {
+    // BUGFIX #1 (docs/BUG_CATALOG.md#doctypezipfilecxx): a book of 3 MB could take
+    // 1.2 GB on the disk and 2.4 GB of memory. The limit was only for each file in it.
+    Error = "the files in it are larger than 256 MB together";
   } else if (!ReadAt(Member->Offset, 30, &Head) ||
 	     Four(Head, 0) != 0x04034B50U ||
 	     !ReadAt((GPTYPE)Member->Offset + 30 + Two(Head, 26) + Two(Head, 28),
 		     Member->Packed, &Packed)) {
     Error = "'" + Name + "' in it is damaged";
   } else {
+    Unpacked += Member->Size;
     bool Good = true;
     if (Member->Method == 8) Good = Inflate(Packed, Member->Size, Data);
     else Data->swap(Packed);
