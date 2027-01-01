@@ -350,6 +350,9 @@ zipfile.o:$(H) $(DOCTYPE_DIR)/zipfile.cxx
 xmltext.o:$(H) $(DOCTYPE_DIR)/xmltext.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/xmltext.cxx
 
+greenbook.o:$(H) $(DOCTYPE_DIR)/greenbook.cxx
+	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/greenbook.cxx
+
 zipdoc.o:$(H) $(DOCTYPE_DIR)/zipdoc.cxx
 	$(CC) $(CFLAGS) $(INC) -o $@ -c $(DOCTYPE_DIR)/zipdoc.cxx
 

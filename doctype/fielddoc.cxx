@@ -24,6 +24,8 @@ static const size_t MaxTitle = 100;
 FILEREADER::FILEREADER(const STRING& FileName)
   : Fp(fopen(FileName, "rb")), Start(0), Next(0), Length(0), Buffer(65536) {
   if (!Fp) {
+    // BUGFIX #4 (docs/BUG_CATALOG.md#srcresultcxx): this went to stdout, into
+    // the middle of the JSON.
     cerr << "Could not access '" << FileName << "'\n";
     return;
   }
@@ -222,7 +224,7 @@ FIELDDOC::ParseFields(PRECORD NewRecord) {
   for (const VALUE& Value : Values) {
     if (Value.Length == 0) continue;
     const std::string Type = GetFieldType(Value.Name);
-    if (!Type.empty()) {
+    if (FIELDVALUE::GetKind(Type.c_str()) != FIELDVALUE::WORDS) {
       DOUBLE Unused[4];
       if (Value.IsGroup) continue;
       if (!ReadValue(Type, Text.substr(Value.Start, Value.Length), Unused)) {

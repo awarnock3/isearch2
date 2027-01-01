@@ -313,6 +313,8 @@ class Server:
             unknown = self.unknown_fields(database, query)
             if unknown:
                 page['note'] = unknown
+        if 'note' not in page and answer.get('warnings'):
+            page['note'] = ' '.join(answer['warnings'])
         return page
 
     def unknown_fields(self, database, query):

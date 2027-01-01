@@ -102,7 +102,6 @@ typedef struct tagPATO_OUTPUT {
 /// (see docs/BUG_CATALOG.md).
 class USPAT : public DOCTYPE {
 public:
-	char pato_HostName[256];
 	char pato_DBName[256];
 	//char RecBuffer[2000000];
 	PATO_PATENT *Patent;
@@ -199,9 +198,6 @@ private:
   	/// The same as HTML that looks like the plain text.
   	void pato_TextHtmlElement(PATO_OUTPUT* Output, PATO_PATENT* Patent,
 		PCHR Element) const;
-	/// The path of a patent in a tree of directories made from its
-	/// number. Nothing calls it.
-	void PatentPath(PCHR fn, PCHR path)const ;
 	/// Writes as many spaces as S is short of length.
 	void space(CHR* S, INT length, PATO_OUTPUT* Output) const;
 	/// Writes a text to where Output says: the screen, a file or a
@@ -229,8 +225,6 @@ private:
 	void pato_html_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group)const ;
 	/// The same as plain text.
 	void pato_text_AllPA(PATO_OUTPUT* Output, PATO_GROUP* Group)const ;
-	/// Makes a link of each "FIG." in a text. Nothing calls it.
-	void pato_html_FigLinks(PCHR Data, PCHR Buffer)const ;
 	/// Turns names of signs, such as ".degree.", into HTML.
 	void pato_html_Special(PCHR Data, PCHR Buffer)const ;
 	/// Writes the end tags for a paragraph, table or equation.

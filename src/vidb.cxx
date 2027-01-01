@@ -46,6 +46,7 @@ Author:         Kevin Gamiel, kgamiel@cnidr.org
 // ISEARCH2-CLEANUP: processed 2026-09-10
 // See docs/PROCESSING_STATUS.md and docs/BUG_CATALOG.md.
 
+#include <algorithm>
 #include <sys/stat.h>
 #ifdef UNIX
 #include <unistd.h>
@@ -248,6 +249,7 @@ VIDB::IsDbVirtual(void) {
 IRSET*
 VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
   LastSearchError = "";
+  Remarks.clear();
   // BUGFIX #7 (docs/BUG_CATALOG.md#srcvidbhxx): a database of the list that is
   // not there had no results, and those of the others looked complete.
   for (INT i = 0; DbisVirtual && i < c_dbcount; i++) {
@@ -271,6 +273,12 @@ VIDB::RunSearch(const SQUERY& SearchQuery, const GDT_BOOLEAN And) {
       delete Result;
       return nullptr;
     }
+    const std::vector<std::string>& Own = Database->GetRemarks();
+    if (i == 0) Remarks = Own;
+    Remarks.erase(std::remove_if(Remarks.begin(), Remarks.end(),
+      [&Own](const std::string& Text) {
+	return std::find(Own.begin(), Own.end(), Text) == Own.end();
+      }), Remarks.end());
     // BUGFIX #3 (docs/BUG_CATALOG.md#srcvidbhxx): there is no list if the query
     // has no words.
     if (!Found) Found = new IRSET(Database);

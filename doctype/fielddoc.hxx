@@ -57,7 +57,7 @@ public:
   /// A document type for the database DbParent.
   FIELDDOC(PIDBOBJ DbParent);
   /// Makes a field of each value of the record.
-  void ParseFields(PRECORD NewRecord);
+  void ParseFields(PRECORD NewRecord) override;
   /// Reads a number in a field of numbers.
   DOUBLE ParseNumeric(const CHR* Buffer) override;
   /// Reads a date in a field of dates.
@@ -68,11 +68,11 @@ public:
   /// F is the record as it is in the file, B its title, S its values with
   /// their names, and any other element set the values with that name.
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-	       PSTRING StringBuffer);
+	       PSTRING StringBuffer) override;
   /// The same, with "<", ">" and "&" written as HTML wants them if
   /// RecordSyntax is HTML.
   void Present(const RESULT& ResultRecord, const STRING& ElementSet,
-	       const STRING& RecordSyntax, PSTRING StringBuffer);
+	       const STRING& RecordSyntax, PSTRING StringBuffer) override;
 
 protected:
   /// A value of a record.
@@ -97,8 +97,9 @@ protected:
   /// What the element set F shows of a record whose text is Text: that text.
   virtual std::string GetFull(const RESULT& ResultRecord,
 			      const std::string& Text) const;
-  /// What a field is searched for: NUM, DATE and so on, or "" for words. Here,
-  /// the options numbers= and dates= say so.
+  /// What a field is searched for: NUM, DATE and so on, "" for words, or CODE
+  /// for words of which none is too common, such as "US". Here, the options
+  /// numbers= and dates= say so.
   virtual std::string GetFieldType(const std::string& Field) const;
   /// Reads a value of such a type out of the text in the file. False if it is
   /// none.

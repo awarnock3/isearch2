@@ -1,0 +1,78 @@
+HHHHHT        APS1        ISSUE - 990105
+PATN
+WKU  059000064
+SRC  8
+APN  9000065
+APT  1
+ART  173
+APD  19970910
+TTL  Teapot with a layer of CO.sub.2 foam
+ISD  19990105
+NCL  2
+ECL  1
+EXP  Alder; Kim
+INVT
+NAM  Rowan; Lee
+CTY  Osaka
+CNT  JPX
+INVT
+NAM  Linden, Jr.; Max
+CTY  Salem
+STA  OR
+ASSG
+NAM  Fernhill Cups Ltd.
+CTY  Fernhill
+CNT  GBX
+COD  03
+CLAS
+OCL   40406
+XCL  5085215
+ICL  A47G 1922
+EDF  6
+UREF
+PNO  9800007
+ISD  19781200
+NAM  Birch
+OCL  12690
+OREF
+PAL  Hazel, "On the .alpha. of foam", Fernhill Kitchen Letters, vol. 8, 1978, pp.
+      30-31.
+LREP
+FRM  Hazel and Partners
+ABST
+PAL  Foam with CO.sub.2 H groups keeps tea at 60.degree. C., and it has 25 W/m.sup.2
+      in a layer.
+BSUM
+PAC  BACKGROUND
+PAR  Tea in a teapot becomes cold. The gas CO.sub.2 is in the foam.
+TBL  ____________________
+     Pot        Hours
+     ____________________
+     1          0.5
+     2          3.5
+     ____________________
+CLMS
+STM  What is claimed is:
+NUM  1.
+PAR  1. A teapot comprising:
+PA1  a wall; and
+PA1  a layer of foam.
+NUM  2.
+PAR  2. The teapot as claimed in
+      claim 1, with a lid.
+PATN
+WKU  D09900081
+SRC  D
+APN  0900085
+APD  19980223
+TTL  Teapot lid
+ISD  19990105
+INVT
+NAM  Maple; Joan
+CTY  Tacoma
+STA  WA
+CLAS
+OCL  D 7435
+ICL  0701
+DCLM
+PAL  The ornamental design for a teapot lid, as shown.

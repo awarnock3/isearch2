@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['range_0',['Range',['../structXMLNORM_1_1PART.html#a5a7c047c15e413eea3a50118cca363bf',1,'XMLNORM::PART']]],
+  ['range_0',['Range',['../structUSPTO_1_1READER_1_1FOUND.html#ae9429105c142a4a243beb982c579bfd3',1,'USPTO::READER::FOUND::Range'],['../structXMLNORM_1_1PART.html#a5a7c047c15e413eea3a50118cca363bf',1,'XMLNORM::PART::Range']]],
   ['rcs_5fid_1',['RCS_Id',['../colondoc_8cxx.html#ac8777fa14d8f1d314a513a5c22520938',1,'colondoc.cxx']]],
   ['recbuffer_2',['RecBuffer',['../usmarc_8cxx.html#aef6197a45bd9a9bd1266e74170c96486',1,'RecBuffer:&#160;usmarc.cxx'],['../usmarc_8hxx.html#aef6197a45bd9a9bd1266e74170c96486',1,'RecBuffer:&#160;usmarc.cxx']]],
   ['record_3',['record',['../structmarc__rec.html#aad13af837857a028243845d0face5268',1,'marc_rec']]],
@@ -17,6 +17,6 @@ var searchData=
   ['rememberkey_14',['RememberKey',['../marc_8cxx.html#a244ebf9e3927c9609a6d2f9ff1a40af5',1,'RememberKey:&#160;marc.cxx'],['../marclib_8cxx.html#a77eff31d56349ff517d3610579b44269',1,'RememberKey:&#160;marc.cxx']]],
   ['repeatlabel_15',['repeatlabel',['../structDISP__FORMAT.html#a3c68b53318d25c29e3c8938e004517a7',1,'DISP_FORMAT']]],
   ['request_5fid_16',['request_id',['../structApiFetchRequest.html#a88f6e1b994122dd6eed4ab6982072636',1,'ApiFetchRequest::request_id'],['../structApiRequest.html#a2679b33612ebaaa7b64ce1378af86af3',1,'ApiRequest::request_id'],['../structApiSearchMeta.html#a0bd37d42ee52d293045c626a016565b8',1,'ApiSearchMeta::request_id']]],
-  ['root_17',['Root',['../classXMLNORM_1_1READER.html#a03762f387ab0aa49d2dca099c9f5a6c0',1,'XMLNORM::READER']]],
+  ['root_17',['Root',['../classUSPTO_1_1TREE.html#aade980f55579a6060358a6e1b0be346a',1,'USPTO::TREE::Root'],['../classXMLNORM_1_1READER.html#a03762f387ab0aa49d2dca099c9f5a6c0',1,'XMLNORM::READER::Root']]],
   ['rpn_18',['rpn',['../structApiRequest.html#acd1d1402797c604dc3d00390244b9b6c',1,'ApiRequest']]]
 ];

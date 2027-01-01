@@ -776,6 +776,11 @@ USMARC::Present(const RESULT& ResultRecord, const STRING& ElementSet,
 {
   STRING myBuff;
   ResultRecord.GetRecordData(&myBuff);
+  // The file is gone, which GetRecordData() has said. This is no bad record.
+  if (myBuff.GetLength() == 0) {
+    *StringBufferPtr = "";
+    return;
+  }
 
   MARC *m;
   STRING outputBuff;

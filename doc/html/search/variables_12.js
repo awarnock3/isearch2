@@ -4,7 +4,7 @@ var searchData=
   ['tags_1',['tags',['../structDISP__FORMAT.html#a5b7ab3f54216b77e2368b66390caae06',1,'DISP_FORMAT']]],
   ['term_2',['term',['../structApiTerm.html#a72c1dd3c5aa5ef6925deb5950d2353da',1,'ApiTerm']]],
   ['terms_3',['terms',['../structApiRequest.html#ad5ea7b56efa5ed2b0d373ddb770de40d',1,'ApiRequest']]],
-  ['text_4',['Text',['../structFIELDDOC_1_1VALUE.html#a4ee4a75fa7db4d1b119dee81ee3a5e2d',1,'FIELDDOC::VALUE::Text'],['../classXMLNORM_1_1READER.html#ae0bd7365e9849aa4af12bcaea7d9441d',1,'XMLNORM::READER::Text'],['../structTEXTDOC_1_1PART.html#a3571f1adcbf5b1762bd4abb7c40b6125',1,'TEXTDOC::PART::Text'],['../structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808',1,'TEXTESCAPE::Text']]],
+  ['text_4',['Text',['../structFIELDDOC_1_1VALUE.html#a4ee4a75fa7db4d1b119dee81ee3a5e2d',1,'FIELDDOC::VALUE::Text'],['../structGREENBOOK_1_1PIECE.html#a5ee4f276e9188d9ad6347c921802dbad',1,'GREENBOOK::PIECE::Text'],['../structUSPTO_1_1TREE_1_1NODE.html#a7ce92118482beaa7c6036870f020a680',1,'USPTO::TREE::NODE::Text'],['../classXMLNORM_1_1READER.html#ae0bd7365e9849aa4af12bcaea7d9441d',1,'XMLNORM::READER::Text'],['../structTEXTDOC_1_1PART.html#a3571f1adcbf5b1762bd4abb7c40b6125',1,'TEXTDOC::PART::Text'],['../structTEXTESCAPE.html#a69e7fae280ed526e072191187ac47808',1,'TEXTESCAPE::Text']]],
   ['texts_5',['Texts',['../structSCHEMADOC_1_1SCHEMA.html#ab9faf06660344b43b1976a37c805d385',1,'SCHEMADOC::SCHEMA']]],
   ['time_6',['Time',['../structINDEXEDFILE.html#acecc7c8284157b189bb81e726b888083',1,'INDEXEDFILE']]],
   ['titleformat_7',['titleformat',['../marc_8cxx.html#ab346254be04522b93168cf2e3e04c2ff',1,'marc.cxx']]],

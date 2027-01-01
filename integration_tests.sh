@@ -937,7 +937,7 @@ done
 for program in "$ISEARCH" "$IINDEX"; do
   types=$("$program" 2>&1 </dev/null | sed -n 's/^Document Types Supported://p' | tr -s '\t ' '\n\n' | grep .)
   if [ "$types" = "$(echo "$types" | LC_ALL=C sort -f)" ]; then out=sorted; else out="$types"; fi
-  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 37" "$(basename "$program"): document types in alphabetical order"
+  assert_contains "$out $(echo "$types" | grep -c .)" "sorted 38" "$(basename "$program"): document types in alphabetical order"
 done
 
 # Generic XML.
@@ -1113,6 +1113,81 @@ done
 # The FTS5 database is the last one.
 out="$(hits "$PARTS_DIR/bib" author/Émile) $(hits "$PARTS_DIR/bib" emile) $(hits "$PARTS_DIR/bib" '"old bertha"')"
 assert_contains "$out." "2 2 1." "BIBTEX: letters written in TeX (fts5)"
+
+# US patents: a grant, a list of genes, an application, and a design of 2002.
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/patents-$engine"
+  out=$("$IINDEX" -d "$DB" -engine $engine -t USPTO data/USPTO/patents.xml 2>&1)
+  if echo "$out" | grep -v "written as codes" | grep -q -i "cannot\|failed\|not indexed"; then echo "$out"; out="messages"; else out="quiet"; fi
+  for word in ttl/lid in/rosa aanm/cups ic/portland is/or icn/us an/fernhill ref/9800002 oref/rowan clms/water \
+      spec/water abst/spoon kd/a1 cpc/f25d isd/2026 'isd/<2003' apd/20240301.. acgtacgt handle or; do
+    out="$out $(hits "$DB" "$word")"
+  done
+  assert_contains "$out." "quiet 1 1 1 1 2 1 1 1 1 1 0 1 1 0 2 1 1 0 2 0." "USPTO: patents and fields ($engine)"
+  assert_contains "$(ls -d "$DB.unpacked" 2>&1)" "No such file" "USPTO: makes no copy of the text ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q ttl/lid 2>&1)
+  assert_contains "$out" "(9,900,001) Cup with a lid of H2O gel" "USPTO: the number and the title are the brief record ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q -p F ttl/lid 2>&1)
+  assert_contains "$out" "Inventors: Ada M. Linden (Fernhill, GB); Rosa García (Portland, OR)" "USPTO: -p F shows a page ($engine)"
+  assert_contains "$out" "2 | H2O gel | 3.5" "USPTO: tables in it ($engine)"
+  out=$("$ISEARCH" -d "$DB" -q -p F -f HTML ttl/lid 2>&1)
+  assert_contains "$out" "<td>H<sub>2</sub>O gel</td>" "USPTO: and in HTML ($engine)"
+done
+# The FTS5 database is the last one.
+out=""
+for word in pn/9900001 pn/d990004 'in/"garcia rosa"' h2o co2 thermometer cpc/a47g 'cpc/"a47g 19/2288"' 'icl/"a47g 19/22"' 'ccl/"446/267"' α; do
+  out="$out $(hits "$DB" "$word")"
+done
+assert_contains "$out." " 1 1 1 1 1 2 1 1 2 1 1." "USPTO: words with tags in them (fts5)"
+# A patent with an error is left out, and not those around it.
+sed 's,</abstract>,</abstrakt>,' data/USPTO/patents.xml > "$PARTS_DIR/patents-wrong.xml"
+out=$("$IINDEX" -d "$PARTS_DIR/patents-wrong" -t USPTO "$PARTS_DIR/patents-wrong.xml" 2>&1)
+assert_contains "$out" "Not indexed: the document at byte 0 of" "USPTO: a message about a patent with an error"
+assert_contains "$(hits "$PARTS_DIR/patents-wrong" ttl/handle) $(hits "$PARTS_DIR/patents-wrong" ttl/lid)." "1 0." "USPTO: only that one is left out"
+
+# The Green Book text of 1999 in the same database, and what can be shown of it.
+for engine in isearch fts5; do
+  DB="$PARTS_DIR/patents-all-$engine"
+  "$IINDEX" -d "$DB" -engine $engine -t USPTO data/USPTO/patents1999.txt data/USPTO/patents.xml >/dev/null 2>&1
+  out=""
+  for word in ttl/teapot ic/osaka isd/1999 ref/9800007 clms/lid; do
+    out="$out $(hits "$DB" "$word")"
+  done
+  assert_contains "$out." " 3 1 2 1 3." "USPTO: patents of 1999 and 2026 together ($engine)"
+  show() { "$ISEARCH" -d "$DB" -q -p "$1" -f "$2" ttl/foam 2>&1; }
+  assert_contains "$(show B TEXT)" "(5,900,006) Teapot with a layer of CO2 foam" "USPTO: Green Book, brief ($engine)"
+  assert_contains "$(show F HTML)" "CO<sub>2</sub>" "USPTO: Green Book, a page ($engine)"
+  assert_contains "$(show CLM TEXT)" "2. The teapot as claimed in claim 1, with a lid." "USPTO: -p CLM shows the claims ($engine)"
+  out=$(show CLM TEXT)
+  case "$out" in *Abstract*|*Osaka*) out="more" ;; *) out="only claims" ;; esac
+  assert_contains "$out" "only claims" "USPTO: and nothing else ($engine)"
+  assert_contains "$(show CIT TEXT)" "US 9,800,007, Birch, December 1978" "USPTO: -p CIT shows the cited documents ($engine)"
+  assert_contains "$(show PN,TI TEXT)" "5900006 | Teapot with a layer of CO2 foam" "USPTO: old names of fields ($engine)"
+  assert_contains "$(show SOURCE TEXT)" "TTL  Teapot with a layer of CO.sub.2 foam" "USPTO: -p SOURCE shows the text of the file ($engine)"
+done
+# The FTS5 database is the last one.
+out=""
+for word in pn/5900006 pn/d990008 apn/08900006 icn/jp 'ccl/"40/406"' 'ccl/"508/521.5"' co2 α; do
+  out="$out $(hits "$DB" "$word")"
+done
+assert_contains "$out." " 1 1 1 1 2 1 2 2." "USPTO: numbers, countries and classes of 1999 (fts5)"
+# CLASSIC is exactly the page of the document type USPAT, for which every file
+# is one patent.
+mkdir -p "$PARTS_DIR/classic"
+awk -v to="$PARTS_DIR/classic/" '/^PATN/ {n++} n {print > (to n ".txt")}' data/USPTO/patents1999.txt
+for type in USPAT USPTO; do
+  "$IINDEX" -d "$PARTS_DIR/classic/$type" -t $type "$PARTS_DIR"/classic/[12].txt >/dev/null 2>&1
+done
+for syntax in TEXT HTML; do
+  for word in foam ornamental; do
+    "$ISEARCH" -d "$PARTS_DIR/classic/USPAT" -q -p F -f $syntax $word 2>/dev/null |
+      sed 's/USPAT:$/USPTO:/' > "$PARTS_DIR/classic/old"
+    "$ISEARCH" -d "$PARTS_DIR/classic/USPTO" -q -p CLASSIC -f $syntax $word > "$PARTS_DIR/classic/new" 2>/dev/null
+    out="$(grep -a -c "Teapot" "$PARTS_DIR/classic/old") $(cmp "$PARTS_DIR/classic/old" "$PARTS_DIR/classic/new" 2>&1)"
+    case "$out" in "0 "*) ;; *" ") out="the same" ;; esac
+    assert_contains "$out" "the same" "USPTO: CLASSIC is the page of USPAT ($word, $syntax)"
+  done
+done
 
 # Library records in MARC-8, with the accent before its letter.
 python3 - "$PARTS_DIR/marc8.mrc" <<'EOF'

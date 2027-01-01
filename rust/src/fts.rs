@@ -15,7 +15,6 @@ use std::path::Path;
 use crate::db::{damaged, Database};
 use crate::irset::{IResult, IrSet};
 use crate::query::FORMS_MARK;
-use crate::search::not_present;
 use crate::text::{make_utf8, split_letters};
 use crate::Error;
 
@@ -236,7 +235,7 @@ impl FtsIndex {
                     .query_row([&upper], |r| r.get(0))
                     .optional()?;
                 if id.is_none() {
-                    not_present(name);
+                    db.remark_no_field(name);
                     return Ok(result);
                 }
                 id

@@ -30,6 +30,19 @@ struct CoutCapture {
 
 }  // namespace
 
+TEST_CASE("BeginSearchResponse writes warnings only if there are any", "[api_response]") {
+	ApiSearchMeta meta;
+	{
+		CoutCapture cap;
+		BeginSearchResponse(meta);
+		REQUIRE(cap.str().find("warnings") == std::string::npos);
+	}
+	meta.warnings = {"no \"x\"", "two"};
+	CoutCapture cap;
+	BeginSearchResponse(meta);
+	REQUIRE(cap.str().find("\"warnings\":[\"no \\\"x\\\"\",\"two\"],\"results\":[") != std::string::npos);
+}
+
 TEST_CASE("WriteHttpHeader emits the expected status line and JSON content type", "[api_response]") {
 	CoutCapture cap;
 	WriteHttpHeader(200, false);

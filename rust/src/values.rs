@@ -318,8 +318,14 @@ pub fn value_search(db: &Database, term: &[u8], field: &[u8], kind: Kind) -> IrS
             Kind::Time => ("dates", "1985, 1985-02, >=1985-02-01, 1985..1990"),
             _ => ("numbers", "7.5, >=7.5, 7..10"),
         };
-        let (term, field) = (String::from_utf8_lossy(term), String::from_utf8_lossy(field));
-        eprintln!("Field {field} has {what}, and \"{term}\" is none. Examples: {examples}");
+        db.remark(&[
+            b"Field ",
+            field,
+            format!(" has {what}, and \"").as_bytes(),
+            term,
+            b"\" is none. Examples: ",
+            examples.as_bytes(),
+        ]);
         return IrSet::new();
     };
     let values = field_values(db, field);
@@ -332,8 +338,7 @@ pub fn value_search(db: &Database, term: &[u8], field: &[u8], kind: Kind) -> IrS
 pub fn area_search(db: &Database, term: &[u8], field: &[u8], asked: &[u8]) -> IrSet {
     let is_fgdc = db.doctype.eq_ignore_ascii_case("FGDC");
     let Some(area) = read_area(term, is_fgdc && asked == b"BOUNDING") else {
-        let term = String::from_utf8_lossy(term);
-        eprintln!("\"{term}\" is no area. It has to be RECT{{north south west east}}, in degrees.");
+        db.remark(&[b"\"", term, b"\" is no area. It has to be RECT{north south west east}, in degrees."]);
         return IrSet::new();
     };
     let mut places = Vec::new();
@@ -366,9 +371,9 @@ pub fn area_search(db: &Database, term: &[u8], field: &[u8], asked: &[u8]) -> Ir
     }
     if !known {
         if field.is_empty() {
-            eprintln!("This database has no field with areas.");
+            db.remark(&[b"This database has no field with areas."]);
         } else {
-            eprintln!("Field {} has no areas.", String::from_utf8_lossy(field));
+            db.remark(&[b"Field ", field, b" has no areas."]);
         }
     }
     records_at(db, places)

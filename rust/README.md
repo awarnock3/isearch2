@@ -22,6 +22,8 @@ replacement for the C++ programs.
 - Numbers, dates and areas, in databases of types that have them, such as `ISO19115`
   and `FGDC`. For example: `datestamp/>=2020-05`, `extent.beginposition/1985..1990`
   and `RECT{50 40 -10 20}`. `TUTORIAL.md` describes them.
+- Fields of codes, such as `icn/us` and `kd/b2` in databases of the type `USPTO`. There,
+  a word such as "US" or "or" counts like any other.
 - Very common words are left out, in the languages of the database
   (`Iindex -language`). The lists are read from `../src/sw.hxx` and
   `../src/language.hxx` when the program is compiled.
@@ -34,6 +36,8 @@ replacement for the C++ programs.
 - Scoring, with BM25 for `fts5`, and the 0–100 scaled score.
 - Output: Isearch's normal, `-t` and `-json` formats, `-startdoc`,
   `-enddoc`, `-byterange`.
+- What the C++ says about a query that finds nothing, such as that there is no such
+  field, or that the query has only very common words.
 - The checks. If a file of the database is damaged or missing, the search ends with
   a message and exit code 1, and there are no results: a part of them would look like
   all of them. A database of FGDC files is not searched when one of those has changed,
@@ -103,6 +107,7 @@ timings.
 
 `compare.py` runs every query through both programs with `-json` and
 requires identical results and messages (the brief is ignored).
+`queries-codes.txt` is for databases of the type `USPTO`.
 `random_queries.py` makes query files out of the words of some documents:
 
     tools/random_queries.py 400 1 TITLE,BODY docs/*.sgml > /tmp/queries
